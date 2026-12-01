@@ -25,6 +25,7 @@ PROJECTS = [
             ("SOLUTION", "分级 VR 交流练习空间", "从负担最低的「咖啡厅一对一点单」开始，提供语音、文字、图卡、等待、口型示范等支持。"),
         ],
         "video": None,
+        "chapters": [(3, "研究与洞察"), (8, "定义与原则"), (12, "原型与设计"), (18, "验证与规划")],
     },
     {
         "slug": "speechplay", "no": "02", "accent": "#3B7A61",
@@ -39,6 +40,7 @@ PROJECTS = [
             ("SOLUTION", "Workshop 康复流程", "可替换康复探头采集口肌数据，闯关模块把训练变成游戏，配套 APP 记录并分析结果。"),
         ],
         "video": None,
+        "chapters": [(3, "研究与洞察"), (10, "设计与迭代"), (15, "方案与测试")],
     },
     {
         "slug": "ar-soul", "no": "03", "accent": "#C2651A",
@@ -53,6 +55,7 @@ PROJECTS = [
             ("SOLUTION", "AR 寻宝 + 虚拟向导", "虚拟形象作为倾听者，引导用户从房间出发、完成任务、收集卡片，在弱社交中重拾自信。"),
         ],
         "video": "https://youtu.be/Ur3ApRHRtFk",
+        "chapters": [(3, "研究与洞察"), (11, "设计与原型")],
     },
     {
         "slug": "ar-pressure-quest", "no": "04", "accent": "#C45A2A",
@@ -67,6 +70,7 @@ PROJECTS = [
             ("SOLUTION", "AR Pressure Quest", "手机识别实体关卡，压力传感器驱动小球 / 小车 / 小船闯关，把口肌训练融入关卡式游戏。"),
         ],
         "video": None,
+        "chapters": [(3, "研究与洞察"), (8, "设计与原型")],
     },
 ]
 
@@ -102,6 +106,7 @@ def head(title, root):
 <title>{e(title)}</title>
 <meta name="description" content="郭骏 · UI/UX 设计 · 交互设计作品集">
 <link rel="stylesheet" href="{root}assets/css/style.css">
+<script src="{root}assets/js/site.js" defer></script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -123,8 +128,8 @@ def pages_of(slug):
 
 
 def card(p, root=""):
-    return f"""    <a class="card" href="{root}projects/{p['slug']}.html">
-      <img src="{root}assets/img/{p['slug']}/p01.jpg" alt="{e(p['name'])}" loading="lazy">
+    return f"""    <a class="card" href="{root}projects/{p['slug']}.html" data-reveal style="--d:{(int(p['no'])-1)%2*120}ms">
+      <div class="thumb"><img src="{root}assets/img/{p['slug']}/p01.jpg" alt="{e(p['name'])}" width="2000" height="1125" loading="lazy" style="view-transition-name:cover-{p['slug']}"><span class="go">查看项目 →</span></div>
       <div class="bar" style="background:{p['accent']}"></div>
       <div class="no" style="color:{p['accent']}">{p['no']} · {e(p['kind'])}</div>
       <h3>{e(p['name'])}</h3>
@@ -138,35 +143,35 @@ def build_index():
     rows = lambda items: "\n".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in items)
     out = head("郭骏 · 交互设计作品集", "") + f"""
 <header class="hero"><div class="wrap">
-  <div class="kicker">Portfolio · Selected Works</div>
-  <h1>交互设计作品集</h1>
-  <div class="en">Interaction &amp; UX Design</div>
-  <p class="intro">我是郭骏，UI/UX 与交互设计方向。四个项目都关注交流与康复中的弱势群体：从用户研究出发，用交互设计、实体原型与 AR / VR 技术，设计让人敢于参与的体验。</p>
-  <div class="meta"><span>UX 用户体验设计</span><span>UI 设计规范</span><span>数据分析</span><span>交互框架构建</span></div>
-  <div style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap">
+  <div class="kicker" data-reveal>Portfolio · Selected Works</div>
+  <h1 data-split>交互设计作品集</h1>
+  <div class="en" data-reveal style="--d:500ms">Interaction &amp; UX Design</div>
+  <p class="intro" data-reveal style="--d:650ms">我是郭骏，UI/UX 与交互设计方向。四个项目都关注交流与康复中的弱势群体：从用户研究出发，用交互设计、实体原型与 AR / VR 技术，设计让人敢于参与的体验。</p>
+  <div class="meta" data-reveal style="--d:750ms"><span>UX 用户体验设计</span><span>UI 设计规范</span><span>数据分析</span><span>交互框架构建</span></div>
+  <div style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;--d:850ms" data-reveal>
     <a class="btn solid" href="#work">查看作品 ↓</a>
     <a class="btn" href="{PDF}" download>下载 PDF 作品集</a>
   </div>
 </div></header>
 
 <section class="section" id="work"><div class="wrap">
-  <div class="sec-title"><h2>作品</h2><span>WORKS</span></div>
+  <div class="sec-title" data-reveal><h2>作品</h2><span>WORKS</span></div>
   <div class="grid">
 {''.join(card(p) for p in PROJECTS)}  </div>
 </div></section>
 
 <section class="section" id="about" style="padding-top:0"><div class="wrap">
-  <div class="sec-title"><h2>关于</h2><span>ABOUT</span></div>
+  <div class="sec-title" data-reveal><h2>关于</h2><span>ABOUT</span></div>
   <div class="about">
-    <div><h4>教育背景</h4><div class="rows">{rows(ABOUT['education'])}</div>
+    <div data-reveal><h4>教育背景</h4><div class="rows">{rows(ABOUT['education'])}</div>
          <h4 style="margin-top:32px">工作经历</h4><div class="rows">{rows(ABOUT['experience'])}</div></div>
-    <div><h4>专业技能</h4><div class="rows">{rows(ABOUT['skills'])}</div></div>
-    <div style="grid-column:1/-1"><h4>荣誉经历</h4><div class="rows">{rows(ABOUT['awards'])}</div></div>
+    <div data-reveal style="--d:120ms"><h4>专业技能</h4><div class="rows">{rows(ABOUT['skills'])}</div></div>
+    <div style="grid-column:1/-1" data-reveal><h4>荣誉经历</h4><div class="rows">{rows(ABOUT['awards'])}</div></div>
   </div>
 </div></section>
 
 <section class="contact" id="contact"><div class="wrap">
-  <div><div class="kicker" style="color:#8D877F">Contact</div><h2>正在寻找 UI/UX · 交互设计实习</h2><p>欢迎通过邮件联系：{EMAIL}</p></div>
+  <div data-reveal><div class="kicker" style="color:#8D877F">Contact</div><h2>正在寻找 UI/UX · 交互设计实习</h2><p>欢迎通过邮件联系：{EMAIL}</p></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     <a class="btn" href="mailto:{EMAIL}">发送邮件</a>
     <a class="btn" href="{PDF}" download>下载 PDF 作品集</a>
@@ -191,35 +196,46 @@ def build_project(i, p):
     prev_p = PROJECTS[i - 1] if i > 0 else None
     next_p = PROJECTS[i + 1] if i < len(PROJECTS) - 1 else None
     pis = "\n".join(
-        f'<div class="{"a" if k == 2 else ""}"><div class="k">{a}</div><h3>{e(b)}</h3><p>{e(c)}</p></div>'
+        f'<div class="{"a" if k == 2 else ""}" data-reveal style="--d:{k * 110}ms"><div class="k">{a}</div><h3>{e(b)}</h3><p>{e(c)}</p></div>'
         for k, (a, b, c) in enumerate(p["pis"])
     )
+    chapters = dict(p.get("chapters", []))
     gallery = "\n".join(
-        f'<a href="../assets/img/{p["slug"]}/{f}" target="_blank"><img src="../assets/img/{p["slug"]}/{f}" alt="{e(p["name"])} 第 {n} 页" loading="lazy"></a>'
+        f'<a href="../assets/img/{p["slug"]}/{f}" data-lb'
+        + (f' id="ch{n}" class="chap"' if n in chapters else "")
+        + f'><img src="../assets/img/{p["slug"]}/{f}" alt="{e(p["name"])} 第 {n} 页" width="2000" height="1125" loading="lazy"></a>'
         for n, f in enumerate(imgs[1:], 2)
     )
+    toc = '<a href="#overview"><i>00</i>项目概览</a>'
+    if p["video"]:
+        toc += '<a href="#video"><i>▶</i>演示视频</a>'
+    toc += "".join(f'<a href="#ch{n}"><i>{k:02d}</i>{e(name)}</a>' for k, (n, name) in enumerate(p.get("chapters", []), 1))
     pn = ""
     pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
     pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
     out = head(f"{p['name']} · 郭骏作品集", "../") + f"""
+<div class="progress" style="--accent:{p['accent']}"><span></span></div>
 <main class="p-hero" style="--accent:{p['accent']}"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
-  <div class="kicker" style="margin-top:28px;color:{p['accent']}">{p['no']} · {e(p['kind'])}</div>
-  <h1>{e(p['name'])}</h1>
-  <div class="sub">{e(p['sub'])}</div>
-  <div class="facts">
+  <div class="kicker" style="margin-top:28px;color:{p['accent']}" data-reveal>{p['no']} · {e(p['kind'])}</div>
+  <h1 data-split>{e(p['name'])}</h1>
+  <div class="sub" data-reveal style="--d:300ms">{e(p['sub'])}</div>
+  <div class="facts" data-reveal style="--d:420ms">
     <div><b>周期</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
   </div>
-  <div class="p-cover"><img src="../assets/img/{p['slug']}/{imgs[0]}" alt="{e(p['name'])} 封面"></div>
-  <div class="pis">{pis}</div>
-  {video_block(p['video'])}
-  <div class="pages"><div class="label">项目详情 · 共 {len(imgs) - 1} 页 · 点击查看大图</div>
+  <div class="p-cover"><img src="../assets/img/{p['slug']}/{imgs[0]}" alt="{e(p['name'])} 封面" width="2000" height="1125" style="view-transition-name:cover-{p['slug']}"></div>
+  <div class="pis" id="overview">{pis}</div>
+  <div id="video" data-reveal>{video_block(p['video'])}</div>
+  <div class="cs">
+    <nav class="toc"><div class="t">目录 · CONTENTS</div>{toc}</nav>
+    <div class="pages"><div class="label">项目详情 · 共 {len(imgs) - 1} 页 · 点击放大，可用 ← → 翻页</div>
 {gallery}
+    </div>
   </div>
-  <div class="pn">{pn}</div>
+  <div class="pn" data-reveal>{pn}</div>
 </div></main>
 """ + FOOT
     with open(os.path.join(HERE, "projects", f"{p['slug']}.html"), "w", encoding="utf-8") as f:

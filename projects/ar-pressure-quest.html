@@ -6,6 +6,7 @@
 <title>AR PRESSURE QUEST · 郭骏作品集</title>
 <meta name="description" content="郭骏 · UI/UX 设计 · 交互设计作品集">
 <link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/site.js" defer></script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -13,38 +14,42 @@
   <div class="links"><a href="../index.html#work">作品</a><a href="../index.html#about">关于</a><a href="../index.html#contact">联系</a></div>
 </div></nav>
 
+<div class="progress" style="--accent:#C45A2A"><span></span></div>
 <main class="p-hero" style="--accent:#C45A2A"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
-  <div class="kicker" style="margin-top:28px;color:#C45A2A">04 · AR GAME / UX DESIGN</div>
-  <h1>AR PRESSURE QUEST</h1>
-  <div class="sub">言语障碍儿童的 AR 口肌康复训练游戏</div>
-  <div class="facts">
+  <div class="kicker" style="margin-top:28px;color:#C45A2A" data-reveal>04 · AR GAME / UX DESIGN</div>
+  <h1 data-split>AR PRESSURE QUEST</h1>
+  <div class="sub" data-reveal style="--d:300ms">言语障碍儿童的 AR 口肌康复训练游戏</div>
+  <div class="facts" data-reveal style="--d:420ms">
     <div><b>周期</b>2025.08 — 2025.11</div>
     <div><b>性质</b>个人项目</div>
     <div><b>工具</b>Unity · Vuforia AR · 薄膜压力传感器</div>
     <div><b>我负责</b>背景与用户分析 · 功能与关卡设计 · UI 设计 · AR 开发</div>
   </div>
-  <div class="p-cover"><img src="../assets/img/ar-pressure-quest/p01.jpg" alt="AR PRESSURE QUEST 封面"></div>
-  <div class="pis"><div class=""><div class="k">PROBLEM</div><h3>实体用具难持续、难推广</h3><p>玩法固定易厌倦；体积大、成本高、难进家庭；反馈依赖人工，家长只能拿到延迟或简化的数据。</p></div>
-<div class=""><div class="k">INSIGHT</div><h3>儿童要“游戏”，康复师要“数据”</h3><p>儿童希望训练像游戏而不是治疗；康复师需要实时记录，并把数据直观呈现给家长。</p></div>
-<div class="a"><div class="k">SOLUTION</div><h3>AR Pressure Quest</h3><p>手机识别实体关卡，压力传感器驱动小球 / 小车 / 小船闯关，把口肌训练融入关卡式游戏。</p></div></div>
-  
-  <div class="pages"><div class="label">项目详情 · 共 13 页 · 点击查看大图</div>
-<a href="../assets/img/ar-pressure-quest/p02.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p02.jpg" alt="AR PRESSURE QUEST 第 2 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p03.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p03.jpg" alt="AR PRESSURE QUEST 第 3 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p04.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p04.jpg" alt="AR PRESSURE QUEST 第 4 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p05.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p05.jpg" alt="AR PRESSURE QUEST 第 5 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p06.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p06.jpg" alt="AR PRESSURE QUEST 第 6 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p07.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p07.jpg" alt="AR PRESSURE QUEST 第 7 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p08.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p08.jpg" alt="AR PRESSURE QUEST 第 8 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p09.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p09.jpg" alt="AR PRESSURE QUEST 第 9 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p10.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p10.jpg" alt="AR PRESSURE QUEST 第 10 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p11.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p11.jpg" alt="AR PRESSURE QUEST 第 11 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p12.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p12.jpg" alt="AR PRESSURE QUEST 第 12 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p13.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p13.jpg" alt="AR PRESSURE QUEST 第 13 页" loading="lazy"></a>
-<a href="../assets/img/ar-pressure-quest/p14.jpg" target="_blank"><img src="../assets/img/ar-pressure-quest/p14.jpg" alt="AR PRESSURE QUEST 第 14 页" loading="lazy"></a>
+  <div class="p-cover"><img src="../assets/img/ar-pressure-quest/p01.jpg" alt="AR PRESSURE QUEST 封面" width="2000" height="1125" style="view-transition-name:cover-ar-pressure-quest"></div>
+  <div class="pis" id="overview"><div class="" data-reveal style="--d:0ms"><div class="k">PROBLEM</div><h3>实体用具难持续、难推广</h3><p>玩法固定易厌倦；体积大、成本高、难进家庭；反馈依赖人工，家长只能拿到延迟或简化的数据。</p></div>
+<div class="" data-reveal style="--d:110ms"><div class="k">INSIGHT</div><h3>儿童要“游戏”，康复师要“数据”</h3><p>儿童希望训练像游戏而不是治疗；康复师需要实时记录，并把数据直观呈现给家长。</p></div>
+<div class="a" data-reveal style="--d:220ms"><div class="k">SOLUTION</div><h3>AR Pressure Quest</h3><p>手机识别实体关卡，压力传感器驱动小球 / 小车 / 小船闯关，把口肌训练融入关卡式游戏。</p></div></div>
+  <div id="video" data-reveal></div>
+  <div class="cs">
+    <nav class="toc"><div class="t">目录 · CONTENTS</div><a href="#overview"><i>00</i>项目概览</a><a href="#ch3"><i>01</i>研究与洞察</a><a href="#ch8"><i>02</i>设计与原型</a></nav>
+    <div class="pages"><div class="label">项目详情 · 共 13 页 · 点击放大，可用 ← → 翻页</div>
+<a href="../assets/img/ar-pressure-quest/p02.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p02.jpg" alt="AR PRESSURE QUEST 第 2 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p03.jpg" data-lb id="ch3" class="chap"><img src="../assets/img/ar-pressure-quest/p03.jpg" alt="AR PRESSURE QUEST 第 3 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p04.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p04.jpg" alt="AR PRESSURE QUEST 第 4 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p05.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p05.jpg" alt="AR PRESSURE QUEST 第 5 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p06.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p06.jpg" alt="AR PRESSURE QUEST 第 6 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p07.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p07.jpg" alt="AR PRESSURE QUEST 第 7 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p08.jpg" data-lb id="ch8" class="chap"><img src="../assets/img/ar-pressure-quest/p08.jpg" alt="AR PRESSURE QUEST 第 8 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p09.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p09.jpg" alt="AR PRESSURE QUEST 第 9 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p10.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p10.jpg" alt="AR PRESSURE QUEST 第 10 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p11.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p11.jpg" alt="AR PRESSURE QUEST 第 11 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p12.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p12.jpg" alt="AR PRESSURE QUEST 第 12 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p13.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p13.jpg" alt="AR PRESSURE QUEST 第 13 页" width="2000" height="1125" loading="lazy"></a>
+<a href="../assets/img/ar-pressure-quest/p14.jpg" data-lb><img src="../assets/img/ar-pressure-quest/p14.jpg" alt="AR PRESSURE QUEST 第 14 页" width="2000" height="1125" loading="lazy"></a>
+    </div>
   </div>
-  <div class="pn"><a href="ar-soul.html"><span>← 上一个</span><b>AR-SOUL TREASURE</b></a><a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a></div>
+  <div class="pn" data-reveal><a href="ar-soul.html"><span>← 上一个</span><b>AR-SOUL TREASURE</b></a><a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a></div>
 </div></main>
 <footer><div class="wrap"><span>© 郭骏 GJ</span><span>UI/UX Designer &amp; Product Designer</span></div></footer>
 </body>
