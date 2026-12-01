@@ -97,14 +97,33 @@ ABOUT = {
 e = html.escape
 
 
-def head(title, root):
+SITE = "https://553290742gj-prog.github.io"
+DESC = "郭骏的交互设计作品集：用户研究、交互设计、AR / VR 原型，4 个关注交流与康复的项目。"
+
+
+def head(title, root, desc=DESC, og="og.jpg", path=""):
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="郭骏 · UI/UX 设计 · 交互设计作品集">
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#1C1B1A">
+<link rel="icon" href="{root}assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{root}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{root}assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="郭骏 · 交互设计作品集">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}/{path}">
+<meta property="og:image" content="{SITE}/assets/og/{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/assets/og/{og}">
+<meta itemprop="image" content="{SITE}/assets/og/{og}">
 <link rel="stylesheet" href="{root}assets/css/style.css">
 <script src="{root}assets/js/site.js" defer></script>
 </head>
@@ -221,7 +240,7 @@ def build_project(i, p):
     pn = ""
     pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
     pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
-    out = head(f"{p['name']} · 郭骏作品集", "../") + f"""
+    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']}：{p['sub']}。{p['pis'][2][2]}", og=f"og-{p['slug']}.jpg", path=f"projects/{p['slug']}.html") + f"""
 <div class="progress" style="--accent:{p['accent']}"><span></span></div>
 <main class="p-hero" style="--accent:{p['accent']}"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
