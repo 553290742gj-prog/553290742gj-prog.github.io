@@ -1,7 +1,7 @@
 """Generate the static portfolio site (index + one page per project).
 
 Edit PROJECTS / ABOUT below, then run:  python build.py
-Page images live in assets/img/<slug>/pNN.jpg (exported from the full PDF portfolio).
+Page images live in assets/img/<slug>/pNN-{800,1400,2000}.webp (make_webp.py builds them from the PDF export).
 To add a video, set "video" to a Bilibili BV id (embedded) or a URL (shown as a link).
 """
 import html
@@ -123,13 +123,21 @@ FOOT = """<footer><div class="wrap"><span>© 郭骏 GJ</span><span>UI/UX Designe
 
 
 def pages_of(slug):
+    """Page stems, e.g. ["p01", "p02", ...]."""
     d = os.path.join(HERE, "assets", "img", slug)
-    return sorted(f for f in os.listdir(d) if f.endswith(".jpg"))
+    return sorted(f[:-10] for f in os.listdir(d) if f.endswith("-2000.webp"))
+
+
+def img(base, stem, alt, sizes, extra=""):
+    """Responsive <img>: the browser picks 800 / 1400 / 2000 px by screen width."""
+    srcset = ", ".join(f"{base}/{stem}-{w}.webp {w}w" for w in (800, 1400, 2000))
+    return (f'<img src="{base}/{stem}-1400.webp" srcset="{srcset}" sizes="{sizes}" alt="{e(alt)}" '
+            f'width="2000" height="1125" decoding="async" {extra}>')
 
 
 def card(p, root=""):
     return f"""    <a class="card" href="{root}projects/{p['slug']}.html" data-reveal style="--d:{(int(p['no'])-1)%2*120}ms">
-      <div class="thumb"><img src="{root}assets/img/{p['slug']}/p01.jpg" alt="{e(p['name'])}" width="2000" height="1125" loading="lazy" style="view-transition-name:cover-{p['slug']}"><span class="go">查看项目 →</span></div>
+      <div class="thumb">{img(root + "assets/img/" + p['slug'], "p01", p['name'], "(max-width:820px) 100vw, 560px", 'loading="lazy" style="view-transition-name:cover-' + p['slug'] + '"')}<span class="go">查看项目 →</span></div>
       <div class="bar" style="background:{p['accent']}"></div>
       <div class="no" style="color:{p['accent']}">{p['no']} · {e(p['kind'])}</div>
       <h3>{e(p['name'])}</h3>
@@ -201,9 +209,9 @@ def build_project(i, p):
     )
     chapters = dict(p.get("chapters", []))
     gallery = "\n".join(
-        f'<a href="../assets/img/{p["slug"]}/{f}" data-lb'
+        f'<a href="../assets/img/{p["slug"]}/{f}-2000.webp" data-lb'
         + (f' id="ch{n}" class="chap"' if n in chapters else "")
-        + f'><img src="../assets/img/{p["slug"]}/{f}" alt="{e(p["name"])} 第 {n} 页" width="2000" height="1125" loading="lazy"></a>'
+        + ">" + img("../assets/img/" + p["slug"], f, f"{p['name']} 第 {n} 页", "(max-width:1100px) 100vw, 880px", 'loading="lazy"') + "</a>"
         for n, f in enumerate(imgs[1:], 2)
     )
     toc = '<a href="#overview"><i>00</i>项目概览</a>'
@@ -226,7 +234,7 @@ def build_project(i, p):
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
   </div>
-  <div class="p-cover"><img src="../assets/img/{p['slug']}/{imgs[0]}" alt="{e(p['name'])} 封面" width="2000" height="1125" style="view-transition-name:cover-{p['slug']}"></div>
+  <div class="p-cover">{img("../assets/img/" + p['slug'], imgs[0], p['name'] + " 封面", "(max-width:1180px) 100vw, 1116px", 'fetchpriority="high" style="view-transition-name:cover-' + p['slug'] + '"')}</div>
   <div class="pis" id="overview">{pis}</div>
   <div id="video" data-reveal>{video_block(p['video'])}</div>
   <div class="cs">
