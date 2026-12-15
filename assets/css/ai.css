@@ -62,6 +62,26 @@
   .ai-frame figcaption[data-step]{gap:10px}
 }
 
+/* A single phone screenshot with native horizontal paging. */
+.ai-media.phone-strip{
+  gap:0;padding:0;aspect-ratio:auto;max-height:none;
+  height:68vh;height:min(68svh,100svh - var(--nav-h) - var(--switch-height,0px) - 76px);
+  min-height:min(280px,100svh - var(--nav-h) - 76px);
+  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none
+}
+.phone-strip::-webkit-scrollbar{display:none}
+.phone-strip a{flex:0 0 100%;padding:8px;scroll-snap-align:start;scroll-snap-stop:always;touch-action:manipulation}
+.phone-strip a::after{display:none}
+.phone-controls{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.phone-controls button{min-width:44px;min-height:44px;font-size:24px;line-height:1;border-radius:24px;transition:scale .14s var(--ease)}
+.phone-controls button[aria-disabled=true]{opacity:.3;cursor:default}
+.phone-controls button:not([aria-disabled=true]):active{scale:.94;color:var(--accent)}
+.phone-controls button[aria-haspopup]{font-size:13px;padding-inline:12px;color:var(--body)}
+.phone-controls span{font-variant-numeric:tabular-nums;color:var(--accent);margin-right:14px}
+.phone-controls:not([hidden])+figcaption{margin-top:4px}
+@media(max-height:500px){.ai-frame:has(.phone-strip){scroll-margin-top:0}}
+@media(prefers-reduced-motion:no-preference){.phone-strip{scroll-behavior:smooth}}
+
 /* The rule sandbox is part of the Style Draw gallery. */
 .rule-demo{background:#f2e5d2;color:#33201b;display:grid;grid-template-columns:1fr .82fr;gap:clamp(16px,2vw,34px);align-items:center;padding:clamp(18px,3vw,50px);min-height:clamp(350px,27vw,470px);border-radius:14px}
 .rule-demo .kicker{color:#865630;font-size:11px}

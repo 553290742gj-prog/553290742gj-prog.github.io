@@ -26,7 +26,7 @@
 .studio{--spring:cubic-bezier(.18,.95,.34,1.36);--glow:#ffd890;--pulse:#ff6c34}
 .night{--glow:#ffad46;--pulse:#ff975e}
 /* Only the current mode's links wear + marks. Their actual target is the whole object. */
-.pin,.prop-control{position:absolute;display:block;border-radius:22%;outline-offset:1px}
+.pin,.prop-control{position:absolute;display:block;translate:-50% -50%;border-radius:22%;outline-offset:1px}
 .prop-control:is([data-object=seat],[data-object=plant],[data-object=board],[data-object=lantern]){cursor:grab}
 .prop-control:active{cursor:grabbing}
 .prop-control::after{content:"";position:absolute;left:50%;top:50%;width:22px;aspect-ratio:1;border-radius:50%;background:#fff6;box-shadow:0 0 0 1px #fff9;opacity:0;transform:translate(-50%,-50%) scale(1.3);transition:opacity .15s,transform .18s var(--ease);pointer-events:none}
@@ -57,13 +57,17 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .touch-preview .pin.is-on span{min-height:44px;font-size:12px}
 .touch-preview .pin span::before{display:none}
 [data-object="poster"] span,[data-object="pad"] span{--shift:-69%}
-@media(max-width:760px){
-  .pin::before,.pin::after{top:6px}
-  .pin::before{width:13px;height:13px;box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60}
+@media(max-width:760px),(pointer:coarse) and (max-width:960px) and (max-height:540px){
+  .pin,.prop-control{min-width:clamp(38px,11.5vw,44px);min-height:clamp(38px,11.5vw,44px);border-radius:40%}
+  .pin{z-index:1}
+  .spots .is-on{z-index:2}
+  .pin::before,.pin::after{top:calc(50% - clamp(10px,3.45vw,16px))}
+  .pin::before{width:15px;height:15px;box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60}
   .pin::after{width:7px;height:7px}
   .pin span{font-size:11px;padding-right:10px}
   .pin.touch-label[data-object] span{--gap:var(--touch-gap)}
   .pin.touch-label span::before{display:none}
+  .pin.touch-label span{transition:opacity .13s,transform .16s var(--ease)}
   .studio[data-active] .spots .touch-label.is-on::before{
     background:transparent;box-shadow:0 0 0 2px white,0 0 0 4px var(--orange);
     opacity:.92;top:50%;transform:translate(-50%,-50%) scale(1.25)
@@ -71,7 +75,26 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   [data-object="pastry"] span{--shift:-38%}
   [data-object="poster"] span,[data-object="pad"] span,[data-object="vr"] span{--shift:-83%}
   [data-object="vinyl"] span{--shift:-65%}
-  .pin,.prop-control{min-height:24px}
+}
+@media(max-width:350px){
+  .pin[data-object=monitor]{max-width:13vw}
+}
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+  .hero:not(.skip-entry) :is(.hero-top,.stage,.headline,.hero-bottom){animation-duration:.32s}
+  .hero:not(.skip-entry) .stage{animation-delay:0s}
+  .studio .scene{transition-duration:.32s}
+  .pin:is([data-object=monitor],[data-object=vinyl]){--beat:.22s}
+  .pin:is([data-object=vr],[data-object=poster]){--beat:.44s}
+  .pin[data-object=pad]{--beat:.66s}
+  html:not([data-theme=dark]) .day-pin::before,[data-theme=dark] .night-pin::before{
+    animation:pin-hint 3.6s calc(.55s + var(--beat,0s)) ease-out 2
+  }
+  .studio[data-active] .spots .pin::before,.studio.offstage .spots .pin::before{animation-play-state:paused}
+  .studio[data-active] .spots .touch-label.is-on::before{animation:none}
+}
+@keyframes pin-hint{
+  6%{box-shadow:0 1px 6px #42230655,0 0 0 4px #ffffff88,0 0 0 5px #ff642878}
+  28%{box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60,0 0 0 11px #ff642800}
 }
 
 /* Light and reflections stay registered with the lamps and window. */

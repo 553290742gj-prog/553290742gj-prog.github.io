@@ -4,7 +4,7 @@ window.portfolio.mount(signal => {
     let start = null;
     el.addEventListener("touchstart", ev => {
       const touch = ev.touches[0];
-      start = ev.touches.length === 1 && ev.target.closest(".ai-media") &&
+      start = ev.touches.length === 1 && ev.target.closest(".ai-media:not(.phone-strip)") &&
         touch.clientX > 20 && touch.clientX < innerWidth - 20 ? touch : null;
     }, {signal,passive:true});
     el.addEventListener("touchmove", ev => {
@@ -28,7 +28,78 @@ window.portfolio.mount(signal => {
     }, {signal,passive:false});
   }
 
+  // Keep the original viewer links. On phones, let the browser pan and snap inside this set.
+  function phoneStrip(media) {
+    const links = [...media.querySelectorAll("a[data-lb]")];
+    const mobile = matchMedia("(max-width:820px), (pointer:coarse) and (max-width:960px) and (max-height:500px)");
+    const bar = document.createElement("div");
+    bar.className = "phone-controls";
+    bar.innerHTML = `
+      <button type="button" aria-label="上一张手机截图">‹</button>
+      <button type="button" aria-haspopup="dialog">截图 <span></span>点按放大</button>
+      <button type="button" aria-label="下一张手机截图">›</button>`;
+    media.after(bar);
+    const [prev,zoom,next] = bar.children;
+    const count = bar.querySelector("span");
+    const last = links.length - 1;
+    let current = 0, width = 0;
+    function mark(index) {
+      current = index;
+      count.textContent = `${index+1} / ${links.length}`;
+      prev.setAttribute("aria-disabled",String(index === 0));
+      next.setAttribute("aria-disabled",String(index === last));
+      links.forEach((link,i) => link.tabIndex = mobile.matches && i !== index ? -1 : 0);
+    }
+    function go(index, behavior = "auto") {
+      if (index < 0 || index > last) return;
+      media.scrollTo({left:index * media.clientWidth, behavior});
+    }
+    // A rotation can clamp scrollLeft to the last slide before the new
+    // snap points are available. Keep the selected screenshot across it.
+    function align() {
+      width = media.clientWidth;
+      go(mobile.matches ? current : 0,"instant");
+    }
+    function sync() {
+      media.classList.toggle("phone-strip",mobile.matches);
+      bar.hidden = !mobile.matches;
+      mark(current);
+      align();
+    }
+    sync();
+    mobile.addEventListener("change",sync,{signal});
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(() => {
+        if (width !== media.clientWidth) align();
+      });
+      observer.observe(media);
+      signal.addEventListener("abort", () => observer.disconnect());
+    } else addEventListener("resize",align,{signal});
+    media.addEventListener("scroll", () => {
+      if (!mobile.matches || !width || media.clientWidth !== width) return;
+      const index = Math.max(0,Math.min(last,Math.round(media.scrollLeft / width)));
+      if (current !== index) mark(index);
+    },{signal,passive:true});
+    media.addEventListener("viewer:select", ev => {
+      mark(links.indexOf(ev.target));
+      go(current,"instant");
+    },{signal});
+    prev.addEventListener("click", () => go(current-1), {signal});
+    next.addEventListener("click", () => go(current+1), {signal});
+    zoom.addEventListener("click", () => links[current].click(), {signal});
+    media.closest(".ai-frame").addEventListener("keydown", ev => {
+      if (!mobile.matches || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const keys = {ArrowRight:current+1, ArrowLeft:current-1, Home:0, End:last};
+      if (!Object.hasOwn(keys,ev.key)) return;
+      ev.preventDefault();
+      const index = keys[ev.key];
+      go(index,"instant");
+      if (media.contains(ev.target)) links[index]?.focus({preventScroll:true});
+    },{signal});
+  }
+
   document.querySelectorAll(".ai-gallery").forEach(gallery => {
+    gallery.querySelectorAll(".ai-media.phones").forEach(phoneStrip);
     const controls = gallery.querySelector(".ai-switch");
     const buttons = [...controls.querySelectorAll("button")];
     const frames = [...gallery.querySelectorAll(".ai-frame")];
@@ -54,7 +125,9 @@ window.portfolio.mount(signal => {
       const media = frames[current].firstElementChild;
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const bounds = media.getBoundingClientRect();
-      if (bounds.top < top || bounds.bottom > innerHeight) {
+      if (media.classList.contains("phone-strip") && media.nextElementSibling.getBoundingClientRect().bottom > innerHeight) {
+        frames[current].scrollIntoView({block:"start"});
+      } else if (bounds.top < top || bounds.bottom > innerHeight) {
         media.scrollIntoView({block:bounds.height > innerHeight - top ? "start" : "nearest"});
       }
     }
@@ -77,7 +150,7 @@ window.portfolio.mount(signal => {
       if (index >= 0) show(index, 0);
     },{signal});
     gallery.addEventListener("keydown", ev => {
-      if (ev.target.closest("video, .rule-demo") || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      if (ev.defaultPrevented || ev.target.closest("video, .rule-demo") || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       const keys = {ArrowRight:wrap(current+1), ArrowLeft:wrap(current-1), Home:0, End:frames.length-1};
       if (!Object.hasOwn(keys, ev.key)) return;
       ev.preventDefault();
@@ -96,17 +169,24 @@ window.portfolio.mount(signal => {
     measure();
     const observer = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
     observer?.observe(controls);
+    // In landscape the two rows of chapter tabs would push the pager below the fold.
+    matchMedia("(orientation:landscape)").addEventListener("change", () => {
+      const rect = frames[current].querySelector(".phone-strip")?.getBoundingClientRect();
+      if (rect && rect.top < innerHeight && rect.bottom > 0 && !document.querySelector("dialog[open]")) {
+        frames[current].scrollIntoView({block:"start",behavior:"instant"});
+      }
+    },{signal});
     const frameFromHash = () => frames.findIndex(frame => "#" + frame.id === location.hash);
     const initial = frameFromHash();
     select(Math.max(0, initial));
     if (initial >= 0 && !history.state?.portfolioPosition) {
-      gallery.scrollIntoView({block:"start", behavior:"instant"});
+      frames[current].scrollIntoView({block:"start",behavior:"instant"});
     }
     addEventListener("hashchange", () => {
       const index = frameFromHash();
       if (index < 0 || index === current) return; // #top only changes the reading position.
       select(index);
-      gallery.scrollIntoView({block:"start"});
+      frames[current].scrollIntoView({block:"start"});
     },{signal});
     const pauseVideos = () => gallery.querySelectorAll("video").forEach(video => video.pause());
     addEventListener("pagehide",pauseVideos,{signal});

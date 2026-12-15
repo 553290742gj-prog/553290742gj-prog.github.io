@@ -2,6 +2,7 @@
 window.portfolio.mount(signal => {
   const hero = document.querySelector(".hero");
   if (!hero) return;
+  const nav = document.querySelector(".nav");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = hero.querySelector(".studio");
   const stage = hero.querySelector(".stage");
@@ -16,6 +17,7 @@ window.portfolio.mount(signal => {
   const root = document.documentElement;
   const currentRoom = () => root.dataset.theme === "dark" ? groups[1] : groups[0];
   const touchOnly = matchMedia("(hover: none)");
+  const compact = matchMedia("(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:540px)");
   if ((location.hash && location.hash !== "#top") || performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
     hero.classList.add("skip-entry");
   }
@@ -70,15 +72,25 @@ window.portfolio.mount(signal => {
     impulse.classList.remove("moving");
     impulse = null;
   },{signal});
+  function placeLabel(roomTop, height) {
+    // Let the label sit above the room. When the sticky menu would cover it,
+    // use the free space just below the room or, in landscape, its far edge.
+    const gap = headline.offsetTop - stage.offsetTop - height;
+    let end = height * .08;
+    if (roomTop + end < 50) {
+      if (gap > 0) end = height + Math.min(gap - 4, 48);
+      else end = touched.offsetTop + roomTop > 78 ? 50 - roomTop : height + 6;
+    }
+    touched.style.setProperty("--touch-gap", (touched.offsetTop - touched.offsetHeight/2 - end) + "px");
+  }
   function activate(el, touch = false) {
     clearTimeout(timeout);
     if (separated) el = null;
     touched = touch ? el : null;
     scene.classList.toggle("touch-preview", !!touched);
     if (el?.matches("a")) {
-      // Keep the touch action above the room, clear of the next tappable object.
       el.classList.toggle("touch-label",touch);
-      if (touch) el.style.setProperty("--touch-gap", (el.offsetTop - spots.clientHeight * .08) + "px");
+      if (touch && compact.matches) placeLabel(stage.getBoundingClientRect().top - nav.offsetHeight,stage.offsetHeight);
     }
     if (el === active) return;
     settle();
@@ -209,9 +221,14 @@ window.portfolio.mount(signal => {
     const bounds = hero.getBoundingClientRect();
     const position = Math.max(0,-bounds.top / bounds.height);
     if (manual && position >= .65) setManual(false);
-    // A little scrolling is still browsing the room. Fade pins while the
-    // objects are registered with their hit boxes, then separate the planes.
-    const scroll = reduced.matches ? 0 : clamp((position-.15)/.5,0,1);
+    // Measure the unscaled camera, not the moving layers. On phones the room
+    // can still be completely visible long after the introduction has scrolled.
+    const mobile = compact.matches;
+    const roomTop = mobile ? bounds.top + stage.offsetTop - nav.offsetHeight : 0;
+    const height = mobile ? stage.offsetHeight : 1;
+    const covered = -roomTop / height;
+    const scroll = reduced.matches ? 0 : mobile ? clamp((covered-.2)/.84,0,1) : clamp((position-.15)/.5,0,1);
+    if (mobile && touched?.matches("a")) placeLabel(roomTop,height);
     const target = manual ? Math.max(.78,scroll) : scroll;
     const approach = (value,goal,ms) => {
       if (reduced.matches || position > 1 || Math.abs(goal-value)<.001) return goal;
@@ -220,9 +237,9 @@ window.portfolio.mount(signal => {
     };
     const prev = amount;
     amount = approach(amount,target,manual ? 84 : 68);
-    const mobile = innerWidth <= 760;
+    const markers = mobile ? (.2-covered)/.17 : (.15-position)/.11;
     const opacity = manual ? 0 : Math.min(
-      reduced.matches ? 1 : clamp((.15-position)/.11,0,1),
+      reduced.matches ? 1 : clamp(markers,0,1),
       clamp(1-amount/.16,0,1)
     );
     setSeparated(manual || amount > .035 || opacity < .12);
@@ -336,10 +353,7 @@ window.portfolio.mount(signal => {
   addEventListener("scroll",() => {
     if (scrollY < hero.offsetHeight + 200 || (!reduced.matches && amount < 1)) request();
   },{signal,passive:true});
-  addEventListener("resize",() => {
-    if (touched) activate(touched,true);
-    request();
-  },{signal});
+  addEventListener("resize",request,{signal});
   function showRoom() {
     if (location.hash === "#top" && scrollY > 0 && scrollY < 24) scrollTo({top:0,behavior:"instant"});
     if (manual) setManual(false);

@@ -224,3 +224,14 @@
   .video .link { gap: 6px 10px; }
   .video .link span + span { display: none; }
 }
+/* Touch readers can enter at any chapter, skipping the instructions at the top. */
+@media (pointer: coarse) and (max-width: 960px) {
+  .cs .pages a:is(:first-of-type, .chap)::after {
+    opacity: 1;
+    inset: auto 8px 8px auto;
+    padding: 4px 10px;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+}

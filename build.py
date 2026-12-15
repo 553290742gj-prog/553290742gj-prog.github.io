@@ -473,7 +473,9 @@ def build_index():
             attr += ' aria-pressed="false"'
         kind = f"pin {mode}-pin" if link else "prop-control"
         caption = f'<span>{e(label)}</span>' if link else ""
-        return (f'<{tag} class="{kind}" data-object="{name}" style="{rect(*bounds)}" '
+        # Center each target so touch screens can enlarge it without moving the pin.
+        x, y, w, h = bounds
+        return (f'<{tag} class="{kind}" data-object="{name}" style="{rect(x+w/2, y+h/2, w, h)}" '
                 f'{attr} aria-label="{e(label)}">{caption}</{tag}>')
 
     hotspots = [

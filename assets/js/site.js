@@ -110,6 +110,21 @@ window.portfolio.mount(signal => {
     const num = lb.querySelector(".lb-cap .n"), hint = lb.querySelector(".lb-cap .hint");
     const touch = matchMedia("(pointer: coarse)").matches;
     hint.textContent = touch ? "双击或双指放大 · 左右滑动翻页" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭";
+    const landscape = matchMedia("(pointer:coarse) and (max-width:960px) and (orientation:landscape)");
+    let idleTimer, tapTimer, lastTap;
+    function controls(visible) {
+      clearTimeout(idleTimer);
+      lb.classList.toggle("idle", !visible);
+      if (visible && landscape.matches) {
+        idleTimer = setTimeout(() => lb.classList.add("idle"), 2800);
+      }
+    }
+    function cancelTimers() {
+      clearTimeout(idleTimer);
+      clearTimeout(tapTimer);
+      lastTap = null;
+    }
+    signal.addEventListener("abort", cancelTimers);
 
     /* zoom state: scale s, offset (tx, ty) in screen px, origin at image centre */
     let s = 1, tx = 0, ty = 0;
@@ -140,11 +155,18 @@ window.portfolio.mount(signal => {
       apply(anim);
     };
     const reset = () => { s = 1; tx = ty = 0; apply(false); };
+    landscape.addEventListener("change", () => {
+      if (!lb.open) return;
+      cancelTimers();
+      reset();
+      controls(true);
+    }, {signal});
 
     let cur = 0, initial = 0;
     const show = (i) => {
       const previous = cur;
-      clearTimeout(tapClose);
+      cancelTimers();
+      controls(true);
       cur = (i + shots.length) % shots.length;
       reset();
       img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
@@ -169,10 +191,9 @@ window.portfolio.mount(signal => {
       });
     });
     lb.addEventListener("layer:closed", () => {
-      clearTimeout(tapClose);
+      cancelTimers();
       pts.clear();
       last = pinch = swipeX = null;
-      lastTap = 0;
       lb.classList.remove("on");
       reset();
       if (initial === cur) return;
@@ -191,15 +212,15 @@ window.portfolio.mount(signal => {
       const r = img.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     };
-    let tapClose = null;
-    signal.addEventListener("abort", () => clearTimeout(tapClose));
     stage.addEventListener("click", (e) => {
-      if (moved || s !== 1 || onImage(e) || e.pointerType === "touch") return;
-      clearTimeout(tapClose);
-      tapClose = setTimeout(close, 260);           // let a double-click cancel it
+      // Some touch browsers send an untyped click after the pointerup gesture.
+      if (moved || s !== 1 || onImage(e) || e.pointerType === "touch" || (touch && !e.pointerType)) return;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(close, 260);           // let a double-click cancel it
     });
     addEventListener("keydown", (e) => {
       if (!lb.open || lb.classList.contains("is-closing") || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Tab") { cancelTimers(); lb.classList.remove("idle"); }
       if (e.key === "Escape") { e.preventDefault(); s > 1 ? reset() : close(); }
       if (e.key === "ArrowLeft") show(cur - 1);
       if (e.key === "ArrowRight") show(cur + 1);
@@ -210,7 +231,7 @@ window.portfolio.mount(signal => {
     /* desktop: double-click toggles, wheel zooms around the cursor */
     let touchZoomAt = 0;   // some browsers also fire dblclick after a touch double-tap
     stage.addEventListener("dblclick", (e) => {
-      clearTimeout(tapClose);
+      clearTimeout(tapTimer);
       if (Date.now() - touchZoomAt < 600) return;
       if (s > 1) { s = 1; tx = ty = 0; apply(true); }
       else if (onImage(e)) zoomAt(2.5, e.clientX, e.clientY, true);
@@ -222,19 +243,21 @@ window.portfolio.mount(signal => {
 
     /* pointer drag to pan (mouse + single finger), pinch with two fingers */
     const pts = new Map();
-    let last = null, pinch = null, swipeX = null, moved = false, lastTap = 0;
+    let last = null, pinch = null, swipeX = null, moved = false;
     // All gestures inside the full-screen stage are handled here. Stop kinetic
     // scrolling from consuming a tap on Close or Next immediately after a swipe.
     stage.addEventListener("touchmove", e => {
       if (e.cancelable) e.preventDefault();
     }, {passive:false});
     stage.addEventListener("pointerdown", (e) => {
+      if (pts.size >= 2) return;
+      clearTimeout(tapTimer);
       stage.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      moved = false;
+      moved = pts.size === 2;
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s0: s, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+        pinch = { d: Math.max(1,Math.hypot(a.x - b.x, a.y - b.y)), s0: s, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
         swipeX = null;
       } else {
         last = { x: e.clientX, y: e.clientY };
@@ -247,9 +270,13 @@ window.portfolio.mount(signal => {
       if (pinch && pts.size === 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
+        // Keep the detail under the fingers as their midpoint moves.
+        const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        tx += cx - pinch.cx; ty += cy - pinch.cy;
         zoomAt(pinch.s0 * d / pinch.d, pinch.cx, pinch.cy, false);
-        moved = true;
+        pinch.cx = cx; pinch.cy = cy;
       } else if (last && s > 1) {
+        if (!moved && e.pointerType === "touch" && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 6) return;
         tx += e.clientX - last.x; ty += e.clientY - last.y;
         last = { x: e.clientX, y: e.clientY };
         apply(false);
@@ -274,18 +301,26 @@ window.portfolio.mount(signal => {
             show(cur + (dx < 0 ? 1 : -1));
           }
         }
-        /* double-tap on touch screens */
+        /* Keep a tap near its original point distinct from a swipe or two separate taps. */
+        if (moved) {
+          lastTap = null;
+          if (landscape.matches && !lb.classList.contains("idle")) controls(true);
+        }
         if (e.pointerType === "touch" && !moved) {
           const now = Date.now();
-          if (now - lastTap < 300) {
-            clearTimeout(tapClose);
+          const x = e.clientX, y = e.clientY;
+          if (lastTap && now - lastTap.time < 300 && Math.hypot(x - lastTap.x, y - lastTap.y) < 36) {
             touchZoomAt = now;
-            if (s > 1) { s = 1; tx = ty = 0; apply(true); } else zoomAt(2.5, e.clientX, e.clientY, true);
-            lastTap = 0;
+            lastTap = null;
+            if (s > 1) zoomAt(1, x, y, true);
+            else if (onImage(e)) zoomAt(Math.min(3, Math.max(2, lb.clientHeight / img.offsetHeight)), x, y, true);
+            controls(true);
           } else {
-            lastTap = now;
-            /* single tap outside the image closes, after the double-tap window */
-            if (s === 1 && !onImage(e)) { clearTimeout(tapClose); tapClose = setTimeout(close, 320); }
+            lastTap = {time:now,x,y};
+            if (landscape.matches) {
+              clearTimeout(idleTimer);
+              tapTimer = setTimeout(() => controls(lb.classList.contains("idle")), 300);
+            } else if (s === 1 && !onImage(e)) tapTimer = setTimeout(close, 320);
           }
         }
         last = null; swipeX = null;
@@ -295,8 +330,8 @@ window.portfolio.mount(signal => {
     stage.addEventListener("pointercancel", () => {
       pts.clear();
       last = pinch = swipeX = null;
-      lastTap = 0;
-      clearTimeout(tapClose);
+      lastTap = null;
+      clearTimeout(tapTimer);
     });
   }
 });
