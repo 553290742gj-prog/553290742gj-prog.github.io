@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition {navigation:auto}</style>
 <title>AR-SOUL TREASURE · 郭骏作品集</title>
 <meta name="description" content="AR-SOUL TREASURE：助力隐蔽青年重返社会的 AR 心灵寻宝 App。虚拟形象作为倾听者，引导用户从房间出发、完成任务、收集卡片，在弱社交中重拾自信。">
-<meta name="theme-color" content="#1C1B1A">
+<meta name="theme-color" content="#f5f5f3">
+<script>
+try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+</script>
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
@@ -21,55 +25,90 @@
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og-ar-soul.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og-ar-soul.jpg">
 <link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" data-section="home" href="../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/studio.css" media="not all">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css" media="all">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css" media="not all">
+<script src="../assets/js/navigation.js" defer></script>
+<script src="../assets/js/music.js" defer></script>
 <script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/studio.js" defer></script>
+<script src="../assets/js/after.js" defer></script>
+<script src="../assets/js/ai.js" defer></script>
 </head>
-<body>
-<nav class="nav"><div class="wrap">
-  <a class="logo" href="../index.html" aria-label="郭骏 · 首页"><svg viewBox="3 8 92 57" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><i></i><b>郭骏</b><span>GUO JUN</span></a>
-  <div class="links"><a href="../index.html#work">作品</a><a href="../index.html#about">关于</a><a href="../index.html#contact">联系</a></div>
+<body id="top" data-section="project">
+<audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
+<nav class="nav" aria-label="主导航"><div class="wide">
+  <a class="logo" href="../index.html#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>Guo Jun<i>.</i></span></a>
+  <div class="links">
+    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
+    </button>
+    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="播放背景音乐" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16.5 9.75 4.5 4.5m0-4.5-4.5 4.5"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+    </button>
+    <a class="connect" href="../index.html#contact" aria-label="联系我 Contact">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <button class="menu-open" id="open-menu" type="button" aria-label="打开菜单 Menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <i></i></button>
+    <noscript><a href="../index.html#work">作品</a>　<a href="../index.html#about">关于</a></noscript>
+  </div>
 </div></nav>
+<dialog id="menu" aria-label="网站菜单">
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <nav aria-label="页面目录">
+    <a href="../index.html#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#about">About <small>关于我</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+  <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</dialog>
 
-<div class="progress" style="--accent:#C2651A"><span></span></div>
-<main class="p-hero" style="--accent:#C2651A"><div class="wrap">
+<div class="progress"><span></span></div>
+<main class="p-hero"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
-  <div class="kicker" style="margin-top:28px;color:#C2651A" data-reveal>03 · APP / AR UX DESIGN</div>
-  <h1 data-split>AR-SOUL TREASURE</h1>
-  <div class="sub" data-reveal style="--d:300ms">助力隐蔽青年重返社会的 AR 心灵寻宝 App</div>
-  <div class="facts" data-reveal style="--d:420ms">
+  <div class="kicker" data-reveal>03 · APP / AR UX DESIGN</div>
+  <h1 data-reveal>AR-SOUL TREASURE</h1>
+  <div class="sub" data-reveal style="--d:40ms">助力隐蔽青年重返社会的 AR 心灵寻宝 App</div>
+  <div class="facts" data-reveal style="--d:80ms">
     <div><b>周期</b>2025.02 — 2025.07</div>
     <div><b>性质</b>个人项目</div>
     <div><b>工具</b>Unity · Vuforia AR · Rhino · 3D 打印 · Figma</div>
     <div><b>我负责</b>背景研究 · 用户画像与旅程 · 概念设计 · 视觉与 IP 设计 · AR 原型</div>
   </div>
-  <div class="p-cover"><img src="../assets/img/ar-soul/p01-1400.webp" srcset="../assets/img/ar-soul/p01-800.webp 800w, ../assets/img/ar-soul/p01-1400.webp 1400w, ../assets/img/ar-soul/p01-2000.webp 2000w" sizes="(max-width:1180px) 100vw, 1116px" alt="AR-SOUL TREASURE 封面" width="2000" height="1125" decoding="async" fetchpriority="high" style="view-transition-name:cover-ar-soul"></div>
+  <div class="p-cover"><img src="../assets/img/ar-soul/p01-1400.webp" srcset="../assets/img/ar-soul/p01-800.webp 800w, ../assets/img/ar-soul/p01-1400.webp 1400w, ../assets/img/ar-soul/p01-2000.webp 2000w" sizes="(max-width:1360px) 92vw, 1230px" alt="AR-SOUL TREASURE 封面" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
   <div class="pis" id="overview"><div class="" data-reveal style="--d:0ms"><div class="k">PROBLEM</div><h3>隐蔽青年越躲越难回来</h3><p>努力受挫、压力无处释放、友善却被欺凌，最终失去自信、害怕社交；传统干预难以触达拒绝求助的人。</p></div>
-<div class="" data-reveal style="--d:110ms"><div class="k">INSIGHT</div><h3>比起辅助，更需要陪伴</h3><p>他们沉迷陪伴型产品、不喜欢被强制；内心真正缺的是认可与自信。</p></div>
-<div class="a" data-reveal style="--d:220ms"><div class="k">SOLUTION</div><h3>AR 寻宝 + 虚拟向导</h3><p>虚拟形象作为倾听者，引导用户从房间出发、完成任务、收集卡片，在弱社交中重拾自信。</p></div></div>
-  <div id="video" data-reveal><div class="video"><a class="link" href="https://youtu.be/Ur3ApRHRtFk" target="_blank" rel="noopener"><span>▶ 观看演示视频</span><span style="color:var(--muted);font-size:13px">https://youtu.be/Ur3ApRHRtFk</span></a></div></div>
+<div class="" data-reveal style="--d:45ms"><div class="k">INSIGHT</div><h3>比起辅助，更需要陪伴</h3><p>他们沉迷陪伴型产品、不喜欢被强制；内心真正缺的是认可与自信。</p></div>
+<div class="a" data-reveal style="--d:90ms"><div class="k">SOLUTION</div><h3>AR 寻宝 + 虚拟向导</h3><p>虚拟形象作为倾听者，引导用户从房间出发、完成任务、收集卡片，在弱社交中重拾自信。</p></div></div>
+<div class="video" id="video" data-reveal><a class="link" href="https://youtu.be/Ur3ApRHRtFk" target="_blank" rel="noopener"><span>▶ 观看演示视频</span><span class="url">https://youtu.be/Ur3ApRHRtFk</span></a></div>
   <div class="cs">
-    <nav class="toc"><div class="t">目录 · CONTENTS</div><a href="#overview"><i>00</i>项目概览</a><a href="#video"><i>▶</i>演示视频</a><a href="#ch3"><i>01</i>研究与洞察</a><a href="#ch11"><i>02</i>设计与原型</a></nav>
-    <div class="pages"><div class="label">项目详情 · 共 17 页 · 点击放大，可用 ← → 翻页</div>
-<a href="../assets/img/ar-soul/p02-2000.webp" data-lb><img src="../assets/img/ar-soul/p02-1400.webp" srcset="../assets/img/ar-soul/p02-800.webp 800w, ../assets/img/ar-soul/p02-1400.webp 1400w, ../assets/img/ar-soul/p02-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 2 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p03-2000.webp" data-lb id="ch3" class="chap"><img src="../assets/img/ar-soul/p03-1400.webp" srcset="../assets/img/ar-soul/p03-800.webp 800w, ../assets/img/ar-soul/p03-1400.webp 1400w, ../assets/img/ar-soul/p03-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 3 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p04-2000.webp" data-lb><img src="../assets/img/ar-soul/p04-1400.webp" srcset="../assets/img/ar-soul/p04-800.webp 800w, ../assets/img/ar-soul/p04-1400.webp 1400w, ../assets/img/ar-soul/p04-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 4 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p05-2000.webp" data-lb><img src="../assets/img/ar-soul/p05-1400.webp" srcset="../assets/img/ar-soul/p05-800.webp 800w, ../assets/img/ar-soul/p05-1400.webp 1400w, ../assets/img/ar-soul/p05-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 5 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p06-2000.webp" data-lb><img src="../assets/img/ar-soul/p06-1400.webp" srcset="../assets/img/ar-soul/p06-800.webp 800w, ../assets/img/ar-soul/p06-1400.webp 1400w, ../assets/img/ar-soul/p06-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 6 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p07-2000.webp" data-lb><img src="../assets/img/ar-soul/p07-1400.webp" srcset="../assets/img/ar-soul/p07-800.webp 800w, ../assets/img/ar-soul/p07-1400.webp 1400w, ../assets/img/ar-soul/p07-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 7 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p08-2000.webp" data-lb><img src="../assets/img/ar-soul/p08-1400.webp" srcset="../assets/img/ar-soul/p08-800.webp 800w, ../assets/img/ar-soul/p08-1400.webp 1400w, ../assets/img/ar-soul/p08-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 8 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p09-2000.webp" data-lb><img src="../assets/img/ar-soul/p09-1400.webp" srcset="../assets/img/ar-soul/p09-800.webp 800w, ../assets/img/ar-soul/p09-1400.webp 1400w, ../assets/img/ar-soul/p09-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 9 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p10-2000.webp" data-lb><img src="../assets/img/ar-soul/p10-1400.webp" srcset="../assets/img/ar-soul/p10-800.webp 800w, ../assets/img/ar-soul/p10-1400.webp 1400w, ../assets/img/ar-soul/p10-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 10 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p11-2000.webp" data-lb id="ch11" class="chap"><img src="../assets/img/ar-soul/p11-1400.webp" srcset="../assets/img/ar-soul/p11-800.webp 800w, ../assets/img/ar-soul/p11-1400.webp 1400w, ../assets/img/ar-soul/p11-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 11 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p12-2000.webp" data-lb><img src="../assets/img/ar-soul/p12-1400.webp" srcset="../assets/img/ar-soul/p12-800.webp 800w, ../assets/img/ar-soul/p12-1400.webp 1400w, ../assets/img/ar-soul/p12-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 12 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p13-2000.webp" data-lb><img src="../assets/img/ar-soul/p13-1400.webp" srcset="../assets/img/ar-soul/p13-800.webp 800w, ../assets/img/ar-soul/p13-1400.webp 1400w, ../assets/img/ar-soul/p13-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 13 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p14-2000.webp" data-lb><img src="../assets/img/ar-soul/p14-1400.webp" srcset="../assets/img/ar-soul/p14-800.webp 800w, ../assets/img/ar-soul/p14-1400.webp 1400w, ../assets/img/ar-soul/p14-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 14 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p15-2000.webp" data-lb><img src="../assets/img/ar-soul/p15-1400.webp" srcset="../assets/img/ar-soul/p15-800.webp 800w, ../assets/img/ar-soul/p15-1400.webp 1400w, ../assets/img/ar-soul/p15-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 15 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p16-2000.webp" data-lb><img src="../assets/img/ar-soul/p16-1400.webp" srcset="../assets/img/ar-soul/p16-800.webp 800w, ../assets/img/ar-soul/p16-1400.webp 1400w, ../assets/img/ar-soul/p16-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 16 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p17-2000.webp" data-lb><img src="../assets/img/ar-soul/p17-1400.webp" srcset="../assets/img/ar-soul/p17-800.webp 800w, ../assets/img/ar-soul/p17-1400.webp 1400w, ../assets/img/ar-soul/p17-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 17 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../assets/img/ar-soul/p18-2000.webp" data-lb><img src="../assets/img/ar-soul/p18-1400.webp" srcset="../assets/img/ar-soul/p18-800.webp 800w, ../assets/img/ar-soul/p18-1400.webp 1400w, ../assets/img/ar-soul/p18-2000.webp 2000w" sizes="(max-width:1100px) 100vw, 880px" alt="AR-SOUL TREASURE 第 18 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+    <nav class="toc" aria-label="项目目录"><div class="t">目录 · CONTENTS</div><a href="#overview"><i>00</i>项目概览</a><a href="#video"><i>▶</i>演示视频</a><a href="#ch3"><i>01</i>研究与洞察</a><a href="#ch11"><i>02</i>设计与原型</a></nav>
+    <div class="pages"><div class="label">项目详情 · 共 17 页 · 点击放大后可左右翻页</div>
+<a href="../assets/img/ar-soul/p02-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p02-1400.webp" srcset="../assets/img/ar-soul/p02-800.webp 800w, ../assets/img/ar-soul/p02-1400.webp 1400w, ../assets/img/ar-soul/p02-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 2 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p03-2000.webp" data-lb data-reveal id="ch3" class="chap"><img src="../assets/img/ar-soul/p03-1400.webp" srcset="../assets/img/ar-soul/p03-800.webp 800w, ../assets/img/ar-soul/p03-1400.webp 1400w, ../assets/img/ar-soul/p03-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 3 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p04-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p04-1400.webp" srcset="../assets/img/ar-soul/p04-800.webp 800w, ../assets/img/ar-soul/p04-1400.webp 1400w, ../assets/img/ar-soul/p04-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 4 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p05-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p05-1400.webp" srcset="../assets/img/ar-soul/p05-800.webp 800w, ../assets/img/ar-soul/p05-1400.webp 1400w, ../assets/img/ar-soul/p05-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 5 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p06-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p06-1400.webp" srcset="../assets/img/ar-soul/p06-800.webp 800w, ../assets/img/ar-soul/p06-1400.webp 1400w, ../assets/img/ar-soul/p06-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 6 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p07-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p07-1400.webp" srcset="../assets/img/ar-soul/p07-800.webp 800w, ../assets/img/ar-soul/p07-1400.webp 1400w, ../assets/img/ar-soul/p07-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 7 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p08-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p08-1400.webp" srcset="../assets/img/ar-soul/p08-800.webp 800w, ../assets/img/ar-soul/p08-1400.webp 1400w, ../assets/img/ar-soul/p08-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 8 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p09-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p09-1400.webp" srcset="../assets/img/ar-soul/p09-800.webp 800w, ../assets/img/ar-soul/p09-1400.webp 1400w, ../assets/img/ar-soul/p09-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 9 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p10-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p10-1400.webp" srcset="../assets/img/ar-soul/p10-800.webp 800w, ../assets/img/ar-soul/p10-1400.webp 1400w, ../assets/img/ar-soul/p10-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 10 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p11-2000.webp" data-lb data-reveal id="ch11" class="chap"><img src="../assets/img/ar-soul/p11-1400.webp" srcset="../assets/img/ar-soul/p11-800.webp 800w, ../assets/img/ar-soul/p11-1400.webp 1400w, ../assets/img/ar-soul/p11-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 11 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p12-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p12-1400.webp" srcset="../assets/img/ar-soul/p12-800.webp 800w, ../assets/img/ar-soul/p12-1400.webp 1400w, ../assets/img/ar-soul/p12-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 12 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p13-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p13-1400.webp" srcset="../assets/img/ar-soul/p13-800.webp 800w, ../assets/img/ar-soul/p13-1400.webp 1400w, ../assets/img/ar-soul/p13-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 13 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p14-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p14-1400.webp" srcset="../assets/img/ar-soul/p14-800.webp 800w, ../assets/img/ar-soul/p14-1400.webp 1400w, ../assets/img/ar-soul/p14-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 14 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p15-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p15-1400.webp" srcset="../assets/img/ar-soul/p15-800.webp 800w, ../assets/img/ar-soul/p15-1400.webp 1400w, ../assets/img/ar-soul/p15-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 15 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p16-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p16-1400.webp" srcset="../assets/img/ar-soul/p16-800.webp 800w, ../assets/img/ar-soul/p16-1400.webp 1400w, ../assets/img/ar-soul/p16-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 16 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p17-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p17-1400.webp" srcset="../assets/img/ar-soul/p17-800.webp 800w, ../assets/img/ar-soul/p17-1400.webp 1400w, ../assets/img/ar-soul/p17-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 17 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a href="../assets/img/ar-soul/p18-2000.webp" data-lb data-reveal><img src="../assets/img/ar-soul/p18-1400.webp" srcset="../assets/img/ar-soul/p18-800.webp 800w, ../assets/img/ar-soul/p18-1400.webp 1400w, ../assets/img/ar-soul/p18-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR-SOUL TREASURE 第 18 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
     </div>
   </div>
   <div class="pn" data-reveal><a href="speechplay.html"><span>← 上一个</span><b>SPEECHPLAY UNIVERSE</b></a><a class="next" href="ar-pressure-quest.html"><span>下一个 →</span><b>AR PRESSURE QUEST</b></a></div>
 </div></main>
-<footer><div class="wrap"><span>© 郭骏 GJ</span><span>UI/UX Designer &amp; Product Designer</span></div></footer>
+<footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
 </body>
 </html>

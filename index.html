@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition {navigation:auto}</style>
 <title>郭骏 · 交互设计作品集</title>
-<meta name="description" content="郭骏的交互设计作品集：用户研究、交互设计、AR / VR 原型，4 个关注交流与康复的项目。">
-<meta name="theme-color" content="#1C1B1A">
+<meta name="description" content="郭骏的交互设计作品集。东京造形大学媒体设计研究生，用实体产品、AR、VR 和代码探索交流与康复。">
+<meta name="theme-color" content="#f5f5f3">
+<script>
+try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+</script>
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="郭骏 · 交互设计作品集">
-<meta property="og:description" content="郭骏的交互设计作品集：用户研究、交互设计、AR / VR 原型，4 个关注交流与康复的项目。">
+<meta property="og:description" content="郭骏的交互设计作品集。东京造形大学媒体设计研究生，用实体产品、AR、VR 和代码探索交流与康复。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/">
 <meta property="og:image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,88 +25,304 @@
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" data-section="home" href="assets/css/home.css" media="all">
+<link rel="stylesheet" data-section="home" href="assets/css/studio.css" media="all">
+<link rel="stylesheet" data-section="project" href="assets/css/project.css" media="not all">
+<link rel="stylesheet" data-section="ai" href="assets/css/ai.css" media="not all">
+<script src="assets/js/navigation.js" defer></script>
+<script src="assets/js/music.js" defer></script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/studio.js" defer></script>
+<script src="assets/js/after.js" defer></script>
+<script src="assets/js/ai.js" defer></script>
 </head>
-<body>
-<nav class="nav"><div class="wrap">
-  <a class="logo" href="index.html" aria-label="郭骏 · 首页"><svg viewBox="3 8 92 57" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><i></i><b>郭骏</b><span>GUO JUN</span></a>
-  <div class="links"><a href="index.html#work">作品</a><a href="index.html#about">关于</a><a href="index.html#contact">联系</a></div>
+<body id="top" data-section="home">
+<audio id="beat" src="assets/studio/gj-beat.mp3" loop preload="none"></audio>
+<nav class="nav" aria-label="主导航"><div class="wide">
+  <a class="logo" href="#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>Guo Jun<i>.</i></span></a>
+  <div class="links">
+    <div class="modes" role="group" aria-label="工作室模式" hidden>
+      <button type="button" class="mode" data-mode="light" aria-pressed="true" aria-label="Work 日间工作模式" title="日间工作模式"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>Work</button>
+      <button type="button" class="mode" data-mode="dark" aria-pressed="false" aria-label="Play 夜间玩乐模式" title="夜间玩乐模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/></svg>Play</button>
+    </div>
+    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="播放背景音乐" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16.5 9.75 4.5 4.5m0-4.5-4.5 4.5"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+    </button>
+    <a class="connect" href="#contact" aria-label="联系我 Contact">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <button class="menu-open" id="open-menu" type="button" aria-label="打开菜单 Menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <i></i></button>
+    <noscript><a href="#work">作品</a>　<a href="#about">关于</a></noscript>
+  </div>
 </div></nav>
+<dialog id="menu" aria-label="网站菜单">
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <nav aria-label="页面目录">
+    <a href="#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="#about">About <small>关于我</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+  <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</dialog>
 
-<header class="hero"><div class="wrap">
-  <div class="kicker" data-reveal>Portfolio · Selected Works</div>
-  <h1 data-split>交互设计作品集</h1>
-  <div class="en" data-reveal style="--d:500ms">Interaction &amp; UX Design</div>
-  <p class="intro" data-reveal style="--d:650ms">我是郭骏，UI/UX 与交互设计方向。四个项目都关注交流与康复中的弱势群体：从用户研究出发，用交互设计、实体原型与 AR / VR 技术，设计让人敢于参与的体验。</p>
-  <div class="meta" data-reveal style="--d:750ms"><span>UX 用户体验设计</span><span>UI 设计规范</span><span>数据分析</span><span>交互框架构建</span></div>
-  <div style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;--d:850ms" data-reveal>
-    <a class="btn solid" href="#work">查看作品 ↓</a>
-    <a class="btn" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载 PDF 作品集</a>
-  </div>
-</div></header>
+<main>
+  <header class="hero">
+    <div class="wide">
+      <div class="hero-top">
+        <div class="location">Interaction Designer<br><span>Tokyo, JP</span> <time id="tokyo"></time></div>
+        <h1><span class="sr-only">郭骏 · 交互设计作品集。</span>我是郭骏，交互设计师<i>。</i><br>喜欢把灵感做成能玩的原型<i>。</i></h1>
+      </div>
+      <div class="stage">
+        <div class="studio" role="group" aria-label="我的东京工作室，点房间里的物件探索">
+          <div class="scene day" aria-hidden="true"><img class="scene-poster" src="assets/studio/preview.webp" alt="" width="1120" height="560" fetchpriority="high">
+<img class="layer empty" style="" src="assets/studio/empty-1120.webp" srcset="assets/studio/empty-1120.webp 1120w, assets/studio/empty-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false">
+<img class="layer room" style="" src="assets/studio/room-1120.webp" srcset="assets/studio/room-1120.webp 1120w, assets/studio/room-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false">
+<div class="layer sky"><svg class="sky-fx" viewBox="0 0 1120 560">
+          <path class="tower-glint" d="M325 78Q326 96 341 98Q326 100 325 118Q323 100 309 98Q323 96 325 78"/>
+          <path class="comet" d="M-80 14L0 0-12 5Z"/>
+          <circle class="halo" cx="469" cy="162" r="20"/>
+        </svg></div>
+<div class="layer ideas"><div class="part p-board" style="left:53.66071%;top:12.85714%;width:15.17857%;height:26.78571%"><div class="slice"><img class="" style="left:0.00000%;top:-236.00000%;width:580.00000%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-vinyl" style="left:70.80357%;top:13.57143%;width:9.28571%;height:18.57143%"><div class="slice"><img class="" style="left:-167.30769%;top:-340.38462%;width:948.07692%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div><div class="groove"></div><div class="waveform"><b></b><b></b><b></b><b></b><b></b></div></div><div class="part p-poster" style="left:81.33929%;top:13.75000%;width:12.85714%;height:33.21429%"><div class="slice"><img class="" style="left:-195.83333%;top:-190.32258%;width:684.72222%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div></div>
+<div class="layer lounge"><div class="part p-couch" style="left:11.42857%;top:24.82143%;width:36.78571%;height:62.50000%"><div class="slice"><img class="" style="left:0.00000%;top:0.00000%;width:239.32039%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-lantern" style="left:20.53571%;top:31.60714%;width:6.25000%;height:13.57143%"><div class="slice"><img class="" style="left:-817.14286%;top:-465.78947%;width:1408.57143%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-cat" style="left:34.37500%;top:46.78571%;width:8.75000%;height:16.42857%"><div class="slice"><img class="" style="left:-659.18367%;top:-384.78261%;width:1006.12245%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div><svg class="heart" viewBox="0 0 9 8"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1Z"/></svg></div><div class="part p-pastry" style="left:20.00000%;top:64.64286%;width:5.53571%;height:6.78571%"><div class="slice"><img class="" style="left:-922.58065%;top:-1142.10526%;width:1590.32258%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-mug" style="left:25.71429%;top:65.00000%;width:3.21429%;height:6.07143%"><div class="slice"><img class="" style="left:-1772.22222%;top:-1329.41176%;width:2738.88889%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div><svg class="steam" viewBox="0 0 40 44" fill="none">
+          <path d="M10 40C-1 26 24 24 11 7"/><path d="M20 41C11 25 32 21 20 3"/>
+          <path d="M29 42C21 31 42 19 30 12"/>
+        </svg></div></div>
+<div class="layer desk"><div class="part p-bench" style="left:50.44643%;top:33.03571%;width:32.67857%;height:52.14286%"><div class="slice"><img class="" style="left:-113.66120%;top:0.00000%;width:269.39891%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="reading-light"></div><div class="editor">
+          <svg viewBox="0 0 140 76" fill="none" stroke-width="4" stroke-linecap="round">
+            <circle fill="#ff8050" cx="11" cy="10" r="3"/><circle fill="#ffcb78" cx="21" cy="10" r="3"/>
+            <circle fill="#94dbbc" cx="31" cy="10" r="3"/>
+            <path stroke="#ff9667" d="M14 25h18m8 0h36"/><path stroke="#fff1d6" d="M24 37h22m9 0h35"/>
+            <path stroke="#a6ebd1" d="M24 49h11m8 0h23m8 0h36"/><path stroke="#ff9667" d="M14 61h8"/>
+            <path class="caret" stroke="#fff" d="M31 57v8"/>
+          </svg>
+        </div><div class="part p-vr" style="left:73.39286%;top:48.57143%;width:7.85714%;height:12.50000%"><div class="slice"><img class="" style="left:-850.00000%;top:-505.71429%;width:1120.45455%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-seat" style="left:54.28571%;top:49.64286%;width:12.85714%;height:31.42857%"><div class="slice"><img class="seat-frames" style="" src="assets/studio/swivel-1120.webp" srcset="assets/studio/swivel-1120.webp 1120w, assets/studio/swivel-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div></div>
+<div class="layer garden"><div class="part p-plant" style="left:79.28571%;top:27.14286%;width:17.67857%;height:55.00000%"><div class="slice"><img class="" style="left:-396.96970%;top:0.00000%;width:497.97980%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-cart" style="left:78.66071%;top:66.07143%;width:12.32143%;height:26.07143%"><div class="slice"><img class="" style="left:-311.59420%;top:-242.46575%;width:714.49275%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div><div class="part p-pad" style="left:78.30357%;top:67.14286%;width:8.57143%;height:11.07143%"><div class="slice"><img class="" style="left:-875.00000%;top:-570.96774%;width:1027.08333%" src="assets/studio/furniture-1120.webp" srcset="assets/studio/furniture-1120.webp 1120w, assets/studio/furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="auto" alt="" draggable="false"></div></div></div></div>
+          <div class="scene night" aria-hidden="true"><img class="scene-poster" src="assets/studio/night-preview.webp" alt="" width="1120" height="560" fetchpriority="high">
+<img class="layer empty" style="" src="assets/studio/night-empty-1120.webp" srcset="assets/studio/night-empty-1120.webp 1120w, assets/studio/night-empty-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false">
+<img class="layer room" style="" src="assets/studio/night-room-1120.webp" srcset="assets/studio/night-room-1120.webp 1120w, assets/studio/night-room-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false">
+<div class="layer sky"><svg class="sky-fx" viewBox="0 0 1120 560">
+          <path class="tower-glint" d="M325 78Q326 96 341 98Q326 100 325 118Q323 100 309 98Q323 96 325 78"/>
+          <path class="comet" d="M-80 14L0 0-12 5Z"/>
+          <circle class="halo" cx="469" cy="162" r="20"/>
+        </svg></div>
+<div class="layer ideas"><div class="part p-board" style="left:53.66071%;top:12.85714%;width:15.17857%;height:26.78571%"><div class="slice"><img class="" style="left:0.00000%;top:-236.00000%;width:580.00000%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-vinyl" style="left:70.80357%;top:13.57143%;width:9.28571%;height:18.57143%"><div class="slice"><img class="" style="left:-167.30769%;top:-340.38462%;width:948.07692%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div><div class="groove"></div><div class="waveform"><b></b><b></b><b></b><b></b><b></b></div></div><div class="part p-poster" style="left:81.33929%;top:13.75000%;width:12.85714%;height:33.21429%"><div class="slice"><img class="" style="left:-195.83333%;top:-190.32258%;width:684.72222%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div></div>
+<div class="layer lounge"><div class="part p-couch" style="left:11.42857%;top:24.82143%;width:36.78571%;height:62.50000%"><div class="slice"><img class="" style="left:0.00000%;top:0.00000%;width:239.32039%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-lantern" style="left:20.53571%;top:31.60714%;width:6.25000%;height:13.57143%"><div class="slice"><img class="" style="left:-817.14286%;top:-465.78947%;width:1408.57143%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-cat" style="left:34.37500%;top:46.78571%;width:8.75000%;height:16.42857%"><div class="slice"><img class="" style="left:-659.18367%;top:-384.78261%;width:1006.12245%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div><svg class="heart" viewBox="0 0 9 8"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1Z"/></svg></div><div class="part p-pastry" style="left:20.00000%;top:64.64286%;width:5.53571%;height:6.78571%"><div class="slice"><img class="" style="left:-922.58065%;top:-1142.10526%;width:1590.32258%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-mug" style="left:25.71429%;top:65.00000%;width:3.21429%;height:6.07143%"><div class="slice"><img class="" style="left:-1772.22222%;top:-1329.41176%;width:2738.88889%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div><svg class="steam" viewBox="0 0 40 44" fill="none">
+          <path d="M10 40C-1 26 24 24 11 7"/><path d="M20 41C11 25 32 21 20 3"/>
+          <path d="M29 42C21 31 42 19 30 12"/>
+        </svg></div></div>
+<div class="layer desk"><div class="part p-bench" style="left:50.44643%;top:33.03571%;width:32.67857%;height:52.14286%"><div class="slice"><img class="" style="left:-113.66120%;top:0.00000%;width:269.39891%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="reading-light"></div><div class="editor">
+          <svg viewBox="0 0 140 76" fill="none" stroke-width="4" stroke-linecap="round">
+            <circle fill="#ff8050" cx="11" cy="10" r="3"/><circle fill="#ffcb78" cx="21" cy="10" r="3"/>
+            <circle fill="#94dbbc" cx="31" cy="10" r="3"/>
+            <path stroke="#ff9667" d="M14 25h18m8 0h36"/><path stroke="#fff1d6" d="M24 37h22m9 0h35"/>
+            <path stroke="#a6ebd1" d="M24 49h11m8 0h23m8 0h36"/><path stroke="#ff9667" d="M14 61h8"/>
+            <path class="caret" stroke="#fff" d="M31 57v8"/>
+          </svg>
+        </div><div class="part p-vr" style="left:73.39286%;top:48.57143%;width:7.85714%;height:12.50000%"><div class="slice"><img class="" style="left:-850.00000%;top:-505.71429%;width:1120.45455%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-seat" style="left:54.28571%;top:49.64286%;width:12.85714%;height:31.42857%"><div class="slice"><img class="seat-frames" style="" src="assets/studio/night-swivel-1120.webp" srcset="assets/studio/night-swivel-1120.webp 1120w, assets/studio/night-swivel-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div></div>
+<div class="layer garden"><div class="part p-plant" style="left:79.28571%;top:27.14286%;width:17.67857%;height:55.00000%"><div class="slice"><img class="" style="left:-396.96970%;top:0.00000%;width:497.97980%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-cart" style="left:78.66071%;top:66.07143%;width:12.32143%;height:26.07143%"><div class="slice"><img class="" style="left:-311.59420%;top:-242.46575%;width:714.49275%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div><div class="part p-pad" style="left:78.30357%;top:67.14286%;width:8.57143%;height:11.07143%"><div class="slice"><img class="" style="left:-875.00000%;top:-570.96774%;width:1027.08333%" src="assets/studio/night-furniture-1120.webp" srcset="assets/studio/night-furniture-1120.webp 1120w, assets/studio/night-furniture-2240.webp 2240w" sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" fetchpriority="low" alt="" draggable="false"></div></div></div></div>
+          <div class="spots"><button class="prop-control" data-object="window" style="left:25.26786%;top:16.42857%;width:19.82143%;height:25.71429%" type="button" aria-label="点亮东京塔"></button><button class="prop-control" data-object="lantern" style="left:19.64286%;top:27.14286%;width:6.96429%;height:18.57143%" type="button" aria-pressed="false" aria-label="摇一摇落地灯"></button><a class="pin day-pin" data-object="pastry" style="left:19.37500%;top:62.50000%;width:9.91071%;height:10.71429%" href="projects/bread-cafe.html" id="room-pastry" data-origin="工作室" aria-label="面包 · BREAD CAFE"><span>面包 · BREAD CAFE</span></a><a class="pin night-pin" data-object="cat" style="left:34.01786%;top:46.42857%;width:9.28571%;height:17.32143%" href="#track-life" id="room-cat" data-origin="工作室" aria-label="橘猫 · 生活"><span>橘猫 · 生活</span></a><button class="prop-control" data-object="board" style="left:53.92857%;top:13.57143%;width:14.46429%;height:20.53571%" type="button" aria-label="摇一摇灵感板"></button><button class="prop-control" data-object="lamp" style="left:52.05357%;top:34.28571%;width:7.58929%;height:18.75000%" type="button" aria-pressed="false" aria-label="点亮台灯"></button><a class="pin day-pin" data-object="monitor" style="left:59.82143%;top:34.28571%;width:13.83929%;height:17.50000%" href="ai/style-draw.html#frame-6" id="room-monitor" data-origin="工作室" aria-label="电脑 · 试玩交互原型"><span>电脑 · 试玩交互原型</span></a><button class="prop-control" data-object="seat" style="left:55.53571%;top:60.00000%;width:10.71429%;height:23.92857%" type="button" aria-label="转动工作椅"></button><a class="pin night-pin" data-object="vinyl" style="left:70.53571%;top:13.03571%;width:9.64286%;height:19.28571%" href="#track-music" id="room-vinyl" data-origin="工作室" aria-label="黑胶 · 我的音乐"><span>黑胶 · 我的音乐</span></a><a class="pin night-pin" data-object="poster" style="left:81.78571%;top:13.75000%;width:12.14286%;height:19.28571%" href="#track-dance" id="room-poster" data-origin="工作室" aria-label="海报 · 跳舞"><span>海报 · 跳舞</span></a><button class="prop-control" data-object="plant" style="left:80.71429%;top:33.03571%;width:15.44643%;height:33.75000%" type="button" aria-label="轻摇绿植"></button><a class="pin day-pin" data-object="vr" style="left:73.30357%;top:48.39286%;width:7.58929%;height:12.85714%" href="#work" id="room-vr" data-origin="工作室" aria-label="VR 头显 · 精选作品"><span>VR 头显 · 精选作品</span></a><a class="pin night-pin" data-object="pad" style="left:78.03571%;top:66.42857%;width:9.37500%;height:12.85714%" href="#game-log" id="room-pad" data-origin="工作室" aria-haspopup="dialog" aria-controls="game-log" aria-label="手柄 · 游戏存档"><span>手柄 · 游戏存档</span></a></div>
+        </div>
+      </div>
+      <div class="headline" lang="en"><a href="#work">I design<i>.</i></a> <a id="code" data-origin="工作室" href="ai.html">I code<i>.</i></a> <a href="#track-dance">I dance<i>.</i></a></div>
+      <div class="hero-bottom">
+        <span class="index-label">01 / 郭骏 · Portfolio 2026</span>
+        <button class="sound" type="button" data-audio aria-label="播放本站原创节拍" aria-pressed="false" hidden><span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span class="sound-state">Sound off</span></button>
+        <button class="explode" type="button" aria-pressed="false" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
+          <span>拆分场景</span>
+        </button>
+        <a href="#work" aria-label="向下浏览作品">Scroll to explore <span>↓</span></a>
+      </div>
+    </div>
+  </header>
 
-<section class="section" id="work"><div class="wrap">
-  <div class="sec-title" data-reveal><h2>作品</h2><span>WORKS</span></div>
-  <div class="grid">
-    <a class="card" href="projects/bread-cafe.html" data-reveal style="--d:0ms">
-      <div class="thumb"><img src="assets/img/bread-cafe/p01-1400.webp" srcset="assets/img/bread-cafe/p01-800.webp 800w, assets/img/bread-cafe/p01-1400.webp 1400w, assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:820px) 100vw, 560px" alt="BREAD CAFE" width="2000" height="1125" decoding="async" loading="lazy" style="view-transition-name:cover-bread-cafe"><span class="go">查看项目 →</span></div>
-      <div class="bar" style="background:#4E6352"></div>
-      <div class="no" style="color:#4E6352">01 · VR / UX RESEARCH</div>
-      <h3>BREAD CAFE</h3>
+  <section class="section wide" id="work" aria-labelledby="work-title">
+    <div class="heading" data-reveal>
+      <div><div class="index-label">02 / 精选作品</div>
+        <h2 id="work-title">Selected work<sup>(04)</sup></h2>
+      </div>
+      <p>让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。</p>
+    </div>
+    <div class="grid">
+    <a class="card bread-cafe" id="work-bread-cafe" data-origin="精选作品" href="projects/bread-cafe.html" data-reveal>
+      <div class="thumb"><img src="assets/img/bread-cafe/p01-1400.webp" srcset="assets/img/bread-cafe/p01-800.webp 800w, assets/img/bread-cafe/p01-1400.webp 1400w, assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+        <span class="count">01 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+      </div>
+      <div class="no">VR / UX RESEARCH</div>
+      <h3>BREAD CAFE<span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h3>
       <div class="sub">面向成人口吃者的分级 VR 交流练习空间</div>
-      <div class="tags"><span>用户研究 · 交互设计 · Unity</span><span>2026.05 — 2026.11</span></div>
     </a>
-    <a class="card" href="projects/speechplay.html" data-reveal style="--d:120ms">
-      <div class="thumb"><img src="assets/img/speechplay/p01-1400.webp" srcset="assets/img/speechplay/p01-800.webp 800w, assets/img/speechplay/p01-1400.webp 1400w, assets/img/speechplay/p01-2000.webp 2000w" sizes="(max-width:820px) 100vw, 560px" alt="SPEECHPLAY UNIVERSE" width="2000" height="1125" decoding="async" loading="lazy" style="view-transition-name:cover-speechplay"><span class="go">查看项目 →</span></div>
-      <div class="bar" style="background:#3B7A61"></div>
-      <div class="no" style="color:#3B7A61">02 · PRODUCT / UX DESIGN</div>
-      <h3>SPEECHPLAY UNIVERSE</h3>
+    <a class="card speechplay" id="work-speechplay" data-origin="精选作品" href="projects/speechplay.html" data-reveal>
+      <div class="thumb"><img src="assets/img/speechplay/p01-1400.webp" srcset="assets/img/speechplay/p01-800.webp 800w, assets/img/speechplay/p01-1400.webp 1400w, assets/img/speechplay/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+        <span class="count">02 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+      </div>
+      <div class="no">PRODUCT / UX DESIGN</div>
+      <h3>SPEECHPLAY UNIVERSE<span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h3>
       <div class="sub">言语障碍儿童口肌检测 Workshop 康复流程体验</div>
-      <div class="tags"><span>产品设计 · 实物原型 · APP</span><span>2024.11 — 2025.04</span></div>
     </a>
-    <a class="card" href="projects/ar-soul.html" data-reveal style="--d:0ms">
-      <div class="thumb"><img src="assets/img/ar-soul/p01-1400.webp" srcset="assets/img/ar-soul/p01-800.webp 800w, assets/img/ar-soul/p01-1400.webp 1400w, assets/img/ar-soul/p01-2000.webp 2000w" sizes="(max-width:820px) 100vw, 560px" alt="AR-SOUL TREASURE" width="2000" height="1125" decoding="async" loading="lazy" style="view-transition-name:cover-ar-soul"><span class="go">查看项目 →</span></div>
-      <div class="bar" style="background:#C2651A"></div>
-      <div class="no" style="color:#C2651A">03 · APP / AR UX DESIGN</div>
-      <h3>AR-SOUL TREASURE</h3>
+    <a class="card ar-soul" id="work-ar-soul" data-origin="精选作品" href="projects/ar-soul.html" data-reveal>
+      <div class="thumb"><img src="assets/img/ar-soul/p01-1400.webp" srcset="assets/img/ar-soul/p01-800.webp 800w, assets/img/ar-soul/p01-1400.webp 1400w, assets/img/ar-soul/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+        <span class="count">03 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+      </div>
+      <div class="no">APP / AR UX DESIGN</div>
+      <h3>AR-SOUL TREASURE<span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h3>
       <div class="sub">助力隐蔽青年重返社会的 AR 心灵寻宝 App</div>
-      <div class="tags"><span>AR · APP · IP 设计</span><span>2025.02 — 2025.07</span></div>
     </a>
-    <a class="card" href="projects/ar-pressure-quest.html" data-reveal style="--d:120ms">
-      <div class="thumb"><img src="assets/img/ar-pressure-quest/p01-1400.webp" srcset="assets/img/ar-pressure-quest/p01-800.webp 800w, assets/img/ar-pressure-quest/p01-1400.webp 1400w, assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:820px) 100vw, 560px" alt="AR PRESSURE QUEST" width="2000" height="1125" decoding="async" loading="lazy" style="view-transition-name:cover-ar-pressure-quest"><span class="go">查看项目 →</span></div>
-      <div class="bar" style="background:#C45A2A"></div>
-      <div class="no" style="color:#C45A2A">04 · AR GAME / UX DESIGN</div>
-      <h3>AR PRESSURE QUEST</h3>
+    <a class="card ar-pressure-quest" id="work-ar-pressure-quest" data-origin="精选作品" href="projects/ar-pressure-quest.html" data-reveal>
+      <div class="thumb"><img src="assets/img/ar-pressure-quest/p01-1400.webp" srcset="assets/img/ar-pressure-quest/p01-800.webp 800w, assets/img/ar-pressure-quest/p01-1400.webp 1400w, assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+        <span class="count">04 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+      </div>
+      <div class="no">AR GAME / UX DESIGN</div>
+      <h3>AR PRESSURE QUEST<span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h3>
       <div class="sub">言语障碍儿童的 AR 口肌康复训练游戏</div>
-      <div class="tags"><span>AR 游戏 · 传感器交互 · Unity</span><span>2025.08 — 2025.11</span></div>
     </a>
-  </div>
-</div></section>
-
-<section class="section" id="about" style="padding-top:0"><div class="wrap">
-  <div class="sec-title" data-reveal><h2>关于</h2><span>ABOUT</span></div>
-  <div class="about">
-    <div data-reveal><h4>教育背景</h4><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 研究生 · 媒体设计</span></div>
-<div><b>2021.09 — 2025.06</b><span>深圳技术大学 · 本科 · 工业设计</span></div></div>
-         <h4 style="margin-top:32px">工作经历</h4><div class="rows"><div><b>UI 实习生</b><span>深圳新旦智能科技有限责任公司 · iOS 多模态智能体 Web 端界面设计、竞品调研</span></div></div></div>
-    <div data-reveal style="--d:120ms"><h4>专业技能</h4><div class="rows"><div><b>用户研究</b><span>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</span></div>
+    </div>
+    <div id="ai">
+      <a id="lab-link" data-origin="作品集" href="ai.html"><span class="kicker">Creative Lab</span> AI 创作专栏 <span class="total">(03)</span> <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </section>
+  <section class="section wide" id="about" aria-labelledby="about-title">
+    <div class="about-side">
+      <div class="index-label">03 / 关于我</div>
+      <h2 id="about-title">About<i>.</i></h2>
+      <h3>郭骏 <span>Guo Jun</span></h3>
+      <p>从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。</p>
+      <p>比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。</p>
+      <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-1">看一次 Vibe Coding 实践 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+    <div class="bio">
+      <div data-reveal><h3>教育背景</h3><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 研究生 · 媒体设计</span></div>
+<div><b>2021.09 — 2025.06</b><span>深圳技术大学 · 本科 · 工业设计</span></div></div></div>
+      <div data-reveal><h3>工作经历</h3><div class="rows"><div><b>UI 实习生</b><span>深圳新旦智能科技有限责任公司 · iOS 多模态智能体 Web 端界面设计、竞品调研</span></div></div></div>
+      <div data-reveal><h3>专业技能</h3><div class="rows"><div><b>用户研究</b><span>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</span></div>
 <div><b>设计</b><span>Figma、Photoshop、Illustrator、即时设计、XMind</span></div>
+<div><b>Vibe Coding</b><span>用 Claude Code 写交互原型，在浏览器里边试边改，再用实际操作验证流程。</span></div>
 <div><b>三维与开发</b><span>Blender、Rhino、Unity（URP）、Vuforia AR、Arduino、3D 打印</span></div></div></div>
-    <div style="grid-column:1/-1" data-reveal><h4>荣誉经历</h4><div class="rows"><div><b>2025</b><span>全国大学生数字媒体科技作品及创意竞赛 · 广东省二等奖 / 国赛三等奖</span></div>
+      <div data-reveal><h3>荣誉经历</h3><div class="rows"><div><b>2025</b><span>全国大学生数字媒体科技作品及创意竞赛 · 广东省二等奖 / 国赛三等奖</span></div>
 <div><b>2025</b><span>第十六届蓝桥杯交互设计（UI）· 省赛一等奖 / 国赛三等奖</span></div>
 <div><b>2023</b><span>中国用户体验大赛 · 全国总决赛一等奖</span></div>
 <div><b>2023</b><span>深圳技术大学“付朗兹杯”创新创业大赛 · 二等奖</span></div>
 <div><b>2022</b><span>深圳技术大学“金点子”创新创业比赛 · 二等奖</span></div></div></div>
-  </div>
-</div></section>
-
-<section class="contact" id="contact"><div class="wrap">
-  <div data-reveal><div class="kicker" style="color:#8D877F">Contact</div><h2>正在寻找 UI/UX · 交互设计实习</h2><p>欢迎通过邮件联系：553290742@qq.com</p></div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap">
-    <a class="btn" href="mailto:553290742@qq.com">发送邮件</a>
-    <a class="btn" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载 PDF 作品集</a>
-  </div>
-</div></section>
-<footer><div class="wrap"><span>© 郭骏 GJ</span><span>UI/UX Designer &amp; Product Designer</span></div></footer>
+    </div>
+  </section>
+  <section id="after-hours" class="wide section off" aria-labelledby="after-title">
+    <div class="index-label">04 / 工作之外</div>
+    <h2 id="after-title">After hours<i>.</i></h2>
+    <div class="collection">
+      <div class="player">
+        <div class="album" aria-hidden="true"><div class="disc"><b>GJ</b></div><img data-cover="music" src="assets/sleeves/music.svg" alt="" loading="lazy" width="600" height="600"><img data-cover="dance" src="assets/sleeves/dance.svg" alt="" loading="lazy" width="600" height="600"><img data-cover="play" src="assets/sleeves/play.svg" alt="" loading="lazy" width="600" height="600"><img data-cover="life" src="assets/sleeves/life.svg" alt="" loading="lazy" width="600" height="600"></div>
+        <button class="listen" data-audio type="button" aria-pressed="false" hidden>
+          <span class="listen-icon"></span><span class="listen-label">播放本站原创节拍</span>
+          <span class="bpm">120 BPM</span>
+        </button>
+      </div>
+      <div class="tracks">
+        <details class="track" id="track-music" name="sides" open>
+          <summary><small>01</small><strong>J-pop</strong><span>藤井风</span></summary>
+          <p>耳机里常放着藤井风。写代码时听的是旋律，起身跳舞时，同一首歌里最先听到的就变成了鼓点。</p>
+        </details>
+        <details class="track" id="track-dance" name="sides">
+          <summary><small>02</small><strong>Dance</strong><span>K-pop / Hip-hop</span></summary>
+          <p>跳 K-pop 时喜欢跟着编舞抠细节，跳 Hip-hop 时更享受踩着拍子自由发挥。做动效时，我也会琢磨哪里该停半拍。</p>
+        </details>
+        <details class="track" id="track-play" name="sides">
+          <summary><small>03</small><strong>Gaming</strong><span>3A / 竞技 / 收集</span></summary>
+          <p>《英雄联盟》从 S3 玩到现在，《Apex 英雄》玩了 1,120 小时。看比赛时我常想，能让职业选手打出精彩配合的机制，普通玩家玩起来也有意思吗？<a class="log-open" id="open-log" href="#game-log" aria-haspopup="dialog" aria-controls="game-log">查看我的游戏存档 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></p>
+        </details>
+        <details class="track" id="track-life" name="sides">
+          <summary><small>04</small><strong>Everyday</strong><span>猫和面包</span></summary>
+          <p>喜欢橙色、猫和刚出炉的面包。工作室里有只橘猫抱枕，茶几上放着面包，连我的 VR 练习空间也叫 BREAD CAFE。</p>
+        </details>
+        <button class="try-beat" id="open-rhythm" type="button" hidden>跟着节拍，试试一个八拍 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+      </div>
+    </div>
+    <dialog id="game-log" aria-labelledby="game-log-title">
+      <div class="log-paper">
+        <header class="log-head">
+          <div>
+            <div class="kicker">Side B &nbsp;/&nbsp; 03 &nbsp; Gaming</div>
+            <h3 id="game-log-title">游戏存档<i>.</i></h3>
+          </div>
+          <svg class="log-cat" viewBox="0 0 55 28" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="currentColor" d="M0 25h55v1H0zM3 21h7v1H3zm39-2h5v1h-5z" opacity=".32"/>
+    <g class="cat-tail">
+      <path fill="#ff792f" d="M18 18h-7v-2H9v-2H7v-4H5V6h4v2h2v5h2v2h5z"/>
+      <path fill="#bb3b12" d="M7 10h4v2H7zm4 5h2v2h-2z"/>
+    </g>
+    <path fill="#ff792f" d="M13 23v-6h2v-4h3V7h2V4h2v2h2v2h7V6h2V4h2v3h2v10h-2v2h-2v5h-5v-2h-5v2h-9v-1z"/>
+    <path fill="#c94316" d="M24 8h2v3h-2zm4 0h2v3h-2zm-12 7h3v2h-3zm-2 4h4v2h-4z"/>
+    <path fill="#fff2ce" d="M22 16h4v-2h4v2h4v3h-2v5h-3v-3h-6v-2h-1zm-6 6h5v2h-5z"/>
+    <path fill="#241919" d="M22 12h2v3h-2zm10 0h2v3h-2zm-5 3h2v2h-2z"/>
+    <path class="log-heart" fill="#ff5932" d="M42 3h3v1h1V3h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1V9h-1V8h-1V7h-1V4h1z"/>
+  </svg>
+          <button type="button" class="log-close" aria-label="关闭游戏存档" autofocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+          </button>
+        </header>
+        <div class="log-columns">
+          <section aria-labelledby="hours-title">
+            <h4 id="hours-title">游戏时长</h4>
+            <dl class="playtime"><div style="--length:100.0000%;--order:0">
+              <dt>Apex 英雄</dt><dd>1,120 <small>h</small></dd>
+            </div><div style="--length:71.4286%;--order:1">
+              <dt>暗区突围＋三角洲行动</dt><dd>800+ <small>h</small></dd>
+            </div><div style="--length:17.8571%;--order:2">
+              <dt>怪物猎人系列</dt><dd>200+ <small>h</small></dd>
+            </div><div style="--length:17.8571%;--order:3">
+              <dt>艾尔登法环</dt><dd>200 <small>h</small></dd>
+            </div><div style="--length:16.0714%;--order:4">
+              <dt>幻兽帕鲁</dt><dd>180 <small>h</small></dd>
+            </div><div style="--length:10.9821%;--order:5">
+              <dt>碧蓝幻想 Relink</dt><dd>123 <small>h</small></dd>
+            </div></dl>
+          </section>
+          <section aria-labelledby="milestones-title">
+            <h4 id="milestones-title">我的里程碑</h4>
+            <dl class="milestones"><div>
+              <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v4m-5 3h10l-1-3H8z"/></svg>黑神话：悟空</dt>
+              <dd>本体通关，白金全成就</dd>
+            </div><div>
+              <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0"/></svg>艾尔登法环</dt>
+              <dd>本体和 DLC 全部通关</dd>
+            </div><div>
+              <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6"/></svg>洛克王国</dt>
+              <dd>异色全收集</dd>
+            </div><div>
+              <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 6v6l4 2"/></svg>英雄联盟</dt>
+              <dd>从 S3 赛季玩到现在</dd>
+            </div></dl>
+          </section>
+        </div>
+        <div class="log-end">
+          <h4>一个标记，两种意思<i>.</i></h4>
+          <p>队友在地图上标了一个点。只靠图形和动效，怎样让人一眼分清「来这里」和「别过去」？我在自学 Unity 游戏开发和 UI 原型设计，喜欢琢磨这样的小问题。</p>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="rhythm" aria-labelledby="rhythm-title">
+      <button class="beat-close" type="button" aria-label="关闭节拍挑战">×</button>
+      <span class="kicker">Guo Jun / 120 BPM</span>
+      <h3 id="rhythm-title">来个八拍<i>.</i></h3>
+      <p class="beat-feedback" aria-live="polite">先听四拍，再跟着圆点按空格或点橙色按钮。</p>
+      <div class="beat-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="beat-hit" type="button">开始</button>
+    </dialog>
+  </section>
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <div class="wide">
+      <div class="index-label">05 / 联系我</div>
+      <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
+      <p>正在寻找 UI/UX 与交互设计实习，欢迎联系我。</p>
+      <a class="email" href="mailto:553290742@qq.com">553290742@qq.com <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
 </body>
 </html>

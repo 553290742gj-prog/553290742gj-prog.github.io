@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="600" viewBox="0 0 600 600">
+<title>City at sunset / GJ B-01</title>
+<defs>
+<pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="6" r="1.3"/></pattern>
+<path id="glint" d="M0-26Q3-3 22 0Q3 3 0 26Q-3 3-22 0Q-3-3 0-26Z"/>
+
+</defs>
+<path fill="#ff6428" d="M0 0H600V600H0Z"/>
+<g fill="#fff1cf">
+  <circle cx="300" cy="298" r="211"/>
+  <path d="M0 151H86L99 159H0ZM0 166H163L176 174H0ZM600 197H446L430 205H600ZM600 215H515L504 221H600Z"/>
+</g>
+<path d="M438 138A211 211 0 1 1 92 263Q146 465 340 398T438 138" fill="url(#dots)" opacity=".12"/>
+<g fill="#231e1a">
+  <path d="M160 236q14-4 22 3 8-15 27-13-17 5-24 19-9-8-25-9Zm-38 20q13-5 21 1 6-12 21-12-13 5-18 18-11-7-24-7Zm308-102q10-3 15 1 3-9 16-10-11 5-13 16-6-6-18-7Z"/>
+</g>
+<g fill="#ce4225">
+  <path d="M0 362H47V314H79V335H103V290H137V362H169V383H197V335H225V452H387V373H414V338H448V264H485V298H510V320H543V281H568V343H600V600H0Z"/>
+  <path d="M111 281H127V291H111ZM459 253H480V264H459ZM535 296H581V302H535Z"/>
+</g>
+<path fill="#231e1a" d="M0 383H39V353H99V405H142V370H176V392H213V455H395V411H432V358H499V401H518V373H545V343H600V600H0Z"/>
+<g fill="#fff1cf">
+  <path d="M48 366H90V372H48ZM48 382H90V388H48ZM48 398H90V404H48ZM150 383H159V392H150ZM451 371H461V380H451ZM473 371H483V380H473ZM451 389H461V398H451ZM473 389H483V398H473ZM451 407H461V416H451ZM473 407H483V416H473ZM553 357H600V365H553ZM553 377H600V385H553ZM554 397H600V405H554Z"/>
+  <path d="M115 302V343M126 302V343M462 280V330M474 280V330" stroke="#ff935b" stroke-width="4" stroke-dasharray="6 8"/>
+</g>
+<g stroke="#231e1a" fill="none">
+  <path d="M300 82V207" stroke-width="7"/><path d="M300 122V170" stroke-width="13"/>
+  <path d="M292 178C290 266 261 380 192 462M308 178C310 266 339 380 408 462" stroke-width="13"/>
+  <path d="M299 186C301 283 294 366 234 456M301 186C299 283 306 366 366 456" stroke-width="8"/>
+  <path d="M282 240H318L280 268H320L273 303H327L265 338H335M270 303L322 268H278L319 240M331 303L266 338M251 354L280 380L222 405L250 432M349 354L320 380L378 405L350 432M280 354L242 380L266 404L207 426M320 354L358 380L334 404L393 426" stroke-width="5"/>
+  <path d="M243 439Q300 356 357 439" stroke-width="12"/>
+</g>
+<path fill="#231e1a" d="M278 168H322L317 195H283ZM272 224H328L324 240H276ZM241 301H359L350 337H250Z"/>
+<path stroke="#ff6428" stroke-width="8" stroke-dasharray="9 5" d="M252 316H349M288 181H313"/>
+<path fill="#231e1a" d="M0 437Q329 403 600 466V600H0Z"/>
+<path d="M-5 577Q293 453 607 469" stroke="#ff6428" stroke-width="8" fill="none"/>
+<path fill="#fff1cf" d="M-10 504Q236 437 497 440C520 440 542 447 565 455Q302 446-10 558Z"/>
+<path d="M-10 526Q238 450 517 450" stroke="#231e1a" stroke-width="15" stroke-dasharray="30 6" fill="none"/>
+<path d="M140 600Q373 494 600 489" stroke="#fff1cf" stroke-width="4" fill="none"/>
+<g fill="#ff6428"><use xlink:href="#glint" transform="translate(489 548)"/><use xlink:href="#glint" transform="translate(529 516) scale(.42)"/></g>
+<g fill="#231e1a">
+<g transform="translate(28 20) scale(.61)" fill="none" stroke="#231e1a" stroke-width="10"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40 M90 12V46A14 14 0 0 1 62 46V42"/></g>
+<path d="M102 28h3v30h-3z"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700"><text x="120" y="50" font-size="19" letter-spacing="2">SIDE B</text><text x="569" y="56" font-size="37" text-anchor="end" letter-spacing="-2">01</text></g>
+<path d="M479 33H517V36H479ZM479 41H517V44H479ZM479 49H517V52H479Z"/>
+</g>
+</svg>

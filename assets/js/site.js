@@ -1,71 +1,109 @@
-// Site interactions: title split, scroll reveal, reading progress, TOC highlight, lightbox.
-// No dependencies. Respects prefers-reduced-motion.
-(function () {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.documentElement.classList.add("js");
+// Common navigation, transitions, chapter tracking and image viewer.
+window.portfolio.mount(signal => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const html = document.documentElement;
+  html.classList.add("js");
 
-  /* ---------- hero title: letters rise in one by one ---------- */
-  document.querySelectorAll("[data-split]").forEach((el) => {
-    const lines = el.innerHTML.split(/<br\s*\/?>/i);
-    let i = 0;
-    el.innerHTML = lines
-      .map((line) =>
-        [...line.replace(/&amp;/g, "&")]
-          .map((ch) => `<span class="ch" style="--i:${i++}">${ch === " " ? "&nbsp;" : ch.replace("&", "&amp;")}</span>`)
-          .join("")
-      )
-      .join("<br>");
-    requestAnimationFrame(() => el.classList.add("in"));
+  const theme = document.querySelector(".theme");
+  const menu = document.querySelector("#menu");
+  const openMenu = document.querySelector(".menu-open");
+  const modes = document.querySelector(".modes");
+  const switches = [...document.querySelectorAll("[data-mode]")];
+  (theme || modes).hidden = openMenu.hidden = false;
+  function syncTheme() {
+    const dark = html.dataset.theme === "dark";
+    theme?.setAttribute("aria-pressed", String(dark));
+    switches.forEach(el => el.setAttribute("aria-pressed",String(el.dataset.mode === (dark ? "dark" : "light"))));
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(html).getPropertyValue("--paper").trim();
+  }
+  function changeMode(mode) {
+    html.dataset.theme = mode;
+    try { localStorage.setItem("gj-theme", html.dataset.theme); } catch {}
+    syncTheme();
+  }
+  theme?.addEventListener("click", () => changeMode(html.dataset.theme === "dark" ? "light" : "dark"));
+  switches.forEach(el => el.addEventListener("click", () => changeMode(el.dataset.mode)));
+  syncTheme();
+  addEventListener("pageshow", () => {
+    try { html.dataset.theme = localStorage.getItem("gj-theme") || "light"; } catch {}
+    syncTheme();
+  }, {signal});
+  const dialogs = window.portfolioDialog;
+  openMenu.onclick = () => {
+    openMenu.setAttribute("aria-expanded","true");
+    dialogs.open(menu,openMenu);
+  };
+  menu.addEventListener("close", () => openMenu.setAttribute("aria-expanded","false"));
+  menu.addEventListener("click", event => {
+    const bounds = menu.getBoundingClientRect();
+    const link = event.target.closest("a");
+    if (link && !link.hasAttribute("download")) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialogs.close(menu, () => window.portfolio.go(link.href));
+    } else if (link || event.target.closest("button") || event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialogs.close(menu);
   });
 
-  /* ---------- reveal on scroll ---------- */
-  const revealEls = document.querySelectorAll("[data-reveal]");
-  if (reduce || !("IntersectionObserver" in window)) {
-    revealEls.forEach((el) => el.classList.add("in"));
+  const reveal = document.querySelectorAll("[data-reveal]");
+  if (reduce || html.classList.contains("resuming") || !("IntersectionObserver" in window)) {
+    reveal.forEach(el => el.classList.add("in"));
   } else {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      }),
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-    revealEls.forEach((el) => io.observe(el));
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    }, {rootMargin: "0px 0px 42px 0px"});
+    reveal.forEach(el => io.observe(el));
+    signal.addEventListener("abort", () => io.disconnect());
   }
 
-  /* ---------- reading progress (project pages) ---------- */
   const bar = document.querySelector(".progress span");
-  if (bar) {
-    const update = () => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
-    };
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
-    update();
+  const links = [...document.querySelectorAll(".toc a")];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let active = -1;
+  function updateReading() {
+    html.classList.toggle("scrolled", scrollY > 104);
+    if (!bar) return;
+    const max = Math.max(1,html.scrollHeight - innerHeight);
+    bar.style.transform = "scaleX(" + Math.min(1, Math.max(0,scrollY/max)) + ")";
+    let next = 0;
+    const line = Math.max(160,innerHeight*.35);
+    sections.forEach((el,i) => {
+      if (el.getBoundingClientRect().top <= line) next=i;
+    });
+    if (active === next) return;
+    active = next;
+    links.forEach((link,i) => {
+      link.classList.toggle("on",i === active);
+      if (i === active) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
   }
-
-  /* ---------- table of contents: highlight current section ---------- */
-  const tocLinks = [...document.querySelectorAll(".toc a")];
-  if (tocLinks.length && "IntersectionObserver" in window) {
-    const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-    const setActive = (id) => tocLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
-    const spy = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
-      { rootMargin: "-35% 0px -60% 0px" }
-    );
-    targets.forEach((t) => spy.observe(t));
-  }
-
+  let readingFrame;
+  addEventListener("scroll",() => {
+    if (!readingFrame) readingFrame = requestAnimationFrame(() => {
+      readingFrame = 0;
+      updateReading();
+    });
+  },{passive:true,signal});
+  addEventListener("resize",updateReading,{signal});
+  addEventListener("pageshow",updateReading,{signal});
+  addEventListener("portfolio:show",updateReading,{signal});
+  signal.addEventListener("abort",() => cancelAnimationFrame(readingFrame));
+  updateReading();
   /* ---------- lightbox for portfolio pages ---------- */
   const shots = [...document.querySelectorAll(".pages a[data-lb]")];
   if (shots.length) {
-    const lb = document.createElement("div");
-    lb.className = "lb";
+    const lb = document.createElement("dialog");
+    lb.className = "lb"; lb.id = "viewer"; lb.setAttribute("aria-label","项目图片");
     lb.innerHTML = `
       <button class="lb-x" aria-label="关闭">×</button>
       <button class="lb-prev" aria-label="上一页">‹</button>
       <div class="lb-stage"><img alt="" draggable="false"></div>
-      <div class="lb-cap"><span class="n"></span><span class="hint"></span></div>
+      <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="hint"></span></div>
       <button class="lb-next" aria-label="下一页">›</button>`;
     document.body.appendChild(lb);
     const stage = lb.querySelector(".lb-stage"), img = stage.querySelector("img");
@@ -77,8 +115,7 @@
     let s = 1, tx = 0, ty = 0;
     const MAX = 4;
     const clamp = () => {
-      const r = img.getBoundingClientRect();
-      const w = r.width / s, h = r.height / s;            // unscaled size
+      const w = img.offsetWidth, h = img.offsetHeight;
       const mx = Math.max(0, (w * s - innerWidth) / 2 + 24);
       const my = Math.max(0, (h * s - innerHeight) / 2 + 24);
       if (s <= 1.001) { s = 1; tx = ty = 0; return; }
@@ -87,7 +124,7 @@
     };
     const apply = (anim) => {
       clamp();
-      img.style.transition = anim ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
+      img.style.transition = anim && !reduce ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
       img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
       lb.classList.toggle("zoomed", s > 1);
     };
@@ -104,16 +141,48 @@
     };
     const reset = () => { s = 1; tx = ty = 0; apply(false); };
 
-    let cur = 0;
+    let cur = 0, initial = 0;
     const show = (i) => {
+      const previous = cur;
+      clearTimeout(tapClose);
       cur = (i + shots.length) % shots.length;
       reset();
-      img.src = shots[cur].getAttribute("href");
-      num.textContent = `${cur + 1} / ${shots.length}`;
+      img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
+      num.textContent = `图片 ${cur + 1} / ${shots.length}`;
+      if (lb.open && !reduce) {
+        stage.getAnimations().forEach(a => a.cancel());
+        stage.animate([{opacity:.55,translate:i < previous ? "-10px" : "10px"},{opacity:1,translate:"0px"}],
+                      {duration:180, easing:"ease-out"});
+      }
     };
-    const open = (i) => { show(i); lb.classList.add("on"); document.body.style.overflow = "hidden"; };
-    const close = () => { lb.classList.remove("on"); document.body.style.overflow = ""; reset(); };
-    shots.forEach((a, i) => a.addEventListener("click", (ev) => { ev.preventDefault(); open(i); }));
+    const close = () => dialogs.close(lb);
+    shots.forEach((a,i) => {
+      if (!a.id) a.id = "shot-" + i;
+      a.setAttribute("aria-haspopup","dialog");
+      a.addEventListener("click", ev => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        initial = i;
+        show(i);
+        lb.classList.add("on");
+        dialogs.open(lb,a);
+      });
+    });
+    lb.addEventListener("layer:closed", () => {
+      clearTimeout(tapClose);
+      pts.clear();
+      last = pinch = swipeX = null;
+      lastTap = 0;
+      lb.classList.remove("on");
+      reset();
+      if (initial === cur) return;
+      const shot = shots[cur];
+      shot.dispatchEvent(new Event("viewer:select",{bubbles:true}));
+      shot.classList.add("in");
+      shot.focus({preventScroll:true});
+      shot.scrollIntoView({block:"nearest",behavior:"instant"});
+      updateReading();
+    });
     lb.querySelector(".lb-x").onclick = close;
     lb.querySelector(".lb-prev").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
     lb.querySelector(".lb-next").onclick = (e) => { e.stopPropagation(); show(cur + 1); };
@@ -123,19 +192,20 @@
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     };
     let tapClose = null;
+    signal.addEventListener("abort", () => clearTimeout(tapClose));
     stage.addEventListener("click", (e) => {
-      if (s !== 1 || onImage(e) || e.pointerType === "touch") return;
+      if (moved || s !== 1 || onImage(e) || e.pointerType === "touch") return;
       clearTimeout(tapClose);
       tapClose = setTimeout(close, 260);           // let a double-click cancel it
     });
     addEventListener("keydown", (e) => {
-      if (!lb.classList.contains("on")) return;
-      if (e.key === "Escape") s > 1 ? reset() : close();
+      if (!lb.open || lb.classList.contains("is-closing") || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape") { e.preventDefault(); s > 1 ? reset() : close(); }
       if (e.key === "ArrowLeft") show(cur - 1);
       if (e.key === "ArrowRight") show(cur + 1);
       if (e.key === "+" || e.key === "=") zoomAt(s * 1.5, innerWidth / 2, innerHeight / 2, true);
       if (e.key === "-") zoomAt(s / 1.5, innerWidth / 2, innerHeight / 2, true);
-    });
+    },{signal});
 
     /* desktop: double-click toggles, wheel zooms around the cursor */
     let touchZoomAt = 0;   // some browsers also fire dblclick after a touch double-tap
@@ -153,6 +223,11 @@
     /* pointer drag to pan (mouse + single finger), pinch with two fingers */
     const pts = new Map();
     let last = null, pinch = null, swipeX = null, moved = false, lastTap = 0;
+    // All gestures inside the full-screen stage are handled here. Stop kinetic
+    // scrolling from consuming a tap on Close or Next immediately after a swipe.
+    stage.addEventListener("touchmove", e => {
+      if (e.cancelable) e.preventDefault();
+    }, {passive:false});
     stage.addEventListener("pointerdown", (e) => {
       stage.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -179,18 +254,25 @@
         last = { x: e.clientX, y: e.clientY };
         apply(false);
         moved = true;
-      } else if (last && Math.abs(e.clientX - last.x) > 8) {
+      } else if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 8) {
         moved = true;
       }
     });
     const up = (e) => {
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId);
+      if (pts.size === 1 && pinch) {
+        last = [...pts.values()][0];
+        moved = true;
+      }
       if (pts.size < 2) pinch = null;
       if (pts.size === 0) {
-        if (swipeX !== null && s === 1) {
+        if (swipeX !== null && last && s === 1) {
           const dx = e.clientX - swipeX;
-          if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+          if (Math.abs(dx) > Math.max(48, Math.abs(e.clientY - last.y)*1.4)) {
+            moved = true;
+            show(cur + (dx < 0 ? 1 : -1));
+          }
         }
         /* double-tap on touch screens */
         if (e.pointerType === "touch" && !moved) {
@@ -210,6 +292,11 @@
       }
     };
     stage.addEventListener("pointerup", up);
-    stage.addEventListener("pointercancel", up);
+    stage.addEventListener("pointercancel", () => {
+      pts.clear();
+      last = pinch = swipeX = null;
+      lastTap = 0;
+      clearTimeout(tapClose);
+    });
   }
-})();
+});

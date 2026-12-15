@@ -1,0 +1,226 @@
+/* Main case studies */
+.p-hero .wrap {
+  padding-top: clamp(22px, 2.8vw, 42px);
+}
+.p-hero .kicker {
+  margin-top: clamp(32px, 3.4vw, 56px);
+  color: var(--accent);
+}
+.p-hero h1 {
+  margin: 14px 0 0 -.04em;
+  font-size: clamp(2rem, 6.45vw, 5.5rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.p-hero .sub {
+  margin-top: 16px;
+  font-size: clamp(17px, 1.65vw, 23px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.65fr 2.2fr;
+  gap: 20px 2.5vw;
+  margin-top: clamp(26px, 3.2vw, 46px);
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.75;
+  font-variant-numeric: tabular-nums;
+}
+.facts b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+}
+.p-cover {
+  margin-top: clamp(26px, 3vw, 44px);
+}
+.p-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Overview */
+.pis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3.4vw, 58px);
+  margin-top: clamp(46px, 6vw, 90px);
+}
+.pis > div {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.pis .k, .toc .t, .cs .pages .label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .07em;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.pis h3 {
+  margin: 14px 0 10px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.pis p {
+  font-size: 15px;
+  color: var(--body);
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.pis .a {
+  border-color: var(--accent);
+}
+.pis .a .k, .pis .a h3 {
+  color: var(--accent);
+}
+.video {
+  margin-top: clamp(38px, 5vw, 72px);
+}
+.video .frame {
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+.video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video .link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  transition: border-color .3s;
+}
+.video .url { font-size: 13px; color: var(--muted); }
+.video .link::after {
+  content: "↗";
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+  transition: transform .3s var(--ease);
+}
+.video .link:hover {
+  border-color: var(--accent);
+}
+.video .link:hover::after {
+  transform: translate(2px, -2px);
+}
+
+/* Keep the chapter index alongside the original presentation pages. */
+.cs {
+  display: grid;
+  grid-template-columns: 16% minmax(0, 1fr);
+  align-items: start;
+  gap: 4%;
+  margin-top: clamp(46px, 6.5vw, 100px);
+}
+.toc {
+  position: sticky;
+  top: calc(var(--nav-h) + 28px);
+  font-size: 14px;
+}
+.toc .t, .cs .pages .label {
+  margin-bottom: 20px;
+}
+.toc a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 14px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  transition: color .24s;
+}
+.toc a i {
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.toc a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s var(--ease);
+}
+.toc a:is(.on, :hover, :focus-visible) {
+  color: var(--accent);
+}
+.toc a.on::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 960px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs {
+    --toc-height: 52px;
+    display: block;
+  }
+  .toc {
+    display: flex;
+    top: var(--nav-h);
+    z-index: 5;
+    background: var(--paper);
+  }
+  .toc .t { display: none; }
+  .toc a {
+    flex: 1;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--toc-height);
+  }
+  .cs .pages .label { margin: 20px 0 14px; }
+  /* Global scroll padding already accounts for the site navigation. */
+  .cs .pages a { scroll-margin-top: var(--toc-height); }
+}
+@media (max-width: 790px) {
+  .pis { grid-template-columns: 1fr; }
+  .pis > div { padding-top: 14px; }
+  .pis h3 { margin: 8px 0; }
+  .toc a i { display: none; }
+}
+@media (max-width: 600px) {
+  .p-hero h1 { font-size: 11vw; }
+  .p-hero .sub { margin-top: 12px; }
+  .facts {
+    gap: 15px 12px;
+    font-size: 13px;
+    padding-top: 15px;
+  }
+  .facts b { margin-bottom: 3px; }
+  .facts > div:nth-child(n + 3) { grid-column: 1 / -1; }
+  .cs { --toc-height: 48px; }
+  .toc {
+    margin-inline: calc(-1 * var(--side));
+    padding-inline: 2vw;
+    font-size: clamp(11px, 3.25vw, 14px);
+  }
+  .toc a { flex: 1 0 auto; white-space: nowrap; }
+  .cs .pages .label { letter-spacing: 0; }
+  .video .link { gap: 6px 10px; }
+  .video .link span + span { display: none; }
+}

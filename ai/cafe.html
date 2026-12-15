@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition {navigation:auto}</style>
+<title>BREAD CAFE 雨夜点单 · 郭骏 AI 作品</title>
+<meta name="description" content="在虚拟咖啡店点一杯饮品。练习者可以开口说、等一等，也可以换成打字。">
+<meta name="theme-color" content="#f5f5f3">
+<script>
+try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+</script>
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="郭骏 · 交互设计作品集">
+<meta property="og:title" content="BREAD CAFE 雨夜点单 · 郭骏 AI 作品">
+<meta property="og:description" content="在虚拟咖啡店点一杯饮品。练习者可以开口说、等一等，也可以换成打字。">
+<meta property="og:url" content="https://553290742gj-prog.github.io/ai/cafe.html">
+<meta property="og:image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" data-section="home" href="../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/studio.css" media="not all">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css" media="not all">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css" media="all">
+<script src="../assets/js/navigation.js" defer></script>
+<script src="../assets/js/music.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/studio.js" defer></script>
+<script src="../assets/js/after.js" defer></script>
+<script src="../assets/js/ai.js" defer></script>
+</head>
+<body id="top" data-section="ai">
+<audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
+<nav class="nav" aria-label="主导航"><div class="wide">
+  <a class="logo" href="../index.html#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>Guo Jun<i>.</i></span></a>
+  <div class="links">
+    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
+    </button>
+    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="播放背景音乐" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16.5 9.75 4.5 4.5m0-4.5-4.5 4.5"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+    </button>
+    <a class="connect" href="../index.html#contact" aria-label="联系我 Contact">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <button class="menu-open" id="open-menu" type="button" aria-label="打开菜单 Menu" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <i></i></button>
+    <noscript><a href="../index.html#work">作品</a>　<a href="../index.html#about">关于</a></noscript>
+  </div>
+</div></nav>
+<dialog id="menu" aria-label="网站菜单">
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <nav aria-label="页面目录">
+    <a href="../index.html#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#about">About <small>关于我</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+  <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</dialog>
+
+<main class="wrap ai-case">
+  <a class="back" href="../ai.html">← AI 专栏</a>
+  <header>
+    <div class="kicker">交流练习 · 场景与交互</div>
+    <h1>BREAD CAFE 雨夜点单</h1>
+    <p>在虚拟咖啡店点一杯饮品。练习者可以开口说、等一等，也可以换成打字。</p>
+  </header>
+  <div class="ai-body">
+    <div class="ai-gallery">
+      <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">点单确认</button><button type="button" aria-controls="frame-1" aria-pressed="false">早期分镜</button><button type="button" aria-controls="frame-2" aria-pressed="false">空间布局</button><button type="button" aria-controls="frame-3" aria-pressed="false">换种方式</button><button type="button" aria-controls="frame-4" aria-pressed="false">店员动作</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 窗边实录</button></div>
+      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../assets/ai/cafe/order.webp" data-lb title="点击放大"><img fetchpriority="high" decoding="async" src="../assets/ai/cafe/order.webp" alt="点单确认 · 图 1"></a></div><figcaption>用户在确认前可以分别修改饮品和冷热。</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-media single"><a href="../assets/ai/cafe/concept.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../assets/ai/cafe/concept.webp" alt="早期分镜 · 图 1"></a></div><figcaption>AI 辅助生成的三种场景设想，咖啡店是一对一练习的起点。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../assets/ai/cafe/wide.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../assets/ai/cafe/wide.webp" alt="空间布局 · 图 1"></a></div><figcaption>从入口看向柜台、座位和窗边通道。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../assets/ai/cafe/retry.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../assets/ai/cafe/retry.webp" alt="换种方式 · 图 1"></a></div><figcaption>听不清时，可以再试一次或切换到文字与选项。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media single"><a href="../assets/ai/cafe/barista.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../assets/ai/cafe/barista.webp" alt="店员动作 · 图 1"></a></div><figcaption>店员转身操作咖啡机的实机画面。</figcaption></figure><figure class="ai-frame" id="frame-5"><video controls playsinline preload="none" poster="../assets/ai/cafe/view.webp" aria-label="窗边座位和雨夜街景的无声实机演示。" src="../assets/ai/cafe/window.mp4"></video><figcaption>窗边座位和雨夜街景的无声实机演示。</figcaption></figure></div>
+    </div>
+    <div class="ai-copy"><h2>从设想到可走动的空间</h2><p>早期用 AI 分镜比较一对一、小组交流和公开表达。我先做一对一点单，把 Tripo 生成的桌椅、杯子和盆栽放进 Unity，调整尺度，留出通往柜台的路线。</p><h2>店员没听清的时候</h2><p>语音识别失败后，练习者可以再说一次、改用文字，或回到选项。确认前，饮品和冷热都能单独修改。</p><h2>等一杯咖啡的时间</h2><p>我把等候也做进了练习。可以看店员转身操作咖啡机，也可以走到窗边，看看雨夜的街景。</p><a class="ai-related" id="research" data-origin="雨夜点单" href="../projects/bread-cafe.html">阅读 BREAD CAFE 交互研究 →</a><div class="ai-tools">Tripo · Blender · Unity</div></div>
+  </div>
+  <div class="pn">
+    <a href="teacher.html"><span>← 上一个</span><b>双语面谈室</b></a>
+    <a class="next" href="../ai.html"><span>浏览全部 →</span><b>Creative Lab</b></a>
+  </div>
+</main>
+<footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
+</body>
+</html>

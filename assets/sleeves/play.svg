@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="600" viewBox="0 0 600 600">
+<title>New game / GJ B-03</title>
+<defs>
+<pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="6" r="1.3"/></pattern>
+<path id="glint" d="M0-26Q3-3 22 0Q3 3 0 26Q-3 3-22 0Q-3-3 0-26Z"/>
+<path id="pad" d="M-110-103H110Q186-103 204-35C223 31 251 147 196 160Q162 170 124 125L88 77H-88L-124 125Q-162 170-196 160C-251 147-223 31-204-35Q-186-103-110-103Z"/>
+</defs>
+<path fill="#211f21" d="M0 0H600V600H0Z"/>
+<circle cx="302" cy="305" r="213" fill="#ff6428"/>
+<path fill="url(#dots)" opacity=".27" d="M515 305A213 213 0 0 1 89 305Z"/>
+<path d="M0 388H600M0 425H600M0 474H600" stroke="#211f21" stroke-width="17"/>
+<g fill="#fff6df">
+  <path d="M71 99H83V122H105V134H83V157H71V134H49V122H71ZM482 109H492V125H508V135H492V151H482V135H466V125H482ZM543 201H557V222H579V236H557V257H543V236H521V222H543ZM156 465H168V482H186V494H168V511H156V494H138V482H156Z"/>
+  <path d="M24 191H31V198H24ZM77 487H85V495H77ZM528 386H538V396H528ZM390 70H398V78H390ZM499 534H508V543H499ZM119 235H128V244H119Z"/>
+</g>
+<g fill="none" stroke="#3857ff" stroke-width="4">
+  <path d="M0 506H600M0 530H600M0 566H600M216 490L78 600M265 490L208 600M332 490L386 600M384 490L522 600M163 490L0 565M437 490L600 565"/>
+</g>
+<g transform="translate(298 302) rotate(16)" stroke="#211f21" stroke-linejoin="round" stroke-width="7">
+  <path d="M-175-65V-95Q-166-118-125-118H-75V-77ZM175-65V-95Q166-118 125-118H75V-77Z" fill="#eddfc4"/>
+  <use xlink:href="#pad" transform="translate(3 14)" fill="#b7bcdb"/>
+  <use xlink:href="#pad" fill="#fff5dc"/>
+  <circle cx="-122" cy="-5" r="65" fill="#eadcbd" stroke="none"/>
+  <path fill="#211f21" d="M-137-55H-107V-20H-72V10H-107V45H-137V10H-172V-20H-137Z"/>
+  <path fill="#211f21" d="M-45-92H45L33-64H-33Z"/>
+  <rect x="-43" y="24" width="30" height="11" rx="5.5" fill="#211f21" stroke="none"/>
+  <rect x="13" y="24" width="30" height="11" rx="5.5" fill="#211f21" stroke="none"/>
+  <circle cx="123" cy="-47" r="22" fill="#ffc557"/>
+  <circle cx="165" cy="-5" r="22" fill="#ff6428"/>
+  <circle cx="81" cy="-5" r="22" fill="#3857ff"/>
+  <circle cx="123" cy="37" r="22" fill="#ff6428"/>
+  <path d="M-27-41H-9V-33H9V-41H27V-16H19V-8H11V0H-11V-8H-19V-16H-27Z" stroke="none" fill="#ff6428"/>
+</g>
+<path transform="translate(92 16) scale(.69)" d="M294 228V212H278V196H262V180H246V134H262V118H294V134H310V118H342V134H358V180H342V196H326V212H310V228Z" fill="#211f21"/>
+<path transform="translate(92 16) scale(.69)" d="M259 141H280V150H268V163H259Z" fill="#fff6df"/>
+<g fill="#fff6df">
+<g transform="translate(28 20) scale(.61)" fill="none" stroke="#fff6df" stroke-width="10"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40 M90 12V46A14 14 0 0 1 62 46V42"/></g>
+<path d="M102 28h3v30h-3z"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700"><text x="120" y="50" font-size="19" letter-spacing="2">SIDE B</text><text x="569" y="56" font-size="37" text-anchor="end" letter-spacing="-2">03</text></g>
+<path d="M479 33H517V36H479ZM479 41H517V44H479ZM479 49H517V52H479Z"/>
+</g>
+</svg>

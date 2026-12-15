@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="600" viewBox="0 0 600 600">
+<title>One more step / GJ B-02</title>
+<defs>
+<pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="6" r="1.3"/></pattern>
+<path id="glint" d="M0-26Q3-3 22 0Q3 3 0 26Q-3 3-22 0Q-3-3 0-26Z"/>
+
+</defs>
+<path fill="#3857ff" d="M0 0H600V600H0Z"/>
+<g fill="none">
+  <path d="M-60 270C76 279 122 472 301 468S453 231 612 174" stroke="#ff6428" stroke-width="85"/>
+  <path d="M-60 270C76 279 122 472 301 468S453 231 612 174" stroke="#211f25" stroke-width="25"/>
+  <path d="M-54 340C93 364 96 566 320 535S477 304 610 240M-15 378C68 393 131 579 286 565S505 334 610 273" stroke="#fff4db" stroke-width="8"/>
+  <path d="M-30 142C164 160 121 404 293 386S439 127 650 100" stroke="#98acff" stroke-width="13"/>
+</g>
+<path d="M-15 569V426C47 439 87 582 212 600H-15ZM440 600Q550 508 600 321V600" fill="url(#dots)" opacity=".42"/>
+<g fill="#fff4db">
+  <use xlink:href="#glint" transform="translate(379 133) scale(1.23)"/>
+  <use xlink:href="#glint" transform="translate(416 101) scale(.61)"/>
+  <use xlink:href="#glint" transform="translate(63 208) scale(.62)"/>
+  <use xlink:href="#glint" transform="translate(517 448) scale(1.1)"/>
+</g>
+<g transform="translate(308 312) rotate(-25)" stroke="#211f25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#211f25" d="M-181 86Q-185 134-171 141L-85 144L-68 133L-20 134L-10 143Q165 147 214 106L227 69Z"/>
+  <path fill="#fff6df" d="M-178 80C-195 39-181-29-195-112L-165-134L-72-122L-61-157Q-46-172-21-161L61-28Q93-10 130-8Q185-1 210 34L231 68Q202 115 23 118L-171 121Z"/>
+  <path fill="#ff6428" d="M-194-107L-115-89L-61-122L10-2L-53 45L-78 33L-65-1L-120-49L-192-47Z"/>
+  <path fill="#211f25" d="M-186-121C-183-150-127-141-96-127L-62-151L-59-126L-100-91L-186-99Z"/>
+  <path fill="#fff6df" d="M-196-126L-193-97Q-146-99-108-77L-67-102L-82-132L-117-110Q-148-126-196-126Z"/>
+  <path fill="#211f25" d="M-189 5L-38 82L-32 92L-185 87Z"/>
+  <path fill="#ff6428" d="M-184 27L-113 50L-102 98L-183 97Z"/>
+  <path fill="#3857ff" d="M-111 59L-66-41L-39-25L-76 73Z"/>
+  <path fill="#3857ff" d="M-57 74L-23-18L5 2L-18 78Z"/>
+  <path fill="#ff6428" d="M81 14Q104 0 132-5Q181-7 219 46C192 63 173 61 141 66Q131 32 81 14Z"/>
+  <path fill="#fff6df" d="M-178 80Q15 101 137 69Q185 61 220 39Q235 44 237 73C176 126-3 128-179 117Z"/>
+  <path fill="none" stroke-width="3" d="M-172 101Q161 121 231 55M-103 21L-137-28L-180-31" stroke-dasharray="8 5"/>
+  <path fill="#fff6df" d="M-69-89L-17-119L-7-102L-59-70ZM-45-53L5-84L16-68L-35-36ZM-19-19L28-51L42-36L-9-4ZM6 12L51-22L65-7L18 27Z"/>
+  <circle cx="-145" cy="-31" r="34" fill="#fff6df"/>
+  <path d="M-145-53L-139-37L-121-35L-136-24L-132-8L-145-18L-158-8L-154-24L-169-35L-151-37Z" fill="#211f25" stroke="none"/>
+  <path d="M-18-123C13-176 118-135 147-196M-18-123Q9-161-2-190" stroke="#fff6df" fill="none" stroke-width="11"/>
+  <path d="M-18-123C-12-165 91-190 89-157Q87-125-18-123Z" fill="none" stroke="#fff6df" stroke-width="10"/>
+  <path d="M83 39V44M99 41V46" stroke-width="8"/>
+</g>
+<g fill="#fff6df">
+<g transform="translate(28 20) scale(.61)" fill="none" stroke="#fff6df" stroke-width="10"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40 M90 12V46A14 14 0 0 1 62 46V42"/></g>
+<path d="M102 28h3v30h-3z"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700"><text x="120" y="50" font-size="19" letter-spacing="2">SIDE B</text><text x="569" y="56" font-size="37" text-anchor="end" letter-spacing="-2">02</text></g>
+<path d="M479 33H517V36H479ZM479 41H517V44H479ZM479 49H517V52H479Z"/>
+</g>
+</svg>
