@@ -143,8 +143,8 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 @keyframes window-streak{0%{transform:translate(233px,163px)}20%,58%{opacity:1}100%{transform:translate(552px,89px)}}
 @keyframes window-twinkle{0%,100%{transform:rotate(0) scale(.55)}50%{transform:rotate(90deg) scale(1.28)}}
 
-/* Contact shadows are independent of the moving silhouettes. */
-.p-cat::before,.p-pastry::before,.p-mug::before,.p-vr::before,.p-pad::before,.p-toast::before,.p-bell::before{
+/* The sofa already receives both cushions' contact shadows in each lighting pass. */
+.p-pastry::before,.p-mug::before,.p-vr::before,.p-pad::before,.p-bell::before{
   position:absolute;content:"";inset:78% 8% -3%;border-radius:50%;
   background:radial-gradient(ellipse closest-side,#36180cb3,transparent);
   transition:opacity .34s,transform .44s var(--ease)
@@ -154,12 +154,13 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .p-pastry::before{inset:65% -1% -1%}
 .p-pastry .slice{top:9%;bottom:-9%}
 .p-pad::before{inset:63% 4% 0}
-[data-active="pastry"] :is(.p-pastry,.p-mug)::before,[data-active="cat"] .p-cat::before,
+[data-active="pastry"] :is(.p-pastry,.p-mug)::before,
 [data-active="vr"] .p-vr::before,[data-active="pad"] .p-pad::before{transform:scale(.78);opacity:.38}
-.p-cat .slice{transform-origin:52% 88%}
-[data-active="cat"] .p-cat .slice{transform:rotate(-9deg) translateY(-6%) scale(1.08)}
+.lounge :is(.p-toast,.p-cat) .slice{transform-origin:50% 89%}
+.lounge :is(.p-toast,.p-cat) .slice.near{filter:brightness(1.05) saturate(1.04)}
+[data-active="cat"] .p-cat .slice{transform:rotate(5deg)}
 .p-cat .slice.moving{animation:cat-hop .62s ease-out}
-@keyframes cat-hop{15%{scale:1.04 .86;translate:0 5%}47%{translate:0 -11%;rotate:-4deg;scale:.95 1.06}76%{translate:0 2%;rotate:2deg;scale:1.04 .97}}
+@keyframes cat-hop{18%{scale:1.03 .94}47%{translate:0 -5%;rotate:-2deg;scale:.99 1.03}76%{rotate:1deg;scale:1.02 .98}}
 [data-active="pastry"] .p-pastry .slice{transform:translateY(-24%) rotate(-8deg) scale(1.09)}
 [data-active="pastry"] .p-mug .slice{transform:translateY(-13%) rotate(7deg);transition-delay:.07s}
 .steam{width:108%;position:absolute;left:-10%;bottom:82%;stroke:#fff;stroke-width:2.8;stroke-linecap:round;filter:drop-shadow(0 1px 1px #9d654391);opacity:0;transition:opacity .32s}
@@ -170,22 +171,19 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 @keyframes pastry-steam{from{stroke-dashoffset:24}to{stroke-dashoffset:-60}}
 
 /* Move both lighting passes together so the pillow stays sharp during the crossfade. */
-.studio{--toast-shift:3.35%}
-.p-toast,.prop-control[data-object=toast]{transition:margin-left .7s var(--ease),transform .7s var(--ease)}
-.p-toast{translate:0 6%;transform-origin:50% 84%;transform:rotate(-4deg)}
+.studio{--toast-shift:3.30357%} /* 37 / 1120, matching the night camera pass */
+.p-toast,.prop-control[data-object=toast]{transition:margin-left .48s cubic-bezier(.42,0,.25,1),transform .48s var(--ease)}
+@media(pointer:coarse){.p-toast,.prop-control[data-object=toast]{transition-duration:.32s}}
 [data-theme=dark] :is(.p-toast,[data-object=toast]){margin-left:var(--toast-shift)}
-[data-theme=dark] .p-toast{transform:rotate(7deg)}
-.p-toast::before{inset:74% 5% 5%}
-.p-toast .slice{transform-origin:50% 84%}
 .p-toast .slice::after{
   content:"";position:absolute;inset:0;opacity:0;transition:opacity .34s;
   background:radial-gradient(ellipse 12% 9% at 28% 60%,#ff5b39df,transparent),
     radial-gradient(ellipse 12% 9% at 69% 60%,#ff5b39df,transparent)
 }
-[data-active=toast] .p-toast .slice{transform:translateY(-4%) rotate(4deg)}
+[data-active=toast] .p-toast .slice{transform:rotate(-5deg)}
 [data-active=toast] .p-toast .slice::after{opacity:1}
 .p-toast .slice.moving{animation:toast-sway .68s ease-in-out}
-@keyframes toast-sway{20%{transform:rotate(-7deg)}46%{transform:rotate(7deg) translateY(-6%)}72%{transform:rotate(-2deg)}}
+@keyframes toast-sway{20%{transform:rotate(-8deg)}46%{transform:rotate(1deg)}72%{transform:rotate(-6deg)}}
 .spots [data-object=toast]:active::after,.spots [data-object=bell]:active::after{opacity:0}
 .p-bell::before{inset:73% -1% 1%}
 .p-bell .slice{transform-origin:50% 88%}
