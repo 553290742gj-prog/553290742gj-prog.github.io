@@ -90,7 +90,7 @@
     if (!source || new URL(source.url).origin !== location.origin) return;
     // The published home page is reachable both as / and as /index.html.
     const pagePath = href => new URL(href).pathname.replace(/\/index\.html$/, "/");
-    if (pagePath(back.href) !== pagePath(source.url) || source.label === "工作室") {
+    if (pagePath(back.href) !== pagePath(source.url) || source.label === "工作室" || source.label === "スタジオ") {
       const list = back.cloneNode(true);
       list.classList.replace("back","all-cases");
       list.textContent = list.textContent.replace("← ","");
@@ -100,7 +100,7 @@
       link.href = source.url;
       const label = link.querySelector("b");
       if (label) label.textContent = source.label;
-      else link.textContent = "← 回到" + source.label;
+      else link.textContent = html.lang === "ja" ? "← " + source.label + "に戻る" : "← 回到" + source.label;
       link.onclick = e => {
         if (!isPlain(e)) return;
         e.preventDefault();
@@ -175,7 +175,7 @@
   function internal(url) {
     if (!/^https?:$/.test(url.protocol) || url.origin !== root.origin ||
         !url.pathname.startsWith(root.pathname)) return false;
-    return /^(?:(?:index|ai|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
+    return /^(?:ja\/)?(?:(?:index|ai|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
   }
 
   // All nine URLs are ordinary standalone HTML pages. Pull only the next page's
@@ -209,6 +209,7 @@
         page.abort();
         page = new AbortController();
         active = null;
+        html.lang = url.pathname.slice(root.pathname.length).startsWith("ja/") ? "ja" : "zh-CN";
         html.classList.remove("smooth");
         document.body.dataset.section = section;
         for (const link of document.querySelectorAll("link[data-section]")) {

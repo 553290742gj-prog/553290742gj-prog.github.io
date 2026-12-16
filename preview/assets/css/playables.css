@@ -1,0 +1,122 @@
+/* Three short interactions on the case-study pages. */
+.gj-demo {
+  margin-top:clamp(24px,3vw,40px);
+  display:grid;
+  grid-template-columns: 4fr 6fr;
+  grid-template-rows:auto auto;
+  grid-template-areas:"copy board" "controls board";
+  align-items:center;
+  gap:14px clamp(20px,3vw,52px);
+}
+.gj-demo-copy {grid-area:copy; align-self:end}
+.gj-demo-controls {grid-area:controls; align-self:start}
+.gj-demo-copy .kicker {color:var(--accent); font-weight:600; letter-spacing:.07em}
+.gj-demo-copy .kicker span {margin-inline:.4em; color:var(--muted)}
+.gj-demo-copy h2 {margin:9px 0 11px; font-size:clamp(21px,2.15vw,32px); line-height:1.35; letter-spacing:-.02em; text-wrap:balance}
+.gj-demo-copy p {color:var(--body); font-size:clamp(15px,1.1vw,17px); line-height:1.85; text-wrap:pretty}
+.gj-demo-feedback {font-size:14px; font-weight:600; line-height:1.55; color:var(--accent); font-variant-numeric:tabular-nums}
+.gj-demo-row {display:flex; gap:20px; align-items:center; margin-top:12px}
+.gj-demo-row button,.gj-pan {
+  display:inline-flex; gap:8px; justify-content:center; align-items:center;
+  min-height:44px; font-size:14px; font-weight:500;
+  transition:background .2s,color .2s,scale .22s var(--ease);
+}
+.gj-demo-action {
+  border-radius:32px; padding:0 22px; color:#fff; background:var(--action);
+  font-weight:600; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+}
+.gj-demo-action[aria-disabled=true] {background:var(--body); color:var(--surface); cursor:wait}
+.gj-demo-reset {color:var(--muted)}
+.gj-demo-row button:active,.gj-pan:active {scale:.96}
+.gj-demo-reset svg,.gj-pan svg {width:18px; height:18px}
+.gj-prototype {display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; margin-top:14px}
+.gj-prototype img {border-radius:8px; object-fit:cover; width:80px; aspect-ratio:1.67}
+.gj-demo-stage {
+  grid-area:board; position:relative; isolation:isolate; overflow:hidden;
+  width:100%; aspect-ratio:640/336; border-radius:clamp(14px,1.5vw,24px);
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.gj-demo-stage > svg {width:100%; pointer-events:none; position:absolute; inset:0}
+.gj-piece {
+  position:absolute; width:17.5%; top:57.4405%; aspect-ratio:112/130;
+  cursor:grab; touch-action:none;
+  transition:top .3s var(--ease), filter .24s, scale .24s;
+  filter:drop-shadow(0 4px 4px #71431650);
+}
+.gj-piece[data-piece="0"] {left:24.0625%}
+.gj-piece[data-piece="1"] {left:58.4375%}
+.gj-piece[aria-pressed=true] {top:10.7143%; filter:none}
+.gj-piece svg {width:100%; pointer-events:none}
+.gj-piece.dragging {z-index:2; filter:drop-shadow(0 7px 6px #6029086e); cursor:grabbing; transition:none}
+.gj-demo-stage button:focus-visible {outline:3px solid #fff; box-shadow:0 0 0 6px #1a282b; outline-offset:0}
+.gj-demo[data-demo="ar-soul"] .gj-demo-stage {background:#ddceab}
+.gj-viewfinder {
+  position:absolute; inset:0; touch-action:pan-y pinch-zoom; cursor:grab;
+  overflow:hidden; transition:inset .52s var(--ease),transform .52s var(--ease),background .25s;
+}
+.gj-viewfinder:active {cursor:grabbing}
+.gj-strip {position:relative; width:300%; transition:transform .45s var(--ease); pointer-events:none}
+.gj-strip.dragging {transition:none}
+.gj-strip > svg {width:100%}
+.gj-guard {width:8.7%; position:absolute; bottom:7%; transform:translateX(-50%)}
+.gj-framing {position:absolute; inset:6.5% 4%; color:#fff; pointer-events:none; filter:drop-shadow(0 1px 2px #45372173)}
+.gj-framing::before,.gj-framing::after {
+  content:""; position:absolute; top:0; bottom:0; width:5%; border-block:2px solid currentColor;
+}
+.gj-framing::before {left:0; border-left:2px solid currentColor}
+.gj-framing::after {right:0; border-right:2px solid currentColor}
+.gj-film {
+  position:absolute; bottom:9.5%; left:6%; background:#251d1bc7; padding:4px 9px; border-radius:5px;
+  color:white; font:600 clamp(9px,.8vw,12px)/1.4 Arial,sans-serif; letter-spacing:.08em;
+}
+.gj-pan {position:absolute; top:50%; transform:translateY(-50%); width:44px; border-radius:50%; background:#fff; color:#211f1b; box-shadow:0 2px 6px #3826253d}
+.gj-pan-left {left:4%}
+.gj-pan-left svg {transform:rotate(180deg)}
+.gj-pan-right {right:4%}
+.gj-pan[aria-disabled=true] {opacity:.45; cursor:default}
+.gj-photo-caption {
+  display:none; position:absolute; bottom:4%; width:100%; text-align:center;
+  font-size:clamp(10px,1vw,14px); font-weight:600; letter-spacing:.04em; color:#382d25;
+}
+.gj-demo-stage.captured .gj-viewfinder {
+  inset:5% 13%; transform:rotate(-2.5deg); background:#fffdf6; cursor:auto;
+  border:clamp(6px,.8vw,12px) solid #fffdf6; box-shadow:0 8px 16px #55362645;
+}
+.gj-demo-stage.captured .gj-film,.gj-demo-stage.captured .gj-framing {display:none}
+.gj-demo-stage.captured .gj-photo-caption {display:block}
+.gj-demo-stage.captured .gj-guard {width:9.05%; bottom:6%}
+.gj-demo-stage.captured::after {
+  content:""; position:absolute; inset:0; background:white; pointer-events:none; opacity:0;
+  animation:gj-shutter .35s ease-out;
+}
+@keyframes gj-shutter {0% {opacity:.86} 100% {opacity:0}}
+.gj-gate-number {transition:opacity .12s}
+.gj-gate-number.passing {opacity:0}
+.gj-gate-number:not(.passed) path,.gj-gate-number.passed text {display:none}
+.gj-gate-number.passed circle {fill:#13835b}
+.gj-medal {
+  width:52%; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:2; animation:gj-medal .5s var(--ease) both;
+}
+.gj-demo-stage.awarded::before {content:""; position:absolute; inset:0; z-index:1; background:#142d29ab}
+@keyframes gj-medal {from {scale:.7; opacity:0} to {scale:1; opacity:1}}
+@media(hover:hover) {
+  .gj-demo-action:hover {color:var(--paper); background:var(--ink)}
+  .gj-demo-reset:hover {color:var(--accent)}
+  .gj-pan:not([aria-disabled=true]):hover {background:var(--action); color:#fff}
+  .gj-piece:hover {scale:1.035}
+}
+@media(max-width:860px) {
+  .gj-demo {grid-template-areas:"copy" "board" "controls"; grid-template-rows:auto auto auto; grid-template-columns:100%; gap:16px}
+  .gj-prototype {display:none}
+  .gj-demo-feedback {font-size:13px}
+  .gj-demo-row {margin-top:8px}
+}
+@media(max-width:480px) {
+  .gj-photo-caption {bottom:2%; font-size:9px}
+  .gj-demo-action {padding-inline:18px}
+  .gj-demo-row {gap:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .gj-demo *, .gj-demo-stage.captured::after {animation:none; transition:none}
+}

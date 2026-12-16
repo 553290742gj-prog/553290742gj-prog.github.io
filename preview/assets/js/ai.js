@@ -1,4 +1,5 @@
 window.portfolio.mount(signal => {
+  const ja = document.documentElement.lang === "ja";
   if (!document.querySelector(".ai-gallery")) return;
   // Store progress in this visit only. A new tab or a shared link starts fresh.
   const page = location.pathname;
@@ -45,9 +46,9 @@ window.portfolio.mount(signal => {
     const bar = document.createElement("div");
     bar.className = "phone-controls";
     bar.innerHTML = `
-      <button type="button" aria-label="上一张手机截图">‹</button>
-      <button type="button" aria-haspopup="dialog">组内截图 <span></span>点按放大</button>
-      <button type="button" aria-label="下一张手机截图">›</button>`;
+      <button type="button" aria-label="${ja ? "前のスマホ画面" : "上一张手机截图"}">‹</button>
+      <button type="button" aria-haspopup="dialog">${ja ? "画面" : "组内截图"} <span></span>${ja ? "拡大する" : "点按放大"}</button>
+      <button type="button" aria-label="${ja ? "次のスマホ画面" : "下一张手机截图"}">›</button>`;
     media.after(bar);
     const [prev,zoom,next] = bar.children;
     const count = bar.querySelector("span");
@@ -119,11 +120,11 @@ window.portfolio.mount(signal => {
     const pager = document.createElement("div");
     pager.className = "ai-pager";
     pager.setAttribute("role","group");
-    pager.setAttribute("aria-label","切换项目章节");
+    pager.setAttribute("aria-label",ja ? "場面を切り替える" : "切换项目章节");
     pager.innerHTML = `
-      <button type="button"><span aria-hidden="true">←</span> 上一节</button>
+      <button type="button"><span aria-hidden="true">←</span> ${ja ? "前へ" : "上一节"}</button>
       <span></span>
-      <button type="button">下一节 <span aria-hidden="true">→</span></button>`;
+      <button type="button">${ja ? "次へ" : "下一节"} <span aria-hidden="true">→</span></button>`;
     const [previous,step,next] = pager.children;
     if (frames.length > 1) gallery.append(pager);
     let current = -1;
@@ -270,9 +271,12 @@ window.portfolio.mount(signal => {
     const left = Math.max(0, preview - used);
     confirm.disabled = !pending;
     draw.disabled = pending || !left;
-    draw.textContent = pending ? "待确认" : left ? "模拟使用一次" : "次数用完了";
-    demo.querySelector("[data-state]").textContent = pending ? "修改预览" : "当前规则";
-    demo.querySelector("[data-count]").textContent = (pending ? "确认后" : "") + "还可抽奖 " + left + " 次";
+    draw.textContent = ja ? (pending ? "確定待ち" : left ? "1回引いてみる" : "抽選終了")
+      : (pending ? "待确认" : left ? "模拟使用一次" : "次数用完了");
+    demo.querySelector("[data-state]").textContent = ja ? (pending ? "変更案" : "現在のルール") : (pending ? "修改预览" : "当前规则");
+    demo.querySelector("[data-count]").textContent = ja
+      ? (pending ? "確定後に" : "") + (left ? `あと${left}回引けます` : "残り0回")
+      : (pending ? "确认后" : "") + "还可抽奖 " + left + " 次";
     tickets.forEach((ticket,i) => {
       ticket.hidden = i >= preview;
       ticket.classList.toggle("spent", i < used);

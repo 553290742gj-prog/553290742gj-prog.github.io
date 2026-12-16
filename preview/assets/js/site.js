@@ -2,6 +2,7 @@
 window.portfolio.mount(signal => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const html = document.documentElement;
+  const ja = html.lang === "ja";
   html.classList.add("js");
 
   const theme = document.querySelector(".theme");
@@ -30,6 +31,8 @@ window.portfolio.mount(signal => {
   }, {signal});
   const dialogs = window.portfolioDialog;
   openMenu.onclick = () => {
+    const translation = menu.querySelector(".language-link");
+    if (translation) translation.hash = location.hash;
     openMenu.setAttribute("aria-expanded","true");
     dialogs.open(menu,openMenu);
   };
@@ -106,7 +109,7 @@ window.portfolio.mount(signal => {
       const n = Math.max(1, Math.min(shots.length, 1 + Math.floor((line-first)/Math.max(1,stride))));
       if (n !== readingPage) {
         readingPage = n;
-        directory.textContent = "图册 · " + n + " / " + shots.length;
+        directory.textContent = (ja ? "資料 · " : "图册 · ") + n + " / " + shots.length;
       }
     }
     sections.forEach((el,i) => {
@@ -155,23 +158,25 @@ window.portfolio.mount(signal => {
   /* ---------- lightbox for portfolio pages ---------- */
   if (shots.length) {
     const lb = document.createElement("dialog");
-    lb.className = "lb"; lb.id = "viewer"; lb.setAttribute("aria-label","项目图片");
+    lb.className = "lb"; lb.id = "viewer"; lb.setAttribute("aria-label",ja ? "作品画像" : "项目图片");
     lb.innerHTML = `
-      <button class="lb-x" aria-label="关闭">×</button>
-      <div class="lb-parts" role="group" aria-label="分区阅读" hidden>
-        <button type="button" data-side="all">整页</button>
-        <button type="button" data-side="left">左侧</button>
-        <button type="button" data-side="right">右侧</button>
+      <button class="lb-x" aria-label="${ja ? "閉じる" : "关闭"}">×</button>
+      <div class="lb-parts" role="group" aria-label="${ja ? "表示範囲" : "分区阅读"}" hidden>
+        <button type="button" data-side="all">${ja ? "全体" : "整页"}</button>
+        <button type="button" data-side="left">${ja ? "左側" : "左侧"}</button>
+        <button type="button" data-side="right">${ja ? "右側" : "右侧"}</button>
       </div>
-      <button class="lb-prev" aria-label="上一页">‹</button>
+      <button class="lb-prev" aria-label="${ja ? "前のページ" : "上一页"}">‹</button>
       <div class="lb-stage"><img alt="" draggable="false"></div>
       <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="hint"></span></div>
-      <button class="lb-next" aria-label="下一页">›</button>`;
+      <button class="lb-next" aria-label="${ja ? "次のページ" : "下一页"}">›</button>`;
     document.body.appendChild(lb);
     const stage = lb.querySelector(".lb-stage"), img = stage.querySelector("img");
     const num = lb.querySelector(".lb-cap .n"), hint = lb.querySelector(".lb-cap .hint");
     const touch = matchMedia("(pointer: coarse)").matches;
-    const defaultHint = touch ? "双击放大 · 左右翻页 · 下滑关闭" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭";
+    const defaultHint = ja
+      ? (touch ? "ダブルタップで拡大 · 左右で移動 · 下で閉じる" : "ダブルクリックかホイールで拡大 · ← → 移動 · Esc 閉じる")
+      : (touch ? "双击放大 · 左右翻页 · 下滑关闭" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭");
     hint.textContent = defaultHint;
     const parts = lb.querySelector(".lb-parts");
     const portrait = matchMedia("(max-width:760px) and (orientation:portrait)");
@@ -183,7 +188,7 @@ window.portfolio.mount(signal => {
       for (const button of parts.children) {
         button.setAttribute("aria-pressed", String(button.dataset.side === value));
       }
-      hint.textContent = lb.classList.contains("reading") ? "左右拖动查看 · 下滑关闭" : defaultHint;
+      hint.textContent = lb.classList.contains("reading") ? (ja ? "左右にドラッグ · 下へスワイプで閉じる" : "左右拖动查看 · 下滑关闭") : defaultHint;
     }
     const landscape = matchMedia("(pointer:coarse) and (max-width:960px) and (orientation:landscape)");
     let idleTimer, tapTimer, lastTap;
@@ -275,11 +280,11 @@ window.portfolio.mount(signal => {
         strip = document.createElement("div");
         strip.className = "lb-thumbs";
         strip.setAttribute("role","group");
-        strip.setAttribute("aria-label","选择图片");
+        strip.setAttribute("aria-label",ja ? "画像を選ぶ" : "选择图片");
         shots.forEach((shot,i) => {
           const source = shot.querySelector("img");
           const button = document.createElement("button");
-          button.setAttribute("aria-label","查看" + source.alt);
+          button.setAttribute("aria-label",ja ? source.alt + "を見る" : "查看" + source.alt);
           button.title = source.alt;
           const preview = new Image();
           preview.alt = "";
@@ -310,7 +315,7 @@ window.portfolio.mount(signal => {
       parts.hidden = !canRead();
       reset();
       img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
-      num.textContent = `图片 ${cur + 1} / ${shots.length}`;
+      num.textContent = `${ja ? "画像" : "图片"} ${cur + 1} / ${shots.length}`;
       markThumbnail();
       if (lb.open && links.length && history.state?.portfolioLayer) {
         const layer = {...history.state.portfolioLayer, trigger:reference?.id || shots[cur].id, image:shots[cur].id};
