@@ -61,7 +61,7 @@ window.portfolio.mount(signal => {
   }
 
   const bar = document.querySelector(".progress span");
-  const links = [...document.querySelectorAll(".toc a")];
+  const links = [...document.querySelectorAll(".toc a:not(.toc-return)")];
   const sections = links.map(link => document.querySelector(link.hash));
   let active = -1;
   function updateReading() {
@@ -82,8 +82,22 @@ window.portfolio.mount(signal => {
       else link.removeAttribute("aria-current");
     });
   }
-  let readingFrame;
+  // Replace only the settled chapter. Transient headings during a smooth
+  // jump should neither change the destination nor fill the browser history.
+  function shareSection() {
+    if (!links.length || document.querySelector("dialog[open]") || signal.aborted) return;
+    const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
+    const hash = inArticle ? links[active]?.hash : "#top";
+    if (hash && hash !== location.hash && (inArticle || location.hash)) {
+      window.portfolio.remember(null,hash);
+    }
+  }
+  let readingFrame, readingTimer;
   addEventListener("scroll",() => {
+    if (links.length) {
+      clearTimeout(readingTimer);
+      readingTimer = setTimeout(shareSection,180);
+    }
     if (!readingFrame) readingFrame = requestAnimationFrame(() => {
       readingFrame = 0;
       updateReading();
@@ -92,7 +106,10 @@ window.portfolio.mount(signal => {
   addEventListener("resize",updateReading,{signal});
   addEventListener("pageshow",updateReading,{signal});
   addEventListener("portfolio:show",updateReading,{signal});
-  signal.addEventListener("abort",() => cancelAnimationFrame(readingFrame));
+  signal.addEventListener("abort",() => {
+    cancelAnimationFrame(readingFrame);
+    clearTimeout(readingTimer);
+  });
   updateReading();
   /* ---------- lightbox for portfolio pages ---------- */
   const shots = [...document.querySelectorAll(".pages a[data-lb]")];
@@ -139,6 +156,9 @@ window.portfolio.mount(signal => {
     };
     const apply = (anim) => {
       clamp();
+      if (s > 1 && !lb.classList.contains("zoomed") && lb.contains(document.activeElement)) {
+        lb.querySelector(".lb-x").focus({preventScroll:true});
+      }
       img.style.transition = anim && !reduce ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
       img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
       lb.classList.toggle("zoomed", s > 1);
@@ -163,6 +183,51 @@ window.portfolio.mount(signal => {
     }, {signal});
 
     let cur = 0, initial = 0;
+    // Chapters use stable, generated anchors. Remember the precise image
+    // separately for this visitor and keep copied links valid in a fresh tab.
+    function chapterHash(index) {
+      if (!links.length) return;
+      while (index > 0 && !shots[index].classList.contains("chap")) index--;
+      return "#" + shots[index].id;
+    }
+
+    const desktop = matchMedia("(min-width:961px) and (pointer:fine)");
+    let strip;
+    function markThumbnail() {
+      if (!desktop.matches || shots.length < 2) return;
+      // Reuse already decoded slides. Never request the full-resolution
+      // lightbox asset for a thumbnail, or build the strip before opening.
+      if (!strip) {
+        strip = document.createElement("div");
+        strip.className = "lb-thumbs";
+        strip.setAttribute("role","group");
+        strip.setAttribute("aria-label","选择图片");
+        shots.forEach((shot,i) => {
+          const source = shot.querySelector("img");
+          const button = document.createElement("button");
+          button.setAttribute("aria-label","查看" + source.alt);
+          button.title = source.alt;
+          const preview = new Image();
+          preview.alt = "";
+          preview.loading = "lazy";
+          preview.fetchPriority = "low";
+          preview.src = (source.complete && source.currentSrc) || source.srcset.split(" ")[0] || source.src;
+          button.append(preview);
+          button.onclick = () => show(i);
+          strip.append(button);
+        });
+        lb.append(strip);
+      }
+      const selected = strip.children[cur];
+      const old = strip.querySelector("[aria-current]");
+      if (old) old.removeAttribute("aria-current");
+      selected.setAttribute("aria-current","true");
+      for (const item of strip.children) item.tabIndex = item === selected ? 0 : -1;
+      if (strip.contains(document.activeElement)) selected.focus({preventScroll:true});
+    }
+    desktop.addEventListener("change", () => {
+      if (lb.open) markThumbnail();
+    }, {signal});
     const show = (i) => {
       const previous = cur;
       cancelTimers();
@@ -171,6 +236,11 @@ window.portfolio.mount(signal => {
       reset();
       img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
       num.textContent = `图片 ${cur + 1} / ${shots.length}`;
+      markThumbnail();
+      if (lb.open && links.length && history.state?.portfolioLayer) {
+        const layer = {...history.state.portfolioLayer,trigger:shots[cur].id};
+        try { history.replaceState({...history.state,portfolioLayer:layer},"",chapterHash(cur)); } catch {}
+      }
       if (lb.open && !reduce) {
         stage.getAnimations().forEach(a => a.cancel());
         stage.animate([{opacity:.55,translate:i < previous ? "-10px" : "10px"},{opacity:1,translate:"0px"}],
@@ -184,10 +254,13 @@ window.portfolio.mount(signal => {
       a.addEventListener("click", ev => {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         ev.preventDefault();
-        initial = i;
+        // Forward can reopen the last image over the original scroll position.
+        // In that case closing must still land on the image now being viewed.
+        initial = history.state?.portfolioLayer
+          ? shots.findIndex(shot => shot.id === history.state.portfolioPosition?.id) : i;
         show(i);
         lb.classList.add("on");
-        dialogs.open(lb,a);
+        dialogs.open(lb,a,chapterHash(i));
       });
     });
     lb.addEventListener("layer:closed", () => {
@@ -201,8 +274,9 @@ window.portfolio.mount(signal => {
       shot.dispatchEvent(new Event("viewer:select",{bubbles:true}));
       shot.classList.add("in");
       shot.focus({preventScroll:true});
-      shot.scrollIntoView({block:"nearest",behavior:"instant"});
+      shot.scrollIntoView({block:links.length ? "start" : "nearest",behavior:"instant"});
       updateReading();
+      if (links.length) window.portfolio.remember(shot, chapterHash(cur));
     });
     lb.querySelector(".lb-x").onclick = close;
     lb.querySelector(".lb-prev").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
@@ -224,6 +298,10 @@ window.portfolio.mount(signal => {
       if (e.key === "Escape") { e.preventDefault(); s > 1 ? reset() : close(); }
       if (e.key === "ArrowLeft") show(cur - 1);
       if (e.key === "ArrowRight") show(cur + 1);
+      if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        show(e.key === "Home" ? 0 : shots.length - 1);
+      }
       if (e.key === "+" || e.key === "=") zoomAt(s * 1.5, innerWidth / 2, innerHeight / 2, true);
       if (e.key === "-") zoomAt(s / 1.5, innerWidth / 2, innerHeight / 2, true);
     },{signal});

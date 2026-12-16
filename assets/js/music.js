@@ -8,6 +8,8 @@
     const playing = !sound.paused;
     const action = playing ? "暂停" : "播放";
     document.body.classList.toggle("playing", playing);
+    const status = document.querySelector(".beat-status");
+    if (status) status.querySelector(".beat-title").textContent = playing ? "GJ Beat · 120 BPM" : "Sound off";
     for (const button of document.querySelectorAll("[data-audio]")) {
       button.hidden = false;
       const nav = button.classList.contains("nav-sound");
@@ -70,6 +72,22 @@
   }
   window.portfolio.music = {play};
   window.portfolio.mount(signal => {
+    const status = document.querySelector(".beat-status");
+    if (status) {
+      const track = status.querySelector(".beat-track");
+      for (const [i,height] of [5,10,16,8,14,20,12,7,16,10,6].entries()) {
+        const bar = document.createElement("i");
+        bar.style.setProperty("--level",height+"px");
+        bar.style.setProperty("--phase",(-i*95)+"ms");
+        track.append(bar);
+      }
+      status.hidden = false;
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => status.classList.toggle("in-view",entry.isIntersecting));
+        observer.observe(status);
+        signal.addEventListener("abort",() => observer.disconnect());
+      } else status.classList.add("in-view");
+    }
     sync();
     signal.addEventListener("abort",restoreMusic);
   });

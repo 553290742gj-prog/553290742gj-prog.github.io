@@ -22,7 +22,8 @@ window.portfolio.mount(signal => {
     hero.classList.add("skip-entry");
   }
   let active = null, pointer = null, touched = null, timeout;
-  let impulse = null, release = null;
+  let impulse = null, nearby = null, motion = null;
+  const releases = new Map();
   let aimX = 0, aimY = 0, tiltX = 0, tiltY = 0;
   let amount = 0, manual = false, frame = 0, last = 0;
   let angle = 0, velocity = 0, seatIndex = 0;
@@ -40,8 +41,11 @@ window.portfolio.mount(signal => {
   function request() {
     if (!signal.aborted && !frame && !document.hidden) frame = requestAnimationFrame(draw);
   }
-  // End the previous gesture at its current pose. A quick sweep over the desk
-  // should leave at most one object settling behind the pointer.
+  // Let each piece settle from its current pose even on a rapid sweep.
+  function stopReleases() {
+    for (const animation of releases.values()) animation.cancel();
+    releases.clear();
+  }
   function settle() {
     turnUntil = 0;
     if (!impulse) return;
@@ -56,14 +60,16 @@ window.portfolio.mount(signal => {
       ? {rotate:style.rotate,translate:style.translate,scale:style.scale}
       : {transform:style.transform};
     part.classList.remove("moving");
-    release?.cancel();
-    release = part.animate([pose,{}], {duration:155,easing:"ease-out"});
+    const animation = part.animate([pose,{}], {duration:310,easing:"cubic-bezier(.19,.85,.29,1.18)"});
+    releases.set(part,animation);
+    animation.onfinish = () => releases.delete(part);
   }
   function nudge(name) {
     if (reduced.matches || separated) return;
     const part = currentRoom().querySelector(".p-" + name + " .slice");
     if (!part || part === impulse) return;
-    if (release?.effect?.target === part) release.cancel();
+    releases.get(part)?.cancel();
+    releases.delete(part);
     impulse = part;
     part.classList.add("moving");
   }
@@ -72,25 +78,35 @@ window.portfolio.mount(signal => {
     impulse.classList.remove("moving");
     impulse = null;
   },{signal});
-  function placeLabel(roomTop, height) {
+  function placeLabel(el, roomTop, height) {
+    if (!compact.matches) {
+      // Keep the whole clickable label below the sticky navigation.
+      const top = roomTop + el.offsetTop - el.offsetHeight/2;
+      el.classList.toggle("caption-below",top < el.firstElementChild.offsetHeight + 34);
+      return;
+    }
+    el.classList.remove("caption-below");
+    if (el !== touched) return;
     // Let the label sit above the room. When the sticky menu would cover it,
     // use the free space just below the room or, in landscape, its far edge.
     const gap = headline.offsetTop - stage.offsetTop - height;
     let end = height * .08;
     if (roomTop + end < 50) {
       if (gap > 0) end = height + Math.min(gap - 4, 48);
-      else end = touched.offsetTop + roomTop > 78 ? 50 - roomTop : height + 6;
+      else end = el.offsetTop + roomTop > 78 ? 50 - roomTop : height + 6;
     }
-    touched.style.setProperty("--touch-gap", (touched.offsetTop - touched.offsetHeight/2 - end) + "px");
+    el.style.setProperty("--touch-gap", (el.offsetTop - el.offsetHeight/2 - end) + "px");
   }
+  const headlines = [...headline.querySelectorAll("a")];
+  const previews = new Map([[headlines[0],"design"],[headlines[1],"monitor"],[headlines[2],"vinyl"]]);
   function activate(el, touch = false) {
     clearTimeout(timeout);
     if (separated) el = null;
     touched = touch ? el : null;
     scene.classList.toggle("touch-preview", !!touched);
-    if (el?.matches("a")) {
+    if (el?.matches(".pin")) {
       el.classList.toggle("touch-label",touch);
-      if (touch && compact.matches) placeLabel(stage.getBoundingClientRect().top - nav.offsetHeight,stage.offsetHeight);
+      placeLabel(el,stage.getBoundingClientRect().top - nav.offsetHeight,stage.offsetHeight);
     }
     if (el === active) return;
     settle();
@@ -99,7 +115,8 @@ window.portfolio.mount(signal => {
     active = el;
     if (active) {
       active.classList.add("is-on");
-      scene.dataset.active = active.dataset.object;
+      scene.dataset.active = active.dataset.object || previews.get(active);
+      if (active === headlines[2]) nudge("poster");
       if (scene.dataset.active === "seat") turnUntil = clock() + 360;
       if (["cat","pad","plant","board","lantern","poster"].includes(scene.dataset.active)) {
         nudge(scene.dataset.active);
@@ -111,13 +128,15 @@ window.portfolio.mount(signal => {
   }
   function clearInteraction() {
     aimX = aimY = 0;
+    motion = null;
+    highlight(null);
     pointer = null;
     activate(null);
     request();
   }
-  controls.forEach(el => {
+  [...controls,...headlines].forEach(el => {
     el.addEventListener("pointerenter", e => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || (compact.matches && previews.has(el))) return;
       pointer = el;
       activate(el);
     },{signal});
@@ -127,11 +146,12 @@ window.portfolio.mount(signal => {
       if (active === el) activate(null);
     },{signal});
     el.addEventListener("focus", () => {
-      if (el.matches(":focus-visible")) activate(el);
+      if (el.matches(":focus-visible") && !(compact.matches && previews.has(el))) activate(el);
     },{signal});
     el.addEventListener("blur", () => {
       if (active === el && !touched) activate(pointer);
     },{signal});
+    if (previews.has(el)) return;
     el.addEventListener("click", e => {
       const tap = e.pointerType === "touch" ||
           (e.detail && !e.pointerType && touchOnly.matches);
@@ -176,7 +196,12 @@ window.portfolio.mount(signal => {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") clearInteraction();
   },{signal});
-  document.querySelectorAll("[data-mode]").forEach(el => el.addEventListener("click",syncMode,{signal}));
+  document.querySelectorAll("[data-mode]").forEach(el => {
+    const prepare = () => assemble(groups[el.dataset.mode === "dark" ? 1 : 0]);
+    el.addEventListener("pointerenter",prepare,{signal});
+    el.addEventListener("focus",prepare,{signal});
+    el.addEventListener("click",syncMode,{signal});
+  });
   addEventListener("blur",clearInteraction,{signal});
 
   // A damped turn moves the seat through 25 real camera poses, reversing from its
@@ -212,7 +237,10 @@ window.portfolio.mount(signal => {
     if (separated === split) return;
     separated = split;
     spots.toggleAttribute("inert",split);
-    if (split) clearInteraction();
+    if (split) {
+      clearInteraction();
+      stopReleases();
+    }
   }
   function draw(now) {
     frame = 0;
@@ -221,14 +249,23 @@ window.portfolio.mount(signal => {
     const bounds = hero.getBoundingClientRect();
     const position = Math.max(0,-bounds.top / bounds.height);
     if (manual && position >= .65) setManual(false);
-    // Measure the unscaled camera, not the moving layers. On phones the room
-    // can still be completely visible long after the introduction has scrolled.
+    // Measure the room against the sticky navigation, independently of its
+    // animated layers. Keep the low table and gamepad usable on short screens.
     const mobile = compact.matches;
-    const roomTop = mobile ? bounds.top + stage.offsetTop - nav.offsetHeight : 0;
-    const height = mobile ? stage.offsetHeight : 1;
-    const covered = -roomTop / height;
-    const scroll = reduced.matches ? 0 : mobile ? clamp((covered-.2)/.84,0,1) : clamp((position-.15)/.5,0,1);
-    if (mobile && touched?.matches("a")) placeLabel(roomTop,height);
+    const roomTop = bounds.top + stage.offsetTop - nav.offsetHeight;
+    const height = stage.offsetHeight;
+    const progress = -roomTop / height - (mobile ? .2 : .61);
+    const scroll = reduced.matches ? 0 : clamp(progress/(mobile ? .84 : .46),0,1);
+    if (motion) {
+      const rect = stage.getBoundingClientRect();
+      const x = (motion.clientX-rect.left)/rect.width;
+      const y = (motion.clientY-rect.top)/rect.height;
+      aimY = (x-.5)*7;
+      aimX = (y-.5)*-5;
+      if (!mobile && !motion.target.closest(".pin span")) approachObject(x*100,y*100);
+      motion = null;
+    }
+    if (active?.matches(".pin")) placeLabel(active,roomTop,height);
     const target = manual ? Math.max(.78,scroll) : scroll;
     const approach = (value,goal,ms) => {
       if (reduced.matches || position > 1 || Math.abs(goal-value)<.001) return goal;
@@ -237,9 +274,9 @@ window.portfolio.mount(signal => {
     };
     const prev = amount;
     amount = approach(amount,target,manual ? 84 : 68);
-    const markers = mobile ? (.2-covered)/.17 : (.15-position)/.11;
+    const markers = -progress/(mobile ? .17 : .09);
     const opacity = manual ? 0 : Math.min(
-      reduced.matches ? 1 : clamp(markers,0,1),
+      reduced.matches || (!mobile && active) ? 1 : clamp(markers,0,1),
       clamp(1-amount/.16,0,1)
     );
     setSeparated(manual || amount > .035 || opacity < .12);
@@ -264,13 +301,19 @@ window.portfolio.mount(signal => {
     headline.style.transform = scroll ? "translateY(" + (-scroll*34) + "px)" : "";
   }
 
-  // Decode the selected room first, one image per sheet. Its controls need
-  // not wait for the alternate theme on a slow connection.
+  // Both posters are always available. Assign responsive sources only when
+  // this room is requested, then swap the poster for decoded sheets together.
   const loading = new Set();
   async function assemble(group) {
     if (signal.aborted || loading.has(group) || group.classList.contains("ready")) return;
     loading.add(group);
     const imgs = [...group.querySelectorAll(".layer img,img.layer")];
+    for (const img of imgs) {
+      if (!img.dataset.src || img.hasAttribute("src")) continue;
+      img.fetchPriority = group === currentRoom() ? "auto" : "low";
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+    }
     const sources = new Map(imgs.map(img => [img.src,img]));
     try {
       await Promise.all([...sources.values()].map(img => img.decode()));
@@ -296,17 +339,14 @@ window.portfolio.mount(signal => {
           [...group.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) assemble(group);
     },{signal,capture:true});
   });
-  let cancelAlternate;
+  let alternateTimer;
   syncMode().then(() => {
-    if (signal.aborted) return;
-    const prepareAlternate = () => assemble(groups.find(group => group !== currentRoom()));
-    if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(prepareAlternate,{timeout:1400});
-      cancelAlternate = () => cancelIdleCallback(id);
-    } else {
-      const id = setTimeout(prepareAlternate,340);
-      cancelAlternate = () => clearTimeout(id);
-    }
+    if (signal.aborted || navigator.connection?.saveData) return;
+    alternateTimer = setTimeout(() => {
+      if (!document.hidden && !scene.classList.contains("offstage")) {
+        assemble(groups.find(group => group !== currentRoom()));
+      }
+    },4000);
   });
   function setManual(split) {
     manual = split;
@@ -321,22 +361,49 @@ window.portfolio.mount(signal => {
         !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setManual(false);
   },{signal});
   addEventListener("popstate", () => { if (manual) setManual(false); },{signal});
+  // Use the camera percentages so a pointer move never needs to measure
+  // individual objects. Only the nearest sprite receives the soft highlight.
+  const areas = controls.map(({style,dataset}) => ({
+    x:parseFloat(style.left), y:parseFloat(style.top),
+    w:parseFloat(style.width)/2, h:parseFloat(style.height)/2,
+    selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk"})[dataset.object] || ".p-"+dataset.object+" .slice"
+  }));
+  function highlight(part) {
+    if (part === nearby) return;
+    nearby?.classList.remove("near");
+    nearby = part;
+    nearby?.classList.add("near");
+  }
+  function approachObject(x,y) {
+    let nearest, distance = 2.4;
+    for (const area of areas) {
+      const dx = Math.max(0,Math.abs(x-area.x)-area.w);
+      const dy = Math.max(0,Math.abs(y-area.y)-area.h)/2;
+      const d = Math.hypot(dx,dy);
+      if (d < distance) {
+        distance = d;
+        nearest = area;
+      }
+    }
+    highlight(nearest ? currentRoom().querySelector(nearest.selector) : null);
+  }
   stage.addEventListener("pointermove",event => {
     if (reduced.matches || separated || event.pointerType !== "mouse") return;
-    const rect = stage.getBoundingClientRect();
-    aimY = ((event.clientX-rect.left)/rect.width-.5)*7;
-    aimX = ((event.clientY-rect.top)/rect.height-.5)*-5;
+    motion = event;
     request();
   },{signal,passive:true});
   stage.addEventListener("pointerleave",e => {
     if (e.pointerType === "touch") return;
+    motion = null;
+    highlight(null);
     aimX = aimY = 0;
     request();
   },{signal});
   reduced.addEventListener("change",() => {
     clearInteraction();
-    release?.cancel();
+    stopReleases();
   },{signal});
+  compact.addEventListener("change",clearInteraction,{signal});
   let observer;
   if ("IntersectionObserver" in window) {
     observer = new IntersectionObserver(([entry]) => {
@@ -365,7 +432,7 @@ window.portfolio.mount(signal => {
     observer?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
-    cancelAlternate?.();
-    release?.cancel();
+    clearTimeout(alternateTimer);
+    stopReleases();
   },{once:true});
 });

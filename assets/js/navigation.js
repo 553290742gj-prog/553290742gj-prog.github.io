@@ -11,7 +11,7 @@
       initializers.push(setup);
       setup(page.signal);
     },
-    go
+    go, remember
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
@@ -29,21 +29,23 @@
       document.querySelector(".p-cover, #frame-0:not([hidden]) .ai-media");
     if (!cover) return;
     const box = cover.getBoundingClientRect();
-    if (box.bottom < 0 || box.top >= innerHeight) return;
+    if (box.bottom <= document.querySelector(".nav").offsetHeight || box.top >= innerHeight) return;
     cover.style.viewTransitionName = "artwork";
     cover.classList.add("sharing");
-    const release = () => {
-      cover.style.removeProperty("view-transition-name");
-      cover.classList.remove("sharing");
+    return {
+      image: cover.querySelector("img"),
+      release() {
+        cover.style.removeProperty("view-transition-name");
+        cover.classList.remove("sharing");
+      }
     };
-    return release;
   }
-  function patch(data) {
-    try { history.replaceState({...history.state, ...data}, ""); } catch {}
+  function patch(data, href = location.href) {
+    try { history.replaceState({...history.state, ...data}, "", href); } catch {}
   }
-  function remember(el) {
+  function remember(el, hash) {
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
-    patch({portfolioPosition:pos});
+    patch({portfolioPosition:pos},hash);
     return pos;
   }
   function restore(pos) {
@@ -71,18 +73,27 @@
     source = history.state?.portfolioSource;
     html.classList.toggle("resuming", Boolean(traversing || history.state?.portfolioPosition || location.hash));
     const back = document.querySelector("main .back");
-    if (!back || !source || new URL(source.url).origin !== location.origin) return;
-    if (path(back.href) !== path(source.url) || source.label === "工作室") {
+    if (!back) return;
+    const toc = document.querySelector(".toc");
+    if (toc) {
+      const shortcut = back.cloneNode(true);
+      shortcut.className = "toc-return";
+      toc.append(shortcut);
+    }
+    if (!source || new URL(source.url).origin !== location.origin) return;
+    // The published home page is reachable both as / and as /index.html.
+    const pagePath = href => new URL(href).pathname.replace(/\/index\.html$/, "/");
+    if (pagePath(back.href) !== pagePath(source.url) || source.label === "工作室") {
       const list = back.cloneNode(true);
       list.classList.replace("back","all-cases");
       list.textContent = list.textContent.replace("← ","");
       back.after(list);
     }
-    back.textContent = "← 回到" + source.label;
-    document.querySelectorAll(".back, [data-return]").forEach(link => {
+    document.querySelectorAll(".back, .toc-return, [data-return]").forEach(link => {
       link.href = source.url;
       const label = link.querySelector("b");
       if (label) label.textContent = source.label;
+      else link.textContent = "← 回到" + source.label;
       link.onclick = e => {
         if (!isPlain(e)) return;
         e.preventDefault();
@@ -104,6 +115,10 @@
     if (!a || !isPlain(e) || a.closest("dialog") || a.target || a.hasAttribute("download")) return;
     if (a.hash && path(a.href) === path(location.href) && !history.state?.portfolioLayer) {
       remember(a);
+      if (a.classList.contains("skip-studio") && html.classList.contains("smooth")) {
+        html.classList.remove("smooth");
+        requestAnimationFrame(() => html.classList.add("smooth"));
+      }
     }
   }, true);
   document.addEventListener("click", e => {
@@ -193,14 +208,20 @@
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         replace();
       } else {
-        const releaseOld = shareCover(url.href);
-        let releaseNew;
-        const transition = document.startViewTransition(() => {
+        const oldCover = shareCover(url.href);
+        let newCover;
+        const transition = document.startViewTransition(async () => {
           replace();
-          if (!request.signal.aborted) releaseNew = shareCover(before);
+          if (request.signal.aborted || !oldCover) return;
+          newCover = shareCover(before);
+          // Avoid capturing a blank cover, without stalling on a slow image.
+          const image = newCover?.image;
+          if (image?.decode && !image.complete) {
+            await Promise.race([image.decode().catch(() => {}), new Promise(done => setTimeout(done,120))]);
+          }
         });
         transition.ready.catch(() => {});
-        const cleanup = () => { releaseOld?.(); releaseNew?.(); };
+        const cleanup = () => { oldCover?.release(); newCover?.release(); };
         transition.finished.then(cleanup,cleanup);
         await transition.updateCallbackDone;
       }

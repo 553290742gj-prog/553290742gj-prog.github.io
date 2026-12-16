@@ -111,6 +111,7 @@ LOGO = '<svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="no
 
 def head(title, root, desc=DESC, og="og.jpg", path=""):
     home = root + "index.html" if path else ""
+    skip = '' if path else '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>'
     theme_control = '''    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
     </button>
@@ -160,11 +161,12 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <script src="{root}assets/js/studio.js" defer></script>
 <script src="{root}assets/js/after.js" defer></script>
 <script src="{root}assets/js/ai.js" defer></script>
+<script src="{root}assets/js/interactions.js" defer></script>
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
-<nav class="nav" aria-label="主导航"><div class="wide">
-  <a class="logo" href="{home}#top" aria-label="郭骏 · 首页">{LOGO}<span>Guo Jun<i>.</i></span></a>
+<nav class="nav" aria-label="主导航">{skip}<div class="wide">
+  <a class="logo" href="{home}#top" aria-label="郭骏 · 首页">{LOGO}</a>
   <div class="links">
 {theme_control}    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="播放背景音乐" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -211,9 +213,17 @@ def img(base, stem, alt, sizes, extra=""):
             f'width="2000" height="1125" decoding="async" {extra}>')
 
 
+def preview(p, root=""):
+    """A card only requests a silent clip after deliberate hover."""
+    path = f"assets/previews/{p['slug']}.mp4"
+    if not os.path.isfile(os.path.join(HERE, path)):
+        return ""
+    return f' data-preview="{root}{path}"'
+
+
 def card(p, root=""):
     return f"""    <a class="card {p['slug']}" id="work-{p['slug']}" data-origin="精选作品" href="{root}projects/{p['slug']}.html" data-reveal>
-      <div class="thumb">{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px", 'loading="lazy"')}
+      <div class="thumb"{preview(p, root)}>{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px", 'loading="lazy"')}
         <span class="count">{p['no']} / {len(PROJECTS):02d}</span><span class="go">查看项目 {ARROW}</span>
       </div>
       <div class="no">{e(p['kind'])}</div>
@@ -329,7 +339,7 @@ def build_ai_index():
     for i, p in enumerate(AI_WORKS, 1):
         art = f"assets/ai/{p['slug']}/{p['slides'][0][2]}"
         cards.append(f"""    <a class="card" id="lab-{p['slug']}" data-origin="AI 专栏" href="ai/{p['slug']}.html" data-reveal>
-      <div class="thumb"><img src="{art}" alt="" width="1600" height="900"><span class="go">查看项目 {ARROW}</span></div>
+      <div class="thumb"{preview(p)}><img src="{art}" alt="" width="1600" height="900"><span class="go">查看项目 {ARROW}</span></div>
       <div class="no">{i:02d} · {e(p['kind'])}</div>
       <h2><span>{ai_title(p)}</span><span class="circle">{ARROW}</span></h2>
       <div class="sub">{e(p['intro'])}</div>
@@ -350,8 +360,8 @@ def build_ai_index():
 TRACKS = [
     ("music", "J-pop", "藤井风", "耳机里常放着藤井风。写代码时听的是旋律，起身跳舞时，同一首歌里最先听到的就变成了鼓点。"),
     ("dance", "Dance", "K-pop / Hip-hop", "跳 K-pop 时喜欢跟着编舞抠细节，跳 Hip-hop 时更享受踩着拍子自由发挥。做动效时，我也会琢磨哪里该停半拍。"),
-    ("play", "Gaming", "3A / 竞技 / 收集", "《英雄联盟》从 S3 玩到现在，《Apex 英雄》玩了 1,120 小时。看比赛时我常想，能让职业选手打出精彩配合的机制，普通玩家玩起来也有意思吗？"),
-    ("life", "Everyday", "猫和面包", "喜欢橙色、猫和刚出炉的面包。工作室里有只橘猫抱枕，茶几上放着面包，连我的 VR 练习空间也叫 BREAD CAFE。"),
+    ("play", "Gaming", "3A / MOBA / 建造", "《英雄联盟》从 S3 玩到现在。打完团，我也会去《艾尔登法环》探路，或是回《幻兽帕鲁》盖基地。"),
+    ("life", "Everyday", "猫和面包", "喜欢橙色、猫和面包。工作室里有只橘猫抱枕，茶几上放着面包，连我的 VR 练习空间也叫 BREAD CAFE。"),
 ]
 
 
@@ -409,9 +419,10 @@ def build_index():
 
         def image(name, style="", cls=""):
             path = f"assets/studio/{prefix}{name}"
-            return (f'<img class="{cls}" style="{style}" src="{path}-1120.webp" '
-                    f'srcset="{path}-1120.webp 1120w, {path}-2240.webp 2240w" '
-                    'sizes="(max-width:760px) 100vw, (max-width:1600px) 78vw, 1250px" '
+            return (f'<img class="{cls}" style="{style}" data-src="{path}-1120.webp" '
+                    f'data-srcset="{path}-1120.webp 1120w, {path}-2240.webp 2240w" '
+                    'sizes="(max-width:760px) 101vw, (max-height:800px) and (pointer:fine) min(83vw,116svh), '
+                    '(max-aspect-ratio:13/10) 89vw, min(81vw,120svh,1320px)" '
                     f'fetchpriority="{priority}" alt="" draggable="false">')
 
         def piece(key, effect=""):
@@ -513,6 +524,10 @@ def build_index():
       <div class="hero-bottom">
         <span class="index-label">01 / 郭骏 · Portfolio 2026</span>
         <button class="sound" type="button" data-audio aria-label="播放本站原创节拍" aria-pressed="false" hidden><span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span class="sound-state">Sound off</span></button>
+        <div class="beat-status" role="status" hidden>
+          <span class="beat-track" aria-hidden="true"></span>
+          <span class="beat-title">Sound off</span>
+        </div>
         <button class="explode" type="button" aria-pressed="false" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
           <span>拆分场景</span>
@@ -522,7 +537,7 @@ def build_index():
     </div>
   </header>
 
-  <section class="section wide" id="work" aria-labelledby="work-title">
+  <section class="section wide" id="work" aria-labelledby="work-title" tabindex="-1">
     <div class="heading" data-reveal>
       <div><div class="index-label">02 / 精选作品</div>
         <h2 id="work-title">Selected work<sup>({len(PROJECTS):02d})</sup></h2>

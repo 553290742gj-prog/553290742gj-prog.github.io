@@ -35,11 +35,12 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <script src="assets/js/studio.js" defer></script>
 <script src="assets/js/after.js" defer></script>
 <script src="assets/js/ai.js" defer></script>
+<script src="assets/js/interactions.js" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="assets/studio/gj-beat.mp3" loop preload="none"></audio>
 <nav class="nav" aria-label="主导航"><div class="wide">
-  <a class="logo" href="index.html#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>Guo Jun<i>.</i></span></a>
+  <a class="logo" href="index.html#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
   <div class="links">
     <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
@@ -72,19 +73,19 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   <a class="back" href="index.html#ai">← 返回作品集</a>
   <div class="sec-title"><h1 lang="en">Creative Lab<sup>(03)</sup></h1><span>AI 创作专栏</span></div>
   <div class="grid">    <a class="card" id="lab-style-draw" data-origin="AI 专栏" href="ai/style-draw.html" data-reveal>
-      <div class="thumb"><img src="assets/ai/style-draw/cover.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
+      <div class="thumb" data-preview="assets/previews/style-draw.mp4"><img src="assets/ai/style-draw/cover.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
       <div class="no">01 · 竞赛项目 · bellakira 团队</div>
       <h2><span>Style Draw 衣橱风格局</span><span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h2>
       <div class="sub">运营用一句话起草活动，玩家答完五道看图题，拿到自己的穿搭风格卡。</div>
       <div class="tags"><span>Claude API · Claude Code · Figma AI</span></div>
     </a>    <a class="card" id="lab-teacher" data-origin="AI 专栏" href="ai/teacher.html" data-reveal>
-      <div class="thumb"><img src="assets/ai/teacher/meeting.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
+      <div class="thumb" data-preview="assets/previews/teacher.mp4"><img src="assets/ai/teacher/meeting.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
       <div class="no">02 · 交流练习 · 角色制作</div>
       <h2><span>双语面谈室 <small class="status">正在开发中</small></span><span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h2>
       <div class="sub">练习中文或日语面谈时，点一下「等一下」，虚拟老师就会留出思考时间。</div>
       <div class="tags"><span>Figma AI · Tripo · Blender · Unity</span></div>
     </a>    <a class="card" id="lab-cafe" data-origin="AI 专栏" href="ai/cafe.html" data-reveal>
-      <div class="thumb"><img src="assets/ai/cafe/order.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
+      <div class="thumb" data-preview="assets/previews/cafe.mp4"><img src="assets/ai/cafe/order.webp" alt="" width="1600" height="900"><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div>
       <div class="no">03 · 交流练习 · 场景与交互</div>
       <h2><span>BREAD CAFE 雨夜点单</span><span class="circle"><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></h2>
       <div class="sub">在虚拟咖啡店点一杯饮品。练习者可以开口说、等一等，也可以换成打字。</div>

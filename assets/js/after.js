@@ -10,10 +10,52 @@ window.portfolio.mount(signal => {
   const timer = setInterval(tick, 10000);
   signal.addEventListener("abort", () => clearInterval(timer));
 
+  // Keep the mailto link available even when clipboard access is blocked.
+  const email = document.querySelector("#contact .email");
+  const address = email.textContent.trim();
+  const actions = document.createElement("div");
+  actions.className = "email-actions";
+  actions.innerHTML = `
+    <button type="button" class="email-copy" aria-label="复制邮箱地址" title="复制邮箱地址">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+        <path d="m4 12 5 5L20 6"/>
+      </svg><span>复制邮箱</span>
+    </button>
+    <span role="status" class="email-result"></span>`;
+  email.before(actions);
+  actions.prepend(email);
+  const copy = actions.querySelector("button");
+  const result = actions.querySelector(".email-result");
+  let clearResult;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      if (signal.aborted) return;
+      copy.classList.add("copied");
+      result.textContent = "邮箱已复制";
+    } catch {
+      if (signal.aborted) return;
+      copy.classList.remove("copied");
+      const selection = window.getSelection();
+      selection.setBaseAndExtent(email.firstChild,0,email.firstChild,address.length);
+      result.textContent = "已选中邮箱，请手动复制";
+    }
+    clearTimeout(clearResult);
+    clearResult = setTimeout(() => {
+      result.textContent = "";
+      copy.classList.remove("copied");
+    },2600);
+  },{signal});
+  signal.addEventListener("abort", () => clearTimeout(clearResult));
+
   // Plain disclosure elements keep the stories available without scripts.
   const tracks = [...document.querySelectorAll(".track")];
   const covers = [...document.querySelectorAll("[data-cover]")];
   const collection = document.querySelector(".collection");
+  const album = collection.querySelector(".album");
+  const disc = album.querySelector(".disc");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const list = collection.querySelector(".tracks");
   const back = document.createElement("a");
   back.id = back.className = "track-back";
@@ -43,16 +85,35 @@ window.portfolio.mount(signal => {
     if (e.target === log) layers.close(log);
   });
 
+  // Slide the vinyl under its sleeve and back without resetting the music's rotation.
+  let sleeve = covers[0], exchange;
+  function changeSleeve(next, animate) {
+    const swap = animate && next !== sleeve && !reduced.matches && disc.animate && !album.classList.contains("out-of-view");
+    const from = swap && getComputedStyle(disc).translate;
+    exchange?.cancel();
+    album.classList.toggle("swapping",!!swap);
+    if (swap) {
+      exchange = disc.animate([
+        {translate:from,easing:"cubic-bezier(.35,0,.23,1)"},
+        {translate:"-40%",offset:.35},
+        {translate:"-40%",offset:.55,easing:"cubic-bezier(.22,.82,.23,1)"},
+        {translate:"0%"}
+      ],650);
+    }
+    sleeve = next;
+    covers.forEach(img => {
+      img.classList.toggle("active",img === next);
+      img.classList.toggle("inactive",img !== next);
+    });
+  }
+  reduced.addEventListener("change", () => exchange?.cancel(), {signal});
+  signal.addEventListener("abort", () => exchange?.cancel());
   function display(track, animate = false) {
     // Anchor navigation needs final geometry, even midway through a disclosure.
     list.classList.toggle("switching",animate);
     tracks.forEach(item => { if (item !== track) item.open = false; });
     track.open = true;
-    covers.forEach(img => {
-      const selected = track.id === "track-" + img.dataset.cover;
-      img.classList.toggle("active",selected);
-      img.classList.toggle("inactive",!selected);
-    });
+    changeSleeve(covers.find(img => track.id === "track-" + img.dataset.cover),animate);
   }
   function land(track, instant) {
     // On a short screen, give up sleeve space before clipping the story or its actions.
@@ -112,7 +173,7 @@ window.portfolio.mount(signal => {
         document.querySelector(".track[open] summary")?.focus({preventScroll:true});
       }
     };
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (document.startViewTransition && !reduced.matches) {
       const change = document.startViewTransition(arrive);
       change.ready.catch(() => {});
     } else arrive();
@@ -136,9 +197,25 @@ window.portfolio.mount(signal => {
     const watch = new IntersectionObserver(entries => {
       for (const {target,isIntersecting} of entries) target.classList.toggle("out-of-view",!isIntersecting);
     });
-    watch.observe(collection.querySelector(".album"));
-    watch.observe(document.querySelector(".sound"));
+    watch.observe(album);
+    const meter = document.querySelector(".sound");
+    if (meter) watch.observe(meter);
     signal.addEventListener("abort", () => watch.disconnect());
+
+    // Stagger only rows entering together, not the entire off-screen résumé.
+    if (!reduced.matches && !document.documentElement.classList.contains("resuming")) {
+      const reveal = new IntersectionObserver(entries => {
+        let i = 0;
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          target.style.setProperty("--row-delay",Math.min(3,i++)*50+"ms");
+          target.classList.add("entered");
+          reveal.unobserve(target);
+        }
+      });
+      document.querySelectorAll(".bio .rows > div").forEach(row => reveal.observe(row));
+      signal.addEventListener("abort", () => reveal.disconnect());
+    }
   }
 
   // Four count-in clicks + eight beats. Grade by audio time, independent of repaint rate.

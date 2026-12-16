@@ -15,6 +15,13 @@
 .ai-case h1{font-size:clamp(30px,5vw,60px);margin:18px 0 12px;line-height:1.2;letter-spacing:-.03em;text-wrap:balance}
 .ai-case header p{font-size:clamp(16px,2vw,20px);color:var(--body)}
 .ai-body{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:5%;align-items:start}
+@media(min-width:981px) and (max-height:900px) and (pointer:fine){
+  .ai-case{padding-top:clamp(10px,2svh,18px)}
+  .ai-case header{display:grid;grid-template-columns:1.65fr 1fr;gap:6px 4%;align-items:center;margin:1svh 0 2.4svh;padding-bottom:2.5svh}
+  .ai-case .kicker{grid-column:1/-1}
+  .ai-case h1{margin:0;font-size:clamp(34px,min(4vw,6.3svh),54px)}
+  .ai-case header p{font-size:clamp(14px,1.25vw,18px);text-wrap:pretty}
+}
 .ai-gallery{min-width:0}
 .ai-switch:not([hidden]){display:flex;flex-wrap:wrap;column-gap:clamp(12px,1.4vw,22px);margin-bottom:18px;border-bottom:1px solid var(--line)}
 .ai-switch button{position:relative;font-size:14px;color:var(--body);min-height:44px;transition:color .14s,translate .12s var(--ease)}

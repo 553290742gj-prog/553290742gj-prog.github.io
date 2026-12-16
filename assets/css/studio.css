@@ -21,7 +21,8 @@
 .part,.part img,.slice,.sky-fx,.editor,.reading-light{position:absolute}
 .part img{max-width:none;height:auto}
 .slice,.sky-fx{inset:0;overflow:hidden}
-.slice{transition:transform .32s cubic-bezier(.19,.83,.27,1.13),filter .21s}
+.slice{transition:transform .38s cubic-bezier(.19,.83,.27,1.16),filter .21s}
+.slice.near{filter:brightness(1.08) saturate(1.06) drop-shadow(0 0 5px #ffc47352)}
 .seat-frames{width:500%;left:0;top:0}
 .studio{--spring:cubic-bezier(.18,.95,.34,1.36);--glow:#ffd890;--pulse:#ff6c34}
 .night{--glow:#ffad46;--pulse:#ff975e}
@@ -54,6 +55,10 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .pin.is-on span{opacity:1;pointer-events:auto;transform:translate(var(--shift),-100%)}
 .pin:is([data-object="cat"],[data-object="vr"],[data-object="pastry"]) span{--gap:clamp(13px,2.2vw,26px)}
 .pin.is-on:active span{transform:translate(var(--shift),-95%) scale(.95);transition-duration:.11s}
+.pin.caption-below span{top:calc(100% + var(--gap));transform:translate(var(--shift),-30%) scale(.94)}
+.pin.caption-below span::before{inset:auto 0 100%}
+.pin.caption-below.is-on span{transform:translate(var(--shift),0)}
+.pin.caption-below.is-on:active span{transform:translate(var(--shift),-5%) scale(.95)}
 .touch-preview .pin.is-on span{min-height:44px;font-size:12px}
 .touch-preview .pin span::before{display:none}
 [data-object="poster"] span,[data-object="pad"] span{--shift:-69%}
@@ -108,6 +113,7 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .reading-light{width:12%;height:25%;left:52.6%;top:27.6%;background:radial-gradient(ellipse closest-side,#fff8d4,#ffb94d80 44%,transparent)}
 .reading-light::after{left:4%;top:87%;width:132%;height:48%;background:radial-gradient(ellipse closest-side,#fff9c9de,#ffc95f82 60%,transparent)}
 .reading-light::before{content:"";position:absolute;left:28%;top:43%;width:74%;height:69%;transform:rotate(-18deg);filter:blur(4px);background:radial-gradient(ellipse 43% 89% at 50% 25%,#ffe7a88a,transparent)}
+.reading-light.near{opacity:.26}
 :where(.studio:not(.light-off))[data-active="lantern"] .p-lantern::before,
 :where(.studio:not(.light-off))[data-active="lamp"] .reading-light{opacity:.56;transform:none}
 .studio.lantern-lit .p-lantern::before,.studio.lamp-lit .reading-light{opacity:.91;transform:scale(1.08)}
@@ -116,6 +122,7 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .p-lantern .slice.moving{animation:lantern-sway .92s ease-in-out}
 @keyframes lantern-sway{18%{transform:rotate(-16deg)}43%{transform:rotate(10deg)}65%{transform:rotate(-5deg)}85%{transform:rotate(2deg)}}
 .sky-fx{width:100%;height:100%;fill:#fffaf2;opacity:0;transition:opacity .36s}
+.sky-fx.near{opacity:.33}
 [data-active="window"] .sky-fx{opacity:1}
 .sky-fx .halo{fill:none;stroke:var(--glow);stroke-width:2;transform-origin:469px 162px}
 .sky-fx .tower-glint{transform-origin:325px 98px;filter:drop-shadow(0 0 5px #ff7d27)}
@@ -156,8 +163,17 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .steam path:last-child{animation-delay:-.55s}
 @keyframes pastry-steam{from{stroke-dashoffset:24}to{stroke-dashoffset:-60}}
 
-/* The lamp and the terminal live at the depth of the desk, behind the chair. */
-.editor{left:60.22%;top:35.88%;width:12.95%;height:13.8%;transform:skewY(2.86deg);border-radius:2%;background:#20212d;opacity:0;overflow:hidden;transition:opacity .26s,clip-path .41s var(--ease);clip-path:inset(0 0 100%)}
+/* Design lights up the existing display. Code replaces it with the terminal. */
+.editor,.desk::after{left:60.22%;top:35.88%;width:12.95%;height:13.8%;transform:skewY(2.86deg);border-radius:2%;opacity:0}
+.desk::after{
+  content:"";position:absolute;pointer-events:none;
+  background:linear-gradient(114deg,transparent 36%,#fff9 47%,transparent 58%) 100% 50%/320% 100%,#ffcc8526;
+  box-shadow:0 0 12px #ffc069ae,0 0 44px 12px #ff9d4054;transition:opacity .33s var(--ease)
+}
+.studio:not([data-active]) .desk.near::after{opacity:.45}
+[data-active="design"] .desk::after{opacity:1;animation:screen-glint .93s var(--ease) both}
+@keyframes screen-glint{to{background-position:0% 50%}}
+.editor{background:#20212d;overflow:hidden;transition:opacity .26s,clip-path .41s var(--ease);clip-path:inset(0 0 100%)}
 .editor svg{width:100%;height:100%}
 [data-active="monitor"] .editor{opacity:1;clip-path:inset(0)}
 [data-active="monitor"] .editor path:not(.caret){animation:monitor-type .37s .12s steps(10) both}

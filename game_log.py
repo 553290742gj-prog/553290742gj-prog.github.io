@@ -3,23 +3,23 @@ from html import escape
 
 # Keep the paired hours together and show lower bounds as supplied.
 PLAYTIME = [
-    ("Apex 英雄", 1120, False),
-    ("暗区突围＋三角洲行动", 800, True),
-    ("怪物猎人系列", 200, True),
-    ("艾尔登法环", 200, False),
-    ("幻兽帕鲁", 180, False),
-    ("碧蓝幻想 Relink", 123, False),
+    ("Apex 英雄", "竞技射击", 1120, False),
+    ("暗区突围＋三角洲行动", "撤离射击", 800, True),
+    ("怪物猎人系列", "合作狩猎", 200, True),
+    ("艾尔登法环", "开放世界 RPG", 200, False),
+    ("幻兽帕鲁", "生存建造", 180, False),
+    ("碧蓝幻想 Relink", "动作 RPG", 123, False),
 ]
 MILESTONES = [
     ("trophy", "黑神话：悟空", "本体通关，白金全成就"),
     ("flag", "艾尔登法环", "本体和 DLC 全部通关"),
-    ("spark", "洛克王国", "异色全收集"),
+    ("home", "幻兽帕鲁", "和帕鲁相伴 180 小时"),
     ("clock", "英雄联盟", "从 S3 赛季玩到现在"),
 ]
 ICONS = {
     "trophy": "M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v4m-5 3h10l-1-3H8z",
     "flag": "M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0",
-    "spark": "M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6",
+    "home": "M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9",
     "clock": "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 6v6l4 2",
 }
 
@@ -39,12 +39,12 @@ CAT = """<svg class="log-cat" viewBox="0 0 55 28" shape-rendering="crispEdges" a
 
 
 def game_log():
-    peak = max(hours for _, hours, _ in PLAYTIME)
+    peak = max(hours for _, _, hours, _ in PLAYTIME)
     bars, badges = [], []
-    for i, (name, hours, plus) in enumerate(PLAYTIME):
+    for i, (name, genre, hours, plus) in enumerate(PLAYTIME):
         value = f"{hours:,}" + ("+" if plus else "")
         bars.append(f'''<div style="--length:{hours / peak:.4%};--order:{i}">
-              <dt>{escape(name)}</dt><dd>{value} <small>h</small></dd>
+              <dt>{escape(name)} <span>{escape(genre)}</span></dt><dd>{value} <small>h</small></dd>
             </div>''')
     for icon, name, note in MILESTONES:
         badges.append(f'''<div>
@@ -73,6 +73,7 @@ def game_log():
             <dl class="milestones">{''.join(badges)}</dl>
           </section>
         </div>
+        <p class="log-genres"><b>还玩过</b><span>策略、模拟、卡牌、休闲、非对称对抗和互动叙事游戏</span></p>
         <div class="log-end">
           <h4>一个标记，两种意思<i>.</i></h4>
           <p>队友在地图上标了一个点。只靠图形和动效，怎样让人一眼分清「来这里」和「别过去」？我在自学 Unity 游戏开发和 UI 原型设计，喜欢琢磨这样的小问题。</p>

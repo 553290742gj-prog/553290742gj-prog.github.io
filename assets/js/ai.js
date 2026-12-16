@@ -157,7 +157,9 @@ window.portfolio.mount(signal => {
       const index = keys[ev.key];
       show(index, ev.key === "ArrowLeft" ? -1 : ev.key === "ArrowRight" ? 1 : index - current);
       buttons[current].focus({preventScroll:true});
-      buttons[current].scrollIntoView({block:"nearest"});
+      if (matchMedia("(min-width:821px) and (pointer:fine)").matches) {
+        frames[current].scrollIntoView({block:"start"});
+      } else buttons[current].scrollIntoView({block:"nearest"});
     },{signal});
     controls.hidden = buttons.length < 2;
     // Match the fragment offset to the actual height of the wrapping controls.
