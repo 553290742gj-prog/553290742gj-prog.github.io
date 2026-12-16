@@ -1,0 +1,263 @@
+window.portfolio.mount(signal => {
+  function navigation(el, change) {
+    // Leave edge gestures, pinch zoom, video controls and vertical scrolling to the browser.
+    let start = null;
+    el.addEventListener("touchstart", ev => {
+      const touch = ev.touches[0];
+      start = ev.touches.length === 1 && ev.target.closest(".ai-media:not(.phone-strip)") &&
+        touch.clientX > 20 && touch.clientX < innerWidth - 20 ? touch : null;
+    }, {signal,passive:true});
+    el.addEventListener("touchmove", ev => {
+      if (!start || ev.touches.length !== 1) return;
+      const dx = Math.abs(ev.touches[0].clientX - start.clientX);
+      const dy = Math.abs(ev.touches[0].clientY - start.clientY);
+      if (dy > 10 && dy > dx) start = null;
+      // Cancel horizontal momentum before release so the next tap opens the new image.
+      else if (ev.cancelable && dx > 10 && dx > dy * 1.6) ev.preventDefault();
+    }, {signal,passive:false});
+    el.addEventListener("touchcancel", () => { start = null; }, {signal,passive:true});
+    el.addEventListener("touchend", ev => {
+      if (!start) return;
+      const dx = ev.changedTouches[0].clientX - start.clientX;
+      const dy = ev.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (ev.cancelable) ev.preventDefault(); // Cancel this tap, never the next one.
+        change(dx < 0 ? 1 : -1);
+      }
+    }, {signal,passive:false});
+  }
+
+  // Keep the original viewer links. On phones, let the browser pan and snap inside this set.
+  function phoneStrip(media) {
+    const links = [...media.querySelectorAll("a[data-lb]")];
+    const mobile = matchMedia("(max-width:820px), (pointer:coarse) and (max-width:960px) and (max-height:500px)");
+    const bar = document.createElement("div");
+    bar.className = "phone-controls";
+    bar.innerHTML = `
+      <button type="button" aria-label="上一张手机截图">‹</button>
+      <button type="button" aria-haspopup="dialog">截图 <span></span>点按放大</button>
+      <button type="button" aria-label="下一张手机截图">›</button>`;
+    media.after(bar);
+    const [prev,zoom,next] = bar.children;
+    const count = bar.querySelector("span");
+    const last = links.length - 1;
+    let current = 0, width = 0;
+    function mark(index) {
+      current = index;
+      count.textContent = `${index+1} / ${links.length}`;
+      prev.setAttribute("aria-disabled",String(index === 0));
+      next.setAttribute("aria-disabled",String(index === last));
+      links.forEach((link,i) => link.tabIndex = mobile.matches && i !== index ? -1 : 0);
+    }
+    function go(index, behavior = "auto") {
+      if (index < 0 || index > last) return;
+      media.scrollTo({left:index * media.clientWidth, behavior});
+    }
+    // A rotation can clamp scrollLeft to the last slide before the new
+    // snap points are available. Keep the selected screenshot across it.
+    function align() {
+      width = media.clientWidth;
+      go(mobile.matches ? current : 0,"instant");
+    }
+    function sync() {
+      media.classList.toggle("phone-strip",mobile.matches);
+      bar.hidden = !mobile.matches;
+      mark(current);
+      align();
+    }
+    sync();
+    mobile.addEventListener("change",sync,{signal});
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(() => {
+        if (width !== media.clientWidth) align();
+      });
+      observer.observe(media);
+      signal.addEventListener("abort", () => observer.disconnect());
+    } else addEventListener("resize",align,{signal});
+    media.addEventListener("scroll", () => {
+      if (!mobile.matches || !width || media.clientWidth !== width) return;
+      const index = Math.max(0,Math.min(last,Math.round(media.scrollLeft / width)));
+      if (current !== index) mark(index);
+    },{signal,passive:true});
+    media.addEventListener("viewer:select", ev => {
+      mark(links.indexOf(ev.target));
+      go(current,"instant");
+    },{signal});
+    prev.addEventListener("click", () => go(current-1), {signal});
+    next.addEventListener("click", () => go(current+1), {signal});
+    zoom.addEventListener("click", () => links[current].click(), {signal});
+    media.closest(".ai-frame").addEventListener("keydown", ev => {
+      if (!mobile.matches || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const keys = {ArrowRight:current+1, ArrowLeft:current-1, Home:0, End:last};
+      if (!Object.hasOwn(keys,ev.key)) return;
+      ev.preventDefault();
+      const index = keys[ev.key];
+      go(index,"instant");
+      if (media.contains(ev.target)) links[index]?.focus({preventScroll:true});
+    },{signal});
+  }
+
+  document.querySelectorAll(".ai-gallery").forEach(gallery => {
+    gallery.querySelectorAll(".ai-media.phones").forEach(phoneStrip);
+    const controls = gallery.querySelector(".ai-switch");
+    const buttons = [...controls.querySelectorAll("button")];
+    const frames = [...gallery.querySelectorAll(".ai-frame")];
+    const shortcuts = gallery.closest(".ai-case").querySelector(".ai-shortcuts");
+    let current = -1;
+    function select(index, direction = 0) {
+      if (index === current) return;
+      if (current !== -1) frames[current].querySelector("video")?.pause();
+      current = index;
+      // Keep all links available to the image viewer. Load only the selected
+      // frame, including when entering via a deep link or the Back button.
+      for (const img of frames[index].querySelectorAll("a[data-lb] img[hidden]")) {
+        img.src = img.closest("a").href;
+        img.hidden = false;
+      }
+      const video = frames[index].querySelector("video[hidden]");
+      if (video) {
+        video.poster = video.dataset.poster;
+        video.src = video.dataset.src;
+        video.hidden = false;
+      }
+      frames.forEach((frame,i) => {
+        frame.hidden = i !== index;
+        buttons[i].setAttribute("aria-pressed", String(i === index));
+        frame.classList.toggle("entering", i === index && direction !== 0);
+      });
+      if (direction) frames[index].style.setProperty("--travel", direction < 0 ? "-9px" : "9px");
+    }
+    const wrap = i => (i + frames.length) % frames.length;
+    function show(index, direction = index - current) {
+      select(index, direction);
+      // A copied link should reopen this view, without filling the Back stack.
+      try { history.replaceState(history.state, "", "#" + frames[index].id); } catch {}
+    }
+    function revealMedia() {
+      const media = frames[current].firstElementChild;
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const bounds = media.getBoundingClientRect();
+      if (media.classList.contains("phone-strip") && media.nextElementSibling.getBoundingClientRect().bottom > innerHeight) {
+        frames[current].scrollIntoView({block:"start"});
+      } else if (bounds.top < top || bounds.bottom > innerHeight) {
+        media.scrollIntoView({block:bounds.height > innerHeight - top ? "start" : "nearest"});
+      }
+    }
+    function activate(i, shortcut = false) {
+      show(i);
+      // Start playback in the same gesture that opened the video.
+      frames[i].querySelector("video")?.play().catch(() => {});
+      if (shortcut && frames[i].getBoundingClientRect().bottom > innerHeight) {
+        frames[i].scrollIntoView({block:"start"});
+      } else revealMedia();
+    }
+    buttons.forEach((btn,i) => {
+      btn.addEventListener("click", () => activate(i), {signal});
+      const caption = frames[i].querySelector("figcaption");
+      caption.dataset.step = String(i + 1).padStart(2,"0") + " / " + String(frames.length).padStart(2,"0");
+    });
+    if (shortcuts) {
+      for (const button of shortcuts.querySelectorAll("button")) {
+        const i = frames.findIndex(frame => frame.id === button.getAttribute("aria-controls"));
+        button.addEventListener("click", () => {
+          activate(i, true);
+          frames[i].querySelector("video, input:checked")?.focus({preventScroll:true});
+        }, {signal});
+      }
+      shortcuts.hidden = false;
+    }
+    navigation(gallery, by => {
+      show(wrap(current + by), by);
+      revealMedia();
+    });
+    gallery.addEventListener("viewer:select", ev => {
+      const index = frames.indexOf(ev.target.closest(".ai-frame"));
+      if (index >= 0) show(index, 0);
+    },{signal});
+    gallery.addEventListener("keydown", ev => {
+      if (ev.defaultPrevented || ev.target.closest("video, .rule-demo") || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const keys = {ArrowRight:wrap(current+1), ArrowLeft:wrap(current-1), Home:0, End:frames.length-1};
+      if (!Object.hasOwn(keys, ev.key)) return;
+      ev.preventDefault();
+      const index = keys[ev.key];
+      show(index, ev.key === "ArrowLeft" ? -1 : ev.key === "ArrowRight" ? 1 : index - current);
+      buttons[current].focus({preventScroll:true});
+      if (matchMedia("(min-width:821px) and (pointer:fine)").matches) {
+        frames[current].scrollIntoView({block:"start"});
+      } else buttons[current].scrollIntoView({block:"nearest"});
+    },{signal});
+    controls.hidden = buttons.length < 2;
+    // Match the fragment offset to the actual height of the wrapping controls.
+    function measure() {
+      if (signal.aborted) return;
+      const space = controls.offsetHeight + parseFloat(getComputedStyle(controls).marginBottom);
+      gallery.style.setProperty("--switch-height", space + "px");
+    }
+    measure();
+    const observer = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
+    observer?.observe(controls);
+    // In landscape the two rows of chapter tabs would push the pager below the fold.
+    matchMedia("(orientation:landscape)").addEventListener("change", () => {
+      const rect = frames[current].querySelector(".phone-strip")?.getBoundingClientRect();
+      if (rect && rect.top < innerHeight && rect.bottom > 0 && !document.querySelector("dialog[open]")) {
+        frames[current].scrollIntoView({block:"start",behavior:"instant"});
+      }
+    },{signal});
+    const frameFromHash = () => frames.findIndex(frame => "#" + frame.id === location.hash);
+    const initial = frameFromHash();
+    select(Math.max(0, initial));
+    if (initial >= 0 && !history.state?.portfolioPosition) {
+      frames[current].scrollIntoView({block:"start",behavior:"instant"});
+    }
+    addEventListener("hashchange", () => {
+      const index = frameFromHash();
+      if (index < 0 || index === current) return; // #top only changes the reading position.
+      select(index);
+      frames[current].scrollIntoView({block:"start"});
+    },{signal});
+    const pauseVideos = () => gallery.querySelectorAll("video").forEach(video => video.pause());
+    addEventListener("pagehide",pauseVideos,{signal});
+    signal.addEventListener("abort", () => {
+      observer?.disconnect();
+      pauseVideos();
+    },{once:true});
+  });
+});
+
+// Local sandbox for the Style Draw rule change. No network or real prizes.
+window.portfolio.mount(signal => {
+  const demo = document.querySelector(".rule-demo");
+  if (!demo) return;
+  const options = demo.querySelectorAll('input[name="limit"]');
+  const tickets = demo.querySelectorAll(".rule-tickets i");
+  const confirm = demo.querySelector("[data-apply]");
+  const draw = demo.querySelector("[data-draw]");
+  let limit = 1, used = 0;
+  function refresh() {
+    const preview = Number(demo.querySelector("input:checked").value);
+    const pending = preview !== limit;
+    const left = Math.max(0, preview - used);
+    confirm.disabled = !pending;
+    draw.disabled = pending || !left;
+    draw.textContent = pending ? "待确认" : left ? "模拟使用一次" : "次数用完了";
+    demo.querySelector("[data-state]").textContent = pending ? "修改预览" : "当前规则";
+    demo.querySelector("[data-count]").textContent = (pending ? "确认后" : "") + "还可抽奖 " + left + " 次";
+    tickets.forEach((ticket,i) => {
+      ticket.hidden = i >= preview;
+      ticket.classList.toggle("spent", i < used);
+    });
+  }
+  options.forEach(input => input.addEventListener("change", refresh, {signal}));
+  confirm.addEventListener("click", () => {
+    limit = Number(demo.querySelector("input:checked").value);
+    refresh();
+  },{signal});
+  draw.addEventListener("click", () => { used++; refresh(); },{signal});
+  demo.querySelector("[data-reset]").addEventListener("click", () => {
+    limit = 1; used = 0;
+    options[0].checked = true;
+    refresh();
+  },{signal});
+  refresh();
+});

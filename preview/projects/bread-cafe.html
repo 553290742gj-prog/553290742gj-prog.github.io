@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@view-transition {navigation:auto}</style>
 <title>预览 · BREAD CAFE · 郭骏作品集</title>
-<meta name="description" content="BREAD CAFE：面向成人口吃者的分级 VR 交流练习空间。从负担最低的「咖啡厅一对一点单」开始，提供语音、文字、图卡、等待、口型示范等支持。">
+<meta name="description" content="BREAD CAFE · 面向成人口吃者的分级 VR 交流练习空间。从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。">
 <meta name="theme-color" content="#f5f5f3">
 <script>
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
@@ -18,7 +18,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="预览 · BREAD CAFE · 郭骏作品集">
-<meta property="og:description" content="BREAD CAFE：面向成人口吃者的分级 VR 交流练习空间。从负担最低的「咖啡厅一对一点单」开始，提供语音、文字、图卡、等待、口型示范等支持。">
+<meta property="og:description" content="BREAD CAFE · 面向成人口吃者的分级 VR 交流练习空间。从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/preview/projects/bread-cafe.html">
 <meta property="og:image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
 <meta property="og:image:width" content="1200">
@@ -27,16 +27,17 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
 <link rel="stylesheet" href="../../assets/css/style.css">
-<link rel="stylesheet" data-section="home" href="../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=c5f08c20c3" media="not all">
 <link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=73836d6d2f" media="not all">
-<link rel="stylesheet" data-section="project" href="../../assets/css/project.css" media="all">
-<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css" media="not all">
-<script src="../assets/js/navigation.js" defer></script>
-<script src="../assets/js/music.js" defer></script>
-<script src="../assets/js/site.js" defer></script>
-<script src="../assets/js/studio.js" defer></script>
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=ab7b8b305a" media="all">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=8757e4f6b8" media="not all">
+<script src="../assets/js/navigation.js?v=32f9a7a1c2" defer></script>
+<script src="../assets/js/music.js?v=3a1112de11" defer></script>
+<script src="../assets/js/site.js?v=5198b9123d" defer></script>
+<script src="../assets/js/case.js?v=95affe5889" defer></script>
+<script src="../assets/js/studio.js?v=4e69a537fc" defer></script>
 <script src="../../assets/js/after.js" defer></script>
-<script src="../../assets/js/ai.js" defer></script>
+<script src="../assets/js/ai.js?v=7bb0cdd577" defer></script>
 <script src="../../assets/js/interactions.js" defer></script>
 </head>
 <body id="top" data-section="project">
@@ -77,41 +78,95 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <div class="kicker" data-reveal>01 · VR / UX RESEARCH</div>
   <h1 data-reveal>BREAD CAFE</h1>
   <div class="sub" data-reveal style="--d:40ms">面向成人口吃者的分级 VR 交流练习空间</div>
+  <div class="counter" id="overview">
+    <div class="p-cover"><img src="../../assets/img/bread-cafe/p01-1400.webp" srcset="../../assets/img/bread-cafe/p01-800.webp 800w, ../../assets/img/bread-cafe/p01-1400.webp 1400w, ../../assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:760px) 188vw, 1120px" alt="BREAD CAFE 咖啡店柜台和店员" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
+    <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰红茶听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
+    <form class="order-note" aria-label="点单便签互动示例" hidden autocomplete="off">
+      <div class="receipt-head">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 2 4 0"/></svg>
+        <b>Bread Café</b><span>ORDER &nbsp;#01</span>
+      </div>
+      <div class="note-content">
+        <section data-step="edit">
+          <h2 tabindex="-1">你点了一杯冰红茶。</h2>
+          <p data-hint aria-live="polite">店员记成了热饮，试着只改一下温度。</p>
+          <fieldset class="temperatures">
+            <legend class="sr-only">红茶的温度</legend>
+            <span aria-hidden="true">红茶 <small>× 1</small></span>
+            <label><input type="radio" name="temp" value="热" checked>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h14v4a7 7 0 0 1-14 0Zm14 1h1a3 3 0 0 1 0 6h-2M7 7c2-2-2-3 0-5m6 5c2-2-2-3 0-5"/></svg>热饮</label>
+            <label><input type="radio" name="temp" value="冰">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17 21 7M3 10l4-1-1-4m12 0-1 4 4 1M3 14l4 1-1 4m12 0-1-4 4-1"/></svg>冰饮</label>
+          </fieldset>
+          <button class="order-action" type="submit">确认点单 <span aria-hidden="true">→</span></button>
+          <div class="order-options">
+            <button type="button" data-go="wait"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg>等一下</button>
+            <button type="button" data-go="write"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13 13 3l4 4L7 17H3ZM11 5l4 4m-4 8h6"/></svg>改用文字</button>
+          </div>
+        </section>
+        <section data-step="wait" hidden>
+          <h2 tabindex="-1">好，准备好再继续。</h2>
+          <p>我会留着你的便签。</p>
+          <svg viewBox="0 0 100 70" class="order-cup" aria-hidden="true"><path d="M24 30h44c0 38-44 38-44 0Zm44 4h5a7 7 0 0 1 0 14h-9M17 61h64"/><path d="M39 22c6-7-6-9 0-16m13 16c6-7-6-9 0-16"/></svg>
+          <button class="order-action" type="button" data-go="edit">接着点单</button>
+          <button type="button" data-go="write">改用文字</button>
+        </section>
+        <section data-step="write" hidden>
+          <h2><label for="order-text">想喝冰的还是热的？</label></h2>
+          <p id="order-help" aria-live="polite">写下「冰」或「热」，饮品仍然是红茶。</p>
+          <input id="order-text" type="text" maxlength="24" placeholder="例如，冰红茶" aria-describedby="order-help" enterkeyhint="done">
+          <button class="order-action" type="submit">更新便签 <span aria-hidden="true">→</span></button>
+          <button type="button" data-go="edit">返回选项</button>
+        </section>
+        <section data-step="done" hidden>
+          <h2 tabindex="-1">好的，一杯冰红茶。</h2>
+          <p>只改了温度，不用把整句话再说一遍。</p>
+          <div class="order-result">冰红茶 × 1 <b>已确认</b></div>
+          <button class="order-action" type="button" data-go="reset">再试一次</button>
+        </section>
+      </div>
+    </form>
+  </div>
+  <div class="counter-caption"><span>点单便签 · 网页交互示例</span>
+    <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">看 Unity 实机画面 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </div>
   <div class="facts" data-reveal style="--d:80ms">
     <div><b>周期</b>2026.05 — 2026.11</div>
     <div><b>性质</b>个人研究项目（ゼミ课题）</div>
     <div><b>工具</b>Figma · Unity URP · Blender</div>
-    <div><b>我负责</b>用户研究 · 交互设计 · UI 设计 · Unity 原型开发 · 场景美术 · 试用设计</div>
+    <div><b>我负责</b>从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。</div>
   </div>
-  <div class="p-cover"><img src="../../assets/img/bread-cafe/p01-1400.webp" srcset="../../assets/img/bread-cafe/p01-800.webp 800w, ../../assets/img/bread-cafe/p01-1400.webp 1400w, ../../assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:1360px) 92vw, 1230px" alt="BREAD CAFE 封面" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
-  <div class="pis" id="overview"><div class="" data-reveal style="--d:0ms"><div class="k">PROBLEM</div><h3>想开口，却怕被催促和评价</h3><p>成人口吃者常因担心对方的反应而回避点单、打电话等日常交流，练习机会越来越少。</p></div>
-<div class="" data-reveal style="--d:45ms"><div class="k">INSIGHT</div><h3>需要的是“节奏的控制权”</h3><p>让人敢于参与的不是更流利的说话，而是可以沉默、可以换方式、可以随时停下的安全感。</p></div>
-<div class="a" data-reveal style="--d:90ms"><div class="k">SOLUTION</div><h3>分级 VR 交流练习空间</h3><p>从负担最低的「咖啡厅一对一点单」开始，提供语音、文字、图卡、等待、口型示范等支持。</p></div></div>
-
+  <section class="pis"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 访谈洞察</div><h3>沉默的时候，也会有压力</h3><p>有人担心让店员等太久，有人担心对方没听懂。我把这两种顾虑分别落实到等待和确认环节。</p><a class="decision-ref" href="#p7" aria-label="查看访谈洞察原图，第 7 页">查看原图 · P07 <span aria-hidden="true">↓</span></a></div>
+<div data-reveal style="--d:45ms"><div class="k">02 / 点单便签</div><h3>只改听错的那一项</h3><p>我把店员听到的饮品和冷热写在便签上。即使温度听错了，点一下就能改好，已经说清楚的部分会保留。</p><a class="decision-ref" href="#p15" aria-label="查看点单便签原图，第 15 页">查看原图 · P15 <span aria-hidden="true">↓</span></a></div>
+<div data-reveal style="--d:90ms"><div class="k">03 / 暂停与继续</div><h3>让练习者决定何时继续</h3><p>点「等一下」后，店员会回应「好，准备好再继续」。没有倒计时，想换成文字也可以接着点单。</p><a class="decision-ref" href="#p16" aria-label="查看暂停与继续原图，第 16 页">查看原图 · P16 <span aria-hidden="true">↓</span></a></div></section>
+  <details class="case-book" id="process">
+    <summary><strong>完整设计过程</strong><span>20 页 · 4 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">
     <nav class="toc" aria-label="项目目录"><div class="t">目录 · CONTENTS</div><a href="#overview"><i>00</i>项目概览</a><a href="#ch3"><i>01</i>研究与洞察</a><a href="#ch8"><i>02</i>定义与原则</a><a href="#ch12"><i>03</i>原型与设计</a><a href="#ch18"><i>04</i>验证与规划</a></nav>
-    <div class="pages"><div class="label">项目详情 · 共 19 页 · 点击放大后可左右翻页</div>
-<a href="../../assets/img/bread-cafe/p02-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p02-1400.webp" srcset="../../assets/img/bread-cafe/p02-800.webp 800w, ../../assets/img/bread-cafe/p02-1400.webp 1400w, ../../assets/img/bread-cafe/p02-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 2 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p03-2000.webp" data-lb data-reveal id="ch3" class="chap"><img src="../../assets/img/bread-cafe/p03-1400.webp" srcset="../../assets/img/bread-cafe/p03-800.webp 800w, ../../assets/img/bread-cafe/p03-1400.webp 1400w, ../../assets/img/bread-cafe/p03-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 3 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p04-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p04-1400.webp" srcset="../../assets/img/bread-cafe/p04-800.webp 800w, ../../assets/img/bread-cafe/p04-1400.webp 1400w, ../../assets/img/bread-cafe/p04-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 4 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p05-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p05-1400.webp" srcset="../../assets/img/bread-cafe/p05-800.webp 800w, ../../assets/img/bread-cafe/p05-1400.webp 1400w, ../../assets/img/bread-cafe/p05-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 5 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p06-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p06-1400.webp" srcset="../../assets/img/bread-cafe/p06-800.webp 800w, ../../assets/img/bread-cafe/p06-1400.webp 1400w, ../../assets/img/bread-cafe/p06-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 6 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p07-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p07-1400.webp" srcset="../../assets/img/bread-cafe/p07-800.webp 800w, ../../assets/img/bread-cafe/p07-1400.webp 1400w, ../../assets/img/bread-cafe/p07-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 7 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p08-2000.webp" data-lb data-reveal id="ch8" class="chap"><img src="../../assets/img/bread-cafe/p08-1400.webp" srcset="../../assets/img/bread-cafe/p08-800.webp 800w, ../../assets/img/bread-cafe/p08-1400.webp 1400w, ../../assets/img/bread-cafe/p08-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 8 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p09-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p09-1400.webp" srcset="../../assets/img/bread-cafe/p09-800.webp 800w, ../../assets/img/bread-cafe/p09-1400.webp 1400w, ../../assets/img/bread-cafe/p09-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 9 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p10-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p10-1400.webp" srcset="../../assets/img/bread-cafe/p10-800.webp 800w, ../../assets/img/bread-cafe/p10-1400.webp 1400w, ../../assets/img/bread-cafe/p10-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 10 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p11-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p11-1400.webp" srcset="../../assets/img/bread-cafe/p11-800.webp 800w, ../../assets/img/bread-cafe/p11-1400.webp 1400w, ../../assets/img/bread-cafe/p11-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 11 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p12-2000.webp" data-lb data-reveal id="ch12" class="chap"><img src="../../assets/img/bread-cafe/p12-1400.webp" srcset="../../assets/img/bread-cafe/p12-800.webp 800w, ../../assets/img/bread-cafe/p12-1400.webp 1400w, ../../assets/img/bread-cafe/p12-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 12 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p13-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p13-1400.webp" srcset="../../assets/img/bread-cafe/p13-800.webp 800w, ../../assets/img/bread-cafe/p13-1400.webp 1400w, ../../assets/img/bread-cafe/p13-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 13 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p14-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p14-1400.webp" srcset="../../assets/img/bread-cafe/p14-800.webp 800w, ../../assets/img/bread-cafe/p14-1400.webp 1400w, ../../assets/img/bread-cafe/p14-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 14 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p15-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p15-1400.webp" srcset="../../assets/img/bread-cafe/p15-800.webp 800w, ../../assets/img/bread-cafe/p15-1400.webp 1400w, ../../assets/img/bread-cafe/p15-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 15 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p16-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p16-1400.webp" srcset="../../assets/img/bread-cafe/p16-800.webp 800w, ../../assets/img/bread-cafe/p16-1400.webp 1400w, ../../assets/img/bread-cafe/p16-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 16 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p17-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p17-1400.webp" srcset="../../assets/img/bread-cafe/p17-800.webp 800w, ../../assets/img/bread-cafe/p17-1400.webp 1400w, ../../assets/img/bread-cafe/p17-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 17 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p18-2000.webp" data-lb data-reveal id="ch18" class="chap"><img src="../../assets/img/bread-cafe/p18-1400.webp" srcset="../../assets/img/bread-cafe/p18-800.webp 800w, ../../assets/img/bread-cafe/p18-1400.webp 1400w, ../../assets/img/bread-cafe/p18-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 18 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p19-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p19-1400.webp" srcset="../../assets/img/bread-cafe/p19-800.webp 800w, ../../assets/img/bread-cafe/p19-1400.webp 1400w, ../../assets/img/bread-cafe/p19-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 19 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
-<a href="../../assets/img/bread-cafe/p20-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p20-1400.webp" srcset="../../assets/img/bread-cafe/p20-800.webp 800w, ../../assets/img/bread-cafe/p20-1400.webp 1400w, ../../assets/img/bread-cafe/p20-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 20 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+    <div class="pages"><div class="label">点击图片放大，左右翻页查看细节</div>
+<a id="p1" href="../../assets/img/bread-cafe/p01-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p01-1400.webp" srcset="../../assets/img/bread-cafe/p01-800.webp 800w, ../../assets/img/bread-cafe/p01-1400.webp 1400w, ../../assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 1 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p2" href="../../assets/img/bread-cafe/p02-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p02-1400.webp" srcset="../../assets/img/bread-cafe/p02-800.webp 800w, ../../assets/img/bread-cafe/p02-1400.webp 1400w, ../../assets/img/bread-cafe/p02-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 2 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch3" href="../../assets/img/bread-cafe/p03-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p03-1400.webp" srcset="../../assets/img/bread-cafe/p03-800.webp 800w, ../../assets/img/bread-cafe/p03-1400.webp 1400w, ../../assets/img/bread-cafe/p03-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 3 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p4" href="../../assets/img/bread-cafe/p04-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p04-1400.webp" srcset="../../assets/img/bread-cafe/p04-800.webp 800w, ../../assets/img/bread-cafe/p04-1400.webp 1400w, ../../assets/img/bread-cafe/p04-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 4 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p5" href="../../assets/img/bread-cafe/p05-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p05-1400.webp" srcset="../../assets/img/bread-cafe/p05-800.webp 800w, ../../assets/img/bread-cafe/p05-1400.webp 1400w, ../../assets/img/bread-cafe/p05-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 5 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p6" href="../../assets/img/bread-cafe/p06-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p06-1400.webp" srcset="../../assets/img/bread-cafe/p06-800.webp 800w, ../../assets/img/bread-cafe/p06-1400.webp 1400w, ../../assets/img/bread-cafe/p06-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 6 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p7" href="../../assets/img/bread-cafe/p07-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p07-1400.webp" srcset="../../assets/img/bread-cafe/p07-800.webp 800w, ../../assets/img/bread-cafe/p07-1400.webp 1400w, ../../assets/img/bread-cafe/p07-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 7 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch8" href="../../assets/img/bread-cafe/p08-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p08-1400.webp" srcset="../../assets/img/bread-cafe/p08-800.webp 800w, ../../assets/img/bread-cafe/p08-1400.webp 1400w, ../../assets/img/bread-cafe/p08-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 8 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p9" href="../../assets/img/bread-cafe/p09-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p09-1400.webp" srcset="../../assets/img/bread-cafe/p09-800.webp 800w, ../../assets/img/bread-cafe/p09-1400.webp 1400w, ../../assets/img/bread-cafe/p09-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 9 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p10" href="../../assets/img/bread-cafe/p10-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p10-1400.webp" srcset="../../assets/img/bread-cafe/p10-800.webp 800w, ../../assets/img/bread-cafe/p10-1400.webp 1400w, ../../assets/img/bread-cafe/p10-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 10 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p11" href="../../assets/img/bread-cafe/p11-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p11-1400.webp" srcset="../../assets/img/bread-cafe/p11-800.webp 800w, ../../assets/img/bread-cafe/p11-1400.webp 1400w, ../../assets/img/bread-cafe/p11-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 11 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch12" href="../../assets/img/bread-cafe/p12-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p12-1400.webp" srcset="../../assets/img/bread-cafe/p12-800.webp 800w, ../../assets/img/bread-cafe/p12-1400.webp 1400w, ../../assets/img/bread-cafe/p12-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 12 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p13" href="../../assets/img/bread-cafe/p13-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p13-1400.webp" srcset="../../assets/img/bread-cafe/p13-800.webp 800w, ../../assets/img/bread-cafe/p13-1400.webp 1400w, ../../assets/img/bread-cafe/p13-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 13 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p14" href="../../assets/img/bread-cafe/p14-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p14-1400.webp" srcset="../../assets/img/bread-cafe/p14-800.webp 800w, ../../assets/img/bread-cafe/p14-1400.webp 1400w, ../../assets/img/bread-cafe/p14-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 14 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p15" href="../../assets/img/bread-cafe/p15-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p15-1400.webp" srcset="../../assets/img/bread-cafe/p15-800.webp 800w, ../../assets/img/bread-cafe/p15-1400.webp 1400w, ../../assets/img/bread-cafe/p15-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 15 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p16" href="../../assets/img/bread-cafe/p16-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p16-1400.webp" srcset="../../assets/img/bread-cafe/p16-800.webp 800w, ../../assets/img/bread-cafe/p16-1400.webp 1400w, ../../assets/img/bread-cafe/p16-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 16 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p17" href="../../assets/img/bread-cafe/p17-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p17-1400.webp" srcset="../../assets/img/bread-cafe/p17-800.webp 800w, ../../assets/img/bread-cafe/p17-1400.webp 1400w, ../../assets/img/bread-cafe/p17-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 17 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch18" href="../../assets/img/bread-cafe/p18-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p18-1400.webp" srcset="../../assets/img/bread-cafe/p18-800.webp 800w, ../../assets/img/bread-cafe/p18-1400.webp 1400w, ../../assets/img/bread-cafe/p18-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 18 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p19" href="../../assets/img/bread-cafe/p19-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p19-1400.webp" srcset="../../assets/img/bread-cafe/p19-800.webp 800w, ../../assets/img/bread-cafe/p19-1400.webp 1400w, ../../assets/img/bread-cafe/p19-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 19 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p20" href="../../assets/img/bread-cafe/p20-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p20-1400.webp" srcset="../../assets/img/bread-cafe/p20-800.webp 800w, ../../assets/img/bread-cafe/p20-1400.webp 1400w, ../../assets/img/bread-cafe/p20-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 第 20 页" width="2000" height="1125" decoding="async" loading="lazy"></a>
     </div>
   </div>
+  </details>
   <div class="pn" data-reveal><span></span><a class="next" href="speechplay.html"><span>下一个 →</span><b>SPEECHPLAY UNIVERSE</b></a></div>
 </div></main>
 <footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>

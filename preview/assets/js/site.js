@@ -61,6 +61,27 @@ window.portfolio.mount(signal => {
   }
 
   const bar = document.querySelector(".progress span");
+  const book = document.querySelector(".case-book");
+  // Expand before positioning a deep link, including a return from a different
+  // project. A collapsed gallery must not report all chapters at scrollY = 0.
+  if (book) {
+    const containsPage = hash => book.contains(document.getElementById(hash.slice(1))) && hash !== "#process";
+    if (history.state?.portfolioBook || containsPage(location.hash)) book.open = true;
+    book.addEventListener("toggle", () => {
+      try { history.replaceState({...history.state, portfolioBook:book.open}, ""); } catch {}
+      if (!book.open && containsPage(location.hash)) window.portfolio.remember(book.querySelector("summary"), "#process");
+      updateReading();
+    }, {signal});
+    document.querySelector("main").addEventListener("click", event => {
+      const a = event.target.closest('a[href^="#"]');
+      if (a && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && containsPage(a.hash)) {
+        book.open = true;
+      }
+    }, {signal});
+    addEventListener("hashchange", () => {
+      if (containsPage(location.hash)) book.open = true;
+    }, {signal});
+  }
   const links = [...document.querySelectorAll(".toc a:not(.toc-return)")];
   const sections = links.map(link => document.querySelector(link.hash));
   let active = -1;
@@ -72,7 +93,7 @@ window.portfolio.mount(signal => {
     let next = 0;
     const line = Math.max(160,innerHeight*.35);
     sections.forEach((el,i) => {
-      if (el.getBoundingClientRect().top <= line) next=i;
+      if ((!i || book?.open) && el.getBoundingClientRect().top <= line) next=i;
     });
     if (active === next) return;
     active = next;
@@ -85,7 +106,10 @@ window.portfolio.mount(signal => {
   // Replace only the settled chapter. Transient headings during a smooth
   // jump should neither change the destination nor fill the browser history.
   function shareSection() {
-    if (!links.length || document.querySelector("dialog[open]") || signal.aborted) return;
+    if (!book?.open || document.querySelector("dialog[open]") || signal.aborted) return;
+    const target = location.hash === "#process" ? book.querySelector("summary") : document.getElementById(location.hash.slice(1));
+    if (target?.matches(".pages a, #video, summary") && target.getBoundingClientRect().bottom > 0 &&
+        target.getBoundingClientRect().top < innerHeight) return;
     const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
     const hash = inArticle ? links[active]?.hash : "#top";
     if (hash && hash !== location.hash && (inArticle || location.hash)) {
@@ -211,7 +235,7 @@ window.portfolio.mount(signal => {
           preview.alt = "";
           preview.loading = "lazy";
           preview.fetchPriority = "low";
-          preview.src = (source.complete && source.currentSrc) || source.srcset.split(" ")[0] || source.src;
+          preview.src = (source.complete && source.currentSrc) || source.srcset.split(" ")[0] || source.src || shot.href;
           button.append(preview);
           button.onclick = () => show(i);
           strip.append(button);

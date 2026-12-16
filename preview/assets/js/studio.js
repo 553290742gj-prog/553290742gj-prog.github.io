@@ -340,15 +340,9 @@ window.portfolio.mount(signal => {
           [...group.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) assemble(group);
     },{signal,capture:true});
   });
-  let alternateTimer;
-  syncMode().then(() => {
-    if (signal.aborted || navigator.connection?.saveData) return;
-    alternateTimer = setTimeout(() => {
-      if (!document.hidden && !scene.classList.contains("offstage")) {
-        assemble(groups.find(group => group !== currentRoom()));
-      }
-    },4000);
-  });
+  // The other room already has a poster. Its interactive layers start loading
+  // on hover, focus or selection of the mode switch, never on a timer.
+  syncMode();
   function setManual(split) {
     manual = split;
     if (split) setSeparated(true);
@@ -435,7 +429,6 @@ window.portfolio.mount(signal => {
     observer?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
-    clearTimeout(alternateTimer);
     stopReleases();
   },{once:true});
 });

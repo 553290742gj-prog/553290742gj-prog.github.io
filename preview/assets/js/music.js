@@ -3,40 +3,43 @@
   const sound = document.getElementById("beat");
   sound.src = sound.src; // Resolve before the first change between /, /ai/ and /projects/.
   let interruptedBy = null;
+  let blocked = false;
 
   function sync() {
-    const playing = !sound.paused;
-    const action = playing ? "暂停" : "播放";
+    const failed = sound.error || blocked;
+    const playing = !failed && !sound.paused;
+    const action = failed ? "重试播放" : playing ? "暂停" : "播放";
     document.body.classList.toggle("playing", playing);
     const status = document.querySelector(".beat-status");
-    if (status) status.querySelector(".beat-title").textContent = playing ? "GJ Beat · 120 BPM" : "Sound off";
+    if (status) status.querySelector(".beat-title").textContent = failed ? "音乐加载失败" : playing ? "GJ Beat · 120 BPM" : "Sound off";
     for (const button of document.querySelectorAll("[data-audio]")) {
       button.hidden = false;
       const nav = button.classList.contains("nav-sound");
       const label = action + (nav ? "背景音乐" : "本站原创节拍");
       button.setAttribute("aria-pressed", String(playing));
       button.setAttribute("aria-label", label);
-      if (nav) button.title = label;
+      if (nav) button.title = failed ? "未能播放，点此重试" : label;
       const state = button.querySelector(".sound-state");
-      if (state) state.textContent = playing ? "Sound on" : "Sound off";
+      if (state) state.textContent = failed ? "重试" : playing ? "Sound on" : "Sound off";
       const text = button.querySelector(".listen-label");
       if (text) text.textContent = label;
     }
   }
   async function play() {
-    try { await sound.play(); }
-    catch (error) {
+    blocked = false;
+    try {
+      // A failed media request stays failed until load() resets the element.
+      if (sound.error) sound.load();
+      await sound.play();
+    } catch (error) {
       if (error.name === "AbortError") return;
+      blocked = true;
       sync();
-      const nav = document.querySelector(".nav-sound");
-      nav.title = "未能播放，点此重试";
-      const text = document.querySelector(".listen-label");
-      if (text) text.textContent = nav.title;
     }
   }
   document.addEventListener("click", e => {
     if (!e.target.closest("[data-audio]")) return;
-    if (!sound.paused) return sound.pause();
+    if (!sound.paused && !sound.error) return sound.pause();
     interruptedBy = null;
     for (const video of document.querySelectorAll("video")) {
       if (!video.muted && video.volume) video.pause();
@@ -45,6 +48,7 @@
   });
   sound.addEventListener("play",sync);
   sound.addEventListener("pause",sync);
+  sound.addEventListener("error",sync);
   addEventListener("pageshow",sync);
   addEventListener("pagehide",() => {
     interruptedBy = null;

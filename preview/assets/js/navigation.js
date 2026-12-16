@@ -72,6 +72,10 @@
   function configureBack(traversing) {
     source = history.state?.portfolioSource;
     html.classList.toggle("resuming", Boolean(traversing || history.state?.portfolioPosition || location.hash));
+    // The page is recreated on Back. Give both project links stable focus targets.
+    for (const link of document.querySelectorAll(".pn a")) {
+      link.id ||= link.classList.contains("next") ? "project-next" : "project-prev";
+    }
     const back = document.querySelector("main .back");
     if (!back) return;
     const toc = document.querySelector(".toc");

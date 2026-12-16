@@ -27,16 +27,17 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og.jpg">
 <link rel="stylesheet" href="../../assets/css/style.css">
-<link rel="stylesheet" data-section="home" href="../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=c5f08c20c3" media="not all">
 <link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=73836d6d2f" media="not all">
-<link rel="stylesheet" data-section="project" href="../../assets/css/project.css" media="not all">
-<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css" media="all">
-<script src="../assets/js/navigation.js" defer></script>
-<script src="../assets/js/music.js" defer></script>
-<script src="../assets/js/site.js" defer></script>
-<script src="../assets/js/studio.js" defer></script>
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=ab7b8b305a" media="not all">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=8757e4f6b8" media="all">
+<script src="../assets/js/navigation.js?v=32f9a7a1c2" defer></script>
+<script src="../assets/js/music.js?v=3a1112de11" defer></script>
+<script src="../assets/js/site.js?v=5198b9123d" defer></script>
+<script src="../assets/js/case.js?v=95affe5889" defer></script>
+<script src="../assets/js/studio.js?v=4e69a537fc" defer></script>
 <script src="../../assets/js/after.js" defer></script>
-<script src="../../assets/js/ai.js" defer></script>
+<script src="../assets/js/ai.js?v=7bb0cdd577" defer></script>
 <script src="../../assets/js/interactions.js" defer></script>
 </head>
 <body id="top" data-section="ai">
@@ -74,14 +75,22 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <main class="wrap ai-case">
   <a class="back" href="../ai.html">← AI 专栏</a>
   <header>
-    <div class="kicker">竞赛项目 · bellakira 团队</div>
+    <div class="kicker">竞赛项目 · bellakira 团队 · 我参与了设计和开发</div>
     <h1>Style Draw 衣橱风格局</h1>
     <p>运营用一句话起草活动，玩家答完五道看图题，拿到自己的穿搭风格卡。</p>
+    <div class="ai-shortcuts" hidden>
+      <button type="button" aria-controls="frame-1">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
+      </button>
+      <button type="button" aria-controls="frame-6">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>亲手改一次规则
+      </button>
+    </div>
   </header>
   <div class="ai-body">
     <div class="ai-gallery">
       <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">项目概览</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 运营演示</button><button type="button" aria-controls="frame-2" aria-pressed="false">规则预览</button><button type="button" aria-controls="frame-3" aria-pressed="false">版本对照</button><button type="button" aria-controls="frame-4" aria-pressed="false">手机体验</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 答题演示</button><button type="button" aria-controls="frame-6" aria-pressed="false">规则试玩</button></div>
-      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../../assets/ai/style-draw/cover.webp" data-lb title="点击放大"><img fetchpriority="high" decoding="async" src="../../assets/ai/style-draw/cover.webp" alt="项目概览 · 图 1"></a></div><figcaption>衣橱风格局的活动主视觉与玩法介绍。</figcaption></figure><figure class="ai-frame" id="frame-1"><video controls playsinline preload="none" poster="../../assets/ai/style-draw/console.webp" aria-label="31 秒看完起草、修改和发布。节选自团队参赛视频，使用 AI 配音。" src="../../assets/ai/style-draw/activity.mp4"></video><figcaption>31 秒看完起草、修改和发布。节选自团队参赛视频，使用 AI 配音。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../../assets/ai/style-draw/console.webp" alt="规则预览 · 图 1"></a></div><figcaption>同屏核对活动规则、修改前后的次数和用户看到的手机页面。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../../assets/ai/style-draw/review.webp" alt="版本对照 · 图 1"></a></div><figcaption>运营查看两版配置的具体差异，再决定是否发布。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../../assets/ai/style-draw/home.webp" alt="手机体验 · 图 1"></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../../assets/ai/style-draw/result.webp" alt="手机体验 · 图 2"></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="点击放大"><img loading="lazy" decoding="async" src="../../assets/ai/style-draw/profile.webp" alt="手机体验 · 图 3"></a></div><figcaption>从活动首页到个人风格卡，再到完整风格档案。</figcaption></figure><figure class="ai-frame" id="frame-5"><video controls playsinline preload="none" poster="../../assets/ai/style-draw/home.webp" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" src="../../assets/ai/style-draw/quiz.mp4"></video><figcaption>玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
+      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../../assets/ai/style-draw/cover.webp" data-lb title="点击放大"><img hidden decoding="async" alt="项目概览 · 图 1"><noscript><img src="../../assets/ai/style-draw/cover.webp" loading="lazy" alt="项目概览 · 图 1"></noscript></a></div><figcaption>衣橱风格局的活动主视觉与玩法介绍。</figcaption></figure><figure class="ai-frame" id="frame-1"><video controls playsinline preload="none" aria-label="31 秒看完起草、修改和发布。节选自团队参赛视频，使用 AI 配音。" hidden data-poster="../../assets/ai/style-draw/console.webp" data-src="../../assets/ai/style-draw/activity.mp4"></video><noscript><video controls playsinline preload="none" aria-label="31 秒看完起草、修改和发布。节选自团队参赛视频，使用 AI 配音。" poster="../../assets/ai/style-draw/console.webp" src="../../assets/ai/style-draw/activity.mp4"></video></noscript><figcaption>31 秒看完起草、修改和发布。节选自团队参赛视频，使用 AI 配音。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="点击放大"><img hidden decoding="async" alt="规则预览 · 图 1"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="规则预览 · 图 1"></noscript></a></div><figcaption>同屏核对活动规则、修改前后的次数和用户看到的手机页面。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="点击放大"><img hidden decoding="async" alt="版本对照 · 图 1"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="版本对照 · 图 1"></noscript></a></div><figcaption>运营查看两版配置的具体差异，再决定是否发布。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 1"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="手机体验 · 图 1"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 2"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="手机体验 · 图 2"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 3"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="手机体验 · 图 3"></noscript></a></div><figcaption>从活动首页到个人风格卡，再到完整风格档案。</figcaption></figure><figure class="ai-frame" id="frame-5"><video controls playsinline preload="none" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4"></video><noscript><video controls playsinline preload="none" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4"></video></noscript><figcaption>玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
         <h2>把一次机会改成两次。</h2>
@@ -100,7 +109,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       </div>
     </div><figcaption>根据团队演示提炼的交互示例，仅在本页模拟次数变化，不会发布活动。</figcaption></figure></div>
     </div>
-    <div class="ai-copy"><h2>用 Vibe Coding 验证玩法</h2><p>我们用 Figma AI 探索服装插画，用 Claude Code 辅助开发，把运营后台和手机上的穿搭测试做成能实际操作的原型。</p><h2>一句话里没说清的规则</h2><p>运营写下奖品、参与次数和活动时间。Claude 生成配置草稿，列出补全的参数和理由。程序再检查库存、中奖概率和时间。</p><h2>从一次改成两次</h2><p>把每人可抽奖的次数从 1 改到 2，运营能在同一屏对照改动前后的规则和玩家看到的手机页面。核对无误，点击确认，新规则才生效。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
+    <div class="ai-copy"><h2>两个人的 Vibe Coding 实验</h2><p>我和队友用 Claude Code 搭建运营后台和手机端，用 Figma AI 试画穿搭。几轮试玩后，我们选了杂志拼贴风，把测试结果做成一张拍立得风格卡。</p><h2>中奖率加起来有 110%？</h2><p>Claude 起草活动规则，程序核对概率、库存和时间。我们测试了 14 条需求，12 条完成配置，1 条因中奖率总和超标被拦截，另 1 条需要先确认活动站点。</p><h2>已经抽过一次，还能再抽吗？</h2><p>先在玩家端用掉一次机会，再把上限从 1 次改到 2 次。运营能在发布前预览结果。确认后，玩家多了一次机会，之前的抽奖记录也保留下来。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
   </div>
   <div class="pn">
     <a data-return href="../ai.html"><span>← 返回</span><b>AI 专栏</b></a>
