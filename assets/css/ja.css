@@ -1,0 +1,42 @@
+/* Shared by both shells so a language change can keep the current audio player. */
+html:lang(ja) {
+  --font: Arial, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+    "Yu Gothic Medium", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+  line-break: strict;
+}
+:lang(ja) .pages a::after { content: "拡大する"; }
+:lang(ja) :is(.feature-copy, .pis, .track, .ai-case) p { line-height: 1.8; }
+:lang(ja) .note-content h2 { font-size: clamp(17px, 1.58vw, 21px); }
+:lang(ja) .note-content p { font-size: 13px; }
+:lang(ja) .counter-caption { flex-wrap: wrap; column-gap: 10px; row-gap: 0; }
+:lang(ja) .case-book summary { column-gap: 12px; }
+:lang(ja) .case-book summary span { flex-shrink: 0; }
+:lang(ja) .log-head h3 { font-size: clamp(24px, 3.4vw, 36px); }
+:lang(ja) .menu-top .kicker { letter-spacing: .01em; }
+html:lang(ja) #menu .language-link { flex: none; white-space: nowrap; }
+:lang(ja) #menu nav a small { letter-spacing: .01em; }
+@media(max-width: 640px) {
+  :lang(ja) .sec-title h1 { font-size: clamp(25px, 7.9vw, 43px); }
+  :lang(ja) .ai-case h1 { font-size: clamp(23px, 6.4vw, 30px); }
+  :lang(ja) .lab .card h2 { font-size: clamp(17px, 4.8vw, 21px); }
+  :lang(ja) .note-content h2 { font-size: clamp(16px, 4.1vw, 20px); }
+  :lang(ja) .temperatures label { font-size: 14px; gap: 2px; }
+  :lang(ja) .temperatures { padding-left: 8px; gap: 4px; }
+  :lang(ja) .counter-caption .case-link { margin-left: auto; }
+  :lang(ja) .case-book summary { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; padding-block: 11px; }
+  :lang(ja) .case-book summary i { grid-column: 2; grid-row: 1 / span 2; }
+  :lang(ja) .case-book summary span { margin: 0; }
+  :lang(ja) .ai-shortcuts button { font-size: 12px; }
+  :lang(ja) .track p { line-height: 1.65; }
+}
+@media(max-width: 380px) {
+  html:lang(ja) #menu .menu-top { column-gap: 6px; }
+  html:lang(ja) #menu .menu-close { padding-inline: 13px; gap: 10px; }
+  html:lang(ja) #menu .menu-top .kicker { font-size: 10px; }
+  :lang(ja) .ai-case h1:has(.status) { font-size: 6.1vw; }
+  :lang(ja) .ai-case .status { padding-inline: 7px; }
+  :lang(ja) .track summary { gap: 8px; }
+  :lang(ja) .track small { font-size: 10px; }
+  :lang(ja) .track span { font-size: 11px; }
+  :lang(ja) .track strong { font-size: 24px; }
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition {navigation:auto}</style>
+<title>AR PRESSURE QUEST · 郭 駿 作品集</title>
+<meta name="description" content="AR PRESSURE QUEST · ことばの発達に課題のある子ども向けのAR口腔トレーニングゲーム。コースと画面を設計し、圧力センサーをUnityにつないでスマホでのAR操作を開発しました。">
+<meta name="theme-color" content="#f5f5f3">
+<script>
+try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+</script>
+<link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="郭 駿 · インタラクションデザイン作品集">
+<meta property="og:title" content="AR PRESSURE QUEST · 郭 駿 作品集">
+<meta property="og:description" content="AR PRESSURE QUEST · ことばの発達に課題のある子ども向けのAR口腔トレーニングゲーム。コースと画面を設計し、圧力センサーをUnityにつないでスマホでのAR操作を開発しました。">
+<meta property="og:url" content="https://553290742gj-prog.github.io/ja/projects/ar-pressure-quest.html">
+<meta property="og:image" content="https://553290742gj-prog.github.io/assets/og/og-ar-pressure-quest.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og-ar-pressure-quest.jpg">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og-ar-pressure-quest.jpg">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="stylesheet" data-section="home" href="../../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css" media="not all">
+<link rel="stylesheet" data-section="project" href="../../assets/css/project.css" media="all">
+<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css" media="not all">
+<link rel="stylesheet" href="../../assets/css/playables.css" data-section="project" media="all">
+<link rel="stylesheet" href="../../assets/css/extras.css">
+<link rel="stylesheet" href="../../assets/css/ja.css">
+<script src="../../assets/js/navigation.js" defer></script>
+<script src="../../assets/js/music.js" defer></script>
+<script src="../../assets/js/extras.js" defer></script>
+<script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/case.js" defer></script>
+<script src="../../assets/js/studio.js" defer></script>
+<script src="../../assets/js/after.js" defer></script>
+<script src="../../assets/js/ai.js" defer></script>
+<script src="../../assets/js/interactions.js" defer></script>
+<script src="../../assets/js/playables.js" defer></script>
+</head>
+<body id="top" data-section="project">
+<audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
+<nav class="nav" aria-label="メインナビゲーション"><div class="wide">
+  <a class="logo" href="../index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+  <div class="links">
+    <button class="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false" title="配色を切り替える">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
+    </button>
+    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="BGMを再生" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16.5 9.75 4.5 4.5m0-4.5-4.5 4.5"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+    </button>
+    <a class="connect" href="../index.html#contact" aria-label="お問い合わせ Contact">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <button class="menu-open" id="open-menu" type="button" aria-label="メニューを開く" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <i></i></button>
+    <noscript><a href="../index.html#work">作品</a>　<a href="../index.html#about">プロフィール</a></noscript>
+  </div>
+</div></nav>
+<dialog id="menu" aria-label="サイトメニュー">
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="../../projects/ar-pressure-quest.html" lang="zh-CN" hreflang="zh-CN">中文</a><button type="button" class="menu-close" aria-label="メニューを閉じる">Close <i></i></button></div>
+  <nav aria-label="ページ一覧">
+    <a href="../index.html#top">Home <small>ホーム</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#work">Selected work <small>主な作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#about">About <small>プロフィール</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#after-hours">After hours <small>オフの時間</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#contact">Contact <small>お問い合わせ</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+  <div class="documents"><a class="download cv-link" href="../../assets/pdf/guo-jun-cv-ja.pdf" download>略歴 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <a class="download" href="../../assets/pdf/郭骏-交互设计作品集.pdf" download>作品集 PDF（中国語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+</dialog>
+
+<div class="progress"><span></span></div>
+<main class="p-hero"><div class="wrap">
+  <a class="back" href="../index.html#work">← 作品一覧</a>
+  <div class="kicker" data-reveal>04 · AR GAME / UX DESIGN</div>
+  <h1 data-reveal>AR PRESSURE QUEST</h1>
+  <div class="sub" data-reveal style="--d:40ms">ことばの発達に課題のある子ども向けのAR口腔トレーニング</div>
+  <section class="case-feature ar-pressure-quest" id="overview" aria-label="センサーを使った操作">
+    <div class="p-cover"><img src="../../assets/img/ar-pressure-quest/p01-1400.webp" srcset="../../assets/img/ar-pressure-quest/p01-800.webp 800w, ../../assets/img/ar-pressure-quest/p01-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:790px) 185vw, 1120px" alt="実物のコースをスマホで読み取ると現れるARゲームの画面" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
+    <div class="feature-copy">
+      <div class="kicker">センサーを使った操作</div>
+      <h2>力は足りた？ ボールが教えてくれる。</h2>
+      <p>センサーの値に合わせてボールが動くようにしました。子どもが画面の見本を見ながら口の形を変え、設定した強さに達すると、ボールが障害物を飛び越えます。</p>
+      <a href="#ch8" class="case-link">コースの設計を見る <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+  <div class="facts" data-reveal style="--d:80ms">
+    <div><b>期間</b>2025.08 — 2025.11</div>
+    <div><b>種別</b>個人制作</div>
+    <div><b>使用ツール</b>Unity · Vuforia AR · 薄型圧力センサー</div>
+    <div><b>担当</b>コースと画面を設計。圧力センサーの入力をUnityに取り込み、スマホでのAR操作を開発しました。</div>
+  </div>
+  <section class="pis"><h2 class="sr-only">デザインの意図</h2><div data-reveal style="--d:0ms"><div class="k">01 / コースの組み合わせ</div><h3>遊ぶ順番は先生が決める</h3><p>3枚のコースカードを自由に並べ替えられます。先生はその日の練習に合わせて課題を組み合わせてから、子どもにスマホを渡します。</p><a class="decision-ref" id="note-12" href="#p12" aria-label="コースの組み合わせの資料を見る、12ページ">資料を見る · P12<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
+<div data-reveal style="--d:45ms"><div class="k">02 / その場でわかる反応</div><h3>止まってしまったら、どうする？</h3><p>口の形の見本と圧力の目安をゲーム画面に入れました。ボールが止まったら、見本と自分の動きを見比べられます。</p><a class="decision-ref" id="note-13" href="#p13" aria-label="反応の設計資料を見る、13ページ">資料を見る · P13<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
+<div data-reveal style="--d:90ms"><div class="k">03 / 実物から画面へ</div><h3>スマホをかざすと、木の板がコースに</h3><p>木製のコースにスマホを向けると、対応するAR空間が現れます。クリアすると動物のメダルがもらえて、次のコースに進めます。</p><a class="decision-ref" id="note-14" href="#p14" aria-label="実物と画面をつなぐ資料を見る、14ページ">資料を見る · P14<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
+  <details class="case-book" id="process">
+    <summary id="process-toggle"><strong>制作プロセス（中国語）</strong><span>全14ページ · 2章</span><i aria-hidden="true"></i></summary>
+  <div class="cs">
+    <nav class="toc" aria-label="作品の目次"><div class="t">目次 · CONTENTS</div><a href="#overview"><i>00</i>概要</a><a href="#ch3"><i>01</i>調査と考察</a><a href="#ch8"><i>02</i>設計と試作</a></nav>
+    <div class="pages"><div class="label">画像を押すと拡大し、左右に送れます。</div>
+<a id="p1" href="../../assets/img/ar-pressure-quest/p01-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p01-1400.webp" srcset="../../assets/img/ar-pressure-quest/p01-800.webp 800w, ../../assets/img/ar-pressure-quest/p01-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 1ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p2" href="../../assets/img/ar-pressure-quest/p02-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p02-1400.webp" srcset="../../assets/img/ar-pressure-quest/p02-800.webp 800w, ../../assets/img/ar-pressure-quest/p02-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p02-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 2ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch3" href="../../assets/img/ar-pressure-quest/p03-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/ar-pressure-quest/p03-1400.webp" srcset="../../assets/img/ar-pressure-quest/p03-800.webp 800w, ../../assets/img/ar-pressure-quest/p03-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p03-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 3ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p4" href="../../assets/img/ar-pressure-quest/p04-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p04-1400.webp" srcset="../../assets/img/ar-pressure-quest/p04-800.webp 800w, ../../assets/img/ar-pressure-quest/p04-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p04-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 4ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p5" href="../../assets/img/ar-pressure-quest/p05-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p05-1400.webp" srcset="../../assets/img/ar-pressure-quest/p05-800.webp 800w, ../../assets/img/ar-pressure-quest/p05-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p05-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 5ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p6" href="../../assets/img/ar-pressure-quest/p06-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p06-1400.webp" srcset="../../assets/img/ar-pressure-quest/p06-800.webp 800w, ../../assets/img/ar-pressure-quest/p06-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p06-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 6ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p7" href="../../assets/img/ar-pressure-quest/p07-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p07-1400.webp" srcset="../../assets/img/ar-pressure-quest/p07-800.webp 800w, ../../assets/img/ar-pressure-quest/p07-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p07-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 7ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch8" href="../../assets/img/ar-pressure-quest/p08-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/ar-pressure-quest/p08-1400.webp" srcset="../../assets/img/ar-pressure-quest/p08-800.webp 800w, ../../assets/img/ar-pressure-quest/p08-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p08-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 8ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p9" href="../../assets/img/ar-pressure-quest/p09-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p09-1400.webp" srcset="../../assets/img/ar-pressure-quest/p09-800.webp 800w, ../../assets/img/ar-pressure-quest/p09-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p09-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 9ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p10" href="../../assets/img/ar-pressure-quest/p10-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p10-1400.webp" srcset="../../assets/img/ar-pressure-quest/p10-800.webp 800w, ../../assets/img/ar-pressure-quest/p10-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p10-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 10ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p11" href="../../assets/img/ar-pressure-quest/p11-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p11-1400.webp" srcset="../../assets/img/ar-pressure-quest/p11-800.webp 800w, ../../assets/img/ar-pressure-quest/p11-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p11-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 11ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p12" href="../../assets/img/ar-pressure-quest/p12-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p12-1400.webp" srcset="../../assets/img/ar-pressure-quest/p12-800.webp 800w, ../../assets/img/ar-pressure-quest/p12-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p12-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 12ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p13" href="../../assets/img/ar-pressure-quest/p13-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p13-1400.webp" srcset="../../assets/img/ar-pressure-quest/p13-800.webp 800w, ../../assets/img/ar-pressure-quest/p13-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p13-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 13ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p14" href="../../assets/img/ar-pressure-quest/p14-2000.webp" data-lb data-reveal><img src="../../assets/img/ar-pressure-quest/p14-1400.webp" srcset="../../assets/img/ar-pressure-quest/p14-800.webp 800w, ../../assets/img/ar-pressure-quest/p14-1400.webp 1400w, ../../assets/img/ar-pressure-quest/p14-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="AR PRESSURE QUEST 14ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+    </div>
+  </div>
+  </details>
+  <div class="pn" data-reveal><a href="ar-soul.html"><span>← 前の作品</span><b>AR-SOUL TREASURE</b></a><a class="next" href="../index.html#work"><span>戻る →</span><b>作品一覧</b></a></div>
+</div></main>
+<footer><div class="wide"><span>© 2026 郭 駿 · GUO JUN</span><a href="#top" aria-label="ページの先頭へ">Back to top ↑</a></div></footer>
+</body>
+</html>

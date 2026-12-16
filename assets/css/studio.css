@@ -252,10 +252,10 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .editor{background:#20212d;overflow:hidden;transition:opacity .26s,clip-path .41s var(--ease);clip-path:inset(0 0 100%)}
 .editor svg{width:100%;height:100%}
 [data-active="monitor"] .editor{opacity:1;clip-path:inset(0)}
-[data-active="monitor"] .editor path:not(.caret){animation:monitor-type .31s .12s steps(9,end) both}
-[data-active="monitor"] .editor path:nth-of-type(2){animation-delay:.46s}
-[data-active="monitor"] .editor path:nth-of-type(3){animation-delay:.8s}
-[data-active="monitor"] .editor path:nth-of-type(4){animation-delay:1.14s;animation-duration:.1s}
+[data-active="monitor"] .editor svg:first-child path:not(.caret){animation:monitor-type .31s .12s steps(9,end) both}
+[data-active="monitor"] .editor svg:first-child path:nth-of-type(2){animation-delay:.46s}
+[data-active="monitor"] .editor svg:first-child path:nth-of-type(3){animation-delay:.8s}
+[data-active="monitor"] .editor svg:first-child path:nth-of-type(4){animation-delay:1.14s;animation-duration:.1s}
 [data-active="monitor"] .editor .caret{animation:cursor-type 1.12s .12s steps(9,end) both,blink .92s 1.24s step-end infinite}
 @keyframes monitor-type{from{clip-path:inset(-3px calc(100% + 3px) -3px -3px) fill-box}to{clip-path:inset(-3px) fill-box}}
 /* Follow the four strokes in the existing 140 × 76 terminal. */
@@ -309,7 +309,139 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .p-pad .slice i:nth-of-type(4){top:47%;--key:.36s}
 [data-active=pad] .p-pad .slice i{animation:pad-key .96s calc(.1s + var(--key)) ease-out 2}
 @keyframes pad-key{12%,21%{opacity:1;scale:1.12}52%{opacity:0}}
+
+/* Keep the weather behind the blinds, mullions and window plant. The
+   two textures wrap with no timer, even when the tab is hidden. */
+.weather-pane,.weather-pane i,.tower-lights{position:absolute;inset:0;width:100%;height:100%}
+.weather-pane{
+  inset:20.8% auto auto 13.85%;width:37.55%;height:23%;overflow:hidden;opacity:0;
+  clip-path:polygon(0 0,26% 1%,26% 100%,29.5% 100%,29.5% 5%,63% 11%,63% 100%,66% 100%,66% 12%,100% 18%,100% 96%,66% 92%,0 80%);
+  transition:opacity .65s ease
+}
+[data-weather=rain] .weather-pane{background:linear-gradient(175deg,#4e739360,#6a84992b);opacity:1}
+[data-weather=snow] .weather-pane{background:linear-gradient(175deg,#bccedf68,#e2eaf124);opacity:1}
+.weather-pane i{height:200%;top:-100%;left:-12%;width:124%;opacity:.8}
+.weather-pane svg{display:none;height:100%;width:100%;stroke:#fff;stroke-width:1.3}
+.day .weather-pane i{filter:drop-shadow(0 1px 1px #46597487)}
+[data-weather=rain] .weather-pane i{transform:skewX(-11deg);animation:fall .77s linear infinite}
+[data-weather=rain] .weather-pane svg{display:block}
+[data-weather=rain] .weather-pane i+i{
+  opacity:.52;width:115%;left:-6%;animation-duration:1.12s;animation-delay:-.38s
+}
+[data-weather=snow] .weather-pane i{
+  background:
+    radial-gradient(circle at 16% 25%,white 0 1.6%,transparent 2.8%),
+    radial-gradient(circle at 64% 50%,white 0 2.3%,transparent 3.5%),
+    radial-gradient(circle at 37% 74%,white 0 1%,transparent 2.6%),
+    radial-gradient(circle at 95% 5%,white 0 1.4%,transparent 2%);
+  background-size:17% 25%;animation:fall 4.7s linear infinite,snow-drift 3s ease-in-out infinite alternate
+}
+[data-weather=snow] .weather-pane i+i{background-size:23% 50%;opacity:.76;animation-duration:6s,3.6s;animation-delay:-2s,-2s}
+@keyframes fall{to{translate:0 50%}}
+@keyframes snow-drift{from{transform:translateX(-2%)}to{transform:translateX(3%)}}
+.tower-lights{stroke:#fff3b8;stroke-width:3;filter:drop-shadow(0 0 5px #ff711f);opacity:0;transition:opacity .8s}
+[data-active=window] .tower-lights{opacity:.77}
+.spots [data-object=window],.spots [data-object=bell],.spots .charm-control{touch-action:manipulation}
+
+/* Two targets meet at the brass ring. Only split the render during a swing. */
+.spots .prop-control.charm-control{
+  min-width:24px;min-height:26px;translate:-100% -50%;z-index:3;cursor:pointer
+}
+.spots .charm-control[data-object=charm-right]{translate:0 -50%}
+.p-cart .fob{display:none;transform-origin:82% 46.5%;overflow:visible}
+.p-cart .charm-left{clip-path:polygon(82% 46%,83% 47.8%,76% 51%,83% 51%,83% 56%,81% 59%,81% 65%,77% 69%,72% 69%,67% 66%,67% 62%,68% 59%,66% 54%,67% 50%,74% 51%,77% 47%);--swing:16deg}
+.p-cart .charm-right{clip-path:polygon(82% 46%,86% 47%,92% 54%,99% 54%,97% 67%,96% 71%,87% 71%,86% 69%,87% 67%,85% 67%,85% 63%,86% 61%,83% 59%,83% 55%,88% 55%);--swing:-16deg}
+.p-cart[data-struck] .slice:first-child{clip-path:polygon(0 0,100% 0,100% 54%,92% 54%,86% 47%,82% 46%,77% 47%,73% 50%,66% 49%,66% 69%,78% 70%,84% 62%,85% 71%,93% 71%,100% 73%,100% 100%,0 100%)}
+.p-cart[data-struck]::before{
+  content:"";position:absolute;inset:46% 9% 26% 65%;
+  background:linear-gradient(90deg,transparent 73%,#bc3d13 73% 85%,transparent 85%),
+    linear-gradient(110deg,#dc5224 0 72%,#ab3111 73% 84%,transparent 85%)
+}
+.night .p-cart[data-struck]::before{filter:brightness(.43)}
+.p-cart[data-struck] .fob{display:block;animation:pendulum 1.08s cubic-bezier(.39,0,.5,1) both}
+.p-cart[data-struck=charm-left] .charm-right,.p-cart[data-struck=charm-right] .charm-left{
+  animation-duration:.92s;animation-delay:.11s;--follow:.6
+}
+@keyframes pendulum{
+  15%{rotate:calc(var(--swing) * var(--follow,1))}
+  37%{rotate:calc(var(--swing) * -.44)}
+  58%{rotate:calc(var(--swing) * .3)}
+  78%{rotate:calc(var(--swing) * -.12)}
+}
+
+/* A visual explanation of the prototype link. Keep the link live during
+   the whole sequence, with no click, delay or second destination added. */
+.editor .mockup,.editor .midnight-editor{position:absolute;inset:0;opacity:0}
+[data-active=design] .editor{opacity:1;clip-path:inset(0)}
+[data-active=design] .draft{opacity:1}
+[data-active=monitor] .draft{animation:studio-design 1.75s 1.68s var(--ease) both}
+[data-active=monitor] .current-project{animation:studio-preview .4s 3.15s var(--ease) both}
+@keyframes studio-design{0%{translate:0 9%;opacity:0}21%,100%{translate:0 0;opacity:1}}
+@keyframes studio-preview{0%{translate:0 9%;opacity:0}100%{translate:0 0;opacity:1}}
+
+/* Breathe from the bottom seam. At night the toast is already seated
+   beside the cat, so the lean only needs a few degrees. */
+.dozing:not([data-active=cat]) .p-cat .slice{transform:scale(1.025,.93) rotate(-4deg);transition-duration:1.3s}
+.dozing .p-cat .left-ear{rotate:-9deg}
+.dozing .p-cat .right-ear{rotate:8deg}
+.p-cat :is(.left-ear,.right-ear){transition:rotate .7s ease}
+.dozing:not([data-active=cat]) .p-cat{transform-origin:50% 90%;animation:sleeping 3.7s ease-in-out infinite}
+.dozing:not([data-active=cat]) .p-cat::after{
+  content:"z";position:absolute;right:1%;top:6%;font:700 clamp(11px,1vw,15px)/1 Arial;
+  color:#85441f;text-shadow:0 1px 4px #fffa;opacity:0;animation:doze-mark 3.7s ease-out infinite
+}
+.studio.dozing .night .p-cat::after{color:#ffe6af;text-shadow:0 1px 4px #2a172f}
+@keyframes sleeping{52%{scale:1 1.035}}
+@keyframes doze-mark{16%,48%{opacity:.8}0%{transform:translate(0,0) scale(.6)}82%,100%{opacity:0;transform:translate(83%,-180%) scale(1.12)}}
+.dozing:not([data-active=toast],[data-active=cat]) .p-toast .slice{
+  --nest:skewX(-9deg) scale(1.04,.99);animation:doze-lean 15s 1s ease-in-out infinite
+}
+.dozing:not([data-active=toast],[data-active=cat]) .night .p-toast .slice{--nest:skewX(-1.5deg)}
+.dozing:not([data-active=toast],[data-active=cat]) .p-cat .slice{
+  --nest:skewX(8deg) scale(1.06,.94) rotate(-3deg);animation:doze-lean 15s 1s ease-in-out infinite
+}
+.dozing:not([data-active=toast],[data-active=cat]) .night .p-cat .slice{--nest:scale(1.02,.95) rotate(-5deg)}
+@keyframes doze-lean{10%,28%{transform:var(--nest)}42%,100%{transform:var(--rest,none)}}
+.dozing .p-cat{--rest:scale(1.025,.93) rotate(-4deg)}
+.playing .studio .p-vinyl::before,.playing .studio .p-poster::before{
+  content:"";position:absolute;inset:-11%;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,#ffc175a6 57%,transparent);animation:beat-glow 2s ease-out infinite
+}
+.playing .studio .p-poster::before{inset:-5%;animation-name:offbeat-glow;background:#ff7f42;filter:blur(12px)}
+@keyframes beat-glow{0%,50%{opacity:.82;scale:1.02}18%,44%,69%,94%{opacity:.17;scale:.88}}
+@keyframes offbeat-glow{0%,20%,46%,72%,100%{opacity:0}25%,75%{opacity:.24}}
+
+/* Play · ring three times to stay for one more line of code. */
+.night :is(.room,.empty,.p-couch,.ideas,.garden,.p-bench,.p-vr,.p-seat,.p-lantern,.p-cat,.p-toast){transition:filter 1.25s ease,margin-left .48s cubic-bezier(.42,0,.25,1)}
+@media(pointer:coarse){.night .p-toast{transition-duration:1.25s,.32s}}
+.late-session .night :is(.room,.empty,.p-couch,.ideas,.garden,.p-bench,.p-vr,.p-seat,.p-lantern){filter:brightness(.56) saturate(.92)}
+.late-session .night :is(.p-cat,.p-toast){filter:brightness(.9)}
+.late-session .night .tower-lights{opacity:1;stroke-width:4;transition-delay:.4s}
+.late-session .night .sky-fx{opacity:1;transition-delay:.6s}
+.late-session .night .halo{opacity:0}
+.late-session .night .tower-glint{animation:window-twinkle 3.2s .65s ease-in-out infinite}
+.late-session .night .editor{opacity:1;clip-path:inset(0);transition-delay:.68s}
+.late-session .night .editor svg:not(.midnight-editor){display:none}
+.late-session .night .midnight-editor{opacity:1;background:#101535}
+.late-session .night .midnight-editor text{animation:write-line 1.7s 1.15s steps(13,end) both}
+.late-session .night .midnight-editor path{animation:type-line 1.7s 1.15s steps(13,end) both,blink .95s 2.85s step-end infinite}
+@keyframes write-line{from{clip-path:inset(0 100% 0 0) fill-box}to{clip-path:inset(0) fill-box}}
+@keyframes type-line{from{translate:-96px 0}to{translate:0 0}}
+.late-session .night .desk::after{opacity:.55;box-shadow:0 0 28px #8497ff6e;background:#626df124;transition-delay:.8s}
+.late-session .night .groove{opacity:.87;animation:spin 3s linear infinite}
+.late-session .night .p-vinyl .slice{animation-play-state:running;rotate:-60deg}
+.studio.late-session .night .p-toast .slice{animation:none;transform:rotate(3deg);transition-duration:1.4s}
+.studio.late-session .night .p-cat .slice{animation:none;transform:scale(1.02,.97) rotate(-5deg);transition-duration:1.4s}
+.late-session .night .steam{opacity:1;animation:steam-drift 3s ease-in-out infinite alternate}
+.late-session .night .steam path{stroke-dasharray:24 60;animation:pastry-steam 2.1s linear infinite}
+.late-session .night .steam path:nth-child(2){animation-delay:-1.4s}
+.late-session .night .steam path:last-child{animation-delay:-.7s}
 @media(prefers-reduced-motion:reduce){
+  .studio .weather-pane i{top:0}
+  .studio [data-object=charm-left]:active::after,.studio [data-object=charm-right]:active::after{opacity:1}
+  .studio[data-active=monitor] .current-project{opacity:1}
+  .studio .p-cart[data-struck] .fob,.studio .p-cart[data-struck]::before{display:none}
+  .studio .p-cart[data-struck] .slice:first-child{clip-path:none}
   .studio[data-active] .part .slice{transform:none!important}
   .studio .p-vr::after{display:none}
   .studio .p-vinyl .slice{rotate:none}

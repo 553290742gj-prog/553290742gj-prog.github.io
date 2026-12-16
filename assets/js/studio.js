@@ -9,6 +9,23 @@ window.portfolio.mount(signal => {
   const toggle = hero.querySelector(".explode");
   const headline = hero.querySelector(".headline");
   const spots = scene.querySelector(".spots");
+  const label = (cn,ja) => document.documentElement.lang.startsWith("ja") ? ja : cn;
+  const info = document.createElement("span");
+  info.className = "sr-only";
+  info.setAttribute("role","status");
+  scene.append(info);
+  // Both keepsakes share one key ring. Split the hit area at the ring,
+  // including when touch targets are wider than their artwork.
+  for (const side of ["left","right"]) {
+    const charm = document.createElement("button");
+    charm.type = "button";
+    charm.className = "prop-control charm-control";
+    charm.dataset.object = "charm-"+side;
+    charm.setAttribute("aria-label",side === "left" ?
+      label("摇摇左边的挂坠","左のチャームを揺らす") : label("摇摇右边的挂坠","右のチャームを揺らす"));
+    charm.style.cssText = "left:88.78%;top:82%;width:2.4%;height:6.5%";
+    spots.append(charm);
+  }
   const controls = [...spots.querySelectorAll("[data-object]")];
   const groups = [...scene.querySelectorAll(".scene")];
   const chairs = scene.querySelectorAll(".seat-frames");
@@ -45,6 +62,72 @@ window.portfolio.mount(signal => {
   let angle = 0, velocity = 0, seatIndex = 0;
   let turnUntil = 0;
   let separated = false;
+
+  const bell = spots.querySelector('[data-object="bell"]');
+  const pane = spots.querySelector('[data-object="window"]');
+  const sound = document.getElementById("beat");
+  const weather = ["clear","rain","snow"];
+  let idle, ringCount = 0, lastRing = 0, lastMove = 0;
+  function setWeather(index) {
+    scene.dataset.weather = weather[index];
+    const names = [label("晴天","晴れ"),label("雨天","雨"),label("雪天","雪")];
+    const next = names[(index+1)%names.length];
+    pane.setAttribute("aria-label",label("点亮东京塔，切换到"+next,"東京タワーを灯して、"+next+"に切り替える"));
+    pane.title = label("切换到"+next,next+"に切り替える");
+    if (scene.classList.contains("offstage") || !currentRoom().classList.contains("ready")) return;
+    info.textContent = label("窗外 · ","窓の外 · ")+names[index];
+  }
+  function lateSession(on) {
+    ringCount = 0;
+    const changed = on !== scene.classList.contains("late-session");
+    scene.classList.toggle("late-session",on);
+    if (root.dataset.theme === "dark") bell.setAttribute("aria-pressed",String(on));
+    else bell.removeAttribute("aria-pressed");
+    bell.setAttribute("aria-label",on ? label("退出深夜工作室","深夜のスタジオを終了") :
+      root.dataset.theme === "dark" ? label("摇一摇铃铛，连按三次进入深夜工作室","ベルを3回続けて鳴らすと深夜のスタジオに切り替わります") :
+      label("摇一摇桌上的铃铛","机のベルを鳴らす"));
+    bell.title = on ? label("再响一下，回到 Play","もう一度鳴らして Play に戻る") : "";
+    if (changed) info.textContent = on ?
+      label("深夜工作室。再按一次铃铛或 Esc 退出。","深夜のスタジオ。ベルをもう一度鳴らすか Esc で終了します。") :
+      label("已退出深夜工作室","深夜のスタジオを終了しました");
+  }
+  function ring() {
+    document.dispatchEvent(new Event("portfolio:chime"));
+    if (root.dataset.theme !== "dark") return;
+    if (scene.classList.contains("late-session")) return lateSession(false);
+    const now = clock();
+    ringCount = now - lastRing < 1050 ? ringCount + 1 : 1;
+    lastRing = now;
+    if (ringCount === 3) lateSession(true);
+  }
+  function wake(e) {
+    if (e?.type === "pointermove" && clock() - lastMove < 280) return;
+    lastMove = clock();
+    clearTimeout(idle);
+    scene.classList.remove("dozing");
+    if (!reduced.matches && !document.hidden && !separated && !scene.classList.contains("offstage")) {
+      idle = setTimeout(() => scene.classList.add("dozing"),12500);
+    }
+  }
+  // Keep the tiny beat accents on the same 120 BPM bar as the persistent
+  // player when returning from a case, changing rooms, or seeking.
+  function beat() {
+    if (!sound || sound.paused || reduced.matches || document.hidden || scene.classList.contains("offstage")) return;
+    const wall = currentRoom().querySelector(".ideas");
+    if (!wall?.getAnimations) return;
+    const phase = (sound.currentTime%2)*1000;
+    for (const a of wall.getAnimations({subtree:true})) {
+      if (a.animationName === "beat-glow" || a.animationName === "offbeat-glow") {
+        const drift = Math.abs(a.currentTime%2000 - phase);
+        if (drift > 65 && drift < 1935) a.currentTime = phase;
+      }
+    }
+  }
+  sound?.addEventListener("timeupdate",beat,{signal});
+  hero.addEventListener("pointerdown",wake,{signal,passive:true});
+  hero.addEventListener("keydown",wake,{signal});
+  hero.addEventListener("pointermove",wake,{signal,passive:true});
+  setWeather(0);
   // x, y, rotation, scale offset, and a small offset in the separation sequence.
   const layers = [
     [".empty,.room,.sky",0,-3,-2,-.13,0],
@@ -202,13 +285,16 @@ window.portfolio.mount(signal => {
         turnUntil = clock() + 650;
         request();
       }
-      if (el.matches("[aria-pressed]")) {
+      if (el.matches("[aria-pressed]") && el !== bell) {
         const lit = el.getAttribute("aria-pressed") !== "true";
         el.setAttribute("aria-pressed",String(lit));
         scene.classList.toggle(el.dataset.object + "-lit",lit);
         scene.classList.toggle("light-off",!lit);
       }
-      if (el.dataset.object === "bell") document.dispatchEvent(new Event("portfolio:chime"));
+      if (el === bell) ring();
+      else ringCount = 0;
+      if (el.matches(".charm-control")) swingCharms(el.dataset.object);
+      if (el === pane) setWeather((weather.indexOf(scene.dataset.weather)+1)%weather.length);
       if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) press(el.dataset.object);
       if (!reduced.matches && el.dataset.object === "window") {
         scene.getAnimations({subtree:true}).forEach(a => {
@@ -221,7 +307,10 @@ window.portfolio.mount(signal => {
     if (touched && !touched.contains(e.target)) clearInteraction();
   }, {signal,passive:true});
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") clearInteraction();
+    if (e.key === "Escape") {
+      clearInteraction();
+      if (!scene.classList.contains("offstage") && !document.querySelector("dialog[open]")) lateSession(false);
+    }
   },{signal});
   document.querySelectorAll("[data-mode]").forEach(el => {
     const prepare = () => assemble(groups[el.dataset.mode === "dark" ? 1 : 0]);
@@ -264,6 +353,7 @@ window.portfolio.mount(signal => {
     if (separated === split) return;
     separated = split;
     spots.toggleAttribute("inert",split);
+    wake();
     if (split) {
       clearInteraction();
       stopReleases();
@@ -328,9 +418,81 @@ window.portfolio.mount(signal => {
     headline.style.transform = scroll ? "translateY(" + (-scroll*34) + "px)" : "";
   }
 
+  // Use the existing high-resolution cart rendering; the pivots share the
+  // brass ring, and the second charm follows the first a beat later.
+  function swingCharms(name) {
+    const cart = currentRoom().querySelector(".p-cart");
+    if (reduced.matches || separated || !cart.closest(".ready")) return;
+    if (!cart.querySelector(".fob")) {
+      const base = cart.querySelector(".slice");
+      for (const side of ["left","right"]) {
+        const piece = base.cloneNode(true);
+        piece.classList.add("fob","charm-"+side);
+        cart.append(piece);
+      }
+      cart.addEventListener("animationend",e => {
+        if (e.animationName === "pendulum" && e.target.classList.contains(cart.dataset.struck)) {
+          delete cart.dataset.struck;
+        }
+      },{signal});
+    }
+    cart.dataset.struck = name;
+    for (const part of cart.querySelectorAll(".fob")) {
+      for (const animation of part.getAnimations()) animation.currentTime = 0;
+    }
+  }
+  // The windows, miniatures on the monitor and an extra beam of light
+  // belong to the existing planes. No additional image or video requests.
+  function studioDetails(group) {
+    // Repeat exactly one pane height. Stagger the two planes to keep
+    // rain from resembling uniform scan lines on a small screen.
+    let drops = "";
+    for (let i = 0; i < 31; i++) {
+      const x = (i*147+20)%479;
+      const y = (i*i*5+i*3)%113;
+      drops += "M"+x+" "+y+"v"+(8+i%6)+"M"+x+" "+(128+y)+"v"+(8+i%6);
+    }
+    group.querySelector(".sky").insertAdjacentHTML("afterbegin",`
+      <div class="weather-pane">
+        <i><svg viewBox="0 0 480 256" preserveAspectRatio="none"><path d="${drops}"/></svg></i>
+        <i><svg viewBox="0 0 480 256" preserveAspectRatio="none"><path d="${drops}"/></svg></i>
+      </div>
+      <svg class="tower-lights" viewBox="0 0 1120 560" fill="none" stroke-linejoin="round">
+        <path d="M325 98V128M322 129Q320 169 290 218M328 129Q332 173 365 232M318 130H332M312 162H338"/>
+      </svg>`);
+    group.querySelector(".desk .editor").insertAdjacentHTML("beforeend",`
+      <svg class="mockup draft" viewBox="0 0 140 76">
+        <path fill="#e6e3df" d="M0 0H140V76H0Z"/>
+        <path fill="#34303c" d="M0 0H140V10H0Z"/>
+        <path fill="white" d="M0 11H18V76H0ZM24 16H78V69H24ZM85 16H115V69H85Z"/>
+        <path stroke="#a79c92" stroke-width="2.2" d="M4 19H14M4 25H12M4 30H13M29 59H58M29 64H52M89 23H111M89 28H107"/>
+        <path fill="#ffc352" d="M89 33H111V55H89Z"/>
+        <circle fill="#ff6632" cx="51" cy="37" r="15"/>
+        <path fill="none" stroke="#4074ed" stroke-width="1.6" d="M34 20H68V54H34Z"/>
+        <path fill="#ff6632" d="M89 59H111V65H89ZM121 27H134V40H121Z"/>
+        <path fill="#222" stroke="white" d="M62 44L78 51L71 54L68 61Z"/>
+      </svg>
+      <svg class="mockup current-project" viewBox="0 0 140 76">
+        <path fill="#f5dfbf" d="M0 0H140V76H0Z"/>
+        <g fill="#422821" font-family="Arial,sans-serif" font-size="21" font-weight="bold">
+          <text x="10" y="30">Style</text><text x="10" y="49">Draw</text>
+        </g>
+        <rect x="11" y="56" width="31" height="6" rx="3" fill="#d1653b"/>
+        <g transform="rotate(6 98 38)">
+          <path fill="#fffcf6" d="M78 8H123V68H78Z"/>
+          <path fill="#dc9f5a" d="M81 11H120V57H81Z"/>
+          <path fill="#743728" d="M96 20Q100 26 105 20L117 29L112 35L107 32V48H93V32L89 35L84 29Z"/>
+        </g>
+      </svg>
+      <svg class="midnight-editor" viewBox="0 0 140 76">
+        <text x="10" y="42" fill="#ffc695" font-family="monospace" font-size="13">studio<tspan fill="#f3f5ff">.play()</tspan></text>
+        <path d="M106 31v13" stroke="#fff" stroke-width="2"/>
+      </svg>`);
+  }
   // Both posters are always available. Assign responsive sources only when
   // this room is requested, then swap the poster for decoded sheets together.
   function details(group) {
+    studioDetails(group);
     const pad = group.querySelector(".p-pad .slice");
     for (let i = 0; i < 4; i++) pad.append(document.createElement("i"));
     // Crop the tips from this room's decoded sprite sheet. The overlap stays
@@ -367,10 +529,16 @@ window.portfolio.mount(signal => {
     if (signal.aborted) return;
     details(group);
     group.classList.add("ready");
-    if (currentRoom() === group) toggle.hidden = false;
+    if (currentRoom() === group) {
+      toggle.hidden = false;
+      beat();
+    }
   }
   function syncMode() {
     clearInteraction();
+    wake();
+    beat();
+    if (root.dataset.theme !== "dark" || !scene.classList.contains("late-session")) lateSession(false);
     const room = currentRoom();
     toggle.hidden = !room.classList.contains("ready");
     if (toggle.hidden && manual) setManual(false);
@@ -389,7 +557,7 @@ window.portfolio.mount(signal => {
     manual = split;
     if (split) setSeparated(true);
     toggle.setAttribute("aria-pressed",String(manual));
-    toggle.querySelector("span").textContent = manual ? "还原场景" : "拆分场景";
+    toggle.querySelector("span").textContent = manual ? label("还原场景","元に戻す") : label("拆分场景","分解して見る");
     request();
   }
   toggle.addEventListener("click", () => setManual(!manual),{signal});
@@ -441,6 +609,7 @@ window.portfolio.mount(signal => {
   reduced.addEventListener("change",() => {
     clearInteraction();
     stopReleases();
+    wake();
   },{signal});
   compact.addEventListener("change",clearInteraction,{signal});
   let observer;
@@ -448,13 +617,16 @@ window.portfolio.mount(signal => {
     observer = new IntersectionObserver(([entry]) => {
       if (signal.aborted) return;
       scene.classList.toggle("offstage",!entry.isIntersecting);
+      wake();
+      if (entry.isIntersecting) beat();
       if (!entry.isIntersecting) clearInteraction();
     });
     observer.observe(stage);
   }
   document.addEventListener("visibilitychange",() => {
+    wake();
     if (document.hidden) clearInteraction();
-    else request();
+    else { beat(); request(); }
   },{signal});
   addEventListener("scroll",() => {
     if (scrollY < hero.offsetHeight + 200 || (!reduced.matches && amount < 1)) request();
@@ -471,6 +643,7 @@ window.portfolio.mount(signal => {
     observer?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(timeout);
+    clearTimeout(idle);
     stopReleases();
   },{once:true});
 });

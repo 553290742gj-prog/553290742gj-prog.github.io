@@ -29,14 +29,19 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <link rel="stylesheet" data-section="home" href="../assets/css/studio.css" media="not all">
 <link rel="stylesheet" data-section="project" href="../assets/css/project.css" media="not all">
 <link rel="stylesheet" data-section="ai" href="../assets/css/ai.css" media="all">
+<link rel="stylesheet" href="../assets/css/playables.css" data-section="project" media="not all">
+<link rel="stylesheet" href="../assets/css/extras.css">
+<link rel="stylesheet" href="../assets/css/ja.css">
 <script src="../assets/js/navigation.js" defer></script>
 <script src="../assets/js/music.js" defer></script>
+<script src="../assets/js/extras.js" defer></script>
 <script src="../assets/js/site.js" defer></script>
 <script src="../assets/js/case.js" defer></script>
 <script src="../assets/js/studio.js" defer></script>
 <script src="../assets/js/after.js" defer></script>
 <script src="../assets/js/ai.js" defer></script>
 <script src="../assets/js/interactions.js" defer></script>
+<script src="../assets/js/playables.js" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -59,7 +64,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   </div>
 </div></nav>
 <dialog id="menu" aria-label="网站菜单">
-  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="../ja/ai/cafe.html" lang="ja" hreflang="ja">日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
   <nav aria-label="页面目录">
     <a href="../index.html#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
@@ -67,7 +72,8 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     <a href="../index.html#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
-  <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv.pdf" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <main class="wrap ai-case">

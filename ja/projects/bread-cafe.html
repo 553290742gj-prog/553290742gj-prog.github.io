@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition {navigation:auto}</style>
+<title>BREAD CAFE · 郭 駿 作品集</title>
+<meta name="description" content="BREAD CAFE · 吃音のある大人が段階的に会話を練習できるVR空間。インタビューをもとに注文の流れと画面を設計し、Unityでカフェの空間とデスクトップ版の試作を制作しました。">
+<meta name="theme-color" content="#f5f5f3">
+<script>
+try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+</script>
+<link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="郭 駿 · インタラクションデザイン作品集">
+<meta property="og:title" content="BREAD CAFE · 郭 駿 作品集">
+<meta property="og:description" content="BREAD CAFE · 吃音のある大人が段階的に会話を練習できるVR空間。インタビューをもとに注文の流れと画面を設計し、Unityでカフェの空間とデスクトップ版の試作を制作しました。">
+<meta property="og:url" content="https://553290742gj-prog.github.io/ja/projects/bread-cafe.html">
+<meta property="og:image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/og/og-bread-cafe.jpg">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="stylesheet" data-section="home" href="../../assets/css/home.css" media="not all">
+<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css" media="not all">
+<link rel="stylesheet" data-section="project" href="../../assets/css/project.css" media="all">
+<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css" media="not all">
+<link rel="stylesheet" href="../../assets/css/playables.css" data-section="project" media="all">
+<link rel="stylesheet" href="../../assets/css/extras.css">
+<link rel="stylesheet" href="../../assets/css/ja.css">
+<script src="../../assets/js/navigation.js" defer></script>
+<script src="../../assets/js/music.js" defer></script>
+<script src="../../assets/js/extras.js" defer></script>
+<script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/case.js" defer></script>
+<script src="../../assets/js/studio.js" defer></script>
+<script src="../../assets/js/after.js" defer></script>
+<script src="../../assets/js/ai.js" defer></script>
+<script src="../../assets/js/interactions.js" defer></script>
+<script src="../../assets/js/playables.js" defer></script>
+</head>
+<body id="top" data-section="project">
+<audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
+<nav class="nav" aria-label="メインナビゲーション"><div class="wide">
+  <a class="logo" href="../index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+  <div class="links">
+    <button class="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false" title="配色を切り替える">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
+    </button>
+    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="BGMを再生" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="muted" d="m16.5 9.75 4.5 4.5m0-4.5-4.5 4.5"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+    </button>
+    <a class="connect" href="../index.html#contact" aria-label="お問い合わせ Contact">Contact <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <button class="menu-open" id="open-menu" type="button" aria-label="メニューを開く" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <i></i></button>
+    <noscript><a href="../index.html#work">作品</a>　<a href="../index.html#about">プロフィール</a></noscript>
+  </div>
+</div></nav>
+<dialog id="menu" aria-label="サイトメニュー">
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="../../projects/bread-cafe.html" lang="zh-CN" hreflang="zh-CN">中文</a><button type="button" class="menu-close" aria-label="メニューを閉じる">Close <i></i></button></div>
+  <nav aria-label="ページ一覧">
+    <a href="../index.html#top">Home <small>ホーム</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#work">Selected work <small>主な作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#about">About <small>プロフィール</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#after-hours">After hours <small>オフの時間</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../index.html#contact">Contact <small>お問い合わせ</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+  <div class="documents"><a class="download cv-link" href="../../assets/pdf/guo-jun-cv-ja.pdf" download>略歴 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <a class="download" href="../../assets/pdf/郭骏-交互设计作品集.pdf" download>作品集 PDF（中国語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+</dialog>
+
+<div class="progress"><span></span></div>
+<main class="p-hero"><div class="wrap">
+  <a class="back" href="../index.html#work">← 作品一覧</a>
+  <div class="kicker" data-reveal>01 · VR / UX RESEARCH</div>
+  <h1 data-reveal>BREAD CAFE</h1>
+  <div class="sub" data-reveal style="--d:40ms">吃音のある大人が段階的に会話を練習できるVR空間</div>
+  <div class="counter" id="overview">
+    <div class="p-cover"><img src="../../assets/img/bread-cafe/p01-1400.webp" srcset="../../assets/img/bread-cafe/p01-800.webp 800w, ../../assets/img/bread-cafe/p01-1400.webp 1400w, ../../assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:760px) 188vw, 1120px" alt="BREAD CAFEのカウンターと店員" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
+    <div class="order-fallback"><h2>聞き違えたところだけ、直せる。</h2><p>アイスティーを頼んだのに、店員はホットと聞き取りました。注文メモで温度だけ直せば、最初から言い直さずに済みます。</p></div>
+    <form class="order-note" aria-label="注文メモの操作体験" hidden autocomplete="off">
+      <div class="receipt-head">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 2 4 0"/></svg>
+        <b>Bread Café</b><span>ORDER &nbsp;#01</span>
+      </div>
+      <div class="note-content">
+        <section data-step="edit">
+          <h2 tabindex="-1">アイスティーを注文しました。</h2>
+          <p data-hint aria-live="polite">店員のメモはホットです。温度だけ直してみましょう。</p>
+          <fieldset class="temperatures">
+            <legend class="sr-only">紅茶の温度</legend>
+            <span aria-hidden="true"><svg class="tea-icon" viewBox="0 0 32 32">
+              <g class="tea-hot"><path d="M4 13h20v5a10 10 0 0 1-20 0ZM24 15h1a4 4 0 0 1 0 8h-2"/><path d="M10 9q2-2 0-4t1-4m6 8q2-2 0-4t1-4"/></g>
+              <g class="tea-cold"><path d="M6 9h20l-2 20H8Zm-1 0h22M18 9l2-6h6"/><path d="m10 14 5-1 1 5-5 1Zm7 5 5 1-1 5-5-1Z"/></g>
+            </svg>紅茶 <small>× 1</small></span>
+            <label><input type="radio" name="temp" value="热" checked>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h14v4a7 7 0 0 1-14 0Zm14 1h1a3 3 0 0 1 0 6h-2M7 7c2-2-2-3 0-5m6 5c2-2-2-3 0-5"/></svg>ホット</label>
+            <label><input type="radio" name="temp" value="冰">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17 21 7M3 10l4-1-1-4m12 0-1 4 4 1M3 14l4 1-1 4m12 0-1-4 4-1"/></svg>アイス</label>
+          </fieldset>
+          <button class="order-action" type="submit">注文を確定 <span aria-hidden="true">→</span></button>
+          <div class="order-options">
+            <button type="button" data-go="wait"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg>少し待って</button>
+            <button type="button" data-go="write"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13 13 3l4 4L7 17H3ZM11 5l4 4m-4 8h6"/></svg>文字で伝える</button>
+          </div>
+        </section>
+        <section data-step="wait" hidden>
+          <h2 tabindex="-1">はい、ごゆっくりどうぞ。</h2>
+          <p>メモはこのままにしておきますね。決まったら教えてください。</p>
+          <svg viewBox="0 0 100 70" class="order-cup" aria-hidden="true"><path d="M24 30h44c0 38-44 38-44 0Zm44 4h5a7 7 0 0 1 0 14h-9M17 61h64"/><path d="M39 22c6-7-6-9 0-16m13 16c6-7-6-9 0-16"/></svg>
+          <button class="order-action" type="button" data-go="edit">注文に戻る</button>
+          <button type="button" data-go="write">文字で伝える</button>
+        </section>
+        <section data-step="write" hidden>
+          <h2><label for="order-text">アイスとホット、どちらにしますか？</label></h2>
+          <p id="order-help" aria-live="polite">「アイスにしてください」のように入力してください。</p>
+          <input id="order-text" type="text" maxlength="24" placeholder="例：アイスティー" aria-describedby="order-help" enterkeyhint="done">
+          <button class="order-action" type="submit">メモを更新 <span aria-hidden="true">→</span></button>
+          <button type="button" data-go="edit">選択肢に戻る</button>
+        </section>
+        <section data-step="done" hidden>
+          <h2 tabindex="-1">はい、アイスティーですね。</h2>
+          <p>温度だけ変更できました。最初から言い直す必要はありません。</p>
+          <div class="order-result">アイスティー × 1 <b>確定</b></div>
+          <button class="order-action" type="button" data-go="reset">もう一度</button>
+        </section>
+      </div>
+    </form>
+  </div>
+  <div class="counter-caption"><span>注文メモ · Web体験版</span>
+    <a class="case-link" id="unity-order" data-origin="注文メモ" href="../ai/cafe.html#frame-0">Unityの実機画面を見る <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </div>
+  <div class="facts" data-reveal style="--d:80ms">
+    <div><b>期間</b>2026.05 — 2026.11</div>
+    <div><b>種別</b>個人研究（ゼミ課題）</div>
+    <div><b>使用ツール</b>Figma · Unity URP · Blender</div>
+    <div><b>担当</b>インタビューから会話で負担を感じる場面を整理し、注文の流れと画面を設計。Unityでカフェの空間とデスクトップ版の試作を制作しました。</div>
+  </div>
+  <section class="pis"><h2 class="sr-only">デザインの意図</h2><div data-reveal style="--d:0ms"><div class="k">01 / インタビュー</div><h3>沈黙がプレッシャーになるとき</h3><p>「店員を待たせすぎていないか」「きちんと伝わったか」。この二つの不安に応えるため、待ってもらう仕組みと注文を確認する画面を設けました。</p><a class="decision-ref" id="note-7" href="#p7" aria-label="インタビューの資料を見る、7ページ">資料を見る · P07<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
+<div data-reveal style="--d:45ms"><div class="k">02 / 注文メモ</div><h3>聞き違えた項目だけを直す</h3><p>店員が聞き取った飲み物と温度をメモに表示。温度が違っていても、一度タップするだけで、正しく伝わった飲み物の名前はそのまま残ります。</p><a class="decision-ref" id="note-15" href="#p15" aria-label="注文メモの資料を見る、15ページ">資料を見る · P15<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
+<div data-reveal style="--d:90ms"><div class="k">03 / 中断と再開</div><h3>いつ再開するかは自分で決める</h3><p>「少し待って」を押すと、店員は「はい、ごゆっくりどうぞ」と応じます。カウントダウンはなく、文字での注文にも切り替えられます。</p><a class="decision-ref" id="note-16" href="#p16" aria-label="中断と再開の資料を見る、16ページ">資料を見る · P16<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
+  <details class="case-book" id="process">
+    <summary id="process-toggle"><strong>制作プロセス（中国語）</strong><span>全20ページ · 4章</span><i aria-hidden="true"></i></summary>
+  <div class="cs">
+    <nav class="toc" aria-label="作品の目次"><div class="t">目次 · CONTENTS</div><a href="#overview"><i>00</i>概要</a><a href="#ch3"><i>01</i>調査と考察</a><a href="#ch8"><i>02</i>設計方針</a><a href="#ch12"><i>03</i>試作</a><a href="#ch18"><i>04</i>検証と計画</a></nav>
+    <div class="pages"><div class="label">画像を押すと拡大し、左右に送れます。</div>
+<a id="p1" href="../../assets/img/bread-cafe/p01-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p01-1400.webp" srcset="../../assets/img/bread-cafe/p01-800.webp 800w, ../../assets/img/bread-cafe/p01-1400.webp 1400w, ../../assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 1ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p2" href="../../assets/img/bread-cafe/p02-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p02-1400.webp" srcset="../../assets/img/bread-cafe/p02-800.webp 800w, ../../assets/img/bread-cafe/p02-1400.webp 1400w, ../../assets/img/bread-cafe/p02-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 2ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch3" href="../../assets/img/bread-cafe/p03-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p03-1400.webp" srcset="../../assets/img/bread-cafe/p03-800.webp 800w, ../../assets/img/bread-cafe/p03-1400.webp 1400w, ../../assets/img/bread-cafe/p03-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 3ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p4" href="../../assets/img/bread-cafe/p04-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p04-1400.webp" srcset="../../assets/img/bread-cafe/p04-800.webp 800w, ../../assets/img/bread-cafe/p04-1400.webp 1400w, ../../assets/img/bread-cafe/p04-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 4ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p5" href="../../assets/img/bread-cafe/p05-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p05-1400.webp" srcset="../../assets/img/bread-cafe/p05-800.webp 800w, ../../assets/img/bread-cafe/p05-1400.webp 1400w, ../../assets/img/bread-cafe/p05-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 5ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p6" href="../../assets/img/bread-cafe/p06-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p06-1400.webp" srcset="../../assets/img/bread-cafe/p06-800.webp 800w, ../../assets/img/bread-cafe/p06-1400.webp 1400w, ../../assets/img/bread-cafe/p06-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 6ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p7" href="../../assets/img/bread-cafe/p07-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p07-1400.webp" srcset="../../assets/img/bread-cafe/p07-800.webp 800w, ../../assets/img/bread-cafe/p07-1400.webp 1400w, ../../assets/img/bread-cafe/p07-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 7ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch8" href="../../assets/img/bread-cafe/p08-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p08-1400.webp" srcset="../../assets/img/bread-cafe/p08-800.webp 800w, ../../assets/img/bread-cafe/p08-1400.webp 1400w, ../../assets/img/bread-cafe/p08-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 8ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p9" href="../../assets/img/bread-cafe/p09-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p09-1400.webp" srcset="../../assets/img/bread-cafe/p09-800.webp 800w, ../../assets/img/bread-cafe/p09-1400.webp 1400w, ../../assets/img/bread-cafe/p09-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 9ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p10" href="../../assets/img/bread-cafe/p10-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p10-1400.webp" srcset="../../assets/img/bread-cafe/p10-800.webp 800w, ../../assets/img/bread-cafe/p10-1400.webp 1400w, ../../assets/img/bread-cafe/p10-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 10ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p11" href="../../assets/img/bread-cafe/p11-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p11-1400.webp" srcset="../../assets/img/bread-cafe/p11-800.webp 800w, ../../assets/img/bread-cafe/p11-1400.webp 1400w, ../../assets/img/bread-cafe/p11-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 11ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch12" href="../../assets/img/bread-cafe/p12-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p12-1400.webp" srcset="../../assets/img/bread-cafe/p12-800.webp 800w, ../../assets/img/bread-cafe/p12-1400.webp 1400w, ../../assets/img/bread-cafe/p12-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 12ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p13" href="../../assets/img/bread-cafe/p13-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p13-1400.webp" srcset="../../assets/img/bread-cafe/p13-800.webp 800w, ../../assets/img/bread-cafe/p13-1400.webp 1400w, ../../assets/img/bread-cafe/p13-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 13ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p14" href="../../assets/img/bread-cafe/p14-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p14-1400.webp" srcset="../../assets/img/bread-cafe/p14-800.webp 800w, ../../assets/img/bread-cafe/p14-1400.webp 1400w, ../../assets/img/bread-cafe/p14-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 14ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p15" href="../../assets/img/bread-cafe/p15-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p15-1400.webp" srcset="../../assets/img/bread-cafe/p15-800.webp 800w, ../../assets/img/bread-cafe/p15-1400.webp 1400w, ../../assets/img/bread-cafe/p15-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 15ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p16" href="../../assets/img/bread-cafe/p16-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p16-1400.webp" srcset="../../assets/img/bread-cafe/p16-800.webp 800w, ../../assets/img/bread-cafe/p16-1400.webp 1400w, ../../assets/img/bread-cafe/p16-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 16ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p17" href="../../assets/img/bread-cafe/p17-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p17-1400.webp" srcset="../../assets/img/bread-cafe/p17-800.webp 800w, ../../assets/img/bread-cafe/p17-1400.webp 1400w, ../../assets/img/bread-cafe/p17-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 17ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="ch18" href="../../assets/img/bread-cafe/p18-2000.webp" data-lb data-reveal class="chap"><img src="../../assets/img/bread-cafe/p18-1400.webp" srcset="../../assets/img/bread-cafe/p18-800.webp 800w, ../../assets/img/bread-cafe/p18-1400.webp 1400w, ../../assets/img/bread-cafe/p18-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 18ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p19" href="../../assets/img/bread-cafe/p19-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p19-1400.webp" srcset="../../assets/img/bread-cafe/p19-800.webp 800w, ../../assets/img/bread-cafe/p19-1400.webp 1400w, ../../assets/img/bread-cafe/p19-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 19ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+<a id="p20" href="../../assets/img/bread-cafe/p20-2000.webp" data-lb data-reveal><img src="../../assets/img/bread-cafe/p20-1400.webp" srcset="../../assets/img/bread-cafe/p20-800.webp 800w, ../../assets/img/bread-cafe/p20-1400.webp 1400w, ../../assets/img/bread-cafe/p20-2000.webp 2000w" sizes="(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px" alt="BREAD CAFE 20ページ" width="2000" height="1125" decoding="async" loading="lazy"></a>
+    </div>
+  </div>
+  </details>
+  <div class="pn" data-reveal><span></span><a class="next" href="speechplay.html"><span>次の作品 →</span><b>SPEECHPLAY UNIVERSE</b></a></div>
+</div></main>
+<footer><div class="wide"><span>© 2026 郭 駿 · GUO JUN</span><a href="#top" aria-label="ページの先頭へ">Back to top ↑</a></div></footer>
+</body>
+</html>

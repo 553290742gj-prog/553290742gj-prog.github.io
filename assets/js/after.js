@@ -2,6 +2,8 @@
 window.portfolio.mount(signal => {
   const tokyo = document.querySelector("#tokyo");
   if (!tokyo) return;
+  const ja = document.documentElement.lang === "ja";
+  const copyLabel = ja ? "メールアドレスをコピー" : "复制邮箱地址";
   const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" });
   function tick() {
     tokyo.textContent = tokyo.dateTime = clock.format(new Date());
@@ -16,11 +18,11 @@ window.portfolio.mount(signal => {
   const actions = document.createElement("div");
   actions.className = "email-actions";
   actions.innerHTML = `
-    <button type="button" class="email-copy" aria-label="复制邮箱地址" title="复制邮箱地址">
+    <button type="button" class="email-copy" aria-label="${copyLabel}" title="${copyLabel}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <g><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
         <path d="m4 12 5 5L20 6"/>
-      </svg><span>复制邮箱</span>
+      </svg><span>${ja ? "コピー" : "复制邮箱"}</span>
     </button>
     <span role="status" class="email-result"></span>`;
   email.before(actions);
@@ -33,13 +35,13 @@ window.portfolio.mount(signal => {
       await navigator.clipboard.writeText(address);
       if (signal.aborted) return;
       copy.classList.add("copied");
-      result.textContent = "邮箱已复制";
+      result.textContent = ja ? "コピーしました" : "邮箱已复制";
     } catch {
       if (signal.aborted) return;
       copy.classList.remove("copied");
       const selection = window.getSelection();
       selection.setBaseAndExtent(email.firstChild,0,email.firstChild,address.length);
-      result.textContent = "已选中邮箱，请手动复制";
+      result.textContent = ja ? "選択したメールアドレスをコピーしてください" : "已选中邮箱，请手动复制";
     }
     clearTimeout(clearResult);
     clearResult = setTimeout(() => {
@@ -60,7 +62,7 @@ window.portfolio.mount(signal => {
   const back = document.createElement("a");
   back.id = back.className = "track-back";
   back.href = "#top";
-  back.textContent = "↑ 回到工作室";
+  back.textContent = ja ? "↑ スタジオに戻る" : "↑ 回到工作室";
   back.hidden = true;
   list.append(back);
 
@@ -223,6 +225,7 @@ window.portfolio.mount(signal => {
   const start = document.querySelector(".try-beat");
   const hit = dialog.querySelector(".beat-hit");
   const feedback = dialog.querySelector(".beat-feedback");
+  const openingLine = feedback.textContent, startLabel = hit.textContent;
   const dots = [...dialog.querySelectorAll(".beat-row i")];
   const Audio = window.AudioContext || window.webkitAudioContext;
   start.hidden = !Audio || !dialog.showModal;
@@ -243,8 +246,8 @@ window.portfolio.mount(signal => {
     current = -1;
     scores.clear();
     dots.forEach(dot => dot.className = "");
-    feedback.textContent = "先听四拍，再跟着圆点按空格或点橙色按钮。";
-    hit.textContent = "开始";
+    feedback.textContent = openingLine;
+    hit.textContent = startLabel;
   }
   function count() {
     const elapsed = (ctx.currentTime - origin) * 2;
@@ -257,15 +260,16 @@ window.portfolio.mount(signal => {
     });
     if (elapsed > 11.75) {
       running = false;
-      feedback.textContent = "踩中 " + scores.size + " / 8 拍。" +
-        (scores.size === 8 ? "漂亮，和我一起跳吧！" : "再来一轮，试着跟住鼓点。");
-      hit.textContent = "再玩一次";
+      feedback.textContent = ja
+        ? `8拍中${scores.size}拍成功。` + (scores.size === 8 ? "ぴったり！一緒に踊りましょう。" : "もう一度、ビートに乗ってみましょう。")
+        : "踩中 " + scores.size + " / 8 拍。" + (scores.size === 8 ? "漂亮，和我一起跳吧！" : "再来一轮，试着跟住鼓点。");
+      hit.textContent = ja ? "もう一度" : "再玩一次";
       return;
     }
     if (now >= 0 && now !== current) {
       current = now;
-      hit.textContent = now < 4 ? String(4 - now) : "拍！";
-      if (now === 4) feedback.textContent = "轮到你了。跟着鼓点，连拍八下。";
+      hit.textContent = now < 4 ? String(4 - now) : ja ? "タップ！" : "拍！";
+      if (now === 4) feedback.textContent = ja ? "次はあなたの番。ビートに合わせて8回押してください。" : "轮到你了。跟着鼓点，连拍八下。";
     }
     frame = requestAnimationFrame(count);
   }
@@ -292,7 +296,7 @@ window.portfolio.mount(signal => {
       count();
     } catch {
       reset();
-      feedback.textContent = "浏览器无法播放节拍，点开始重试。";
+      feedback.textContent = ja ? "ビートを再生できませんでした。もう一度スタートを押してください。" : "浏览器无法播放节拍，点开始重试。";
     }
   }
   function tap() {

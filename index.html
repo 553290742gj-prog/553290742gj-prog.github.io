@@ -29,14 +29,19 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <link rel="stylesheet" data-section="home" href="assets/css/studio.css" media="all">
 <link rel="stylesheet" data-section="project" href="assets/css/project.css" media="not all">
 <link rel="stylesheet" data-section="ai" href="assets/css/ai.css" media="not all">
+<link rel="stylesheet" href="assets/css/playables.css" data-section="project" media="not all">
+<link rel="stylesheet" href="assets/css/extras.css">
+<link rel="stylesheet" href="assets/css/ja.css">
 <script src="assets/js/navigation.js" defer></script>
 <script src="assets/js/music.js" defer></script>
+<script src="assets/js/extras.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/case.js" defer></script>
 <script src="assets/js/studio.js" defer></script>
 <script src="assets/js/after.js" defer></script>
 <script src="assets/js/ai.js" defer></script>
 <script src="assets/js/interactions.js" defer></script>
+<script src="assets/js/playables.js" defer></script>
 </head>
 <body id="top" data-section="home">
 <audio id="beat" src="assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -60,7 +65,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   </div>
 </div></nav>
 <dialog id="menu" aria-label="网站菜单">
-  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="ja/index.html" lang="ja" hreflang="ja">日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
   <nav aria-label="页面目录">
     <a href="#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
@@ -68,7 +73,8 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     <a href="#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
-  <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <main>
@@ -155,7 +161,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     </div>
     <div class="grid">
     <a class="card bread-cafe" id="work-bread-cafe" data-origin="精选作品" href="projects/bread-cafe.html" data-reveal>
-      <div class="thumb"><img src="assets/img/bread-cafe/p01-1400.webp" srcset="assets/img/bread-cafe/p01-800.webp 800w, assets/img/bread-cafe/p01-1400.webp 1400w, assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+      <div class="thumb" data-preview="assets/previews/bread-cafe.mp4"><img src="assets/img/bread-cafe/p01-1400.webp" srcset="assets/img/bread-cafe/p01-800.webp 800w, assets/img/bread-cafe/p01-1400.webp 1400w, assets/img/bread-cafe/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
         <span class="count">01 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
       </div>
       <div class="no">VR / UX RESEARCH</div>
@@ -163,7 +169,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       <div class="sub">面向成人口吃者的分级 VR 交流练习空间</div>
     </a>
     <a class="card speechplay" id="work-speechplay" data-origin="精选作品" href="projects/speechplay.html" data-reveal>
-      <div class="thumb"><img src="assets/img/speechplay/p01-1400.webp" srcset="assets/img/speechplay/p01-800.webp 800w, assets/img/speechplay/p01-1400.webp 1400w, assets/img/speechplay/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+      <div class="thumb" data-preview="assets/previews/speechplay.mp4"><img src="assets/img/speechplay/p01-1400.webp" srcset="assets/img/speechplay/p01-800.webp 800w, assets/img/speechplay/p01-1400.webp 1400w, assets/img/speechplay/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
         <span class="count">02 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
       </div>
       <div class="no">PRODUCT / UX DESIGN</div>
@@ -179,7 +185,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       <div class="sub">助力隐蔽青年重返社会的 AR 心灵寻宝 App</div>
     </a>
     <a class="card ar-pressure-quest" id="work-ar-pressure-quest" data-origin="精选作品" href="projects/ar-pressure-quest.html" data-reveal>
-      <div class="thumb"><img src="assets/img/ar-pressure-quest/p01-1400.webp" srcset="assets/img/ar-pressure-quest/p01-800.webp 800w, assets/img/ar-pressure-quest/p01-1400.webp 1400w, assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
+      <div class="thumb" data-preview="assets/previews/ar-pressure-quest.mp4"><img src="assets/img/ar-pressure-quest/p01-1400.webp" srcset="assets/img/ar-pressure-quest/p01-800.webp 800w, assets/img/ar-pressure-quest/p01-1400.webp 1400w, assets/img/ar-pressure-quest/p01-2000.webp 2000w" sizes="(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px" alt="" width="2000" height="1125" decoding="async" loading="lazy">
         <span class="count">04 / 04</span><span class="go">查看项目 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
       </div>
       <div class="no">AR GAME / UX DESIGN</div>
@@ -199,7 +205,8 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       <p>从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。</p>
       <p>比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。</p>
       <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-1">看一次 Vibe Coding 实践 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
     <div class="bio">
       <div data-reveal><h3>教育背景</h3><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 研究生 · 媒体设计</span></div>
@@ -326,7 +333,8 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
       <p>正在寻找 UI/UX 与交互设计实习，欢迎联系我。</p>
       <a class="email" href="mailto:553290742gj@gmail.com">553290742gj@gmail.com <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <a class="download" href="assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
   </section>
 </main>

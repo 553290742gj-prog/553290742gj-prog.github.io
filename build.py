@@ -13,6 +13,7 @@ from game_log import game_log
 HERE = os.path.dirname(os.path.abspath(__file__))
 EMAIL = "553290742gj@gmail.com"
 PDF = "assets/pdf/郭骏-交互设计作品集.pdf"
+CV = "assets/pdf/guo-jun-cv.pdf"
 
 PROJECTS = [
     {
@@ -158,14 +159,19 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <meta itemprop="image" content="{SITE}/assets/og/{og}">
 <link rel="stylesheet" href="{root}assets/css/style.css">
 {styles}
+<link rel="stylesheet" href="{root}assets/css/playables.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
+<link rel="stylesheet" href="{root}assets/css/extras.css">
+<link rel="stylesheet" href="{root}assets/css/ja.css">
 <script src="{root}assets/js/navigation.js" defer></script>
 <script src="{root}assets/js/music.js" defer></script>
+<script src="{root}assets/js/extras.js" defer></script>
 <script src="{root}assets/js/site.js" defer></script>
 <script src="{root}assets/js/case.js" defer></script>
 <script src="{root}assets/js/studio.js" defer></script>
 <script src="{root}assets/js/after.js" defer></script>
 <script src="{root}assets/js/ai.js" defer></script>
 <script src="{root}assets/js/interactions.js" defer></script>
+<script src="{root}assets/js/playables.js" defer></script>
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -185,7 +191,7 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
   </div>
 </div></nav>
 <dialog id="menu" aria-label="网站菜单">
-  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="{root}ja/{path or 'index.html'}" lang="ja" hreflang="ja">日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
   <nav aria-label="页面目录">
     <a href="{home}#top">Home <small>首页</small>{ARROW}</a>
     <a href="{home}#work">Selected work <small>精选作品</small>{ARROW}</a>
@@ -193,7 +199,8 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
     <a href="{home}#after-hours">After hours <small>生活</small>{ARROW}</a>
     <a href="{home}#contact">Contact <small>联系</small>{ARROW}</a>
   </nav>
-  <a class="download" href="{root}{PDF}" download>下载作品集 PDF {ARROW}</a>
+  <div class="documents"><a class="download cv-link" href="{root}{CV}" download>一页简历 PDF {ARROW}</a>
+  <a class="download" href="{root}{PDF}" download>下载作品集 PDF {ARROW}</a></div>
 </dialog>
 """
 
@@ -576,7 +583,8 @@ def build_index():
       <p>从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。</p>
       <p>比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。</p>
       <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-1">看一次 Vibe Coding 实践 {ARROW}</a>
-      <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a>
+      <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
+      <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
     </div>
     <div class="bio">
       <div data-reveal><h3>教育背景</h3><div class="rows">{rows(ABOUT['education'])}</div></div>
@@ -592,7 +600,8 @@ def build_index():
       <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
       <p>正在寻找 UI/UX 与交互设计实习，欢迎联系我。</p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ARROW}</a>
-      <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a>
+      <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
+      <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
     </div>
   </section>
 </main>
@@ -756,4 +765,6 @@ if __name__ == "__main__":
         build_ai(i, p)
     for i, p in enumerate(PROJECTS):
         build_project(i, p)
+    import generate_ja
+    generate_ja.build()
     print(f"built {len(PROJECTS)} original projects + {len(AI_WORKS)} AI projects")

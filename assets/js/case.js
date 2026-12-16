@@ -2,6 +2,7 @@
 window.portfolio.mount(signal => {
   const form = document.querySelector(".order-note");
   if (!form) return;
+  const ja = document.documentElement.lang === "ja";
   const panels = form.querySelectorAll("[data-step]");
   const temp = form.elements.namedItem("temp");
   const text = form.querySelector("#order-text");
@@ -12,6 +13,11 @@ window.portfolio.mount(signal => {
   // Accept familiar requests and polite endings without guessing when the
   // phrase contains a negation, two temperatures or a different drink.
   function temperature(raw) {
+    if (ja) {
+      const jp = raw.normalize("NFKC").replace(/[\s。，！,.!、？?~～]/g, "");
+      const choice = /^(?:すみません|ごめんなさい)?(?:紅茶[はを])?(アイス|あいす|冷たい|つめたい|ホット|ほっと|温かい|暖かい|あたたかい|熱い)(?:紅茶|ティー|ティ|の|方|ほう)?(?:を|で|に)?(?:変えて|変更して|して)?(?:ください|下さい|お願いします|おねがいします|ほしいです|欲しいです|です|もらえますか|いただけますか)?$/.exec(jp);
+      if (choice) return /^(?:アイス|あいす|冷たい|つめたい)$/.test(choice[1]) ? "冰" : "热";
+    }
     const value = raw.normalize("NFKC").replace(/[\s。，！,.!、？?~～]/g, "")
       .replace(/換/g,"换").replace(/熱/g,"热").replace(/紅/g,"红").replace(/飲/g,"饮")
       .replace(/^(?:您好|你好)?(?:麻烦你?|麻煩你?|请|請|拜托)?(?:帮我|給我|给我)?/, "")
@@ -27,8 +33,8 @@ window.portfolio.mount(signal => {
     try { history.replaceState({...history.state, cafeOrder}, ""); } catch {}
   }
   const refresh = (changed = false) => {
-    hint.textContent = temp.value === "冰" ? "已经改成冰饮了，确认一下吧。" :
-      changed ? "便签上是热红茶，选「冰饮」就能改成冰红茶。" : prompt;
+    hint.textContent = temp.value === "冰" ? (ja ? "アイスに変更しました。注文を確認しましょう。" : "已经改成冰饮了，确认一下吧。") :
+      changed ? (ja ? "今はホットです。「アイス」を選ぶと変更できます。" : "便签上是热红茶，选「冰饮」就能改成冰红茶。") : prompt;
     form.classList.toggle("iced",temp.value === "冰");
   };
   function show(next, restoring = false) {
@@ -63,7 +69,7 @@ window.portfolio.mount(signal => {
     if (step === "write") {
       const choice = temperature(text.value);
       if (!choice) {
-        help.textContent = "请再确认一下，红茶要「冰」还是「热」？";
+        help.textContent = ja ? "「アイス」か「ホット」を入力してください。" : "请再确认一下，红茶要「冰」还是「热」？";
         text.setAttribute("aria-invalid","true");
         text.focus();
         text.select();
@@ -79,7 +85,7 @@ window.portfolio.mount(signal => {
     } else if (step === "edit") {
       if (temp.value === "冰") show("done");
       else {
-        hint.textContent = "便签上还是热饮。想喝冰的，选「冰饮」就好。";
+        hint.textContent = ja ? "まだホットです。「アイス」を選んでください。" : "便签上还是热饮。想喝冰的，选「冰饮」就好。";
         form.querySelector('[value="冰"]').focus({preventScroll:true});
       }
     }

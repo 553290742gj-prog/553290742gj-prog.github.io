@@ -30,6 +30,7 @@
   }
 
   function sync() {
+    const ja = document.documentElement.lang === "ja";
     const failed = sound.error || blocked;
     const pending = !failed && !sound.paused && !running;
     if (!pending) {
@@ -41,19 +42,23 @@
     }
     const silent = sound.volume === 0;
     const playing = !failed && running && !sound.paused && !silent;
-    const action = failed ? "重试播放" : pending ? "取消加载" : playing ? "暂停" : "播放";
+    const action = ja ? (failed ? "再試行" : pending ? "読み込み中止" : playing ? "一時停止" : "再生")
+      : (failed ? "重试播放" : pending ? "取消加载" : playing ? "暂停" : "播放");
     document.body.classList.toggle("playing", playing);
     const status = document.querySelector(".beat-status");
-    const stateText = failed ? "重试" : loading ? "加载中" : silent ? "静音" : playing ? "Sound on" : "Sound off";
-    if (status) status.querySelector(".beat-title").textContent = failed ? "音乐加载失败" : playing ? "GJ Beat · 120 BPM" : stateText;
+    const stateText = failed ? (ja ? "再試行" : "重试") : loading ? (ja ? "読込中" : "加载中") :
+      silent ? (ja ? "消音" : "静音") : playing ? "Sound on" : "Sound off";
+    if (status) status.querySelector(".beat-title").textContent = failed ? (ja ? "再生できません" : "音乐加载失败") :
+      playing ? "GJ Beat · 120 BPM" : stateText;
     for (const button of document.querySelectorAll("[data-audio]")) {
       button.hidden = false;
       const nav = button.classList.contains("nav-sound");
-      const label = loading ? "加载中，点此取消" : action + (nav ? "背景音乐" : "本站原创节拍");
+      const label = ja ? (loading ? "読み込みを中止" : (nav ? "BGMを" : "オリジナルビートを") + action)
+        : (loading ? "加载中，点此取消" : action + (nav ? "背景音乐" : "本站原创节拍"));
       button.setAttribute("aria-pressed", String(playing));
       button.setAttribute("aria-busy", String(loading));
       button.setAttribute("aria-label", label);
-      if (nav) button.title = failed ? "未能播放，点此重试" : label;
+      if (nav) button.title = failed ? (ja ? "再生できませんでした。押して再試行" : "未能播放，点此重试") : label;
       const state = button.querySelector(".sound-state");
       if (state) state.textContent = stateText;
       const text = button.querySelector(".listen-label");
@@ -118,6 +123,7 @@
   }
 
   function mountVolume(signal) {
+    const ja = document.documentElement.lang === "ja";
     const button = document.querySelector(".nav-sound");
     if (!button) return;
     const control = document.createElement("div");
@@ -126,13 +132,13 @@
     panel.id = "volume-panel";
     panel.hidden = true;
     panel.innerHTML = adjustable
-      ? '<div>音乐音量<span aria-hidden="true"></span></div><input type="range" min="0" max="100" aria-label="背景音乐音量">'
-      : "请用设备音量键调节";
+      ? `<div>${ja ? "音量" : "音乐音量"}<span aria-hidden="true"></span></div><input type="range" min="0" max="100" aria-label="${ja ? "BGMの音量" : "背景音乐音量"}">`
+      : (ja ? "端末の音量ボタンで調整してください" : "请用设备音量键调节");
     button.before(control);
     control.append(button,panel);
     button.setAttribute("aria-controls","beat volume-panel");
     button.setAttribute("aria-expanded","false");
-    button.setAttribute("aria-description",adjustable ? "长按或按下方向键调节音量" : panel.textContent);
+    button.setAttribute("aria-description",adjustable ? (ja ? "長押しか矢印キーで音量を調整" : "长按或按下方向键调节音量") : panel.textContent);
     const slider = panel.querySelector("input");
     if (slider) {
       const value = panel.querySelector("span");
