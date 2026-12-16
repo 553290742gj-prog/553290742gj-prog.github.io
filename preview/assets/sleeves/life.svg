@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="600" viewBox="0 0 600 600">
+<title>Morning toast / GJ B-04</title>
+<defs>
+  <path id="glint" d="M0-26Q3-3 22 0Q3 3 0 26Q-3 3-22 0Q-3-3 0-26Z"/>
+  <path id="head" d="M152 407 C83 385 61 318 96 241 C91 188 99 129 123 93 Q133 77 144 81 C178 90 215 118 240 141 Q303 120 375 141 C398 118 430 92 457 84 Q470 79 478 92 C498 118 503 190 504 235 C544 310 519 385 441 407 Z"/>
+</defs>
+<path fill="#ffc33f" d="M0 0H600V600H0Z"/>
+<g fill="#ffe6ba">
+  <path d="M0 415 C8 344 48 313 91 303 Q95 212 200 121 Q240 80 288 98 Q344 46 417 102 C476 123 479 173 503 219 Q573 231 600 293 L600 600 L0 600 Z"/>
+  <use xlink:href="#glint" transform="translate(65 228) scale(1.1)"/>
+  <use xlink:href="#glint" transform="translate(257 80) scale(.65)"/>
+  <use xlink:href="#glint" transform="translate(533 117) scale(.96)"/>
+</g>
+<g stroke="#341408" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#ff6012" d="M29 613 C18 533 57 427 130 387 L470 380 C538 420 583 529 574 613 Z"/>
+  <g stroke="none">
+    <use xlink:href="#head" fill="#ff6012"/>
+    <path fill="#ff9983" d="M127 215 C122 178 129 141 143 123 Q145 119 150 121 Q181 136 206 166 Q165 183 127 215 Z M401 164 Q422 138 453 121 Q456 120 459 123 Q476 156 474 209 Q436 177 401 164 Z"/>
+    <path fill="#a4300b" d="M231 148 Q244 191 260 190 C275 191 266 166 260 137 Q249 141 231 148 Z M281 132 Q289 205 305 205 C321 205 324 150 325 132 Q304 129 281 132 Z M347 134 C343 165 332 198 354 187 Q364 179 375 141 Z"/>
+    <path fill="#ffe6ba" d="M171 387 C128 373 118 323 154 299 C179 282 214 288 243 297 C291 310 285 256 306 256 C327 256 321 307 370 296 C406 285 430 281 461 304 C491 328 478 366 433 391 L373 413 L215 408 Z"/>
+    <path fill="#341408" d="M290 293 C290 285 325 285 325 293 Q325 299 307 308 Q290 301 290 293 Z"/>
+  </g>
+  <g fill="none">
+    <use xlink:href="#head"/>
+    <path stroke-width="9.5" d="M191 262 C203 280 233 287 256 261 M358 260 C374 282 400 283 422 259"/>
+    <path d="M307 304 C299 318 286 321 271 312 M307 304 C316 318 329 321 344 311"/>
+    <path stroke-width="6.5" d="M144 303 Q97 291 39 283 M143 323 Q87 327 45 339 M461 299 Q510 285 562 277 M467 318 Q517 320 560 330"/>
+  </g>
+  <path fill="#df7412" d="M171 446 C110 402 211 312 300 355 C391 313 485 401 418 445 L418 510 Q418 575 365 575 L225 575 Q171 575 171 523 Z"/>
+  <g stroke="none">
+    <path fill="#ffda88" d="M192 441 Q192 436 187 434 C140 399 225 338 300 376 C373 338 450 400 407 432 Q397 437 397 443 L397 519 Q397 555 362 555 L224 555 Q192 555 192 528 Z"/>
+    <g fill="#ff7b2c"><ellipse cx="229" cy="474" rx="20" ry="10"/><ellipse cx="359" cy="474" rx="20" ry="10"/></g>
+  </g>
+  <path fill="none" stroke-width="8" d="M227 441 C236 426 254 426 263 441 M323 441 C332 426 350 426 359 441"/>
+  <path fill="none" d="M277 457 C283 471 303 472 310 457"/>
+  <path fill="#ffe6ba" d="M108 537 C85 499 110 459 155 462 C194 465 212 499 201 527 C188 563 130 571 108 537 Z M399 546 C371 520 380 477 423 465 C472 452 502 501 485 532 C470 563 424 563 399 546 Z"/>
+  <path fill="none" stroke-width="6" d="M183 511 L201 521 M170 537 L180 546 M389 523 L408 512 M413 547 L426 537"/>
+</g>
+<g fill="#241c19">
+<g transform="translate(28 20) scale(.61)" fill="none" stroke="#241c19" stroke-width="10"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40 M90 12V46A14 14 0 0 1 62 46V42"/></g>
+<path d="M102 28h3v30h-3z"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="700"><text x="120" y="50" font-size="19" letter-spacing="2">SIDE B</text><text x="569" y="56" font-size="37" text-anchor="end" letter-spacing="-2">04</text></g>
+<path d="M479 33H517V36H479ZM479 41H517V44H479ZM479 49H517V52H479Z"/>
+</g>
+</svg>

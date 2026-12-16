@@ -1,0 +1,415 @@
+// Common navigation, transitions, chapter tracking and image viewer.
+window.portfolio.mount(signal => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const html = document.documentElement;
+  html.classList.add("js");
+
+  const theme = document.querySelector(".theme");
+  const menu = document.querySelector("#menu");
+  const openMenu = document.querySelector(".menu-open");
+  const modes = document.querySelector(".modes");
+  const switches = [...document.querySelectorAll("[data-mode]")];
+  (theme || modes).hidden = openMenu.hidden = false;
+  function syncTheme() {
+    const dark = html.dataset.theme === "dark";
+    theme?.setAttribute("aria-pressed", String(dark));
+    switches.forEach(el => el.setAttribute("aria-pressed",String(el.dataset.mode === (dark ? "dark" : "light"))));
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(html).getPropertyValue("--paper").trim();
+  }
+  function changeMode(mode) {
+    html.dataset.theme = mode;
+    try { localStorage.setItem("gj-preview-theme", html.dataset.theme); } catch {}
+    syncTheme();
+  }
+  theme?.addEventListener("click", () => changeMode(html.dataset.theme === "dark" ? "light" : "dark"));
+  switches.forEach(el => el.addEventListener("click", () => changeMode(el.dataset.mode)));
+  syncTheme();
+  addEventListener("pageshow", () => {
+    try { html.dataset.theme = localStorage.getItem("gj-preview-theme") || "light"; } catch {}
+    syncTheme();
+  }, {signal});
+  const dialogs = window.portfolioDialog;
+  openMenu.onclick = () => {
+    openMenu.setAttribute("aria-expanded","true");
+    dialogs.open(menu,openMenu);
+  };
+  menu.addEventListener("close", () => openMenu.setAttribute("aria-expanded","false"));
+  menu.addEventListener("click", event => {
+    const bounds = menu.getBoundingClientRect();
+    const link = event.target.closest("a");
+    if (link && !link.hasAttribute("download")) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialogs.close(menu, () => window.portfolio.go(link.href));
+    } else if (link || event.target.closest("button") || event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialogs.close(menu);
+  });
+
+  const reveal = document.querySelectorAll("[data-reveal]");
+  if (reduce || html.classList.contains("resuming") || !("IntersectionObserver" in window)) {
+    reveal.forEach(el => el.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    }, {rootMargin: "0px 0px 42px 0px"});
+    reveal.forEach(el => io.observe(el));
+    signal.addEventListener("abort", () => io.disconnect());
+  }
+
+  const bar = document.querySelector(".progress span");
+  const links = [...document.querySelectorAll(".toc a:not(.toc-return)")];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let active = -1;
+  function updateReading() {
+    html.classList.toggle("scrolled", scrollY > 104);
+    if (!bar) return;
+    const max = Math.max(1,html.scrollHeight - innerHeight);
+    bar.style.transform = "scaleX(" + Math.min(1, Math.max(0,scrollY/max)) + ")";
+    let next = 0;
+    const line = Math.max(160,innerHeight*.35);
+    sections.forEach((el,i) => {
+      if (el.getBoundingClientRect().top <= line) next=i;
+    });
+    if (active === next) return;
+    active = next;
+    links.forEach((link,i) => {
+      link.classList.toggle("on",i === active);
+      if (i === active) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  // Replace only the settled chapter. Transient headings during a smooth
+  // jump should neither change the destination nor fill the browser history.
+  function shareSection() {
+    if (!links.length || document.querySelector("dialog[open]") || signal.aborted) return;
+    const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
+    const hash = inArticle ? links[active]?.hash : "#top";
+    if (hash && hash !== location.hash && (inArticle || location.hash)) {
+      window.portfolio.remember(null,hash);
+    }
+  }
+  let readingFrame, readingTimer;
+  addEventListener("scroll",() => {
+    if (links.length) {
+      clearTimeout(readingTimer);
+      readingTimer = setTimeout(shareSection,180);
+    }
+    if (!readingFrame) readingFrame = requestAnimationFrame(() => {
+      readingFrame = 0;
+      updateReading();
+    });
+  },{passive:true,signal});
+  addEventListener("resize",updateReading,{signal});
+  addEventListener("pageshow",updateReading,{signal});
+  addEventListener("portfolio:show",updateReading,{signal});
+  signal.addEventListener("abort",() => {
+    cancelAnimationFrame(readingFrame);
+    clearTimeout(readingTimer);
+  });
+  updateReading();
+  /* ---------- lightbox for portfolio pages ---------- */
+  const shots = [...document.querySelectorAll(".pages a[data-lb]")];
+  if (shots.length) {
+    const lb = document.createElement("dialog");
+    lb.className = "lb"; lb.id = "viewer"; lb.setAttribute("aria-label","项目图片");
+    lb.innerHTML = `
+      <button class="lb-x" aria-label="关闭">×</button>
+      <button class="lb-prev" aria-label="上一页">‹</button>
+      <div class="lb-stage"><img alt="" draggable="false"></div>
+      <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="hint"></span></div>
+      <button class="lb-next" aria-label="下一页">›</button>`;
+    document.body.appendChild(lb);
+    const stage = lb.querySelector(".lb-stage"), img = stage.querySelector("img");
+    const num = lb.querySelector(".lb-cap .n"), hint = lb.querySelector(".lb-cap .hint");
+    const touch = matchMedia("(pointer: coarse)").matches;
+    hint.textContent = touch ? "双击或双指放大 · 左右滑动翻页" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭";
+    const landscape = matchMedia("(pointer:coarse) and (max-width:960px) and (orientation:landscape)");
+    let idleTimer, tapTimer, lastTap;
+    function controls(visible) {
+      clearTimeout(idleTimer);
+      lb.classList.toggle("idle", !visible);
+      if (visible && landscape.matches) {
+        idleTimer = setTimeout(() => lb.classList.add("idle"), 2800);
+      }
+    }
+    function cancelTimers() {
+      clearTimeout(idleTimer);
+      clearTimeout(tapTimer);
+      lastTap = null;
+    }
+    signal.addEventListener("abort", cancelTimers);
+
+    /* zoom state: scale s, offset (tx, ty) in screen px, origin at image centre */
+    let s = 1, tx = 0, ty = 0;
+    const MAX = 4;
+    const clamp = () => {
+      const w = img.offsetWidth, h = img.offsetHeight;
+      const mx = Math.max(0, (w * s - innerWidth) / 2 + 24);
+      const my = Math.max(0, (h * s - innerHeight) / 2 + 24);
+      if (s <= 1.001) { s = 1; tx = ty = 0; return; }
+      tx = Math.min(mx, Math.max(-mx, tx));
+      ty = Math.min(my, Math.max(-my, ty));
+    };
+    const apply = (anim) => {
+      clamp();
+      if (s > 1 && !lb.classList.contains("zoomed") && lb.contains(document.activeElement)) {
+        lb.querySelector(".lb-x").focus({preventScroll:true});
+      }
+      img.style.transition = anim && !reduce ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+      lb.classList.toggle("zoomed", s > 1);
+    };
+    /* zoom to scale ns keeping the screen point (cx, cy) fixed */
+    const zoomAt = (ns, cx, cy, anim) => {
+      ns = Math.min(MAX, Math.max(1, ns));
+      const r = img.getBoundingClientRect();
+      const ox = r.left + r.width / 2, oy = r.top + r.height / 2;   // current centre
+      const k = ns / s;
+      tx += (cx - ox) * (1 - k);
+      ty += (cy - oy) * (1 - k);
+      s = ns;
+      apply(anim);
+    };
+    const reset = () => { s = 1; tx = ty = 0; apply(false); };
+    landscape.addEventListener("change", () => {
+      if (!lb.open) return;
+      cancelTimers();
+      reset();
+      controls(true);
+    }, {signal});
+
+    let cur = 0, initial = 0;
+    // Chapters use stable, generated anchors. Remember the precise image
+    // separately for this visitor and keep copied links valid in a fresh tab.
+    function chapterHash(index) {
+      if (!links.length) return;
+      while (index > 0 && !shots[index].classList.contains("chap")) index--;
+      return "#" + shots[index].id;
+    }
+
+    const desktop = matchMedia("(min-width:961px) and (pointer:fine)");
+    let strip;
+    function markThumbnail() {
+      if (!desktop.matches || shots.length < 2) return;
+      // Reuse already decoded slides. Never request the full-resolution
+      // lightbox asset for a thumbnail, or build the strip before opening.
+      if (!strip) {
+        strip = document.createElement("div");
+        strip.className = "lb-thumbs";
+        strip.setAttribute("role","group");
+        strip.setAttribute("aria-label","选择图片");
+        shots.forEach((shot,i) => {
+          const source = shot.querySelector("img");
+          const button = document.createElement("button");
+          button.setAttribute("aria-label","查看" + source.alt);
+          button.title = source.alt;
+          const preview = new Image();
+          preview.alt = "";
+          preview.loading = "lazy";
+          preview.fetchPriority = "low";
+          preview.src = (source.complete && source.currentSrc) || source.srcset.split(" ")[0] || source.src;
+          button.append(preview);
+          button.onclick = () => show(i);
+          strip.append(button);
+        });
+        lb.append(strip);
+      }
+      const selected = strip.children[cur];
+      const old = strip.querySelector("[aria-current]");
+      if (old) old.removeAttribute("aria-current");
+      selected.setAttribute("aria-current","true");
+      for (const item of strip.children) item.tabIndex = item === selected ? 0 : -1;
+      if (strip.contains(document.activeElement)) selected.focus({preventScroll:true});
+    }
+    desktop.addEventListener("change", () => {
+      if (lb.open) markThumbnail();
+    }, {signal});
+    const show = (i) => {
+      const previous = cur;
+      cancelTimers();
+      controls(true);
+      cur = (i + shots.length) % shots.length;
+      reset();
+      img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
+      num.textContent = `图片 ${cur + 1} / ${shots.length}`;
+      markThumbnail();
+      if (lb.open && links.length && history.state?.portfolioLayer) {
+        const layer = {...history.state.portfolioLayer,trigger:shots[cur].id};
+        try { history.replaceState({...history.state,portfolioLayer:layer},"",chapterHash(cur)); } catch {}
+      }
+      if (lb.open && !reduce) {
+        stage.getAnimations().forEach(a => a.cancel());
+        stage.animate([{opacity:.55,translate:i < previous ? "-10px" : "10px"},{opacity:1,translate:"0px"}],
+                      {duration:180, easing:"ease-out"});
+      }
+    };
+    const close = () => dialogs.close(lb);
+    shots.forEach((a,i) => {
+      if (!a.id) a.id = "shot-" + i;
+      a.setAttribute("aria-haspopup","dialog");
+      a.addEventListener("click", ev => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        // Forward can reopen the last image over the original scroll position.
+        // In that case closing must still land on the image now being viewed.
+        initial = history.state?.portfolioLayer
+          ? shots.findIndex(shot => shot.id === history.state.portfolioPosition?.id) : i;
+        show(i);
+        lb.classList.add("on");
+        dialogs.open(lb,a,chapterHash(i));
+      });
+    });
+    lb.addEventListener("layer:closed", () => {
+      cancelTimers();
+      pts.clear();
+      last = pinch = swipeX = null;
+      lb.classList.remove("on");
+      reset();
+      if (initial === cur) return;
+      const shot = shots[cur];
+      shot.dispatchEvent(new Event("viewer:select",{bubbles:true}));
+      shot.classList.add("in");
+      shot.focus({preventScroll:true});
+      shot.scrollIntoView({block:links.length ? "start" : "nearest",behavior:"instant"});
+      updateReading();
+      if (links.length) window.portfolio.remember(shot, chapterHash(cur));
+    });
+    lb.querySelector(".lb-x").onclick = close;
+    lb.querySelector(".lb-prev").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
+    lb.querySelector(".lb-next").onclick = (e) => { e.stopPropagation(); show(cur + 1); };
+    /* pointer capture retargets clicks to the stage, so test the point against the image */
+    const onImage = (e) => {
+      const r = img.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    stage.addEventListener("click", (e) => {
+      // Some touch browsers send an untyped click after the pointerup gesture.
+      if (moved || s !== 1 || onImage(e) || e.pointerType === "touch" || (touch && !e.pointerType)) return;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(close, 260);           // let a double-click cancel it
+    });
+    addEventListener("keydown", (e) => {
+      if (!lb.open || lb.classList.contains("is-closing") || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Tab") { cancelTimers(); lb.classList.remove("idle"); }
+      if (e.key === "Escape") { e.preventDefault(); s > 1 ? reset() : close(); }
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+      if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        show(e.key === "Home" ? 0 : shots.length - 1);
+      }
+      if (e.key === "+" || e.key === "=") zoomAt(s * 1.5, innerWidth / 2, innerHeight / 2, true);
+      if (e.key === "-") zoomAt(s / 1.5, innerWidth / 2, innerHeight / 2, true);
+    },{signal});
+
+    /* desktop: double-click toggles, wheel zooms around the cursor */
+    let touchZoomAt = 0;   // some browsers also fire dblclick after a touch double-tap
+    stage.addEventListener("dblclick", (e) => {
+      clearTimeout(tapTimer);
+      if (Date.now() - touchZoomAt < 600) return;
+      if (s > 1) { s = 1; tx = ty = 0; apply(true); }
+      else if (onImage(e)) zoomAt(2.5, e.clientX, e.clientY, true);
+    });
+    stage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoomAt(s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, false);
+    }, { passive: false });
+
+    /* pointer drag to pan (mouse + single finger), pinch with two fingers */
+    const pts = new Map();
+    let last = null, pinch = null, swipeX = null, moved = false;
+    // All gestures inside the full-screen stage are handled here. Stop kinetic
+    // scrolling from consuming a tap on Close or Next immediately after a swipe.
+    stage.addEventListener("touchmove", e => {
+      if (e.cancelable) e.preventDefault();
+    }, {passive:false});
+    stage.addEventListener("pointerdown", (e) => {
+      if (pts.size >= 2) return;
+      clearTimeout(tapTimer);
+      stage.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = pts.size === 2;
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.max(1,Math.hypot(a.x - b.x, a.y - b.y)), s0: s, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+        swipeX = null;
+      } else {
+        last = { x: e.clientX, y: e.clientY };
+        swipeX = s === 1 ? e.clientX : null;
+      }
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        // Keep the detail under the fingers as their midpoint moves.
+        const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        tx += cx - pinch.cx; ty += cy - pinch.cy;
+        zoomAt(pinch.s0 * d / pinch.d, pinch.cx, pinch.cy, false);
+        pinch.cx = cx; pinch.cy = cy;
+      } else if (last && s > 1) {
+        if (!moved && e.pointerType === "touch" && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 6) return;
+        tx += e.clientX - last.x; ty += e.clientY - last.y;
+        last = { x: e.clientX, y: e.clientY };
+        apply(false);
+        moved = true;
+      } else if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 8) {
+        moved = true;
+      }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size === 1 && pinch) {
+        last = [...pts.values()][0];
+        moved = true;
+      }
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 0) {
+        if (swipeX !== null && last && s === 1) {
+          const dx = e.clientX - swipeX;
+          if (Math.abs(dx) > Math.max(48, Math.abs(e.clientY - last.y)*1.4)) {
+            moved = true;
+            show(cur + (dx < 0 ? 1 : -1));
+          }
+        }
+        /* Keep a tap near its original point distinct from a swipe or two separate taps. */
+        if (moved) {
+          lastTap = null;
+          if (landscape.matches && !lb.classList.contains("idle")) controls(true);
+        }
+        if (e.pointerType === "touch" && !moved) {
+          const now = Date.now();
+          const x = e.clientX, y = e.clientY;
+          if (lastTap && now - lastTap.time < 300 && Math.hypot(x - lastTap.x, y - lastTap.y) < 36) {
+            touchZoomAt = now;
+            lastTap = null;
+            if (s > 1) zoomAt(1, x, y, true);
+            else if (onImage(e)) zoomAt(Math.min(3, Math.max(2, lb.clientHeight / img.offsetHeight)), x, y, true);
+            controls(true);
+          } else {
+            lastTap = {time:now,x,y};
+            if (landscape.matches) {
+              clearTimeout(idleTimer);
+              tapTimer = setTimeout(() => controls(lb.classList.contains("idle")), 300);
+            } else if (s === 1 && !onImage(e)) tapTimer = setTimeout(close, 320);
+          }
+        }
+        last = null; swipeX = null;
+      }
+    };
+    stage.addEventListener("pointerup", up);
+    stage.addEventListener("pointercancel", () => {
+      pts.clear();
+      last = pinch = swipeX = null;
+      lastTap = null;
+      clearTimeout(tapTimer);
+    });
+  }
+});
