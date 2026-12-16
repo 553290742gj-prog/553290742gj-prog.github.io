@@ -65,8 +65,9 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 @media(max-width:760px),(pointer:coarse) and (max-width:960px) and (max-height:540px){
   .pin,.prop-control{min-width:clamp(38px,11.5vw,44px);min-height:clamp(38px,11.5vw,44px);border-radius:40%}
   .pin{z-index:1}
-  /* Keep the gap between the lamp, display and chair usable on a small screen. */
-  .prop-control[data-object=bell]{min-width:clamp(26px,8vw,38px);min-height:clamp(25px,7vw,38px);margin-top:.7%;z-index:1}
+  /* Round the bell target away from the lamp and monitor. Size it to the
+     stage, so a wide phone held sideways doesn't cover the neighbouring seat. */
+  .prop-control[data-object=bell]{min-width:clamp(32px,10%,44px);min-height:clamp(28px,17%,42px);margin-top:.5%;border-radius:50%;z-index:3}
   .spots .is-on{z-index:2}
   .pin::before,.pin::after{top:calc(50% - clamp(10px,3.45vw,16px))}
   .pin::before{width:15px;height:15px;box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60}
@@ -112,6 +113,34 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 }
 
 /* Light and reflections stay registered with the lamps and window. */
+.sky::before,.sky::after{
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease
+}
+/* Both glows live on the wall plane. They travel with the skyline on split. */
+.sky::before{
+  clip-path:polygon(10% 5%,52% 10%,52% 46%,10% 42%);
+  background:radial-gradient(ellipse 35% 47% at 13% 28%,#ffe7a9b5,transparent),
+    radial-gradient(ellipse 24% 26% at 42% 29%,#ffdc83b0,transparent)
+}
+.sky::after{
+  background:radial-gradient(ellipse 19% 27% at 23% 43%,#ffd27e91,transparent),
+    radial-gradient(ellipse 15% 23% at 58% 46%,#ffac5480,transparent)
+}
+[data-light=morning] .sky::before{opacity:.55}
+[data-light=morning] .night .sky::before{opacity:.19}
+[data-light=morning] .sky::after{opacity:.19}
+[data-light=sunset] .sky::before{
+  opacity:.76;background:radial-gradient(ellipse 32% 34% at 42% 36%,#ffac508f,#ff90635e 48%,transparent)
+}
+[data-light=sunset] .night .sky::before{opacity:.4}
+[data-light=sunset] .sky::after{opacity:.45}
+[data-light=late] .sky::before{
+  opacity:.85;background:radial-gradient(ellipse .4% .8% at 29% 17.5%,#fff7d7 26%,#ff663e 60%,transparent),
+    radial-gradient(ellipse 2.5% 6% at 29% 18%,#ff5b21b0,transparent),
+    radial-gradient(ellipse 9% 18% at 42% 29%,#ffdf933b,transparent)
+}
+[data-light=late] .sky::after{opacity:.32}
+[data-light=late] .night .sky::after{opacity:.62}
 .p-lantern .slice{transform-origin:50% 7%}
 .p-lantern::before,.reading-light,.reading-light::after,.p-lantern::after{
   content:"";position:absolute;opacity:0;transition:opacity .52s var(--ease),transform .6s var(--ease);
@@ -158,17 +187,31 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 [data-active="vr"] .p-vr::before,[data-active="pad"] .p-pad::before{transform:scale(.78);opacity:.38}
 .lounge :is(.p-toast,.p-cat) .slice{transform-origin:50% 89%}
 .lounge :is(.p-toast,.p-cat) .slice.near{filter:brightness(1.05) saturate(1.04)}
-[data-active="cat"] .p-cat .slice{transform:rotate(5deg)}
-.p-cat .slice.moving{animation:cat-hop .62s ease-out}
-@keyframes cat-hop{18%{scale:1.03 .94}47%{translate:0 -5%;rotate:-2deg;scale:.99 1.03}76%{rotate:1deg;scale:1.02 .98}}
+.p-cat .slice span{position:absolute;inset:0}
+.p-cat .face{clip-path:polygon(0 44%,12% 41%,18% 28%,35% 18%,64% 18%,82% 31%,90% 43%,100% 46%,100% 100%,0 100%)}
+.p-cat .left-ear{clip-path:polygon(0 0,36% 0,36% 31%,15% 44%,0 45%);transform-origin:20% 32%}
+.p-cat .right-ear{clip-path:polygon(62% 0,100% 0,100% 46%,81% 47%,62% 30%);transform-origin:81% 36%}
+/* Lean from the seam to keep both plush toys seated on their baked shadows. */
+[data-active=cat] .p-cat .slice{transform:skewX(3deg)}
+[data-active=cat] .p-cat .left-ear,.nestling .p-cat .left-ear{animation:ear-flick .65s .1s ease-in-out}
+[data-active=cat] .p-cat .right-ear{animation:ear-flick .65s .23s ease-in-out;--flick:7deg}
+@keyframes ear-flick{23%{rotate:var(--flick,-8deg)}49%{rotate:calc(var(--flick,-8deg) * -.35)}73%{rotate:calc(var(--flick,-8deg) * .2)}}
+.p-cat .slice.moving{animation:cat-press .62s ease-out}
+@keyframes cat-press{18%{scale:1.04 .91}47%{scale:.99 1.03}76%{scale:1.02 .98}}
+[data-active=cat] .p-toast .slice{transform:skewX(-3deg);transition-delay:.13s}
+.nestling .p-cat .slice{transform:skewX(2deg) scale(1.01,.98);transition-delay:.12s}
+[data-active=cat] .night .p-toast .slice{transform:skewX(-1deg)}
 [data-active="pastry"] .p-pastry .slice{transform:translateY(-24%) rotate(-8deg) scale(1.09)}
-[data-active="pastry"] .p-mug .slice{transform:translateY(-13%) rotate(7deg);transition-delay:.07s}
+.p-mug .slice{transform-origin:44% 85%}
+[data-active="pastry"] .p-mug .slice{transform:translateY(-11%);transition-delay:.07s;animation:cup-rock .94s .05s ease-in-out}
+@keyframes cup-rock{22%{rotate:8deg}51%{rotate:-5deg}77%{rotate:2deg}}
 .steam{width:108%;position:absolute;left:-10%;bottom:82%;stroke:#fff;stroke-width:2.8;stroke-linecap:round;filter:drop-shadow(0 1px 1px #9d654391);opacity:0;transition:opacity .32s}
-[data-active="pastry"] .steam{opacity:1}
-[data-active="pastry"] .steam path{stroke-dasharray:24 60;animation:pastry-steam 1.5s linear infinite}
-.steam path:nth-child(2){animation-delay:-1s}
-.steam path:last-child{animation-delay:-.55s}
-@keyframes pastry-steam{from{stroke-dashoffset:24}to{stroke-dashoffset:-60}}
+[data-active="pastry"] .steam{opacity:1;animation:steam-drift 2.6s ease-in-out infinite alternate}
+[data-active="pastry"] .steam path{stroke-dasharray:24 60;animation:pastry-steam 1.65s linear infinite}
+[data-active="pastry"] .steam path:nth-child(2){animation-delay:-1.1s}
+[data-active="pastry"] .steam path:last-child{animation-delay:-.55s}
+@keyframes steam-drift{from{translate:-4% 2%}to{translate:8% -6%}}
+@keyframes pastry-steam{from{stroke-dashoffset:24;opacity:.3}27%{opacity:1}to{stroke-dashoffset:-60;opacity:0}}
 
 /* Move both lighting passes together so the pillow stays sharp during the crossfade. */
 .studio{--toast-shift:3.30357%} /* 37 / 1120, matching the night camera pass */
@@ -177,21 +220,23 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 [data-theme=dark] :is(.p-toast,[data-object=toast]){margin-left:var(--toast-shift)}
 .p-toast .slice::after{
   content:"";position:absolute;inset:0;opacity:0;transition:opacity .34s;
-  background:radial-gradient(ellipse 12% 9% at 28% 60%,#ff5b39df,transparent),
-    radial-gradient(ellipse 12% 9% at 69% 60%,#ff5b39df,transparent)
+  background:radial-gradient(ellipse 12% 9% at 25% 64%,#ff5b39bc,transparent),
+    radial-gradient(ellipse 12% 9% at 66% 65%,#ff5b39bc,transparent)
 }
-[data-active=toast] .p-toast .slice{transform:rotate(-5deg)}
+[data-active=toast] .p-toast .slice{transform:scale(1.04,.93) skewX(2deg)}
+[data-active=toast].nestling .p-toast .slice{transform:skewX(-7deg)}
+[data-active=toast].nestling .night .p-toast .slice{transform:skewX(-1.8deg)}
 [data-active=toast] .p-toast .slice::after{opacity:1}
-.p-toast .slice.moving{animation:toast-sway .68s ease-in-out}
-@keyframes toast-sway{20%{transform:rotate(-8deg)}46%{transform:rotate(1deg)}72%{transform:rotate(-6deg)}}
+.p-toast .slice.moving{animation:toast-squeeze .74s ease-in-out}
+@keyframes toast-squeeze{17%{transform:scale(1.08,.84)}43%{transform:scale(.98,1.055) skewX(-3deg)}70%{transform:scale(1.025,.97)}}
 .spots [data-object=toast]:active::after,.spots [data-object=bell]:active::after{opacity:0}
 .p-bell::before{inset:73% -1% 1%}
 .p-bell .slice{transform-origin:50% 88%}
-[data-active=bell] .p-bell .slice{transform:rotate(-9deg);filter:brightness(1.16) drop-shadow(0 0 4px #ffcc6b99)}
-.p-bell .slice.moving{animation:bell-chime .66s ease-in-out}
+[data-active=bell] .p-bell .slice{transform:rotate(-5deg);filter:brightness(1.16) drop-shadow(0 0 4px #ffcc6b99)}
+.p-bell .slice.moving{animation:bell-chime .95s ease-in-out}
 @keyframes bell-chime{
-  13%{transform:rotate(26deg)}31%{transform:rotate(-21deg)}51%{transform:rotate(17deg)}
-  70%{transform:rotate(-14deg)}85%{transform:rotate(1deg)}
+  11%{transform:rotate(24deg)}28%{transform:rotate(-22deg)}45%{transform:rotate(8deg)}
+  61%{transform:rotate(-12deg)}76%{transform:rotate(-1deg)}89%{transform:rotate(-7deg)}
 }
 
 /* Design lights up the existing display. Code replaces it with the terminal. */
@@ -207,12 +252,19 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .editor{background:#20212d;overflow:hidden;transition:opacity .26s,clip-path .41s var(--ease);clip-path:inset(0 0 100%)}
 .editor svg{width:100%;height:100%}
 [data-active="monitor"] .editor{opacity:1;clip-path:inset(0)}
-[data-active="monitor"] .editor path:not(.caret){animation:monitor-type .37s .12s steps(10) both}
-[data-active="monitor"] .editor path:nth-of-type(2){animation-delay:.32s}
-[data-active="monitor"] .editor path:nth-of-type(3){animation-delay:.56s}
-[data-active="monitor"] .editor path:nth-of-type(4){animation-delay:.8s}
-[data-active="monitor"] .editor .caret{animation:blink .92s .93s steps(2,end) infinite}
-@keyframes monitor-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+[data-active="monitor"] .editor path:not(.caret){animation:monitor-type .31s .12s steps(9,end) both}
+[data-active="monitor"] .editor path:nth-of-type(2){animation-delay:.46s}
+[data-active="monitor"] .editor path:nth-of-type(3){animation-delay:.8s}
+[data-active="monitor"] .editor path:nth-of-type(4){animation-delay:1.14s;animation-duration:.1s}
+[data-active="monitor"] .editor .caret{animation:cursor-type 1.12s .12s steps(9,end) both,blink .92s 1.24s step-end infinite}
+@keyframes monitor-type{from{clip-path:inset(-3px calc(100% + 3px) -3px -3px) fill-box}to{clip-path:inset(-3px) fill-box}}
+/* Follow the four strokes in the existing 140 × 76 terminal. */
+@keyframes cursor-type{
+  0%{transform:translate(-12px,-36px)}29%{transform:translate(52px,-36px)}
+  30%{transform:translate(-2px,-24px)}59%{transform:translate(66px,-24px)}
+  60%{transform:translate(-2px,-12px)}90%{transform:translate(86px,-12px)}
+  91%{transform:translate(-12px,0)}100%{transform:none}
+}
 @keyframes blink{50%{opacity:0}}
 [data-active="vr"] .p-vr .slice{transform:translate(-3%,-23%) rotate(-8deg) scale(1.07);filter:drop-shadow(0 3px 4px #5279ff44)}
 .p-vr::after{content:"";position:absolute;inset:29% 41% 42% 1%;transform:rotate(3deg);border-radius:22%;background:linear-gradient(115deg,transparent 32%,#71d7ff 51%,transparent 70%) 100% 0/360% 100%;opacity:0;transition:opacity .22s}
@@ -224,10 +276,15 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 @keyframes board-swing{18%{transform:rotate(6deg)}45%{transform:rotate(-4deg)}73%{transform:rotate(1.8deg)}}
 .p-poster .slice.moving{animation:poster-dance .78s ease-in-out}
 @keyframes poster-dance{12%{transform:rotate(6deg) scale(1.028)}29%{transform:rotate(3deg)}54%{transform:rotate(-6deg) translateY(-2%)}80%{transform:rotate(1.5deg)}}
-.p-vinyl .slice{transform-origin:49.5% 48.8%;animation:spin 2.4s linear infinite paused}
+/* At 150°/s, coasting through 60° for .8s with a quadratic ease-out
+   decelerates continuously without resetting the record's current angle. */
+.p-vinyl .slice{
+  transform-origin:49.5% 48.8%;animation:spin 2.4s linear infinite paused;rotate:0deg;
+  transition:rotate .8s cubic-bezier(.333,.667,.667,1),filter .21s
+}
 .groove{position:absolute;inset:6% 6% 8%;border-radius:50%;opacity:0;background:conic-gradient(transparent 5%,#fff6 14%,transparent 22% 55%,#fdc37c55 64%,transparent 72%);mask-image:radial-gradient(closest-side,transparent 38%,black 41%);transition:opacity .3s}
 [data-active="vinyl"] .groove,.playing .groove{opacity:.8;animation:spin 3s linear infinite}
-[data-active="vinyl"] .p-vinyl .slice,.playing .p-vinyl .slice{animation-play-state:running}
+[data-active="vinyl"] .p-vinyl .slice,.playing .p-vinyl .slice{animation-play-state:running;rotate:-60deg}
 .waveform{position:absolute;bottom:-15%;left:25%;width:50%;height:18%;display:flex;align-items:center;justify-content:space-evenly;opacity:0;transform:translateY(40%);transition:transform .4s var(--ease),opacity .25s}
 .waveform b{height:100%;width:9%;border-radius:20px;background:var(--pulse)}
 [data-active="vinyl"] .waveform,.playing .waveform{opacity:1;transform:none}
@@ -242,10 +299,20 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 [data-active="pad"] .p-pad .slice{transform:translateY(-22%) rotate(7deg) scale(1.1)}
 .p-pad .slice.moving{animation:pad-rumble .52s ease-out}
 @keyframes pad-rumble{24%{translate:3% -7%;rotate:-13deg}43%{translate:-4% -2%;rotate:3deg}59%{translate:3% 3%;rotate:-8deg}73%{translate:-2% -1%;rotate:2deg}}
-.p-pad::after{position:absolute;content:"";width:14%;height:4%;top:8%;left:45%;border-radius:3px;transform:rotate(9deg);background:#fff;box-shadow:0 0 5px 2px #ff8642;opacity:0;transition:opacity .12s}
-[data-active="pad"] .p-pad::after{opacity:1;transition-delay:.36s}
+.p-pad .slice i{
+  position:absolute;left:75.5%;top:38%;width:5.5%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;
+  background:#fffce7;box-shadow:0 0 3px 1px #ff8b3d,0 0 6px #ffce66;opacity:0
+}
+.p-pad .slice i:first-of-type{left:69.5%;--key:0s}
+.p-pad .slice i:nth-of-type(2){top:29%;--key:.12s}
+.p-pad .slice i:nth-of-type(3){left:81%;--key:.24s}
+.p-pad .slice i:nth-of-type(4){top:47%;--key:.36s}
+[data-active=pad] .p-pad .slice i{animation:pad-key .96s calc(.1s + var(--key)) ease-out 2}
+@keyframes pad-key{12%,21%{opacity:1;scale:1.12}52%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  .studio[data-active] .part .slice{transform:none}
-  .studio .p-vr::after,.studio .p-pad::after{display:none}
+  .studio[data-active] .part .slice{transform:none!important}
+  .studio .p-vr::after{display:none}
+  .studio .p-vinyl .slice{rotate:none}
+  [data-active=pad] .p-pad .slice i{opacity:.9}
   [data-active="seat"] .p-seat,[data-active="plant"] .p-plant,[data-active="board"] .p-board,[data-active="poster"] .p-poster{filter:brightness(1.16)}
 }

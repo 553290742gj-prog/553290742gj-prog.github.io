@@ -21,28 +21,29 @@ PROJECTS = [
         "kind": "VR / UX RESEARCH", "tags": "用户研究 · 交互设计 · Unity",
         "period": "2026.05 — 2026.11", "nature": "个人研究项目（ゼミ课题）",
         "tools": "Figma · Unity URP · Blender",
-        "role": "用户研究 · 交互设计 · UI 设计 · Unity 原型开发 · 场景美术 · 试用设计",
-        "pis": [
-            ("PROBLEM", "想开口，却怕被催促和评价", "成人口吃者常因担心对方的反应而回避点单、打电话等日常交流，练习机会越来越少。"),
-            ("INSIGHT", "需要的是“节奏的控制权”", "让人敢于参与的不是更流利的说话，而是可以沉默、可以换方式、可以随时停下的安全感。"),
-            ("SOLUTION", "分级 VR 交流练习空间", "从负担最低的「咖啡厅一对一点单」开始，提供语音、文字、图卡、等待、口型示范等支持。"),
+        "role": "从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。",
+        "decisions": [
+            (7, "访谈洞察", "沉默的时候，也会有压力", "有人担心让店员等太久，有人担心对方没听懂。我把这两种顾虑分别落实到等待和确认环节。"),
+            (15, "点单便签", "只改听错的那一项", "我把店员听到的饮品和冷热写在便签上。即使温度听错了，点一下就能改好，已经说清楚的部分会保留。"),
+            (16, "暂停与继续", "让练习者决定何时继续", "点「等一下」后，店员会回应「好，准备好再继续」。没有倒计时，想换成文字也可以接着点单。"),
         ],
         "video": None,
         "chapters": [(3, "研究与洞察"), (8, "定义与原则"), (12, "原型与设计"), (18, "验证与规划")],
     },
     {
         "slug": "speechplay", "no": "02", "accent": "#3B7A61",
-        "name": "SPEECHPLAY UNIVERSE", "sub": "言语障碍儿童口肌检测 Workshop 康复流程体验",
+        "name": "SPEECHPLAY UNIVERSE", "sub": "把儿童口肌训练做成可以拼搭的闯关游戏",
         "kind": "PRODUCT / UX DESIGN", "tags": "产品设计 · 实物原型 · APP",
         "period": "2024.11 — 2025.04", "nature": "个人项目",
         "tools": "Rhino · Arduino · 3D 打印 · Figma",
-        "role": "调研与访谈 · 产品与交互设计 · 建模与实物原型 · APP 设计 · 用户测试",
-        "pis": [
-            ("PROBLEM", "康复慢、配合度低，进度不透明", "儿童觉得训练枯燥；康复师难以快速知晓每个孩子的发音薄弱项；家长不了解康复状态。"),
-            ("INSIGHT", "三类用户各缺一样东西", "儿童想要有趣、可互动的康复；家长想看到进度；康复师希望为每个孩子定制方案。"),
-            ("SOLUTION", "Workshop 康复流程", "可替换康复探头采集口肌数据，闯关模块把训练变成游戏，配套 APP 记录并分析结果。"),
+        "role": "访谈康复师，制作纸板模型与可操作的实物关卡，设计配套应用并组织试用。",
+        "feature": ("实物原型与试用", "这条路走不通，就换一条。", "试跑纸板原型时，我发现老师很难临时调整难度。第二版里，我给轨道加了岔路和可拆的障碍，老师可以当场重新拼一条路。", 25, "试用现场，一双手正把橙色障碍装到木质轨道上"),
+        "decisions": [
+            (14, "关卡迭代", "一个动作，一种玩法", "我分别为唇力、舌力和呼吸设计了三种关卡。先用纸板和小球跑通操作，再把关卡做成能反复拼搭的实物。"),
+            (18, "触觉反馈", "什么时候可以松力？", "探头把压力变化转成振动。力度不足时给出轻微提示，达到设定值就停止振动，让孩子能感觉到变化。"),
+            (25, "现场试用", "用小球看见一次尝试", "在吹气关卡，孩子调整口型后能把小球吹动。老师一边看球走到了哪里，一边在配套应用中查看记录。"),
         ],
-        "video": None,
+        "video": "https://www.bilibili.com/video/BV1Zj7wzcERc/",
         "chapters": [(3, "研究与洞察"), (10, "设计与迭代"), (15, "方案与测试")],
     },
     {
@@ -51,11 +52,12 @@ PROJECTS = [
         "kind": "APP / AR UX DESIGN", "tags": "AR · APP · IP 设计",
         "period": "2025.02 — 2025.07", "nature": "个人项目",
         "tools": "Unity · Vuforia AR · Rhino · 3D 打印 · Figma",
-        "role": "背景研究 · 用户画像与旅程 · 概念设计 · 视觉与 IP 设计 · AR 原型",
-        "pis": [
-            ("PROBLEM", "隐蔽青年越躲越难回来", "努力受挫、压力无处释放、友善却被欺凌，最终失去自信、害怕社交；传统干预难以触达拒绝求助的人。"),
-            ("INSIGHT", "比起辅助，更需要陪伴", "他们沉迷陪伴型产品、不喜欢被强制；内心真正缺的是认可与自信。"),
-            ("SOLUTION", "AR 寻宝 + 虚拟向导", "虚拟形象作为倾听者，引导用户从房间出发、完成任务、收集卡片，在弱社交中重拾自信。"),
+        "role": "梳理从独处到外出的用户旅程，设计虚拟向导、任务和界面，制作 AR 原型。",
+        "feature": ("AR 交互原型", "先和向导出去拍张照。", "对不习惯面对面交流的人，出门和认识新朋友可以分开来。我把路上的一次合影设计成寻宝任务，让用户带着熟悉的向导探索附近的街道。", 1, "AR 寻宝界面与黄色掌机造型的虚拟向导"),
+        "decisions": [
+            (13, "角色设计", "把掌机变成同行的伙伴", "我把掌机屏幕做成向导的脸。它既会在界面里提示任务，也会出现在手机镜头里的真实街景中。"),
+            (15, "街头探索", "同一条街，两种任务", "用户可以和向导拍一张照片，也可以接下附近的志愿任务。想和身边的人有多少接触，由自己决定。"),
+            (16, "轻量社交", "给路过的人留一封信", "看到别人留下的打卡记录，可以写一封鼓励信。即使两个人在不同时间经过，也能在这里交流。"),
         ],
         "video": "https://youtu.be/Ur3ApRHRtFk",
         "chapters": [(3, "研究与洞察"), (11, "设计与原型")],
@@ -66,11 +68,12 @@ PROJECTS = [
         "kind": "AR GAME / UX DESIGN", "tags": "AR 游戏 · 传感器交互 · Unity",
         "period": "2025.08 — 2025.11", "nature": "个人项目",
         "tools": "Unity · Vuforia AR · 薄膜压力传感器",
-        "role": "背景与用户分析 · 功能与关卡设计 · UI 设计 · AR 开发",
-        "pis": [
-            ("PROBLEM", "实体用具难持续、难推广", "玩法固定易厌倦；体积大、成本高、难进家庭；反馈依赖人工，家长只能拿到延迟或简化的数据。"),
-            ("INSIGHT", "儿童要“游戏”，康复师要“数据”", "儿童希望训练像游戏而不是治疗；康复师需要实时记录，并把数据直观呈现给家长。"),
-            ("SOLUTION", "AR Pressure Quest", "手机识别实体关卡，压力传感器驱动小球 / 小车 / 小船闯关，把口肌训练融入关卡式游戏。"),
+        "role": "设计关卡与界面，把压力传感器的输入接入 Unity，开发手机上的 AR 交互。",
+        "feature": ("传感器交互", "让小球告诉孩子，力气够了吗？", "我把传感器读数和小球的移动连在一起。孩子看着屏幕上的示范调整口型，达到关卡设定的力度，小球就能越过障碍。", 1, "手机扫描实体关卡后出现的 AR 游戏场景"),
+        "decisions": [
+            (12, "关卡编排", "由康复师决定先玩哪一关", "三张关卡卡片可以重新排序。康复师按孩子当次的练习需求组合任务，再把手机交给孩子。"),
+            (13, "即时反馈", "卡住了，下一步怎么做？", "我把口型示范和压力提示放在闯关画面里。小球停下时，孩子可以一边对照示范，一边观察自己的动作。"),
+            (14, "从实体到屏幕", "扫一下，木板变成赛道", "用手机对准木质关卡，屏幕上就会出现对应的 AR 场景。过关后，孩子可以收下一枚动物奖章，再玩下一关。"),
         ],
         "video": None,
         "chapters": [(3, "研究与洞察"), (8, "设计与原型")],
@@ -158,6 +161,7 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <script src="{root}assets/js/navigation.js" defer></script>
 <script src="{root}assets/js/music.js" defer></script>
 <script src="{root}assets/js/site.js" defer></script>
+<script src="{root}assets/js/case.js" defer></script>
 <script src="{root}assets/js/studio.js" defer></script>
 <script src="{root}assets/js/after.js" defer></script>
 <script src="{root}assets/js/ai.js" defer></script>
@@ -234,18 +238,20 @@ def card(p, root=""):
 
 
 def ai_images(p, slide):
+    """Only the selected frame owns live media URLs. Keep a static gallery without JS."""
     label, caption, images, *layout = slide
     base = "../assets/ai/" + p["slug"] + "/"
     style = layout[0] if layout else "single"
     if style.endswith(".mp4"):
-        return (f'<video controls playsinline preload="none" poster="{base}{images}" '
-                f'aria-label="{e(caption)}" src="{base}{style}"></video>')
+        player = f'<video controls playsinline preload="none" aria-label="{e(caption)}"'
+        return (f'{player} hidden data-poster="{base}{images}" data-src="{base}{style}"></video>'
+                f'<noscript>{player} poster="{base}{images}" src="{base}{style}"></video></noscript>')
     parts = []
     for i, filename in enumerate(images.split(), 1):
         src = base + filename
         alt = f"{label} · 图 {i}"
-        priority = 'fetchpriority="high"' if slide == p['slides'][0] else 'loading="lazy"'
-        image = f'<img {priority} decoding="async" src="{src}" alt="{e(alt)}">'
+        image = (f'<img hidden decoding="async" alt="{e(alt)}">'
+                 f'<noscript><img src="{src}" loading="lazy" alt="{e(alt)}"></noscript>')
         image = f'<a href="{src}" data-lb title="点击放大">{image}</a>'
         parts.append(image)
     return f'<div class="ai-media {style}">{"".join(parts)}</div>'
@@ -282,6 +288,7 @@ def rule_demo():
 
 def build_ai(i, p):
     controls, frames = [], []
+    shortcuts = ''
     for j, slide in enumerate(p["slides"]):
         target = f"frame-{j}"
         video = slide[-1].endswith(".mp4")
@@ -292,6 +299,16 @@ def build_ai(i, p):
                         f'{icon}{e(slide[0])}</button>')
     if p['slug'] == 'style-draw':
         target = f"frame-{len(frames)}"
+        walkthrough = next(j for j, slide in enumerate(p["slides"]) if slide[-1] == "activity.mp4")
+        shortcuts = f"""
+    <div class="ai-shortcuts" hidden>
+      <button type="button" aria-controls="frame-{walkthrough}">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
+      </button>
+      <button type="button" aria-controls="{target}">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>亲手改一次规则
+      </button>
+    </div>"""
         controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">规则试玩</button>')
         frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo()}'
                       '<figcaption>根据团队演示提炼的交互示例，仅在本页模拟次数变化，不会发布活动。</figcaption></figure>')
@@ -313,9 +330,9 @@ def build_ai(i, p):
 <main class="wrap ai-case">
   <a class="back" href="../ai.html">← AI 专栏</a>
   <header>
-    <div class="kicker">{e(p["kind"])}</div>
+    <div class="kicker">{e(p["kind"])}{(" · " + e(p["role"])) if p.get("role") else ""}</div>
     <h1>{ai_title(p)}</h1>
-    <p>{e(p["intro"])}</p>
+    <p>{e(p["intro"])}</p>{shortcuts}
   </header>
   <div class="ai-body">
     <div class="ai-gallery">
@@ -533,7 +550,7 @@ def build_index():
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
           <span>拆分场景</span>
         </button>
-        <a href="#work" aria-label="向下浏览作品">Scroll to explore <span>↓</span></a>
+        <a href="#work">探索 {len(PROJECTS)} 个作品 <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </header>
@@ -589,53 +606,140 @@ def video_block(v):
     if v.startswith("BV"):
         src = f"https://player.bilibili.com/player.html?bvid={v}&autoplay=0&high_quality=1"
         return f'<div class="video" id="video" data-reveal><div class="frame"><iframe title="项目演示视频" src="{src}" allowfullscreen loading="lazy"></iframe></div></div>'
-    return f'<div class="video" id="video" data-reveal><a class="link" href="{e(v)}" target="_blank" rel="noopener"><span>▶ 观看演示视频</span><span class="url">{e(v)}</span></a></div>'
+    label = "去 B 站看实物演示" if "bilibili.com/" in v else "观看演示视频"
+    return f'<a class="case-link" id="video" href="{e(v)}" target="_blank" rel="noopener">{label} {ARROW}</a>'
+
+
+def order_demo():
+    return """<form class="order-note" aria-label="点单便签互动示例" hidden autocomplete="off">
+      <div class="receipt-head">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 2 4 0"/></svg>
+        <b>Bread Café</b><span>ORDER &nbsp;#01</span>
+      </div>
+      <div class="note-content">
+        <section data-step="edit">
+          <h2 tabindex="-1">你点了一杯冰红茶。</h2>
+          <p data-hint aria-live="polite">店员记成了热饮，试着只改一下温度。</p>
+          <fieldset class="temperatures">
+            <legend class="sr-only">红茶的温度</legend>
+            <span aria-hidden="true"><svg class="tea-icon" viewBox="0 0 32 32">
+              <g class="tea-hot"><path d="M4 13h20v5a10 10 0 0 1-20 0ZM24 15h1a4 4 0 0 1 0 8h-2"/><path d="M10 9q2-2 0-4t1-4m6 8q2-2 0-4t1-4"/></g>
+              <g class="tea-cold"><path d="M6 9h20l-2 20H8Zm-1 0h22M18 9l2-6h6"/><path d="m10 14 5-1 1 5-5 1Zm7 5 5 1-1 5-5-1Z"/></g>
+            </svg>红茶 <small>× 1</small></span>
+            <label><input type="radio" name="temp" value="热" checked>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h14v4a7 7 0 0 1-14 0Zm14 1h1a3 3 0 0 1 0 6h-2M7 7c2-2-2-3 0-5m6 5c2-2-2-3 0-5"/></svg>热饮</label>
+            <label><input type="radio" name="temp" value="冰">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17 21 7M3 10l4-1-1-4m12 0-1 4 4 1M3 14l4 1-1 4m12 0-1-4 4-1"/></svg>冰饮</label>
+          </fieldset>
+          <button class="order-action" type="submit">确认点单 <span aria-hidden="true">→</span></button>
+          <div class="order-options">
+            <button type="button" data-go="wait"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg>等一下</button>
+            <button type="button" data-go="write"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 13 13 3l4 4L7 17H3ZM11 5l4 4m-4 8h6"/></svg>改用文字</button>
+          </div>
+        </section>
+        <section data-step="wait" hidden>
+          <h2 tabindex="-1">好，准备好再继续。</h2>
+          <p>便签帮你留着，想好了再告诉我。</p>
+          <svg viewBox="0 0 100 70" class="order-cup" aria-hidden="true"><path d="M24 30h44c0 38-44 38-44 0Zm44 4h5a7 7 0 0 1 0 14h-9M17 61h64"/><path d="M39 22c6-7-6-9 0-16m13 16c6-7-6-9 0-16"/></svg>
+          <button class="order-action" type="button" data-go="edit">接着点单</button>
+          <button type="button" data-go="write">改用文字</button>
+        </section>
+        <section data-step="write" hidden>
+          <h2><label for="order-text">想喝冰的还是热的？</label></h2>
+          <p id="order-help" aria-live="polite">写下你想要的温度，比如「麻烦换成冰的」。</p>
+          <input id="order-text" type="text" maxlength="24" placeholder="例如，冰红茶" aria-describedby="order-help" enterkeyhint="done">
+          <button class="order-action" type="submit">更新便签 <span aria-hidden="true">→</span></button>
+          <button type="button" data-go="edit">返回选项</button>
+        </section>
+        <section data-step="done" hidden>
+          <h2 tabindex="-1">好的，一杯冰红茶。</h2>
+          <p>只改了温度，不用把整句话再说一遍。</p>
+          <div class="order-result">冰红茶 × 1 <b>已确认</b></div>
+          <button class="order-action" type="button" data-go="reset">再试一次</button>
+        </section>
+      </div>
+    </form>"""
+
+
+def case_feature(p):
+    slug = p["slug"]
+    base = "../assets/img/" + slug
+    if slug == "bread-cafe":
+        return f"""<div class="counter" id="overview">
+    <div class="p-cover">{img(base, 'p01', 'BREAD CAFE 咖啡店柜台和店员', '(max-width:760px) 188vw, 1120px', 'fetchpriority="high"')}</div>
+    <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰红茶听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
+    {order_demo()}
+  </div>
+  <div class="counter-caption"><span>点单便签 · 网页交互示例</span>
+    <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">看 Unity 实机画面 {ARROW}</a>
+  </div>"""
+    kind, title, body, page, alt = p["feature"]
+    if p["video"]:
+        link = video_block(p["video"])
+    else:
+        link = '<a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>'
+    sizes = "(max-width:790px) 335vw, 170vw" if slug == "speechplay" else "(max-width:790px) 185vw, 1120px"
+    picture = img(base, f"p{page:02d}", alt, sizes, 'fetchpriority="high"')
+    return f"""<section class="case-feature {slug}" id="overview" aria-label="{e(kind)}">
+    <div class="p-cover">{picture}</div>
+    <div class="feature-copy">
+      <div class="kicker">{e(kind)}</div>
+      <h2>{e(title)}</h2>
+      <p>{e(body)}</p>
+      {link}
+    </div>
+  </section>"""
 
 
 def build_project(i, p):
     imgs = pages_of(p["slug"])
     prev_p = PROJECTS[i - 1] if i > 0 else None
     next_p = PROJECTS[i + 1] if i < len(PROJECTS) - 1 else None
-    pis = "\n".join(
-        f'<div class="{"a" if k == 2 else ""}" data-reveal style="--d:{k * 45}ms"><div class="k">{a}</div><h3>{e(b)}</h3><p>{e(c)}</p></div>'
-        for k, (a, b, c) in enumerate(p["pis"])
-    )
     chapters = dict(p.get("chapters", []))
+    def anchor(n):
+        return f"ch{n}" if n in chapters else f"p{n}"
+    decisions = "\n".join(
+        f'<div data-reveal style="--d:{k * 45}ms"><div class="k">{k + 1:02d} / {e(label)}</div>'
+        f'<h3>{e(title)}</h3><p>{e(copy)}</p>'
+        f'<a class="decision-ref" id="note-{n}" href="#{anchor(n)}" aria-label="查看{e(label)}原图，第 {n} 页">查看原图 · P{n:02d}'
+        f'<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>'
+        for k, (n, label, title, copy) in enumerate(p["decisions"])
+    )
     gallery = "\n".join(
-        f'<a href="../assets/img/{p["slug"]}/{f}-2000.webp" data-lb data-reveal'
-        + (f' id="ch{n}" class="chap"' if n in chapters else "")
+        f'<a id="{anchor(n)}" href="../assets/img/{p["slug"]}/{f}-2000.webp" data-lb data-reveal'
+        + (' class="chap"' if n in chapters else "")
         + ">" + img("../assets/img/" + p["slug"], f, f"{p['name']} 第 {n} 页", "(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px", 'loading="lazy"') + "</a>"
-        for n, f in enumerate(imgs[1:], 2)
+        for n, f in enumerate(imgs, 1)
     )
     toc = '<a href="#overview"><i>00</i>项目概览</a>'
-    if p["video"]:
-        toc += '<a href="#video"><i>▶</i>演示视频</a>'
     toc += "".join(f'<a href="#ch{n}"><i>{k:02d}</i>{e(name)}</a>' for k, (n, name) in enumerate(p.get("chapters", []), 1))
     pn = ""
     pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
     pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
-    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']}：{p['sub']}。{p['pis'][2][2]}", og=f"og-{p['slug']}.jpg", path=f"projects/{p['slug']}.html") + f"""
+    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {p['sub']}。{p['role']}", og=f"og-{p['slug']}.jpg", path=f"projects/{p['slug']}.html") + f"""
 <div class="progress"><span></span></div>
 <main class="p-hero"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
   <div class="sub" data-reveal style="--d:40ms">{e(p['sub'])}</div>
+  {case_feature(p)}
   <div class="facts" data-reveal style="--d:80ms">
     <div><b>周期</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
   </div>
-  <div class="p-cover">{img("../assets/img/" + p['slug'], imgs[0], p['name'] + " 封面", "(max-width:1360px) 92vw, 1230px", 'fetchpriority="high"')}</div>
-  <div class="pis" id="overview">{pis}</div>
-{video_block(p["video"])}
+  <section class="pis"><h2 class="sr-only">设计决策</h2>{decisions}</section>
+  <details class="case-book" id="process">
+    <summary id="process-toggle"><strong>完整设计过程</strong><span>{len(imgs)} 页 · {len(chapters)} 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">
     <nav class="toc" aria-label="项目目录"><div class="t">目录 · CONTENTS</div>{toc}</nav>
-    <div class="pages"><div class="label">项目详情 · 共 {len(imgs) - 1} 页 · 点击放大后可左右翻页</div>
+    <div class="pages"><div class="label">点击图片放大，左右翻页查看细节</div>
 {gallery}
     </div>
   </div>
+  </details>
   <div class="pn" data-reveal>{pn}</div>
 </div></main>
 """ + FOOT
