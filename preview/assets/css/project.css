@@ -196,7 +196,14 @@
   background: #f3e7d0;
   min-width: 0;
 }
-.temperatures span { margin-right: auto; font-weight: bold; }
+.temperatures span { display:flex; align-items:center; gap:4px; margin-right: auto; font-weight: bold; }
+.order-note .tea-icon { width: 24px; color: #a03d15; }
+.tea-icon g { transform-origin: center; transition: opacity .18s, transform .3s var(--ease); }
+.iced .tea-icon { color: #235f77; }
+.iced .tea-hot, .order-note:not(.iced) .tea-cold { opacity: 0; transform: translateY(3px) scale(.7); }
+@media (max-width: 395px), (min-width:791px) and (max-width: 880px) {
+  .temperatures small { display:none; }
+}
 .temperatures small { font-weight: normal; color: #73553f; }
 .temperatures label {
   display: flex;
@@ -263,11 +270,20 @@
   letter-spacing: .1em;
 }
 @media (prefers-reduced-motion:no-preference) {
-  .order-result b { animation: order-stamp .35s var(--ease) both; }
+  .order-note.stamped .order-result b { animation: order-stamp .42s .09s both; }
+  .order-note.stamped { transform-origin: top center; animation: paper-settle .42s .14s; }
+  .note-content [data-step=wait] { animation: in .45s var(--ease); }
+  .order-note.iced .tea-cold path + path { animation: ice-drop .42s var(--ease); }
   .note-content section { animation: in .22s var(--ease); }
   .order-cup path + path { animation: order-steam 2.8s ease-in-out infinite; }
 }
-@keyframes order-stamp { from { opacity: 0; scale: 1.45; } 65% { scale: .94; } }
+@keyframes order-stamp {
+  0% { opacity: 0; scale: 1.7; rotate: -16deg; }
+  35% { opacity: 1; scale: .89; }
+  62% { scale: 1.035; }
+}
+@keyframes paper-settle { 25% { transform: translateY(2px) rotate(.36deg); } 58% { transform: translateY(-1px) rotate(-.12deg); } }
+@keyframes ice-drop { from { translate: 0 -8px; } 55% { translate: 0 2px; } }
 @keyframes order-steam { 50% { opacity: .4; translate: 0 -4px; } }
 /* Keep the artwork visible as its card expands on shorter displays. */
 @media (min-width: 961px) and (max-height: 820px) {
@@ -313,6 +329,8 @@
 }
 .pis > div { display: flex; flex-direction: column; }
 .decision-ref { align-self: flex-start; margin-top: auto; padding-top: 10px; color: var(--muted); font-size: 13px; }
+.decision-ref svg { width: 16px; stroke: currentColor; stroke-width: 1.55; fill: none; transition: scale .2s var(--ease); }
+.decision-ref:hover svg { scale: 1.16; }
 .video {
   margin-top: clamp(38px, 5vw, 72px);
 }
@@ -369,6 +387,9 @@
 .toc .t, .cs .pages .label {
   margin-bottom: 20px;
 }
+.progress span { transition: opacity .18s; }
+.progress .in-book { opacity: 0; }
+.toc .t { font-variant-numeric: tabular-nums; }
 .toc a {
   position: relative;
   display: flex;
@@ -436,6 +457,19 @@
   .cs .pages .label { margin: 20px 0 14px; }
   /* Global scroll padding already accounts for the site navigation. */
   .cs .pages a { scroll-margin-top: var(--toc-height); }
+  .cs .pages a[data-page]::before {
+    content: attr(data-page);
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    padding: 4px 9px;
+    border-radius: 14px;
+    color: #fff;
+    background: #141721bb;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
 }
 @media (max-width: 790px) {
   .case-feature { grid-template-columns: 1fr; }

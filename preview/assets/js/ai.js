@@ -1,4 +1,14 @@
 window.portfolio.mount(signal => {
+  if (!document.querySelector(".ai-gallery")) return;
+  // Store progress in this visit only. A new tab or a shared link starts fresh.
+  const page = location.pathname;
+  const progress = history.state?.portfolioAI ?? {};
+  function remember(changes) {
+    if (signal.aborted || location.pathname !== page) return;
+    Object.assign(progress, changes);
+    try { history.replaceState({...history.state, portfolioAI:progress}, ""); } catch {}
+  }
+
   function navigation(el, change) {
     // Leave edge gestures, pinch zoom, video controls and vertical scrolling to the browser.
     let start = null;
@@ -36,14 +46,15 @@ window.portfolio.mount(signal => {
     bar.className = "phone-controls";
     bar.innerHTML = `
       <button type="button" aria-label="上一张手机截图">‹</button>
-      <button type="button" aria-haspopup="dialog">截图 <span></span>点按放大</button>
+      <button type="button" aria-haspopup="dialog">组内截图 <span></span>点按放大</button>
       <button type="button" aria-label="下一张手机截图">›</button>`;
     media.after(bar);
     const [prev,zoom,next] = bar.children;
     const count = bar.querySelector("span");
     const last = links.length - 1;
-    let current = 0, width = 0;
+    let current = Math.min(progress.shot ?? 0, last), width = 0;
     function mark(index) {
+      if (current !== index) remember({shot:index});
       current = index;
       count.textContent = `${index+1} / ${links.length}`;
       prev.setAttribute("aria-disabled",String(index === 0));
@@ -104,6 +115,17 @@ window.portfolio.mount(signal => {
     const buttons = [...controls.querySelectorAll("button")];
     const frames = [...gallery.querySelectorAll(".ai-frame")];
     const shortcuts = gallery.closest(".ai-case").querySelector(".ai-shortcuts");
+    // Separate chapter navigation from the video scrubber and phone screenshot strip.
+    const pager = document.createElement("div");
+    pager.className = "ai-pager";
+    pager.setAttribute("role","group");
+    pager.setAttribute("aria-label","切换项目章节");
+    pager.innerHTML = `
+      <button type="button"><span aria-hidden="true">←</span> 上一节</button>
+      <span></span>
+      <button type="button">下一节 <span aria-hidden="true">→</span></button>`;
+    const [previous,step,next] = pager.children;
+    if (frames.length > 1) gallery.append(pager);
     let current = -1;
     function select(index, direction = 0) {
       if (index === current) return;
@@ -126,6 +148,9 @@ window.portfolio.mount(signal => {
         buttons[i].setAttribute("aria-pressed", String(i === index));
         frame.classList.toggle("entering", i === index && direction !== 0);
       });
+      previous.setAttribute("aria-controls", frames[wrap(index-1)].id);
+      next.setAttribute("aria-controls", frames[wrap(index+1)].id);
+      step.textContent = frames[index].querySelector("figcaption").dataset.step;
       if (direction) frames[index].style.setProperty("--travel", direction < 0 ? "-9px" : "9px");
     }
     const wrap = i => (i + frames.length) % frames.length;
@@ -138,7 +163,7 @@ window.portfolio.mount(signal => {
       const media = frames[current].firstElementChild;
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const bounds = media.getBoundingClientRect();
-      if (media.classList.contains("phone-strip") && media.nextElementSibling.getBoundingClientRect().bottom > innerHeight) {
+      if (pager.offsetHeight && (bounds.top < top || pager.getBoundingClientRect().bottom > innerHeight)) {
         frames[current].scrollIntoView({block:"start"});
       } else if (bounds.top < top || bounds.bottom > innerHeight) {
         media.scrollIntoView({block:bounds.height > innerHeight - top ? "start" : "nearest"});
@@ -167,10 +192,13 @@ window.portfolio.mount(signal => {
       }
       shortcuts.hidden = false;
     }
-    navigation(gallery, by => {
+    function turn(by) {
       show(wrap(current + by), by);
       revealMedia();
-    });
+    }
+    navigation(gallery, turn);
+    previous.addEventListener("click", () => turn(-1), {signal});
+    next.addEventListener("click", () => turn(1), {signal});
     gallery.addEventListener("viewer:select", ev => {
       const index = frames.indexOf(ev.target.closest(".ai-frame"));
       if (index >= 0) show(index, 0);
@@ -211,6 +239,8 @@ window.portfolio.mount(signal => {
       frames[current].scrollIntoView({block:"start",behavior:"instant"});
     }
     addEventListener("hashchange", () => {
+      // A native “back to top” link creates a new entry in this same visit.
+      if (!history.state?.portfolioAI && Object.keys(progress).length) remember({});
       const index = frameFromHash();
       if (index < 0 || index === current) return; // #top only changes the reading position.
       select(index);
@@ -223,19 +253,19 @@ window.portfolio.mount(signal => {
       pauseVideos();
     },{once:true});
   });
-});
-
-// Local sandbox for the Style Draw rule change. No network or real prizes.
-window.portfolio.mount(signal => {
+  // Local sandbox for the Style Draw rule change. No network or real prizes.
   const demo = document.querySelector(".rule-demo");
   if (!demo) return;
   const options = demo.querySelectorAll('input[name="limit"]');
   const tickets = demo.querySelectorAll(".rule-tickets i");
   const confirm = demo.querySelector("[data-apply]");
   const draw = demo.querySelector("[data-draw]");
-  let limit = 1, used = 0;
-  function refresh() {
+  const saved = progress.rules;
+  let limit = saved?.limit ?? 1, used = saved?.used ?? 0;
+  if (saved) options[saved.preview-1].checked = true;
+  function refresh(save = true) {
     const preview = Number(demo.querySelector("input:checked").value);
+    if (save) remember({rules:{limit, used, preview}});
     const pending = preview !== limit;
     const left = Math.max(0, preview - used);
     confirm.disabled = !pending;
@@ -248,7 +278,7 @@ window.portfolio.mount(signal => {
       ticket.classList.toggle("spent", i < used);
     });
   }
-  options.forEach(input => input.addEventListener("change", refresh, {signal}));
+  options.forEach(input => input.addEventListener("change", () => refresh(), {signal}));
   confirm.addEventListener("click", () => {
     limit = Number(demo.querySelector("input:checked").value);
     refresh();
@@ -259,5 +289,5 @@ window.portfolio.mount(signal => {
     options[0].checked = true;
     refresh();
   },{signal});
-  refresh();
+  refresh(false);
 });

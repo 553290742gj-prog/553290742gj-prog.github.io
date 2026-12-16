@@ -62,10 +62,15 @@ window.portfolio.mount(signal => {
 
   const bar = document.querySelector(".progress span");
   const book = document.querySelector(".case-book");
+  const shots = [...document.querySelectorAll(".pages a[data-lb]")];
+  const directory = book?.querySelector(".toc .t");
+  const summary = book?.querySelector("summary");
   // Expand before positioning a deep link, including a return from a different
   // project. A collapsed gallery must not report all chapters at scrollY = 0.
   if (book) {
-    const containsPage = hash => book.contains(document.getElementById(hash.slice(1))) && hash !== "#process";
+    const containsPage = hash => !history.state?.portfolioLayer &&
+      /^#(?:p|ch)\d+$/.test(hash) && book.contains(document.getElementById(hash.slice(1)));
+    shots.forEach((shot,i) => { shot.dataset.page = (i+1) + " / " + shots.length; });
     if (history.state?.portfolioBook || containsPage(location.hash)) book.open = true;
     book.addEventListener("toggle", () => {
       try { history.replaceState({...history.state, portfolioBook:book.open}, ""); } catch {}
@@ -74,7 +79,7 @@ window.portfolio.mount(signal => {
     }, {signal});
     document.querySelector("main").addEventListener("click", event => {
       const a = event.target.closest('a[href^="#"]');
-      if (a && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && containsPage(a.hash)) {
+      if (a && !a.matches(".decision-ref") && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && containsPage(a.hash)) {
         book.open = true;
       }
     }, {signal});
@@ -84,14 +89,26 @@ window.portfolio.mount(signal => {
   }
   const links = [...document.querySelectorAll(".toc a:not(.toc-return)")];
   const sections = links.map(link => document.querySelector(link.hash));
-  let active = -1;
+  let active = -1, readingPage = 0;
   function updateReading() {
     html.classList.toggle("scrolled", scrollY > 104);
     if (!bar) return;
-    const max = Math.max(1,html.scrollHeight - innerHeight);
+    // Keep the overview's finish line independent of the optional slide deck.
+    const end = summary.getBoundingClientRect().bottom;
+    const max = Math.max(1,scrollY + end - innerHeight * .72);
     bar.style.transform = "scaleX(" + Math.min(1, Math.max(0,scrollY/max)) + ")";
+    bar.classList.toggle("in-book", book.open && end < 80);
     let next = 0;
     const line = Math.max(160,innerHeight*.35);
+    if (book.open && shots.length > 1) {
+      const first = shots[0].getBoundingClientRect().top;
+      const stride = shots[1].getBoundingClientRect().top - first;
+      const n = Math.max(1, Math.min(shots.length, 1 + Math.floor((line-first)/Math.max(1,stride))));
+      if (n !== readingPage) {
+        readingPage = n;
+        directory.textContent = "图册 · " + n + " / " + shots.length;
+      }
+    }
     sections.forEach((el,i) => {
       if ((!i || book?.open) && el.getBoundingClientRect().top <= line) next=i;
     });
@@ -136,12 +153,16 @@ window.portfolio.mount(signal => {
   });
   updateReading();
   /* ---------- lightbox for portfolio pages ---------- */
-  const shots = [...document.querySelectorAll(".pages a[data-lb]")];
   if (shots.length) {
     const lb = document.createElement("dialog");
     lb.className = "lb"; lb.id = "viewer"; lb.setAttribute("aria-label","项目图片");
     lb.innerHTML = `
       <button class="lb-x" aria-label="关闭">×</button>
+      <div class="lb-parts" role="group" aria-label="分区阅读" hidden>
+        <button type="button" data-side="all">整页</button>
+        <button type="button" data-side="left">左侧</button>
+        <button type="button" data-side="right">右侧</button>
+      </div>
       <button class="lb-prev" aria-label="上一页">‹</button>
       <div class="lb-stage"><img alt="" draggable="false"></div>
       <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="hint"></span></div>
@@ -150,7 +171,20 @@ window.portfolio.mount(signal => {
     const stage = lb.querySelector(".lb-stage"), img = stage.querySelector("img");
     const num = lb.querySelector(".lb-cap .n"), hint = lb.querySelector(".lb-cap .hint");
     const touch = matchMedia("(pointer: coarse)").matches;
-    hint.textContent = touch ? "双击或双指放大 · 左右滑动翻页" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭";
+    const defaultHint = touch ? "双击放大 · 左右翻页 · 下滑关闭" : "双击或滚轮放大 · ← → 翻页 · Esc 关闭";
+    hint.textContent = defaultHint;
+    const parts = lb.querySelector(".lb-parts");
+    const portrait = matchMedia("(max-width:760px) and (orientation:portrait)");
+    const canRead = () => !!book && portrait.matches;
+    let side = "all";
+    function setSide(value) {
+      side = value;
+      lb.classList.toggle("reading", value === "left" || value === "right");
+      for (const button of parts.children) {
+        button.setAttribute("aria-pressed", String(button.dataset.side === value));
+      }
+      hint.textContent = lb.classList.contains("reading") ? "左右拖动查看 · 下滑关闭" : defaultHint;
+    }
     const landscape = matchMedia("(pointer:coarse) and (max-width:960px) and (orientation:landscape)");
     let idleTimer, tapTimer, lastTap;
     function controls(visible) {
@@ -180,7 +214,8 @@ window.portfolio.mount(signal => {
     };
     const apply = (anim) => {
       clamp();
-      if (s > 1 && !lb.classList.contains("zoomed") && lb.contains(document.activeElement)) {
+      if (s === 1 && side !== "all") setSide("all");
+      if (s > 1 && !lb.classList.contains("zoomed") && lb.contains(document.activeElement) && !parts.contains(document.activeElement)) {
         lb.querySelector(".lb-x").focus({preventScroll:true});
       }
       img.style.transition = anim && !reduce ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
@@ -189,6 +224,7 @@ window.portfolio.mount(signal => {
     };
     /* zoom to scale ns keeping the screen point (cx, cy) fixed */
     const zoomAt = (ns, cx, cy, anim) => {
+      if (side !== "") setSide("");
       ns = Math.min(MAX, Math.max(1, ns));
       const r = img.getBoundingClientRect();
       const ox = r.left + r.width / 2, oy = r.top + r.height / 2;   // current centre
@@ -198,15 +234,27 @@ window.portfolio.mount(signal => {
       s = ns;
       apply(anim);
     };
-    const reset = () => { s = 1; tx = ty = 0; apply(false); };
-    landscape.addEventListener("change", () => {
+    function read(value, animate = true) {
+      setSide(value);
+      s = side === "all" ? 1 : Math.max(1,Math.min(2, (lb.clientHeight-132) / img.offsetHeight));
+      tx = (side === "left" ? 1 : -1) * (s-1) * img.offsetWidth / 2;
+      ty = 0;
+      apply(animate);
+    }
+    const reset = () => read("all",false);
+    parts.addEventListener("click", event => {
+      const button = event.target.closest("[data-side]");
+      if (button) read(button.dataset.side);
+    });
+    addEventListener("resize", () => {
       if (!lb.open) return;
+      parts.hidden = !canRead();
       cancelTimers();
-      reset();
+      read(canRead() && side ? side : "all",false);
       controls(true);
     }, {signal});
 
-    let cur = 0, initial = 0;
+    let cur = 0, initial = 0, reference = null;
     // Chapters use stable, generated anchors. Remember the precise image
     // separately for this visitor and keep copied links valid in a fresh tab.
     function chapterHash(index) {
@@ -218,6 +266,8 @@ window.portfolio.mount(signal => {
     const desktop = matchMedia("(min-width:961px) and (pointer:fine)");
     let strip;
     function markThumbnail() {
+      if (strip) strip.hidden = !!reference;
+      if (reference) return;
       if (!desktop.matches || shots.length < 2) return;
       // Reuse already decoded slides. Never request the full-resolution
       // lightbox asset for a thumbnail, or build the strip before opening.
@@ -257,13 +307,14 @@ window.portfolio.mount(signal => {
       cancelTimers();
       controls(true);
       cur = (i + shots.length) % shots.length;
+      parts.hidden = !canRead();
       reset();
       img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
       num.textContent = `图片 ${cur + 1} / ${shots.length}`;
       markThumbnail();
       if (lb.open && links.length && history.state?.portfolioLayer) {
-        const layer = {...history.state.portfolioLayer,trigger:shots[cur].id};
-        try { history.replaceState({...history.state,portfolioLayer:layer},"",chapterHash(cur)); } catch {}
+        const layer = {...history.state.portfolioLayer, trigger:reference?.id || shots[cur].id, image:shots[cur].id};
+        try { history.replaceState({...history.state,portfolioLayer:layer},"","#"+shots[cur].id); } catch {}
       }
       if (lb.open && !reduce) {
         stage.getAnimations().forEach(a => a.cancel());
@@ -272,28 +323,52 @@ window.portfolio.mount(signal => {
       }
     };
     const close = () => dialogs.close(lb);
+    function openShot(trigger, i) {
+      // A reference is a peek at a single slide. Its return target stays in
+      // the article even when the reader turns pages inside the viewer.
+      reference = trigger.matches(".decision-ref") ? trigger : null;
+      const saved = history.state?.portfolioLayer;
+      const remembered = shots.findIndex(shot => shot.id === saved?.image);
+      initial = saved ? shots.findIndex(shot => shot.id === history.state?.portfolioPosition?.id) : i;
+      show(remembered < 0 ? i : remembered);
+      lb.classList.add("on");
+      dialogs.open(lb,trigger,book ? "#" + shots[cur].id : undefined);
+      if (reference && canRead()) {
+        // Use the known slide aspect ratio before the full-size image arrives.
+        read("left",false);
+      }
+    }
+    if (book) {
+      img.width = 2000;
+      img.height = 1125;
+      book.closest("main").querySelectorAll(".decision-ref").forEach(a => {
+        const i = shots.indexOf(document.getElementById(a.hash.slice(1)));
+        if (i < 0) return;
+        a.setAttribute("aria-haspopup","dialog");
+        a.addEventListener("click", ev => {
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          ev.preventDefault();
+          openShot(a,i);
+        });
+      });
+    }
     shots.forEach((a,i) => {
       if (!a.id) a.id = "shot-" + i;
       a.setAttribute("aria-haspopup","dialog");
       a.addEventListener("click", ev => {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         ev.preventDefault();
-        // Forward can reopen the last image over the original scroll position.
-        // In that case closing must still land on the image now being viewed.
-        initial = history.state?.portfolioLayer
-          ? shots.findIndex(shot => shot.id === history.state.portfolioPosition?.id) : i;
-        show(i);
-        lb.classList.add("on");
-        dialogs.open(lb,a,chapterHash(i));
+        openShot(a,i);
       });
     });
     lb.addEventListener("layer:closed", () => {
       cancelTimers();
       pts.clear();
-      last = pinch = swipeX = null;
+      last = pinch = swipe = null;
+      releaseDrag(false);
       lb.classList.remove("on");
       reset();
-      if (initial === cur) return;
+      if (reference || initial === cur) return;
       const shot = shots[cur];
       shot.dispatchEvent(new Event("viewer:select",{bubbles:true}));
       shot.classList.add("in");
@@ -345,14 +420,21 @@ window.portfolio.mount(signal => {
 
     /* pointer drag to pan (mouse + single finger), pinch with two fingers */
     const pts = new Map();
-    let last = null, pinch = null, swipeX = null, moved = false;
+    let last = null, pinch = null, swipe = null, moved = false;
+    function releaseDrag(animate) {
+      stage.style.transition = animate && !reduce ? "translate .25s var(--ease),opacity .2s" : "none";
+      stage.style.translate = "";
+      stage.style.opacity = "";
+    }
     // All gestures inside the full-screen stage are handled here. Stop kinetic
     // scrolling from consuming a tap on Close or Next immediately after a swipe.
     stage.addEventListener("touchmove", e => {
       if (e.cancelable) e.preventDefault();
     }, {passive:false});
     stage.addEventListener("pointerdown", (e) => {
-      if (pts.size >= 2) return;
+      if (pts.size >= 2 || e.button !== 0) return;
+      releaseDrag(false);
+      stage.getAnimations().forEach(a => a.cancel());
       clearTimeout(tapTimer);
       stage.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -360,10 +442,11 @@ window.portfolio.mount(signal => {
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         pinch = { d: Math.max(1,Math.hypot(a.x - b.x, a.y - b.y)), s0: s, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
-        swipeX = null;
+        swipe = null;
       } else {
         last = { x: e.clientX, y: e.clientY };
-        swipeX = s === 1 ? e.clientX : null;
+        swipe = s === 1 || lb.classList.contains("reading")
+          ? {x:e.clientX,y:e.clientY,axis:"",time:performance.now()} : null;
       }
     });
     stage.addEventListener("pointermove", (e) => {
@@ -377,13 +460,28 @@ window.portfolio.mount(signal => {
         tx += cx - pinch.cx; ty += cy - pinch.cy;
         zoomAt(pinch.s0 * d / pinch.d, pinch.cx, pinch.cy, false);
         pinch.cx = cx; pinch.cy = cy;
-      } else if (last && s > 1) {
+      } else if (last) {
+        if (swipe) {
+          const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+          if (!swipe.axis && Math.hypot(dx,dy) < 8) return;
+          swipe.axis ||= Math.abs(dy) > Math.abs(dx)*1.15 ? "y" : s === 1 ? "x" : "pan";
+          moved = true;
+          if (swipe.axis === "y") {
+            const amount = dy < 0 ? dy*.13 : dy*.78;
+            stage.style.translate = "0 " + amount + "px";
+            stage.style.opacity = String(1 - Math.min(.55,Math.max(0,dy) / innerHeight));
+            return;
+          }
+          if (swipe.axis === "x") {
+            stage.style.translate = dx*.72 + "px 0";
+            return;
+          }
+        }
+        if (s <= 1) return;
         if (!moved && e.pointerType === "touch" && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 6) return;
         tx += e.clientX - last.x; ty += e.clientY - last.y;
         last = { x: e.clientX, y: e.clientY };
         apply(false);
-        moved = true;
-      } else if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 8) {
         moved = true;
       }
     });
@@ -396,11 +494,20 @@ window.portfolio.mount(signal => {
       }
       if (pts.size < 2) pinch = null;
       if (pts.size === 0) {
-        if (swipeX !== null && last && s === 1) {
-          const dx = e.clientX - swipeX;
-          if (Math.abs(dx) > Math.max(48, Math.abs(e.clientY - last.y)*1.4)) {
-            moved = true;
+        if (swipe?.axis) {
+          const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+          const fast = performance.now()-swipe.time < 240;
+          if (swipe.axis === "y" && dy > (fast ? 62 : Math.min(132,innerHeight*.15))) {
+            last = swipe = lastTap = null;
+            close();
+            return;
+          }
+          if (swipe.axis === "x" && Math.abs(dx) > (fast ? 40 : Math.min(105,innerWidth*.18))) {
+            releaseDrag(false);
             show(cur + (dx < 0 ? 1 : -1));
+          } else {
+            releaseDrag(true);
+            if (swipe.axis === "pan") read(tx > 0 ? "left" : "right");
           }
         }
         /* Keep a tap near its original point distinct from a swipe or two separate taps. */
@@ -425,13 +532,14 @@ window.portfolio.mount(signal => {
             } else if (s === 1 && !onImage(e)) tapTimer = setTimeout(close, 320);
           }
         }
-        last = null; swipeX = null;
+        last = swipe = null;
       }
     };
     stage.addEventListener("pointerup", up);
     stage.addEventListener("pointercancel", () => {
       pts.clear();
-      last = pinch = swipeX = null;
+      last = pinch = swipe = null;
+      releaseDrag(true);
       lastTap = null;
       clearTimeout(tapTimer);
     });

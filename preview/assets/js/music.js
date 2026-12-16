@@ -3,24 +3,59 @@
   const sound = document.getElementById("beat");
   sound.src = sound.src; // Resolve before the first change between /, /ai/ and /projects/.
   let interruptedBy = null;
-  let blocked = false;
+  let blocked = false, running = false, loading = false, delay;
+
+  // Some browsers reserve volume control for the hardware buttons. Probe the
+  // paused element once, before applying the saved level, rather than sniffing iOS.
+  const adjustable = (() => {
+    try {
+      const original = sound.volume;
+      sound.volume = original === .5 ? .25 : .5;
+      if (sound.volume === original) return false;
+      sound.volume = original;
+      return true;
+    } catch { return false; }
+  })();
+  if (adjustable) {
+    try {
+      const saved = localStorage.getItem("gj-preview-volume");
+      if (saved !== null && +saved >= 0 && +saved <= 1) sound.volume = +saved;
+    } catch {}
+  }
+  let lastVolume = sound.volume || .5;
+  function setVolume(level) {
+    sound.volume = level;
+    if (level) lastVolume = level;
+    try { localStorage.setItem("gj-preview-volume", String(level)); } catch {}
+  }
 
   function sync() {
     const failed = sound.error || blocked;
-    const playing = !failed && !sound.paused;
-    const action = failed ? "重试播放" : playing ? "暂停" : "播放";
+    const pending = !failed && !sound.paused && !running;
+    if (!pending) {
+      clearTimeout(delay);
+      delay = null;
+      loading = false;
+    } else if (!delay) {
+      delay = setTimeout(() => { loading = true; sync(); },300);
+    }
+    const silent = sound.volume === 0;
+    const playing = !failed && running && !sound.paused && !silent;
+    const action = failed ? "重试播放" : pending ? "取消加载" : playing ? "暂停" : "播放";
     document.body.classList.toggle("playing", playing);
     const status = document.querySelector(".beat-status");
-    if (status) status.querySelector(".beat-title").textContent = failed ? "音乐加载失败" : playing ? "GJ Beat · 120 BPM" : "Sound off";
+    const stateText = failed ? "重试" : loading ? "加载中" : silent ? "静音" : playing ? "Sound on" : "Sound off";
+    if (status) status.querySelector(".beat-title").textContent = failed ? "音乐加载失败" : playing ? "GJ Beat · 120 BPM" : stateText;
     for (const button of document.querySelectorAll("[data-audio]")) {
       button.hidden = false;
       const nav = button.classList.contains("nav-sound");
-      const label = action + (nav ? "背景音乐" : "本站原创节拍");
+      const label = loading ? "加载中，点此取消" : action + (nav ? "背景音乐" : "本站原创节拍");
       button.setAttribute("aria-pressed", String(playing));
+      button.setAttribute("aria-busy", String(loading));
       button.setAttribute("aria-label", label);
       if (nav) button.title = failed ? "未能播放，点此重试" : label;
       const state = button.querySelector(".sound-state");
-      if (state) state.textContent = failed ? "重试" : playing ? "Sound on" : "Sound off";
+      if (state) state.textContent = stateText;
       const text = button.querySelector(".listen-label");
       if (text) text.textContent = label;
     }
@@ -39,16 +74,23 @@
   }
   document.addEventListener("click", e => {
     if (!e.target.closest("[data-audio]")) return;
-    if (!sound.paused && !sound.error) return sound.pause();
+    if (adjustable && !sound.volume && (running || sound.paused)) setVolume(lastVolume);
+    else if (!sound.paused && !sound.error) return sound.pause();
     interruptedBy = null;
     for (const video of document.querySelectorAll("video")) {
       if (!video.muted && video.volume) video.pause();
     }
     play();
   });
-  sound.addEventListener("play",sync);
-  sound.addEventListener("pause",sync);
-  sound.addEventListener("error",sync);
+  // play signals intent. Wait for playing to spin both records, including
+  // after a buffering pause, and keep a pending request cancellable.
+  for (const event of ["play","playing","waiting","pause","error","emptied"]) {
+    sound.addEventListener(event,() => {
+      running = event === "playing";
+      sync();
+    });
+  }
+  sound.addEventListener("volumechange",sync);
   addEventListener("pageshow",sync);
   addEventListener("pagehide",() => {
     interruptedBy = null;
@@ -75,12 +117,113 @@
     document.addEventListener(name,videoChanged,true);
   }
 
+  function mountVolume(signal) {
+    const button = document.querySelector(".nav-sound");
+    if (!button) return;
+    const control = document.createElement("div");
+    control.className = "sound-control";
+    const panel = document.createElement("div");
+    panel.id = "volume-panel";
+    panel.hidden = true;
+    panel.innerHTML = adjustable
+      ? '<div>音乐音量<span aria-hidden="true"></span></div><input type="range" min="0" max="100" aria-label="背景音乐音量">'
+      : "请用设备音量键调节";
+    button.before(control);
+    control.append(button,panel);
+    button.setAttribute("aria-controls","beat volume-panel");
+    button.setAttribute("aria-expanded","false");
+    button.setAttribute("aria-description",adjustable ? "长按或按下方向键调节音量" : panel.textContent);
+    const slider = panel.querySelector("input");
+    if (slider) {
+      const value = panel.querySelector("span");
+      const update = () => {
+        const level = Math.round(100 * sound.volume);
+        slider.value = level;
+        slider.setAttribute("aria-valuetext",level + "%");
+        slider.style.setProperty("--level",level + "%");
+        value.textContent = level + "%";
+      };
+      update();
+      slider.oninput = () => setVolume(slider.valueAsNumber / 100);
+      sound.addEventListener("volumechange",update,{signal});
+    }
+
+    let hold, hide, start, held = false;
+    function show() {
+      clearTimeout(hide);
+      panel.hidden = false;
+      button.setAttribute("aria-expanded","true");
+    }
+    function release() {
+      clearTimeout(hold);
+      start = null;
+    }
+    function close() {
+      release();
+      clearTimeout(hide);
+      panel.hidden = true;
+      button.setAttribute("aria-expanded","false");
+    }
+    control.onpointerenter = e => { if (e.pointerType === "mouse") show(); };
+    control.onpointerleave = e => {
+      if (e.pointerType === "mouse" && !control.querySelector(":focus-visible")) hide = setTimeout(close,200);
+    };
+    control.addEventListener("focusin",e => { if (e.target.matches(":focus-visible")) show(); });
+    control.addEventListener("focusout",e => { if (!control.contains(e.relatedTarget)) close(); });
+    button.onkeydown = e => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      show();
+      slider?.focus({preventScroll:true});
+    };
+    document.addEventListener("keydown",e => {
+      if (e.key !== "Escape" || panel.hidden) return;
+      if (panel.contains(document.activeElement)) button.focus({preventScroll:true});
+      close();
+    },{signal});
+
+    // A hold opens the level without toggling the song. The same finger can
+    // slide down onto the rail, or lift and use the native range normally.
+    button.onpointerdown = e => {
+      if (!e.isPrimary || e.button) return;
+      held = false;
+      if (e.pointerType === "mouse") return;
+      start = e;
+      hold = setTimeout(() => { held = true; show(); },440);
+    };
+    button.onpointermove = e => {
+      if (start?.pointerId !== e.pointerId) return;
+      if (!held) {
+        if (Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY) > 10) release();
+      } else if (slider) {
+        const rail = slider.getBoundingClientRect();
+        if (e.clientY < rail.top) return;
+        const fraction = (e.clientX - rail.left - 8) / (rail.width - 16);
+        setVolume(Math.max(0, Math.min(100, Math.round(fraction*100))) / 100);
+      }
+    };
+    button.onpointerup = button.onpointercancel = release;
+    button.oncontextmenu = e => { if (start || held) e.preventDefault(); };
+    button.onclick = e => {
+      if (held && e.detail) {
+        held = false;
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (e.pointerType === "touch") close();
+    };
+    document.addEventListener("pointerdown",e => {
+      if (!control.contains(e.target)) close();
+    },{signal,passive:true});
+    addEventListener("blur",close,{signal});
+    signal.addEventListener("abort",close);
+  }
+
   // The desk bell has its own output. Never route the persistent song through Web Audio.
   function mountBell(signal) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !document.querySelector(".hero")) return;
     let context, output, nextStrike = 0;
-    const audible = () => !document.hidden && !interruptedBy && !sound.paused &&
+    const audible = () => running && !document.hidden && !interruptedBy && !sound.paused &&
       !sound.muted && sound.volume > 0 && sound.readyState >= sound.HAVE_CURRENT_DATA;
     function stop() {
       if (!context) return;
@@ -136,6 +279,7 @@
   }
   window.portfolio.music = {play};
   window.portfolio.mount(signal => {
+    mountVolume(signal);
     mountBell(signal);
     const status = document.querySelector(".beat-status");
     if (status) {

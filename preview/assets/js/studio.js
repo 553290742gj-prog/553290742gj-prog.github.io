@@ -18,11 +18,27 @@ window.portfolio.mount(signal => {
   const currentRoom = () => root.dataset.theme === "dark" ? groups[1] : groups[0];
   const touchOnly = matchMedia("(hover: none)");
   const compact = matchMedia("(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:540px)");
+  // Share the Tokyo clock with the header. The visitor always controls Work / Play.
+  const tokyo = hero.querySelector("#tokyo");
+  function updateLight() {
+    const hour = parseInt(tokyo.dateTime,10);
+    if (!Number.isFinite(hour)) return;
+    const light = hour < 5 || hour >= 19 ? "late" :
+      hour < 10 ? "morning" : hour < 16 ? "noon" : "sunset";
+    if (scene.dataset.light !== light) scene.dataset.light = light;
+  }
+  if (tokyo) {
+    const time = new MutationObserver(updateLight);
+    time.observe(tokyo,{attributes:true,attributeFilter:["datetime"]});
+    updateLight();
+    signal.addEventListener("abort",() => time.disconnect(),{once:true});
+  }
   if ((location.hash && location.hash !== "#top") || performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
     hero.classList.add("skip-entry");
   }
   let active = null, pointer = null, touched = null, timeout;
   let impulse = null, nearby = null, motion = null;
+  let squeezes = 0;
   const releases = new Map();
   let aimX = 0, aimY = 0, tiltX = 0, tiltY = 0;
   let amount = 0, manual = false, frame = 0, last = 0;
@@ -73,6 +89,16 @@ window.portfolio.mount(signal => {
     impulse = part;
     part.classList.add("moving");
   }
+  function press(name) {
+    if (reduced.matches || separated) return;
+    if (name === "toast") scene.classList.toggle("nestling",++squeezes % 3 === 1);
+    // Repeat taps on a button should repeat the gesture, even without a pointerleave.
+    if (impulse?.parentElement.classList.contains("p-" + name)) {
+      for (const a of impulse.getAnimations()) {
+        if (a.animationName) a.currentTime = 0;
+      }
+    } else nudge(name);
+  }
   scene.addEventListener("animationend", e => {
     if (e.target !== impulse) return;
     impulse.classList.remove("moving");
@@ -111,7 +137,7 @@ window.portfolio.mount(signal => {
     if (el === active) return;
     settle();
     active?.classList.remove("is-on");
-    scene.classList.remove("light-off");
+    scene.classList.remove("light-off","nestling");
     active = el;
     if (active) {
       active.classList.add("is-on");
@@ -183,7 +209,7 @@ window.portfolio.mount(signal => {
         scene.classList.toggle("light-off",!lit);
       }
       if (el.dataset.object === "bell") document.dispatchEvent(new Event("portfolio:chime"));
-      if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) nudge(el.dataset.object);
+      if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) press(el.dataset.object);
       if (!reduced.matches && el.dataset.object === "window") {
         scene.getAnimations({subtree:true}).forEach(a => {
           if (a.animationName?.startsWith("window-")) a.currentTime = 0;
@@ -304,6 +330,21 @@ window.portfolio.mount(signal => {
 
   // Both posters are always available. Assign responsive sources only when
   // this room is requested, then swap the poster for decoded sheets together.
+  function details(group) {
+    const pad = group.querySelector(".p-pad .slice");
+    for (let i = 0; i < 4; i++) pad.append(document.createElement("i"));
+    // Crop the tips from this room's decoded sprite sheet. The overlap stays
+    // behind the forehead, keeping the face and contact shadow in one piece.
+    if (!CSS.supports("clip-path","polygon(0 0,100% 0,100% 100%)")) return;
+    const cat = group.querySelector(".p-cat .slice");
+    const sprite = cat.querySelector("img");
+    for (const side of ["left-ear","right-ear","face"]) {
+      const segment = document.createElement("span");
+      segment.className = side;
+      segment.append(side === "face" ? sprite : sprite.cloneNode());
+      cat.append(segment);
+    }
+  }
   const loading = new Set();
   async function assemble(group) {
     if (signal.aborted || loading.has(group) || group.classList.contains("ready")) return;
@@ -324,6 +365,7 @@ window.portfolio.mount(signal => {
       loading.delete(group);
     }
     if (signal.aborted) return;
+    details(group);
     group.classList.add("ready");
     if (currentRoom() === group) toggle.hidden = false;
   }

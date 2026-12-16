@@ -19,12 +19,15 @@
   const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
   const path = url => url.split("#")[0];
   const entry = () => window.navigation?.currentEntry;
+  const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
   // Keep native anchor easing for clicks, never animate reload or history restoration.
   addEventListener("pageshow", () => requestAnimationFrame(() => html.classList.add("smooth")));
   addEventListener("pagehide", () => html.classList.remove("smooth"));
   // Match just the chosen, visible cover on either side of a transition.
   function shareCover(otherPage) {
     const card = [...document.querySelectorAll(".card")].find(a => path(a.href) === path(otherPage));
+    // A shared cover is meaningful only on a card ↔ detail transition.
+    if (!card && !/\/(?:index\.html|ai\.html)?$/.test(new URL(otherPage).pathname)) return;
     const cover = card?.querySelector(".thumb") ||
       document.querySelector(".p-cover, #frame-0:not([hidden]) .ai-media");
     if (!cover) return;
@@ -114,6 +117,29 @@
   }
   configureBack(performance.getEntriesByType("navigation")[0]?.type === "back_forward");
 
+  // Keep short local scrolls native. Crossing several screens uses a single
+  // cut with a soft fade instead of scrolling every intervening page into view.
+  function jumpFar(url) {
+    const target = byId(url.hash.slice(1));
+    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#overview,.case-book .chap")) return false;
+    const inset = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
+    if (Math.abs(target.getBoundingClientRect().top - inset) < innerHeight * 1.25) return false;
+    const move = () => {
+      const state = {...history.state};
+      delete state.portfolioPosition;
+      if (location.href !== url.href) history.pushState(state,"",url.href);
+      if (target.id === "top") scrollTo({top:0,behavior:"instant"});
+      else target.scrollIntoView({behavior:"instant",block:"start"});
+      const focus = target.id === "top" ? document.querySelector(".logo") : target;
+      if (focus.tabIndex < 0 && !focus.hasAttribute("tabindex")) focus.tabIndex = -1;
+      focus.focus({preventScroll:true});
+    };
+    if (document.startViewTransition && !prefersStill.matches) {
+      const change = document.startViewTransition(move);
+      change.ready.catch(() => {});
+    } else move();
+    return true;
+  }
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || !isPlain(e) || a.closest("dialog") || a.target || a.hasAttribute("download")) return;
@@ -127,8 +153,11 @@
   }, true);
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
-    if (!a || e.defaultPrevented || !isPlain(e) || a.target || a.hasAttribute("download") ||
-        path(a.href) === path(location.href) || !internal(a)) return;
+    if (!a || e.defaultPrevented || !isPlain(e) || a.target || a.hasAttribute("download") || !internal(a)) return;
+    if (path(a.href) === path(location.href)) {
+      if (!a.classList.contains("skip-studio") && !a.closest("dialog") && jumpFar(new URL(a.href))) e.preventDefault();
+      return;
+    }
     e.preventDefault();
     const pos = remember(a);
     const state = {};
@@ -153,6 +182,7 @@
   // markup into an inert template. No fetched scripts run and audio never detaches.
   async function go(href, state = {}, traversing = false) {
     const url = new URL(href,location.href);
+    if (path(url.href) === current && !traversing && jumpFar(url)) return;
     if (!internal(url) || path(url.href) === current) {
       location.assign(url.href);
       return;
@@ -166,6 +196,8 @@
       const template = document.createElement("template");
       template.innerHTML = await response.text();
       const content = template.content;
+      // In a template, noscript fallback posters can become active on insertion.
+      content.querySelectorAll("noscript").forEach(node => node.remove());
       const section = content.querySelector('link[data-section][media="all"]')?.dataset.section;
       const nav = content.querySelector("nav.nav");
       if (!section || !nav || !content.querySelector("main")) throw new Error("Not a portfolio page");
@@ -209,7 +241,7 @@
         window.dispatchEvent(new Event("portfolio:show"));
         requestAnimationFrame(() => html.classList.add("smooth"));
       };
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!document.startViewTransition || prefersStill.matches) {
         replace();
       } else {
         const oldCover = shareCover(url.href);

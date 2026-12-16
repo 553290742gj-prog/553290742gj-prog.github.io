@@ -9,14 +9,27 @@ window.portfolio.mount(signal => {
   const hint = form.querySelector("[data-hint]");
   const prompt = hint.textContent, instruction = help.textContent;
   let step = "edit";
+  // Accept familiar requests and polite endings without guessing when the
+  // phrase contains a negation, two temperatures or a different drink.
+  function temperature(raw) {
+    const value = raw.normalize("NFKC").replace(/[\s。，！,.!、？?~～]/g, "")
+      .replace(/換/g,"换").replace(/熱/g,"热").replace(/紅/g,"红").replace(/飲/g,"饮")
+      .replace(/^(?:您好|你好)?(?:麻烦你?|麻煩你?|请|請|拜托)?(?:帮我|給我|给我)?/, "")
+      .replace(/(?:谢谢你?|謝謝你?|多谢)$/, "")
+      .replace(/(?:好吗|可以吗|行吗|就好|就行|吧|哦|啦|呀)$/, "");
+    const match = /^(?:我)?(?:想要|想喝|想|要喝|要|喝|来)?(?:换成|换|改成|改为|改)?(?:一?杯)?(?:红茶要)?([冰冷凉热])(?:的)?(?:红茶|茶|饮)?$/.exec(value);
+    return match ? (match[1] === "热" ? "热" : "冰") : null;
+  }
   // Store just the selection and panel on this history entry. Never persist
   // the visitor's typed text or carry it into another visit to the project.
   function remember() {
     const cafeOrder = {step, temp:temp.value};
     try { history.replaceState({...history.state, cafeOrder}, ""); } catch {}
   }
-  const refresh = () => {
-    hint.textContent = temp.value === "冰" ? "已经改成冰饮了，确认一下吧。" : prompt;
+  const refresh = (changed = false) => {
+    hint.textContent = temp.value === "冰" ? "已经改成冰饮了，确认一下吧。" :
+      changed ? "便签上是热红茶，选「冰饮」就能改成冰红茶。" : prompt;
+    form.classList.toggle("iced",temp.value === "冰");
   };
   function show(next, restoring = false) {
     if (next === "reset") {
@@ -25,6 +38,7 @@ window.portfolio.mount(signal => {
       next = "edit";
     }
     step = next;
+    form.classList.toggle("stamped",step === "done" && !restoring);
     help.textContent = instruction;
     text.removeAttribute("aria-invalid");
     for (const panel of panels) panel.hidden = panel.dataset.step !== step;
@@ -40,25 +54,27 @@ window.portfolio.mount(signal => {
   }, {signal});
   form.addEventListener("change", event => {
     if (event.target.name === "temp") {
-      refresh();
+      refresh(true);
       remember();
     }
   }, {signal});
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (step === "write") {
-      // This is a two-choice text alternative, not natural-language ordering.
-      const value = text.value.replace(/[\s。，！,.!]/g, "");
-      const match = /^(?:请给我|我想要|我要|改成|换成|来)?(?:一杯)?([冰冷凉热])(?:的)?(?:红茶|茶|饮|飲)?$/.exec(value);
-      if (!match) {
-        help.textContent = "这里可以填「冰」或「热」，例如「冰红茶」。";
+      const choice = temperature(text.value);
+      if (!choice) {
+        help.textContent = "请再确认一下，红茶要「冰」还是「热」？";
         text.setAttribute("aria-invalid","true");
         text.focus();
+        text.select();
+        if (help.getBoundingClientRect().top < document.querySelector(".nav").offsetHeight) {
+          help.scrollIntoView({block:"center",behavior:"instant"});
+        }
         return;
       }
-      temp.value = match[1] === "热" ? "热" : "冰";
+      temp.value = choice;
       text.value = "";
-      refresh();
+      refresh(true);
       show("edit");
     } else if (step === "edit") {
       if (temp.value === "冰") show("done");
