@@ -117,7 +117,8 @@
 .email-copy svg{width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
 .email-copy.copied g,.email-copy:not(.copied) svg>path{display:none}
 .email-result{position:absolute;left:0;top:calc(100% + 7px);color:var(--accent);font-size:13px}
-@media(max-width:410px){
+@media(max-width:448px){
+  .email{font-size:min(6vw,23px)}
   .email-copy{padding:0}
   .email-copy span{display:none}
 }

@@ -11,7 +11,7 @@ from ai_works import AI_WORKS
 from game_log import game_log
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EMAIL = "553290742@qq.com"
+EMAIL = "553290742gj@gmail.com"
 PDF = "assets/pdf/郭骏-交互设计作品集.pdf"
 
 PROJECTS = [
@@ -453,7 +453,6 @@ def build_index():
             <path class="caret" stroke="#fff" d="M31 57v8"/>
           </svg>
         </div>'''
-        heart = '''<svg class="heart" viewBox="0 0 9 8"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1Z"/></svg>'''
         steam = '''<svg class="steam" viewBox="0 0 40 44" fill="none">
           <path d="M10 40C-1 26 24 24 11 7"/><path d="M20 41C11 25 32 21 20 3"/>
           <path d="M29 42C21 31 42 19 30 12"/>
@@ -465,14 +464,14 @@ def build_index():
             poster, image("empty", cls="layer empty"), image("room", cls="layer room"),
             plane("sky", skyline),
             plane("ideas", piece("board") + piece("vinyl",vinyl) + piece("poster")),
-            plane("lounge", piece("couch") + piece("lantern") + piece("cat",heart) +
+            plane("lounge", piece("couch") + piece("lantern") + piece("toast") + piece("cat") +
                   piece("pastry") + piece("mug",steam)),
             plane("desk", piece("bench") + '<div class="reading-light"></div>' + editor +
-                  piece("vr") + piece("seat")),
+                  piece("bell") + piece("vr") + piece("seat")),
             plane("garden", piece("plant") + piece("cart") + piece("pad"))
         ])
 
-    # Anchor boxes cover the actual objects and never move with their reactions.
+    # Camera-space targets follow each object's resting position, not its reactions.
     def target(name, label, bounds, link="", mode=""):
         tag = "a" if link else "button"
         attr = f'href="{link}"' if link else 'type="button"'
@@ -492,10 +491,12 @@ def build_index():
     hotspots = [
         target("window", "点亮东京塔", (283, 92, 222, 144)),
         target("lantern", "摇一摇落地灯", (220, 152, 78, 104)),
-        target("pastry", "面包 · BREAD CAFE", (217, 350, 111, 60), "projects/bread-cafe.html", "day"),
+        target("toast", "摸摸小面包抱枕", (281, 275, 84, 80)),
+        target("pastry", "面包 · BREAD CAFE", (212, 352, 116, 62), "projects/bread-cafe.html", "day"),
         target("cat", "橘猫 · 生活", (381, 260, 104, 97), "#track-life", "night"),
         target("board", "摇一摇灵感板", (604, 76, 162, 115)),
         target("lamp", "点亮台灯", (583, 192, 85, 105)),
+        target("bell", "摇一摇桌上的铃铛", (630, 275, 44, 48)),
         target("monitor", "电脑 · 试玩交互原型", (670, 192, 155, 98), "ai/style-draw.html#frame-6", "day"),
         target("seat", "转动工作椅", (622, 336, 120, 134)),
         target("vinyl", "黑胶 · 我的音乐", (790, 73, 108, 108), "#track-music", "night"),

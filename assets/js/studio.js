@@ -182,7 +182,8 @@ window.portfolio.mount(signal => {
         scene.classList.toggle(el.dataset.object + "-lit",lit);
         scene.classList.toggle("light-off",!lit);
       }
-      if (["lantern","board","plant"].includes(el.dataset.object)) nudge(el.dataset.object);
+      if (el.dataset.object === "bell") document.dispatchEvent(new Event("portfolio:chime"));
+      if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) nudge(el.dataset.object);
       if (!reduced.matches && el.dataset.object === "window") {
         scene.getAnimations({subtree:true}).forEach(a => {
           if (a.animationName?.startsWith("window-")) a.currentTime = 0;
@@ -363,8 +364,9 @@ window.portfolio.mount(signal => {
   addEventListener("popstate", () => { if (manual) setManual(false); },{signal});
   // Use the camera percentages so a pointer move never needs to measure
   // individual objects. Only the nearest sprite receives the soft highlight.
+  const toastShift = parseFloat(getComputedStyle(scene).getPropertyValue("--toast-shift")) || 0;
   const areas = controls.map(({style,dataset}) => ({
-    x:parseFloat(style.left), y:parseFloat(style.top),
+    x:parseFloat(style.left), y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
     w:parseFloat(style.width)/2, h:parseFloat(style.height)/2,
     selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk"})[dataset.object] || ".p-"+dataset.object+" .slice"
   }));
@@ -376,8 +378,9 @@ window.portfolio.mount(signal => {
   }
   function approachObject(x,y) {
     let nearest, distance = 2.4;
+    const dark = root.dataset.theme === "dark";
     for (const area of areas) {
-      const dx = Math.max(0,Math.abs(x-area.x)-area.w);
+      const dx = Math.max(0,Math.abs(x-area.x-(dark ? area.shift : 0))-area.w);
       const dy = Math.max(0,Math.abs(y-area.y)-area.h)/2;
       const d = Math.hypot(dx,dy);
       if (d < distance) {

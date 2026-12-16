@@ -70,8 +70,69 @@
   for (const name of ["play","pause","ended","volumechange","error"]) {
     document.addEventListener(name,videoChanged,true);
   }
+
+  // The desk bell has its own output. Never route the persistent song through Web Audio.
+  function mountBell(signal) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !document.querySelector(".hero")) return;
+    let context, output, nextStrike = 0;
+    const audible = () => !document.hidden && !interruptedBy && !sound.paused &&
+      !sound.muted && sound.volume > 0 && sound.readyState >= sound.HAVE_CURRENT_DATA;
+    function stop() {
+      if (!context) return;
+      const audio = context;
+      if (output) output.gain.setTargetAtTime(0,audio.currentTime,.005);
+      context = output = null;
+      setTimeout(() => audio.close().catch(() => {}),35);
+    }
+    async function ring() {
+      if (!audible() || performance.now() < nextStrike || output) return;
+      nextStrike = performance.now() + 1000;
+      try {
+        const audio = context ||= new Audio();
+        const bus = output = audio.createGain();
+        if (audio.state !== "running") await audio.resume();
+        if (output !== bus) return;
+        if (!audible()) return stop();
+        bus.gain.value = sound.volume;
+        bus.connect(audio.destination);
+        const start = audio.currentTime + .005;
+        // E6 to B5, half a beat apart at 120 BPM. The bright inharmonic overtones die away first.
+        for (const [pitch,offset] of [[1318.51,0],[987.77,.25]]) {
+          const t = start + offset;
+          for (const [ratio,level,tail] of [[1,.058,.68],[2.42,.012,.24],[3.86,.004,.10]]) {
+            const osc = audio.createOscillator();
+            const env = audio.createGain();
+            osc.frequency.value = pitch * ratio;
+            env.gain.setValueAtTime(0,t);
+            env.gain.linearRampToValueAtTime(level,t+.004);
+            env.gain.exponentialRampToValueAtTime(.00001,t+tail);
+            osc.connect(env).connect(bus);
+            if (offset && ratio === 1) osc.onended = () => {
+              bus.disconnect();
+              if (output !== bus) return;
+              output = null;
+              audio.suspend().catch(() => {});
+            };
+            osc.start(t);
+            osc.stop(t+tail);
+          }
+        }
+      } catch { stop(); }
+    }
+    document.addEventListener("portfolio:chime",ring,{signal});
+    sound.addEventListener("pause",stop,{signal});
+    sound.addEventListener("volumechange",() => {
+      if (!audible()) stop();
+      else output?.gain.setTargetAtTime(sound.volume,context.currentTime,.005);
+    },{signal});
+    document.addEventListener("visibilitychange",() => { if (document.hidden) stop(); },{signal});
+    addEventListener("pagehide",stop,{signal});
+    signal.addEventListener("abort",stop);
+  }
   window.portfolio.music = {play};
   window.portfolio.mount(signal => {
+    mountBell(signal);
     const status = document.querySelector(".beat-status");
     if (status) {
       const track = status.querySelector(".beat-track");
