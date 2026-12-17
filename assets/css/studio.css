@@ -319,7 +319,7 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   transition:opacity .65s ease
 }
 [data-weather=rain] .weather-pane{background:linear-gradient(175deg,#4e739360,#6a84992b);opacity:1}
-[data-weather=snow] .weather-pane{background:linear-gradient(175deg,#bccedf68,#e2eaf124);opacity:1}
+:is([data-weather=snow],.season-air[data-season=winter]) .weather-pane{background:linear-gradient(175deg,#bccedf68,#e2eaf124);opacity:1}
 .weather-pane i{height:200%;top:-100%;left:-12%;width:124%;opacity:.8}
 .weather-pane svg{display:none;height:100%;width:100%;stroke:#fff;stroke-width:1.3}
 .day .weather-pane i{filter:drop-shadow(0 1px 1px #46597487)}
@@ -328,7 +328,7 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 [data-weather=rain] .weather-pane i+i{
   opacity:.52;width:115%;left:-6%;animation-duration:1.12s;animation-delay:-.38s
 }
-[data-weather=snow] .weather-pane i{
+:is([data-weather=snow],.season-air[data-season=winter]) .weather-pane i{
   background:
     radial-gradient(circle at 16% 25%,white 0 1.6%,transparent 2.8%),
     radial-gradient(circle at 64% 50%,white 0 2.3%,transparent 3.5%),
@@ -336,7 +336,33 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
     radial-gradient(circle at 95% 5%,white 0 1.4%,transparent 2%);
   background-size:17% 25%;animation:fall 4.7s linear infinite,snow-drift 3s ease-in-out infinite alternate
 }
-[data-weather=snow] .weather-pane i+i{background-size:23% 50%;opacity:.76;animation-duration:6s,3.6s;animation-delay:-2s,-2s}
+:is([data-weather=snow],.season-air[data-season=winter]) .weather-pane i+i{background-size:23% 50%;opacity:.76;animation-duration:6s,3.6s;animation-delay:-2s,-2s}
+.room-calendar{position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:5px;width:40px;height:1em;pointer-events:auto;color:var(--accent)}
+.room-calendar svg{height:16px;width:16px}
+.room-calendar::after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:4px;height:4px;rotate:45deg;margin-top:-2px}
+.room-calendar select{position:absolute;inset:50% 0 auto;translate:0 -50%;width:100%;height:40px;opacity:0;cursor:pointer;font-size:16px}
+.room-calendar:focus-within{outline:2px solid;outline-offset:5px;border-radius:2px}
+.season-air[data-season=summer] .weather-pane{opacity:1;background:linear-gradient(180deg,#64c4ff59,transparent 70%),radial-gradient(ellipse at 74% 57%,#ffd66370,transparent 46%)}
+.season-air:is([data-season=spring],[data-season=autumn]) .weather-pane{opacity:1;background:linear-gradient(170deg,#ffb2c450,transparent)}
+.season-air[data-season=autumn] .weather-pane{background:linear-gradient(170deg,#ffad615e,transparent)}
+.season-air:is([data-season=spring],[data-season=autumn]) .weather-pane i{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 126'%3E%3Cpath fill='%23ff8ca9' d='M8 18q3 9 10 3l-3-2v-3zM137 16q-10 1-9 10l3-2 2 2zM285 70q9 6 11-3l-3 1-1-3zM360 11q-9-1-10 7l4-2 1 2z'/%3E%3Cpath fill='%23ffc2d0' d='M66 84q1 10 10 9l-2-3 1-3zM178 112q11 2 9-7l-2 2-2-2zM240 33q-9 2-9 9l3-1 1 2zM392 98q-9-2-9 6l3-1 1 1z'/%3E%3C/svg%3E") center top/100% 50% repeat;
+  animation:fall 7s linear infinite,snow-drift 3.6s ease-in-out infinite alternate
+}
+.season-air:is([data-season=spring],[data-season=autumn]) .weather-pane i+i{width:102%;left:-2%;animation-delay:-4s,-2s;animation-duration:9s,4.1s;opacity:.68}
+.season-air[data-season=autumn] .weather-pane i{filter:hue-rotate(48deg) saturate(1.9) brightness(.91)}
+@media(prefers-reduced-motion:no-preference){
+  .warm-cup:not([data-active=pastry],.late-session) .steam{opacity:calc(.76 * var(--cup-heat));scale:1 .55;transform-origin:center bottom;transition-duration:1.4s}
+  .warm-cup:not([data-active=pastry],.late-session) .steam path{stroke-dasharray:24 60;animation:pastry-steam 2.65s linear infinite}
+  .warm-cup:not([data-active=pastry],.late-session) .steam path:nth-child(2){animation-delay:-1.75s}
+  .warm-cup:not([data-active=pastry],.late-session) .steam path:last-child{animation-delay:-.88s}
+  .day .p-cat{transition:translate 1s var(--ease)}
+  .day .p-toast{transition:translate 1.2s var(--ease),margin-left .48s var(--ease)}
+  .snuggling .day .p-cat{translate:-18% 0}
+  .snuggling .day .p-toast{translate:7% 0}
+  .snuggling .night .p-cat .slice:not(.moving){transform:rotate(-7deg) scale(1.02,.96)}
+  .dozing:not([data-active=toast],[data-active=cat]) .p-toast{transform-origin:50% 90%;animation:sleeping 3.7s ease-in-out infinite}
+}
 @keyframes fall{to{translate:0 50%}}
 @keyframes snow-drift{from{transform:translateX(-2%)}to{transform:translateX(3%)}}
 .tower-lights{stroke:#fff3b8;stroke-width:3;filter:drop-shadow(0 0 5px #ff711f);opacity:0;transition:opacity .8s}
@@ -448,3 +474,23 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   [data-active=pad] .p-pad .slice i{opacity:.9}
   [data-active="seat"] .p-seat,[data-active="plant"] .p-plant,[data-active="board"] .p-board,[data-active="poster"] .p-poster{filter:brightness(1.16)}
 }
+
+/* Keep the three sides together inside Music, including on a narrow phone. */
+.record-rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 28px calc(14px + clamp(16px,1.75vw,28px))}
+.rack-label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}
+.record-rack button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 9px;min-height:62px;padding:10px;border-radius:10px;text-align:left;border:1px solid var(--line);color:var(--ink);transition:background-color .2s,border-color .2s;touch-action:manipulation}
+#track-music .record-rack strong{font:600 clamp(12px,1.08vw,15px)/1.25 Arial,sans-serif;letter-spacing:-.02em}
+#track-music .record-rack small{color:var(--muted);font:12px/1.25 Arial,sans-serif}
+.record-rack button:hover,.record-rack .record-selected{background:var(--surface);border-color:var(--accent)}
+.record-rack .record-selected strong{color:var(--accent)}
+.record-rack i{--disc:var(--orange);grid-row:span 2;position:relative;width:34px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#161616 6%,var(--disc) 7% 30%,transparent 31%),repeating-conic-gradient(from 30deg,#181516,#464245 26deg,#181516 65deg 180deg);box-shadow:inset 0 0 0 1px #80808850}
+.record-rack [data-record=window-seat] i{--disc:#95d2cc}
+.record-rack [data-record=afterglow] i{--disc:#fcbccc}
+.record-rack [aria-pressed=true] i::after{content:"";position:absolute;inset:10% 44% auto;height:12%;background:white;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.record-rack [aria-pressed=true] i{animation:spin 2s linear infinite}}
+@media(max-width:1050px){
+  .record-rack button{grid-template-columns:1fr;text-align:center;justify-items:center;padding:10px 2px}
+  .record-rack i{grid-row:auto;width:28px;margin-bottom:4px}
+}
+@media(max-width:760px){.record-rack{margin-left:0;gap:6px}}
+@media(max-width:365px){#track-music .record-rack strong{font-size:11px}}

@@ -26,11 +26,10 @@ window.portfolio.mount(signal => {
     const match = /^(?:我)?(?:想要|想喝|想|要喝|要|喝|来)?(?:换成|换|改成|改为|改)?(?:一?杯)?(?:红茶要)?([冰冷凉热])(?:的)?(?:红茶|茶|饮)?$/.exec(value);
     return match ? (match[1] === "热" ? "热" : "冰") : null;
   }
-  // Store just the selection and panel on this history entry. Never persist
-  // the visitor's typed text or carry it into another visit to the project.
+  // Store the selection and panel only. The written order stays private.
+  const progress = window.portfolio.progress();
   function remember() {
-    const cafeOrder = {step, temp:temp.value};
-    try { history.replaceState({...history.state, cafeOrder}, ""); } catch {}
+    progress.save({step, temp:temp.value});
   }
   const refresh = (changed = false) => {
     hint.textContent = temp.value === "冰" ? (ja ? "アイスに変更しました。注文を確認しましょう。" : "已经改成冰饮了，确认一下吧。") :
@@ -48,6 +47,7 @@ window.portfolio.mount(signal => {
     help.textContent = instruction;
     text.removeAttribute("aria-invalid");
     for (const panel of panels) panel.hidden = panel.dataset.step !== step;
+    if (next === "done") progress.earned("cafe");
     if (restoring) return;
     remember();
     const target = step === "write" ? text : form.querySelector("section:not([hidden]) h2");
@@ -91,7 +91,7 @@ window.portfolio.mount(signal => {
     }
   }, {signal});
   form.reset();
-  const saved = history.state?.cafeOrder;
+  const saved = progress.saved ?? history.state?.cafeOrder;
   if (saved && [...panels].some(panel => panel.dataset.step === saved.step)) {
     temp.value = saved.temp === "冰" ? "冰" : "热";
     refresh();

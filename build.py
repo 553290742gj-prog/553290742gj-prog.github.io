@@ -83,7 +83,7 @@ PROJECTS = [
 
 ABOUT = {
     "education": [
-        ("2026.04 — 至今", "东京造形大学 · 研究生 · 媒体设计"),
+        ("2026.04 — 至今", "东京造形大学 · 媒体设计 · 硕士在读"),
         ("2021.09 — 2025.06", "深圳技术大学 · 本科 · 工业设计"),
     ],
     "experience": [("UI 实习生", "深圳新旦智能科技有限责任公司 · iOS 多模态智能体 Web 端界面设计、竞品调研")],
@@ -106,14 +106,15 @@ e = html.escape
 
 
 SITE = "https://553290742gj-prog.github.io"
-DESC = "郭骏的交互设计作品集。东京造形大学媒体设计研究生，用实体产品、AR、VR 和代码探索交流与康复。"
+DESC = "郭骏的交互设计作品集。东京造形大学媒体设计硕士在读，用实体产品、AR、VR 和代码探索交流与康复。"
 
 
 ARROW = '<svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>'
 LOGO = '<svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg>'
 
 
-def head(title, root, desc=DESC, og="og.jpg", path=""):
+def head(title, root, desc=DESC, path=""):
+    og = (path or "index.html").removesuffix(".html").replace("/", "-") + ".jpg"
     home = root + "index.html" if path else ""
     skip = '' if path else '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>'
     theme_control = '''    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
@@ -147,31 +148,38 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <link rel="icon" href="{root}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{root}assets/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<link rel="alternate" hreflang="zh-CN" href="{SITE}/{path}">
+<link rel="alternate" hreflang="ja" href="{SITE}/ja/{path}">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/{path}">
-<meta property="og:image" content="{SITE}/assets/og/{og}">
+<meta property="og:image" content="{SITE}/assets/share/zh/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE}/assets/og/{og}">
-<meta itemprop="image" content="{SITE}/assets/og/{og}">
+<meta name="twitter:image" content="{SITE}/assets/share/zh/{og}">
+<meta itemprop="image" content="{SITE}/assets/share/zh/{og}">
 <link rel="stylesheet" href="{root}assets/css/style.css">
 {styles}
 <link rel="stylesheet" href="{root}assets/css/playables.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
 <link rel="stylesheet" href="{root}assets/css/extras.css">
 <link rel="stylesheet" href="{root}assets/css/ja.css">
+<link rel="stylesheet" href="{root}assets/css/visit.css">
+<link rel="stylesheet" href="{root}assets/css/compare.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
 <script src="{root}assets/js/navigation.js" defer></script>
 <script src="{root}assets/js/music.js" defer></script>
 <script src="{root}assets/js/extras.js" defer></script>
 <script src="{root}assets/js/site.js" defer></script>
+<script src="{root}assets/js/visit.js" defer></script>
 <script src="{root}assets/js/case.js" defer></script>
 <script src="{root}assets/js/studio.js" defer></script>
 <script src="{root}assets/js/after.js" defer></script>
 <script src="{root}assets/js/ai.js" defer></script>
 <script src="{root}assets/js/interactions.js" defer></script>
 <script src="{root}assets/js/playables.js" defer></script>
+<script src="{root}assets/js/compare.js" defer></script>
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -233,8 +241,11 @@ def preview(p, root=""):
 
 
 def card(p, root=""):
+    # The cover is double-width inside the thumb. Keep a 1400 px ceiling
+    # on narrow high-DPI phones and reserve the large board for the viewer.
+    art = root + "assets/img/" + p['slug'] + "/p01"
     return f"""    <a class="card {p['slug']}" id="work-{p['slug']}" data-origin="精选作品" href="{root}projects/{p['slug']}.html" data-reveal>
-      <div class="thumb"{preview(p, root)}>{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:760px) 190vw, (max-width:1600px) 95vw, 1500px", 'loading="lazy"')}
+      <div class="thumb"{preview(p, root)}><picture><source media="(max-width:760px)" srcset="{art}-800.webp 800w, {art}-1400.webp 1400w" sizes="180vw">{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:1600px) 95vw, 1500px", 'loading="lazy" fetchpriority="low"')}</picture>
         <span class="count">{p['no']} / {len(PROJECTS):02d}</span><span class="go">查看项目 {ARROW}</span>
       </div>
       <div class="no">{e(p['kind'])}</div>
@@ -306,7 +317,7 @@ def build_ai(i, p):
                         f'{icon}{e(slide[0])}</button>')
     if p['slug'] == 'style-draw':
         target = f"frame-{len(frames)}"
-        walkthrough = next(j for j, slide in enumerate(p["slides"]) if slide[-1] == "activity.mp4")
+        walkthrough = next(j for j, slide in enumerate(p["slides"]) if slide[-1] == "activity-solo.mp4")
         shortcuts = f"""
     <div class="ai-shortcuts" hidden>
       <button type="button" aria-controls="frame-{walkthrough}">
@@ -318,7 +329,7 @@ def build_ai(i, p):
     </div>"""
         controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">规则试玩</button>')
         frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo()}'
-                      '<figcaption>根据团队演示提炼的交互示例，仅在本页模拟次数变化，不会发布活动。</figcaption></figure>')
+                      '<figcaption>这里可以模拟修改抽奖次数，不会发布真实活动。</figcaption></figure>')
     text = "".join(f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"])
     if "related" in p:
         slug, label = p["related"]
@@ -445,7 +456,7 @@ def build_index():
             path = f"assets/studio/{prefix}{name}"
             return (f'<img class="{cls}" style="{style}" data-src="{path}-1120.webp" '
                     f'data-srcset="{path}-1120.webp 1120w, {path}-2240.webp 2240w" '
-                    'sizes="(max-width:760px) 101vw, (max-height:800px) and (pointer:fine) min(83vw,116svh), '
+                    'sizes="(max-width:440px) 84vw, (max-width:760px) 101vw, (max-height:800px) and (pointer:fine) min(83vw,116svh), '
                     '(max-aspect-ratio:13/10) 89vw, min(81vw,120svh,1320px)" '
                     f'fetchpriority="{priority}" alt="" draggable="false">')
 
@@ -482,7 +493,7 @@ def build_index():
           <path d="M29 42C21 31 42 19 30 12"/>
         </svg>'''
         vinyl = '<div class="groove"></div><div class="waveform"><b></b><b></b><b></b><b></b><b></b></div>'
-        poster = (f'<img class="scene-poster" src="assets/studio/{prefix}preview.webp" '
+        poster = (f'<img class="scene-poster" {"data-poster" if prefix else "src"}="assets/studio/{prefix}preview.webp" '
                   'alt="" width="1120" height="560" fetchpriority="high">')
         return "\n".join([
             poster, image("empty", cls="layer empty"), image("room", cls="layer room"),
@@ -725,7 +736,7 @@ def build_project(i, p):
     pn = ""
     pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
     pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
-    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {p['sub']}。{p['role']}", og=f"og-{p['slug']}.jpg", path=f"projects/{p['slug']}.html") + f"""
+    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {p['sub']}。{p['role']}", path=f"projects/{p['slug']}.html") + f"""
 <div class="progress"><span></span></div>
 <main class="p-hero"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>

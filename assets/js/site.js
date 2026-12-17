@@ -32,7 +32,22 @@ window.portfolio.mount(signal => {
   const dialogs = window.portfolioDialog;
   openMenu.onclick = () => {
     const translation = menu.querySelector(".language-link");
-    if (translation) translation.hash = location.hash;
+    if (translation) {
+      // Scrolling into a demo does not add a hash. Reopen that same area
+      // across languages rather than dropping the visitor back at the title.
+      const visible = scrollY > 80 && [...document.querySelectorAll("#playable, .counter#overview")].find(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top < innerHeight * .6 && rect.bottom > innerHeight * .4;
+      });
+      // A copied chapter link is intentionally broad. The language switch
+      // can be more precise and keep the sheet currently being read.
+      const reading = book?.open && shots.find(shot => {
+        const rect = shot.getBoundingClientRect();
+        const line = Math.max(160,innerHeight*.35);
+        return rect.top <= line && rect.bottom >= line;
+      });
+      translation.hash = reading?.id || visible?.id || location.hash;
+    }
     openMenu.setAttribute("aria-expanded","true");
     dialogs.open(menu,openMenu);
   };
@@ -68,6 +83,48 @@ window.portfolio.mount(signal => {
   const shots = [...document.querySelectorAll(".pages a[data-lb]")];
   const directory = book?.querySelector(".toc .t");
   const summary = book?.querySelector("summary");
+  // A small screen can fit a dozen sheets within native lazy-loading's
+  // lookahead. Keep their dimensions but fetch only adjacent boards.
+  const deferred = new Map();
+  const covers = document.querySelectorAll("#work picture source");
+  if ((book || covers.length) && matchMedia("(max-width:960px)").matches && "IntersectionObserver" in window) {
+    const pending = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='9'/%3E 1x";
+    const load = image => {
+      if (!deferred.has(image)) return;
+      const source = image.closest("picture")?.querySelector("source") || image;
+      source.srcset = deferred.get(image);
+      deferred.delete(image);
+      observer.unobserve(image);
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) load(entry.target);
+    }, {rootMargin:"220px 0px"});
+    // Keep the first project ready. At phone widths later cards would all
+    // download before the visitor has finished exploring the room.
+    for (const source of [...covers].slice(1)) {
+      if (!matchMedia(source.media).matches) continue;
+      const image = source.parentElement.querySelector("img");
+      if (image.naturalWidth) continue;
+      deferred.set(image, source.srcset);
+      source.srcset = pending;
+      observer.observe(image);
+    }
+    for (const shot of shots) {
+      const image = shot.querySelector("img");
+      if (!image.srcset || image.naturalWidth) continue;
+      deferred.set(image,image.srcset);
+      image.srcset = pending;
+      // At phone widths an 800px preview already covers two device pixels
+      // per CSS pixel. Tapping it still opens the original 2000px sheet.
+      if (devicePixelRatio > 2) {
+        const cap = Math.floor(800 / devicePixelRatio);
+        image.sizes = `(max-width:420px) ${cap}px, ` + image.sizes;
+      }
+      observer.observe(image);
+    }
+    addEventListener("beforeprint", () => deferred.forEach((_,image)=>load(image)), {signal});
+    signal.addEventListener("abort", () => observer.disconnect(), {once:true});
+  }
   // Expand before positioning a deep link, including a return from a different
   // project. A collapsed gallery must not report all chapters at scrollY = 0.
   if (book) {
@@ -128,7 +185,7 @@ window.portfolio.mount(signal => {
   function shareSection() {
     if (!book?.open || document.querySelector("dialog[open]") || signal.aborted) return;
     const target = location.hash === "#process" ? book.querySelector("summary") : document.getElementById(location.hash.slice(1));
-    if (target?.matches(".pages a, #video, summary") && target.getBoundingClientRect().bottom > 0 &&
+    if (target?.matches(".pages a, #video, #playable, #minute, #stamps, summary") && target.getBoundingClientRect().bottom > 0 &&
         target.getBoundingClientRect().top < innerHeight) return;
     const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
     const hash = inArticle ? links[active]?.hash : "#top";
@@ -290,7 +347,8 @@ window.portfolio.mount(signal => {
           preview.alt = "";
           preview.loading = "lazy";
           preview.fetchPriority = "low";
-          preview.src = (source.complete && source.currentSrc) || source.srcset.split(" ")[0] || source.src || shot.href;
+          preview.src = deferred.get(source)?.split(" ")[0] || (source.complete && source.currentSrc) ||
+            source.srcset.split(" ")[0] || source.src || shot.href;
           button.append(preview);
           button.onclick = () => show(i);
           strip.append(button);

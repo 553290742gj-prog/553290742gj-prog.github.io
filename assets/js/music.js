@@ -2,6 +2,21 @@
 (() => {
   const sound = document.getElementById("beat");
   sound.src = sound.src; // Resolve before the first change between /, /ai/ and /projects/.
+  const tracks = [
+    {id:"gj-beat",name:"GJ Beat",style:"Groove",src:sound.src},
+    {id:"window-seat",name:"Window Seat",style:"Lo-fi"},
+    {id:"afterglow",name:"Afterglow",style:"City pop"}
+  ];
+  // Each original stereo loop is in 4/4 at 120. The quieter track plays half-time.
+  for (const track of tracks) {
+    track.src ||= new URL("../records/"+track.id+".mp3",document.currentScript.src).href;
+  }
+  let record = tracks[0];
+  try {
+    const id = localStorage.getItem("gj-record");
+    record = tracks.find(track => track.id === id) || record;
+    if (sound.src !== record.src) sound.src = record.src;
+  } catch {}
   let interruptedBy = null;
   let blocked = false, running = false, loading = false, delay;
 
@@ -49,7 +64,15 @@
     const stateText = failed ? (ja ? "再試行" : "重试") : loading ? (ja ? "読込中" : "加载中") :
       silent ? (ja ? "消音" : "静音") : playing ? "Sound on" : "Sound off";
     if (status) status.querySelector(".beat-title").textContent = failed ? (ja ? "再生できません" : "音乐加载失败") :
-      playing ? "GJ Beat · 120 BPM" : stateText;
+      playing ? record.name + " · 120 BPM" : stateText;
+    for (const option of document.querySelectorAll(".record-rack button")) {
+      const selected = option.dataset.record === record.id;
+      const name = option.querySelector("strong").textContent;
+      option.setAttribute("aria-pressed",String(selected && playing));
+      option.classList.toggle("record-selected",selected);
+      const verb = selected ? action : ja ? "再生" : "播放";
+      option.setAttribute("aria-label",ja ? name+" を"+verb : verb+" "+name);
+    }
     for (const button of document.querySelectorAll("[data-audio]")) {
       button.hidden = false;
       const nav = button.classList.contains("nav-sound");
@@ -62,7 +85,10 @@
       const state = button.querySelector(".sound-state");
       if (state) state.textContent = stateText;
       const text = button.querySelector(".listen-label");
-      if (text) text.textContent = label;
+      if (text) {
+        text.textContent = ja ? record.name+" を"+action : action+" "+record.name;
+        button.setAttribute("aria-label",text.textContent);
+      }
     }
   }
   async function play() {
@@ -78,7 +104,16 @@
     }
   }
   document.addEventListener("click", e => {
-    if (!e.target.closest("[data-audio]")) return;
+    const button = e.target.closest("[data-audio],.record-rack [data-record]");
+    if (!button) return;
+    const next = tracks.find(track => track.id === button.dataset.record);
+    if (next && next !== record) {
+      record = next;
+      try { localStorage.setItem("gj-record",record.id); } catch {}
+      running = false;
+      sound.pause();
+      sound.src = record.src;
+    }
     if (adjustable && !sound.volume && (running || sound.paused)) setVolume(lastVolume);
     else if (!sound.paused && !sound.error) return sound.pause();
     interruptedBy = null;
@@ -285,6 +320,19 @@
   }
   window.portfolio.music = {play};
   window.portfolio.mount(signal => {
+    const music = document.getElementById("track-music");
+    if (music) {
+      const ja = document.documentElement.lang === "ja";
+      const rack = document.createElement("div");
+      rack.className = "record-rack";
+      rack.setAttribute("role","group");
+      rack.setAttribute("aria-label",ja ? "オリジナルBGMを選ぶ" : "选择原创背景音乐");
+      rack.innerHTML = `<div class="rack-label">${ja?"オリジナル BGM":"原创背景音乐"} <small>120 BPM</small></div>`+
+        tracks.map(track => `<button type="button" data-record="${track.id}">
+          <i aria-hidden="true"></i><strong>${track.name}</strong><small>${track.style}</small>
+        </button>`).join("");
+      music.append(rack);
+    }
     mountVolume(signal);
     mountBell(signal);
     const status = document.querySelector(".beat-status");
