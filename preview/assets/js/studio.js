@@ -37,7 +37,37 @@ window.portfolio.mount(signal => {
   const compact = matchMedia("(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:540px)");
   // Share the Tokyo clock with the header. The visitor always controls Work / Play.
   const tokyo = hero.querySelector("#tokyo");
+  const seasons = ["winter","spring","summer","autumn"];
+  const month = new Intl.DateTimeFormat("en",{month:"numeric",timeZone:"Asia/Tokyo"});
+  const calendar = document.createElement("label");
+  calendar.className = "room-calendar";
+  calendar.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.8-1-4M20 14l-4 .8 1 4M20 10l-4-.8 1-4M4 14l4 .8-1 4"/>
+    <path d="M12 9C3-1 21-1 12 9ZM15 11C21-1 27 16 15 11ZM14 14C27 15 11 26 14 14ZM10 14C13 26-3 15 10 14ZM9 11C-3 16 3-1 9 11Z"/>
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
+    <path d="M5 17Q0 4 21 3Q21 22 7 19M3 21l12-12M10 14h5"/>
+  </svg><select aria-label="${label("切换窗外的季节","窓の外の季節を選ぶ")}"></select>`;
+  const season = calendar.querySelector("select");
+  const names = [label("跟随东京","東京に合わせる"),label("冬 · 飘雪","冬・雪"),label("春 · 樱花","春・桜"),label("夏 · 晴空","夏・晴天"),label("秋 · 落叶","秋・紅葉")];
+  ["auto",...seasons].forEach((id,i) => season.add(new Option(names[i],id)));
+  try { season.value = sessionStorage.getItem("gj-preview-season") || "auto"; } catch {}
+  if (!season.value) season.value = "auto";
+  function setSeason() {
+    const index = season.value === "auto" ? Math.floor((Number(month.format(new Date()))%12)/3) : seasons.indexOf(season.value);
+    scene.dataset.season = seasons[index];
+    calendar.querySelectorAll("path").forEach((path,i) => path.style.display = i === index ? "" : "none");
+    season.title = names[index+1] + (season.value === "auto" ? " · "+names[0] : "");
+  }
+  tokyo?.after(calendar);
+  season.addEventListener("change",() => {
+    try { sessionStorage.setItem("gj-preview-season",season.value); } catch {}
+    setSeason();
+    setWeather(0);
+    info.textContent = season.title;
+  },{signal});
+  setSeason();
   function updateLight() {
+    if (season.value === "auto") setSeason();
     const hour = parseInt(tokyo.dateTime,10);
     if (!Number.isFinite(hour)) return;
     const light = hour < 5 || hour >= 19 ? "late" :
@@ -64,11 +94,16 @@ window.portfolio.mount(signal => {
   let separated = false;
 
   const bell = spots.querySelector('[data-object="bell"]');
+  const board = spots.querySelector('[data-object="board"]');
+  board.setAttribute("aria-label",label("打开工作室收藏册","スタジオのコレクションを開く"));
+  board.setAttribute("aria-haspopup","dialog");
+  board.title = board.getAttribute("aria-label");
   const pane = spots.querySelector('[data-object="window"]');
   const sound = document.getElementById("beat");
   const weather = ["clear","rain","snow"];
   let idle, ringCount = 0, lastRing = 0, lastMove = 0;
-  function setWeather(index) {
+  function setWeather(index,manualWeather = false) {
+    scene.classList.toggle("season-air",!manualWeather);
     scene.dataset.weather = weather[index];
     const names = [label("晴天","晴れ"),label("雨天","雨"),label("雪天","雪")];
     const next = names[(index+1)%names.length];
@@ -81,6 +116,7 @@ window.portfolio.mount(signal => {
     ringCount = 0;
     const changed = on !== scene.classList.contains("late-session");
     scene.classList.toggle("late-session",on);
+    if (changed && on) document.dispatchEvent(new CustomEvent("gj:earned",{detail:"bell"}));
     if (root.dataset.theme === "dark") bell.setAttribute("aria-pressed",String(on));
     else bell.removeAttribute("aria-pressed");
     bell.setAttribute("aria-label",on ? label("退出深夜工作室","深夜のスタジオを終了") :
@@ -100,6 +136,27 @@ window.portfolio.mount(signal => {
     lastRing = now;
     if (ringCount === 3) lateSession(true);
   }
+  let patCount = 0, cuddle, strokeX, cooling;
+  function pat() {
+    if (reduced.matches || ++patCount % 3) return;
+    scene.classList.add("snuggling");
+    clearTimeout(cuddle);
+    cuddle = setTimeout(() => scene.classList.remove("snuggling"),6400);
+  }
+  const cat = spots.querySelector('[data-object="cat"]');
+  cat.addEventListener("pointermove",e => {
+    if (strokeX != null && Math.abs(e.clientX-strokeX) < 20) return;
+    if (strokeX != null) pat();
+    strokeX = e.clientX;
+  },{passive:true,signal});
+  cat.addEventListener("pointerleave",() => strokeX = null,{signal});
+  function cool() {
+    const heat = Math.max(0,1-clock()/150000);
+    scene.style.setProperty("--cup-heat",heat);
+    scene.classList.toggle("warm-cup",heat>0);
+    if (heat) cooling = setTimeout(cool,7500);
+  }
+  cool();
   function wake(e) {
     if (e?.type === "pointermove" && clock() - lastMove < 280) return;
     lastMove = clock();
@@ -225,6 +282,7 @@ window.portfolio.mount(signal => {
     if (active) {
       active.classList.add("is-on");
       scene.dataset.active = active.dataset.object || previews.get(active);
+      if (active === cat) pat();
       if (active === headlines[2]) nudge("poster");
       if (scene.dataset.active === "seat") turnUntil = clock() + 360;
       if (["cat","pad","plant","board","lantern","poster"].includes(scene.dataset.active)) {
@@ -294,8 +352,9 @@ window.portfolio.mount(signal => {
       if (el === bell) ring();
       else ringCount = 0;
       if (el.matches(".charm-control")) swingCharms(el.dataset.object);
-      if (el === pane) setWeather((weather.indexOf(scene.dataset.weather)+1)%weather.length);
+      if (el === pane) setWeather((weather.indexOf(scene.dataset.weather)+1)%weather.length,true);
       if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) press(el.dataset.object);
+      if (el === board) document.dispatchEvent(new CustomEvent("gj:album",{detail:el}));
       if (!reduced.matches && el.dataset.object === "window") {
         scene.getAnimations({subtree:true}).forEach(a => {
           if (a.animationName?.startsWith("window-")) a.currentTime = 0;
@@ -510,6 +569,8 @@ window.portfolio.mount(signal => {
   const loading = new Set();
   async function assemble(group) {
     if (signal.aborted || loading.has(group) || group.classList.contains("ready")) return;
+    const poster = group.querySelector(".scene-poster[data-poster]");
+    if (poster && !poster.hasAttribute("src")) poster.src = poster.dataset.poster;
     loading.add(group);
     const imgs = [...group.querySelectorAll(".layer img,img.layer")];
     for (const img of imgs) {
@@ -640,6 +701,8 @@ window.portfolio.mount(signal => {
   addEventListener("pageshow",showRoom,{signal});
   addEventListener("portfolio:show",showRoom,{signal});
   signal.addEventListener("abort", () => {
+    clearTimeout(cuddle);
+    clearTimeout(cooling);
     observer?.disconnect();
     cancelAnimationFrame(frame);
     clearTimeout(timeout);

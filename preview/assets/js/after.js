@@ -264,6 +264,7 @@ window.portfolio.mount(signal => {
         ? `8拍中${scores.size}拍成功。` + (scores.size === 8 ? "ぴったり！一緒に踊りましょう。" : "もう一度、ビートに乗ってみましょう。")
         : "踩中 " + scores.size + " / 8 拍。" + (scores.size === 8 ? "漂亮，和我一起跳吧！" : "再来一轮，试着跟住鼓点。");
       hit.textContent = ja ? "もう一度" : "再玩一次";
+      document.dispatchEvent(new CustomEvent("gj:earned", {detail:"rhythm"}));
       return;
     }
     if (now >= 0 && now !== current) {

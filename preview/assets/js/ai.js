@@ -2,12 +2,11 @@ window.portfolio.mount(signal => {
   const ja = document.documentElement.lang === "ja";
   if (!document.querySelector(".ai-gallery")) return;
   // Store progress in this visit only. A new tab or a shared link starts fresh.
-  const page = location.pathname;
-  const progress = history.state?.portfolioAI ?? {};
+  const checkpoint = window.portfolio.progress();
+  const progress = {...(checkpoint.saved ?? history.state?.portfolioAI)};
   function remember(changes) {
-    if (signal.aborted || location.pathname !== page) return;
     Object.assign(progress, changes);
-    try { history.replaceState({...history.state, portfolioAI:progress}, ""); } catch {}
+    checkpoint.save(progress);
   }
 
   function navigation(el, change) {
@@ -240,8 +239,6 @@ window.portfolio.mount(signal => {
       frames[current].scrollIntoView({block:"start",behavior:"instant"});
     }
     addEventListener("hashchange", () => {
-      // A native “back to top” link creates a new entry in this same visit.
-      if (!history.state?.portfolioAI && Object.keys(progress).length) remember({});
       const index = frameFromHash();
       if (index < 0 || index === current) return; // #top only changes the reading position.
       select(index);

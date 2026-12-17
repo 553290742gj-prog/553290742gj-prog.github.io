@@ -59,11 +59,11 @@
         reset:get(".gj-demo-reset"), say:message => { get(".gj-demo-feedback").textContent = message; }
       };
     };
-    setup({on, get, t, run, stop, layout, ja});
+    setup({on, get, t, run, stop, layout, ja, progress:window.portfolio.progress()});
     signal.addEventListener("abort", () => { stop(); section.remove(); }, {once:true});
   });
 
-  function track({on, get, t, run, stop, layout}) {
+  function track({on, get, t, run, stop, layout, progress}) {
     const arc = "M0 88 C58 88 54 36 112 36", down = "M0 36 C58 36 54 88 112 88";
     const groove = path => `<path d="${path}" fill="none" stroke="#875335" stroke-width="40"/>
       <path d="${path}" fill="none" stroke="#ba8259" stroke-width="34" transform="translate(0 2)"/>
@@ -105,6 +105,7 @@
     const ball = get(".gj-ball"), path = get("#gj-route"), length = path.getTotalLength();
     let moving = false, won = false, drag;
     const count = () => pieces.filter(p=>p.getAttribute("aria-pressed")==="true").length;
+    const remember = () => progress.save({pieces:pieces.map(el=>el.getAttribute("aria-pressed")==="true"),won});
     function prompt() {
       say(count() === 2 ? t("2 / 2 · 轨道已接通","2 / 2 · 開通しました") :
         t(`${count()} / 2 · 已装入弯轨`,`${count()} / 2 · 設置済み`));
@@ -120,6 +121,7 @@
       move(0);
       el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed")!=="true"));
       prompt();
+      remember();
     };
     const cancelDrag = () => {
       if (!drag) return;
@@ -155,6 +157,15 @@
       on(el, "lostpointercapture", e=> { if (drag?.id === e.pointerId) cancelDrag(); });
       on(el, "click", e => { if (!e.detail) toggle(el); });
     });
+    function finish() {
+      move(1);
+      moving=false;
+      won=true;
+      button.removeAttribute("aria-disabled");
+      say(t("到达终点！两段弯轨都接上了。","ゴール！カーブをうまく通れました。"));
+      button.textContent=t("再跑一次","もう一度転がす");
+      progress.earned("track");
+    }
     on(button,"click",()=>{
       if (moving || drag) return;
       if (count()<2) return toggle(pieces.find(el=>el.getAttribute("aria-pressed")==="false"));
@@ -163,12 +174,8 @@
       button.setAttribute("aria-disabled","true");
       say(t("小球出发了…","スタート！"));
       run(still.matches ? 220 : 1900,p=>{ if (!still.matches) move(.5-.5*Math.cos(p*Math.PI)); },()=>{
-        move(1);
-        moving=false;
-        won=true;
-        button.removeAttribute("aria-disabled");
-        say(t("到达终点！两段弯轨都接上了。","ゴール！カーブをうまく通れました。"));
-        button.textContent=t("再跑一次","もう一度転がす");
+        finish();
+        remember();
       });
     });
     on(reset,"click",()=>{
@@ -177,8 +184,11 @@
       move(0);
       pieces.forEach(el=>el.setAttribute("aria-pressed","false"));
       prompt();
+      remember();
     });
-    prompt();
+    pieces.forEach((el,i)=>el.setAttribute("aria-pressed",String(progress.saved?.pieces?.[i]===true)));
+    if (progress.saved?.won && count()===2) finish();
+    else prompt();
   }
   // The little guide's screen uses the smiling face from the portfolio's AR character.
   function street() {
@@ -235,7 +245,7 @@
     ${stores.map(building).join("")}`,1920);
   }
 
-  function photo({on, get, t, layout}) {
+  function photo({on, get, t, layout, progress}) {
     const guide = svg(`<defs><linearGradient id="gj-guard" x2=".18" y2="1"><stop stop-color="#ffe575"/><stop offset="1" stop-color="#ffac0a"/></linearGradient></defs>
       <ellipse cx="90" cy="153" rx="45" ry="5" fill="#391827" opacity=".25"/>
       <g transform="rotate(-7 90 80)">
@@ -265,8 +275,9 @@
     const places = [t("花店","花屋"),t("书店","本屋"),t("面包店","パン屋")];
     const left = get(".gj-pan-left"), right = get(".gj-pan-right");
     const strip = get(".gj-strip"), guard=get(".gj-guard");
-    let index = 1, target = 2, captured = false, drag;
-    function look(n) {
+    let index = 1, target = progress.saved?.target === 0 ? 0 : 2, captured = false, drag;
+    const remember = () => progress.save({index,target,captured});
+    function look(n,restore=false) {
       index = clamp(n,0,2);
       left.setAttribute("aria-disabled",String(index===0));
       right.setAttribute("aria-disabled",String(index===2));
@@ -276,6 +287,7 @@
       const hint = index===target ? t("发现向导，拍下来吧！","ガイドを発見！写真を撮ろう。") :
         target===2 ? t("提示 · 闻到了面包香","ヒント · パンの香り") : t("提示 · 附近有花香","ヒント · 花の香り");
       say(places[index]+"　/　"+hint);
+      if (!restore) remember();
     }
     function replay() {
       captured=false;
@@ -285,18 +297,23 @@
       target=target===2?0:2;
       look(1);
     }
-    on(button,"click",()=>{
-      if (captured) return replay();
-      if (index!==target) {
-        say(target===2?t("还没入镜。往右看看 →","まだ写っていません。右を見よう →"):t("还没入镜。往左看看 ←","まだ写っていません。左を見よう ←"));
-        return;
-      }
+    function capture() {
       captured = true;
       stage.classList.add("captured");
       left.hidden=right.hidden=true;
       get(".gj-photo-caption b").textContent=target===2?"BREAD":"FLOWERS";
       say(t("拍到了！获得一张街角明信片。","撮影成功！街角の絵はがきを獲得。"));
       button.textContent=t("再找一次","もう一度探す");
+      progress.earned("photo");
+    }
+    on(button,"click",()=>{
+      if (captured) return replay();
+      if (index!==target) {
+        say(target===2?t("还没入镜。往右看看 →","まだ写っていません。右を見よう →"):t("还没入镜。往左看看 ←","まだ写っていません。左を見よう ←"));
+        return;
+      }
+      capture();
+      remember();
     });
     on(reset,"click",replay);
     on(left,"click",()=>look(index-1));
@@ -327,9 +344,10 @@
       e.preventDefault();
       look(index+(e.key==="ArrowLeft"?-1:1));
     });
-    look(1);
+    look(progress.saved?.index ?? 1,true);
+    if (progress.saved?.captured && index===target) capture();
   }
-  function pressure({on, get, t, run, stop, layout, ja}) {
+  function pressure({on, get, t, run, stop, layout, ja, progress}) {
     const tree = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})">
       <ellipse rx="27" ry="6" opacity=".19" fill="#164947"/>
       <path fill="#765641" d="M-4 0v-22h8V0z"/>
@@ -392,6 +410,7 @@
     const medal=get(".gj-medal"), markers=stage.querySelectorAll(".gj-gate-number");
     const hold=t("按住加力","長押しで進む");
     let p=0, key, pointer, running=false, minEnd=0, elapsed=0;
+    const remember = () => progress.save({p});
     const render = value => {
       p=value;
       const x=runX(p);
@@ -416,7 +435,16 @@
       button.textContent=hold; medal.hidden=true;
       stage.classList.remove("awarded");
       render(0);
+      remember();
     };
+    function finish() {
+      running=false;
+      render(1);
+      button.textContent=t("再来一局","もう一度");
+      medal.hidden=false;
+      stage.classList.add("awarded");
+      progress.earned("medal");
+    }
     function start() {
       if (p===1) { clear(); return; }
       minEnd=Math.min(1,Math.max(p,minEnd)+.15);
@@ -429,16 +457,14 @@
         if (key==null && pointer==null && elapsed>=minEnd && elapsed<1) {
           running=false;
           render(elapsed);
+          remember();
           return false;
         }
         render(elapsed);
       },()=>{
         if (!running) return;
-        running=false;
-        render(1);
-        button.textContent=t("再来一局","もう一度");
-        medal.hidden=false;
-        stage.classList.add("awarded");
+        finish();
+        remember();
       });
     }
     on(button,"pointerdown", e=>{
@@ -468,13 +494,17 @@
         minEnd=p;
         running=false;
         render(p);
+        remember();
       }
     };
     on(window,"blur",pause);
+    on(window,"pagehide",pause);
     on(document,"visibilitychange",()=>{ if (document.hidden) pause(); });
     on(button,"blur",pause);
     on(button,"click",e=>{ if (!e.detail && key==null) start(); });
     on(reset,"click",clear);
-    clear();
+    button.textContent=hold;
+    if (progress.saved?.p===1) finish();
+    else render(clamp(progress.saved?.p ?? 0,0,1));
   }
 })();

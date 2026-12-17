@@ -11,7 +11,7 @@
       initializers.push(setup);
       setup(page.signal);
     },
-    go, remember
+    go, remember, progress
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
@@ -45,6 +45,34 @@
   }
   function patch(data, href = location.href) {
     try { history.replaceState({...history.state, ...data}, "", href); } catch {}
+  }
+
+  // One visit, one checkpoint per demo. A reload gets a small snapshot from
+  // history.state, while Back / Forward use the most recent in-memory progress
+  // (including resets). Direct visits and shared URLs always start clean.
+  const demos = {...history.state?.portfolioDemos};
+  const snapshot = () => Object.keys(demos).length ? {portfolioDemos:demos} : {};
+  let initialized = false;
+  document.addEventListener("DOMContentLoaded", () => { initialized = true; }, {once:true});
+  function progress() {
+    const id = location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
+    const owner = page.signal;
+    return {
+      saved:demos[id],
+      save(value) {
+        if (owner.aborted || current !== path(location.href)) return;
+        demos[id] = value;
+        patch(snapshot());
+      },
+      earned(name) {
+        const notify = () => {
+          if (!owner.aborted) document.dispatchEvent(new CustomEvent("gj:earned", {detail:name}));
+        };
+        // Wait for every mount hook when restoring a completed activity.
+        if (initialized) queueMicrotask(notify);
+        else document.addEventListener("DOMContentLoaded",notify,{once:true,signal:owner});
+      }
+    };
   }
   function remember(el, hash) {
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
@@ -178,7 +206,7 @@
     return /^(?:ja\/)?(?:(?:index|ai|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
   }
 
-  // All nine URLs are ordinary standalone HTML pages. Pull only the next page's
+  // Both languages use standalone HTML pages. Pull only the next page's
   // markup into an inert template. No fetched scripts run and audio never detaches.
   async function go(href, state = {}, traversing = false) {
     const url = new URL(href,location.href);
@@ -204,7 +232,7 @@
       if (request.signal.aborted) return;
       const replace = () => {
         if (request.signal.aborted) return;
-        if (!traversing) history.pushState(state,"",url.href);
+        if (!traversing) history.pushState({...state, ...snapshot()},"",url.href);
         current = path(location.href);
         page.abort();
         page = new AbortController();
@@ -216,6 +244,11 @@
           link.media = link.dataset.section === section ? "all" : "not all";
         }
         document.title = content.querySelector("title").textContent;
+        for (const tag of document.head.querySelectorAll('link[hreflang],link[rel="canonical"]')) {
+          const query = tag.hreflang ? 'link[hreflang="'+tag.hreflang+'"]' : 'link[rel="canonical"]';
+          const link = content.querySelector(query);
+          if (link) tag.href = link.getAttribute("href");
+        }
         for (const tag of document.head.querySelectorAll('meta[name="description"],meta[property],meta[name^="twitter:"],meta[itemprop]')) {
           const attr = tag.hasAttribute("property") ? "property" : tag.hasAttribute("name") ? "name" : "itemprop";
           const incoming = content.querySelector('meta['+attr+'="'+tag.getAttribute(attr)+'"]');
@@ -352,6 +385,9 @@
   addEventListener("pageshow", resume);
   addEventListener("popstate", event => {
     pending?.abort();
+    // Browser-created fragment entries start without state. Keep the latest
+    // checkpoints on them, too, so reloading #playable or a slide is safe.
+    if (Object.keys(demos).length) patch(snapshot());
     if (path(location.href) !== current) {
       // Stop browser history from easing toward the destination's saved scroll
       // position while the old (often much shorter) document is still visible.
