@@ -11,6 +11,9 @@
     bell:`<g transform="rotate(-11 48 48)"><circle cx="48" cy="79" r="10" fill="#b55723"/><circle cx="48" cy="20" r="10" fill="none" stroke="#d5791b" stroke-width="6"/><path d="M13 72Q21 61 21 45Q22 20 48 20Q74 20 75 45Q75 61 83 72Z" fill="#ffbb35"/><path d="M48 20Q75 26 75 48L81 68H66Q67 35 48 20Z" fill="#e8871a"/><rect x="10" y="67" width="76" height="12" rx="6" fill="#ffce62"/><path d="M32 47Q33 36 42 32" stroke="#fff2b9" stroke-width="6" fill="none"/><path d="M8 42Q6 28 15 18M88 42Q90 28 81 18" stroke="#e46723" stroke-width="4" fill="none"/></g>`
   };
   const ids = Object.keys(symbols);
+  const arrow = '<svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg>';
+  // Only stickers earned since the last look at the album need to land.
+  const fresh = new Set();
   const icon = id => `<svg aria-hidden="true" viewBox="0 0 96 96" stroke-linecap="round" stroke-linejoin="round">${symbols[id]}</svg>`;
   let persistent=true;
   function read() {
@@ -25,6 +28,7 @@
     read();
     if(saved.has(id))return false;
     saved.add(id);
+    fresh.add(id);
     try {localStorage.setItem(key,JSON.stringify([...saved]))}catch{persistent=false}
     return true;
   }
@@ -67,6 +71,8 @@
         if(e.target===dlg || e.target.closest(".sheet-x"))layers.close(dlg);
         const link=e.target.closest("a[data-route]");
         if(!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
+        // Project links keep their place in history, including the open brief.
+        if(link.dataset.route==="project")return;
         e.preventDefault();
         const url=new URL(link.href);
         const action=link.dataset.route;
@@ -117,19 +123,20 @@
         <div class="sheet-bar"><span>GJ &nbsp; / &nbsp; STUDIO COLLECTION</span>${closeHTML}</div>
         <header><h2 id="studio-book-title">${text("工作室收藏册","スタジオ手帳")}<i>.</i></h2><span class="earned-count">${saved.size} / 6</span></header>
         <p>${all ? text("六枚贴纸集齐了，窗外的天也刚好暗下来。","6枚そろった頃、窓の外はすっかり夕暮れ。") : text("点一枚贴纸，去完成对应的小体验。集齐六枚，会收到一张来自东京的明信片。","シールを選んで体験へ。6枚集めると、東京からのポストカードが届きます。")}</p>
-        <div class="book-tiles">${ids.map((id,i)=>`<a class="book-entry${saved.has(id)?" got":""}" data-route="${id}" href="${ref(info[id][2])}">
+        <div class="book-tiles">${ids.map((id,i)=>`<a class="book-entry${saved.has(id)?" got":""}${fresh.has(id)?" new-stamp":""}" data-route="${id}" href="${ref(info[id][2])}">
           <span class="stamp-index" aria-hidden="true">0${i+1}</span>
           ${icon(id)}<b>${info[id][0]}</b><small>${saved.has(id)?text("已收集","獲得済み")+" ✓":info[id][1]}</small>
         </a>`).join("")}</div>
-        ${all?`<button class="post-open" type="button">${text("拆开我的明信片","ポストカードを開く")} <span>↗</span></button>`:""}
+        ${all?`<button class="post-open" type="button">${text("拆开我的明信片","ポストカードを開く")} ${arrow}</button>`:""}
         <div class="book-foot">${persistent?text("进度保存在这个浏览器里","記録はこのブラウザに保存されます"):text("当前浏览器只支持临时记录","この画面を閉じると記録は失われます")}</div></div>`;
+      fresh.clear();
       const show=sheet.querySelector(".post-open");
       if(show)show.onclick=()=>{
         const postcard=new URL("assets/keepsakes/tokyo-dusk.jpg",origin).href;
         sheet.innerHTML=`<div class="book-paper post-view"><div class="sheet-bar"><button class="post-prev" type="button">← ${text("收藏册","手帳")}</button>${closeHTML}</div>
           <img src="${postcard}" width="1632" height="1188" alt="${text("东京黄昏，橘猫和吐司靠在一起。","夕暮れの東京。寄り添う茶トラとトースト。")}">
           <h2 id="studio-book-title">${text("谢谢你来我的工作室。","遊びに来てくれて、ありがとう。")}</h2>
-          <a href="${postcard}" class="post-open" download="Tokyo-at-dusk.jpg">${text("保存明信片","ポストカードを保存")} ↓</a></div>`;
+          <a href="${postcard}" class="post-open" download="Tokyo-at-dusk.jpg">${text("保存明信片","ポストカードを保存")} ${arrow}</a></div>`;
         sheet.scrollTop=0;
         const prev=sheet.querySelector(".post-prev");
         prev.onclick=()=>{fillBook();sheet.querySelector(".post-open").focus()};
@@ -141,7 +148,7 @@
       const short=document.createElement("button");
       short.className="quick-start";short.id="read-minute";short.type="button";
       short.setAttribute("aria-haspopup","dialog");
-      short.innerHTML=`<span>60${text(" 秒","秒")}</span>${text("认识我","で自己紹介")} &nbsp;↗`;
+      short.innerHTML=`<span>60${text(" 秒","秒")}</span>${text("认识我","で自己紹介")} ${arrow}`;
       about.querySelector("h3").after(short);
       short.onclick=()=>openSheet(brief,short);
     }
@@ -154,16 +161,21 @@
       brief.innerHTML=`<div class="book-paper"><div class="sheet-bar"><span>GUO JUN &nbsp; / &nbsp; 60 SEC.</span>${closeHTML}</div>
       <header><h2 id="quick-cv-title">${text("你好，我是郭骏","はじめまして、郭 駿です")}<i>。</i></h2></header>
       <p>${text("我在东京造形大学攻读媒体设计硕士学位，正在寻找 UI/UX 与交互设计实习。我用 Figma、Unity 和代码，把用户研究变成可以亲手试的原型。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
-      <div class="brief-list">${projects.map(([title,url,copy])=>`<a data-route="project" href="${ref(url)}"><b>${title}</b><span>${copy}</span><i>↗</i></a>`).join("")}</div>
+      <div class="brief-list">${projects.map(([title,url,copy],i)=>`<a id="brief-project-${i}" data-route="project" data-origin="${text("个人介绍","自己紹介")}" href="${ref(url)}"><b>${title}</b><span>${copy}</span>${arrow}</a>`).join("")}</div>
       <p class="brief-honors">${text("2023 中国用户体验大赛 · 全国总决赛一等奖<br>2025 蓝桥杯交互设计（UI）· 省赛一等奖、国赛三等奖","2023 中国ユーザーエクスペリエンスコンテスト 全国決勝一等賞<br>2025 藍橋杯 UI デザイン部門 省大会一等賞・全国大会三等賞")}</p>
-      <div class="brief-links"><a class="download" href="${menu.querySelector(".cv-link").href}" download>${text("下载一页简历","略歴をダウンロード")} ↓</a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ↗</a></div></div>`;
+      <div class="brief-links"><a class="download" href="${menu.querySelector(".cv-link").href}" download>${text("下载一页简历","略歴をダウンロード")} ${arrow}</a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ${arrow}</a></div></div>`;
     }
     function openSheet(dlg,trigger){
       if(dlg.open || !trigger || signal.aborted)return;
       get("#stamp-flash")?.remove();
       if(dlg===sheet){read();fillBook()}else fillBrief();
       layers.open(dlg,trigger,dlg===sheet?"#stamps":"#minute");
-      dlg.scrollTop=0;
+      const savedLayer=history.state?.portfolioLayer;
+      dlg.scrollTop=savedLayer?.scrollTop||0;
+      if(savedLayer?.focusId){
+        const selected=document.getElementById(savedLayer.focusId);
+        if(dlg.contains(selected))selected.focus({preventScroll:true});
+      }
     }
     for(const [el,dlg] of [[menuAlbum,sheet],[menuMinute,brief]]){
       el.onclick=e=>{
@@ -203,7 +215,7 @@
       if(!anchor || get(".reason-note"))return;
       const box=document.createElement("aside");
       box.className="reason-note";
-      box.innerHTML=`${icon(id)}<div><b>${text("为什么这样设计","デザインの意図")}</b><p>${info[id][3]}</p></div><button type="button" id="see-stamps">${text("收藏册","手帳")} <span class="earned-count">${saved.size} / 6</span> ↗</button>`;
+      box.innerHTML=`${icon(id)}<div><b>${text("为什么这样设计","デザインの意図")}</b><p>${info[id][3]}</p></div><button type="button" id="see-stamps">${text("收藏册","手帳")} <span class="earned-count">${saved.size} / 6</span> ${arrow}</button>`;
       anchor.after(box);
       box.querySelector("button").onclick=e=>openSheet(sheet,e.currentTarget);
     }
@@ -222,7 +234,7 @@
           unlock.onclick=()=>layers.close(dialog,()=>openSheet(sheet,menuAlbum));
           dialog.append(unlock);
         }
-        unlock.innerHTML=icon(id)+text("查看收藏册","手帳を見る")+" "+saved.size+" / 6 ↗";
+        unlock.innerHTML=icon(id)+text("查看收藏册","手帳を見る")+" "+saved.size+" / 6 "+arrow;
       }else if(added)flash(id);
     });
     signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});

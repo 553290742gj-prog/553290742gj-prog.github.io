@@ -51,7 +51,12 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 }
 /* Bridge the gap as the pointer travels from the object to its caption. */
 .pin span::before{content:"";position:absolute;inset:100% 0 auto;height:calc(var(--gap) + 2px)}
-.pin span::after{content:"↗";font:1.22em/1 Arial}
+.pin span::after{
+  content:"";width:1.22em;height:1.22em;background:currentColor;
+  --pin-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' d='M5 19 19 5M5 5h14v14'/%3E%3C/svg%3E");
+  -webkit-mask:var(--pin-arrow) center/contain no-repeat;
+  mask:var(--pin-arrow) center/contain no-repeat
+}
 .pin.is-on span{opacity:1;pointer-events:auto;transform:translate(var(--shift),-100%)}
 .pin:is([data-object="cat"],[data-object="vr"],[data-object="pastry"]) span{--gap:clamp(13px,2.2vw,26px)}
 .pin.is-on:active span{transform:translate(var(--shift),-95%) scale(.95);transition-duration:.11s}
@@ -112,35 +117,78 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   28%{box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60,0 0 0 11px #ff642800}
 }
 
-/* Light and reflections stay registered with the lamps and window. */
-.sky::before,.sky::after{
-  content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease
+/* Limit ambient light to the room's back wall and floor. */
+.day .sky::before,.day .sky::after,.day .sky .blue-hour,.day .sky .noon-light,.day .sky .sunlight{clip-path:polygon(10% 3%,85% 10%,85% 90%,10% 82%,14% 59%,14% 15%,10% 15%)}
+/* The window, projected light and existing weather sprites move as a unit
+   when the model separates. Only opacity changes as Tokyo's clock advances. */
+.sky::before,.sky::after,.sky .noon-light,.sky .blue-hour{
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease
 }
-/* Both glows live on the wall plane. They travel with the skyline on split. */
-.sky::before{
-  clip-path:polygon(10% 5%,52% 10%,52% 46%,10% 42%);
-  background:radial-gradient(ellipse 35% 47% at 13% 28%,#ffe7a9b5,transparent),
-    radial-gradient(ellipse 24% 26% at 42% 29%,#ffdc83b0,transparent)
+.day .sky::before{
+  opacity:var(--light-morning);
+  background:
+    radial-gradient(ellipse 21% 26% at 42% 29%,#ffe9ae9c,#ffd88844 48%,transparent),
+    radial-gradient(ellipse 22% 24% at 22% 26%,#a7d5ef83,transparent),
+    radial-gradient(ellipse 18% 18% at 23% 69%,#ffdb965f,transparent)
 }
-.sky::after{
+.day .sky .noon-light{
+  opacity:var(--light-afternoon);
+  background:
+    radial-gradient(ellipse 24% 21% at 34% 23%,#92cfff6e,transparent),
+    radial-gradient(ellipse 18% 29% at 44% 34%,#fff7c96b,transparent),
+    radial-gradient(ellipse 27% 17% at 47% 69%,#ffd38159,transparent)
+}
+.day .sky::after{
+  opacity:var(--light-sunset);
+  background:
+    radial-gradient(ellipse 14% 20% at 42% 32%,#ffcd5880,transparent),
+    radial-gradient(ellipse 31% 29% at 35% 33%,#ff9d5983,#ff826158 55%,transparent),
+    radial-gradient(ellipse 24% 34% at 56% 46%,#ffa5426e,transparent),
+    radial-gradient(ellipse 35% 20% at 56% 72%,#fb8c3e7d,transparent)
+}
+.day .sky .blue-hour{
+  opacity:var(--light-late);
+  background:
+    radial-gradient(ellipse 26% 24% at 33% 24%,#877fbd8c,#a49ecd44 68%,transparent),
+    radial-gradient(ellipse 17% 29% at 23% 42%,#ffbf5d94,transparent),
+    radial-gradient(ellipse 15% 24% at 57% 45%,#ffb4567a,transparent)
+}
+.day .blue-hour~.tower-lights{opacity:calc(.56 * var(--light-late))}
+.studio[data-active=window] .day .tower-lights{opacity:.96}
+.day .noon-light::after{
+  content:"";position:absolute;inset:61% 16% 9% 18%;
+  transform:skewX(35deg) rotate(3deg);transform-origin:top left;
+  background:linear-gradient(90deg,transparent 8%,#fffbdf7a 9% 20%,transparent 21% 23%,#fffbdf73 24% 35%,transparent 36% 38%,#fff5c869 39% 51%,transparent 52%);
+  mask-image:linear-gradient(transparent,#000 35%,transparent 95%)
+}
+.day .sky .sunlight::after{
+  content:"";position:absolute;inset:62% 14% 7% 32%;transform:skewX(52deg) rotate(3deg);
+  background:linear-gradient(90deg,transparent 5%,#fff3ba99 6% 20%,transparent 21% 24%,#fff3ba83 25% 40%,transparent 41% 44%,#fff3ba90 45% 60%,transparent 61%);
+  mask-image:linear-gradient(transparent,#000 40%,transparent 95%)
+}
+.day .sky .sunlight{position:absolute;inset:0;opacity:var(--light-sunset);transition:opacity 1.5s ease}
+.studio:is([data-weather=rain],[data-weather=snow]) .day .sky .sunlight,
+.studio:is([data-weather=rain],[data-weather=snow]) .day .sky .noon-light::after{visibility:hidden}
+.studio[data-weather=rain] .day .sky::after{opacity:calc(.4 * var(--light-sunset))}
+.studio[data-weather=rain] .day .sky::before{opacity:calc(.45 * var(--light-morning))}
+.night .sky::before{
+  opacity:calc(.19 * var(--light-morning) + .4 * var(--light-sunset));
+  background:radial-gradient(ellipse 27% 26% at 41% 31%,#ffb16e9e,transparent)
+}
+.night .sky::after{
+  opacity:calc(.19 * var(--light-morning) + .45 * var(--light-sunset) + .62 * var(--light-late));
   background:radial-gradient(ellipse 19% 27% at 23% 43%,#ffd27e91,transparent),
     radial-gradient(ellipse 15% 23% at 58% 46%,#ffac5480,transparent)
 }
-[data-light=morning] .sky::before{opacity:.55}
-[data-light=morning] .night .sky::before{opacity:.19}
-[data-light=morning] .sky::after{opacity:.19}
-[data-light=sunset] .sky::before{
-  opacity:.76;background:radial-gradient(ellipse 32% 34% at 42% 36%,#ffac508f,#ff90635e 48%,transparent)
-}
-[data-light=sunset] .night .sky::before{opacity:.4}
-[data-light=sunset] .sky::after{opacity:.45}
-[data-light=late] .sky::before{
-  opacity:.85;background:radial-gradient(ellipse .4% .8% at 29% 17.5%,#fff7d7 26%,#ff663e 60%,transparent),
+.night .sky .blue-hour{
+  opacity:var(--light-late);
+  background:radial-gradient(ellipse .4% .8% at 29% 17.5%,#fff7d7 26%,#ff663e 60%,transparent),
     radial-gradient(ellipse 2.5% 6% at 29% 18%,#ff5b21b0,transparent),
     radial-gradient(ellipse 9% 18% at 42% 29%,#ffdf933b,transparent)
 }
-[data-light=late] .sky::after{opacity:.32}
-[data-light=late] .night .sky::after{opacity:.62}
+@media(prefers-reduced-motion:reduce){
+  .sky::before,.sky::after,.sky .noon-light,.sky .blue-hour,.day .sky .sunlight{transition:none}
+}
 .p-lantern .slice{transform-origin:50% 7%}
 .p-lantern::before,.reading-light,.reading-light::after,.p-lantern::after{
   content:"";position:absolute;opacity:0;transition:opacity .52s var(--ease),transform .6s var(--ease);

@@ -31,21 +31,23 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/ja/projects-bread-cafe.jpg">
 <link rel="stylesheet" href="../../assets/css/style.css?v=7f0e3a288c">
 <link rel="stylesheet" data-section="home" href="../../assets/css/home.css?v=416a31ae68" media="not all">
-<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css?v=ad9b47ea4c" media="not all">
+<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css?v=0594fb345f" media="not all">
 <link rel="stylesheet" data-section="project" href="../../assets/css/project.css?v=a765994034" media="all">
 <link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css?v=df21c79536" media="not all">
 <link rel="stylesheet" href="../../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
 <link rel="stylesheet" href="../../assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="../../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../../assets/css/visit.css?v=7d35c32ceb">
+<link rel="stylesheet" href="../../assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="../../assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="../../assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="all">
-<script src="../../assets/js/navigation.js?v=fa0371e501" defer></script>
-<script src="../../assets/js/music.js?v=c6d32cb1cf" defer></script>
+<script src="../../assets/js/navigation.js?v=7760dcf001" defer></script>
+<script src="../../assets/js/music.js?v=0f757c9c3a" defer></script>
 <script src="../../assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="../../assets/js/site.js?v=0c35b50ccc" defer></script>
-<script src="../../assets/js/visit.js?v=32e3e70f01" defer></script>
+<script src="../../assets/js/site.js?v=0f1913cb6a" defer></script>
+<script src="../../assets/js/visit.js?v=956435abb5" defer></script>
+<script src="../../assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="../../assets/js/case.js?v=50c37e7609" defer></script>
-<script src="../../assets/js/studio.js?v=0c93705074" defer></script>
+<script src="../../assets/js/studio.js?v=0a1ec02199" defer></script>
 <script src="../../assets/js/after.js?v=6bde736f3a" defer></script>
 <script src="../../assets/js/ai.js?v=1270a71a18" defer></script>
 <script src="../../assets/js/interactions.js?v=b9e400836e" defer></script>
@@ -82,7 +84,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <a href="../index.html#contact">Contact <small>お問い合わせ</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="../../assets/pdf/guo-jun-cv-ja.pdf?v=deda11a194" download>略歴 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../../../assets/pdf/郭骏-交互设计作品集.pdf" download>作品集 PDF（中国語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="../../assets/pdf/guo-jun-portfolio-ja.pdf?v=4ba5c042d8" download>作品集 PDF（日本語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <div class="progress"><span></span></div>
@@ -155,6 +157,13 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <section class="pis"><h2 class="sr-only">デザインの意図</h2><div data-reveal style="--d:0ms"><div class="k">01 / インタビュー</div><h3>沈黙がプレッシャーになるとき</h3><p>「店員を待たせすぎていないか」「きちんと伝わったか」。この二つの不安に応えるため、待ってもらう仕組みと注文を確認する画面を設けました。</p><a class="decision-ref" id="note-7" href="#p7" aria-label="インタビューの資料を見る、7ページ">資料を見る · P07<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:45ms"><div class="k">02 / 注文メモ</div><h3>聞き違えた項目だけを直す</h3><p>店員が聞き取った飲み物と温度をメモに表示。温度が違っていても、一度タップするだけで、正しく伝わった飲み物の名前はそのまま残ります。</p><a class="decision-ref" id="note-15" href="#p15" aria-label="注文メモの資料を見る、15ページ">資料を見る · P15<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:90ms"><div class="k">03 / 中断と再開</div><h3>いつ再開するかは自分で決める</h3><p>「少し待って」を押すと、店員は「はい、ごゆっくりどうぞ」と応じます。カウントダウンはなく、文字での注文にも切り替えられます。</p><a class="decision-ref" id="note-16" href="#p16" aria-label="中断と再開の資料を見る、16ページ">資料を見る · P16<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
+  <details class="field-note" id="making">
+    <summary><span>制作と検証</span><strong>温度だけ直すと、飲み物はどうなる？</strong><i aria-hidden="true"></i></summary>
+    <div class="note-body">
+      <ol><li><h3><span>01</span>修正前</h3><p>Unity の初期版では、一か所聞き間違えると、伝わっていた内容まで最初から注文し直す必要がありました。</p></li><li><h3><span>02</span>注文を二つに分ける</h3><p>飲み物と温度を別々に記録し、「アイス」を押すと温度だけが変わるようにしました。店員は修正後の注文を読み上げます。</p></li><li><h3><span>03</span>次の試用で見る点</h3><p>5〜8分の試用で、聞き違いに自分で気づき、修正し、注文どおりの品が届いたか確認できるかを観察する予定です。</p></li></ol>
+      <a class="decision-ref" id="making-source" href="#p19"><span>原稿を見る</span><b>試用の計画</b> P19 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </details>
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>制作プロセス（中国語）</strong><span>全20ページ · 4章</span><i aria-hidden="true"></i></summary>
   <div class="cs">

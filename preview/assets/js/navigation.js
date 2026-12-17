@@ -96,7 +96,10 @@
       event.stopImmediatePropagation();
       return;
     }
-    if (source && !history.state?.portfolioSource) patch({portfolioSource:source});
+    // A sheet has its own source, including when the project shares its URL.
+    if (!pending && source && !history.state?.portfolioLayer && !history.state?.portfolioSource) {
+      patch({portfolioSource:source});
+    }
   });
 
   // A normal link remains usable in new tabs and without the Navigation API.
@@ -137,6 +140,10 @@
           item.key === source.key && item.url === source.url && item.index < entry().index);
         if (known) {
           window.navigation.traverseTo(known.key).committed.catch(() => go(link.href));
+        } else if (source.sheetDepth) {
+          // On browsers without the Navigation API use the existing sheet
+          // entry. Pushing another #minute would make Close loop back here.
+          history.go(-source.sheetDepth);
         } else {
           go(source.url, {portfolioPosition:source.pos, portfolioSource:source.parent});
         }
@@ -182,20 +189,28 @@
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || e.defaultPrevented || !isPlain(e) || a.target || a.hasAttribute("download") || !internal(a)) return;
-    if (path(a.href) === path(location.href)) {
+    const sheet = a.closest("#quick-cv[open]") && history.state?.portfolioLayer;
+    if (!sheet && path(a.href) === path(location.href)) {
       if (!a.classList.contains("skip-studio") && !a.closest("dialog") && jumpFar(new URL(a.href))) e.preventDefault();
       return;
     }
     e.preventDefault();
-    const pos = remember(a);
+    // Preserve the page scroll target outside the dialog and the focused
+    // project inside it separately. Closing before navigation would pop #minute.
+    const pos = sheet ? history.state.portfolioPosition : remember(a);
+    if (sheet) {
+      patch({portfolioLayer:{...sheet, focusId:a.id, scrollTop:byId(sheet.id).scrollTop}});
+    }
     const state = {};
     if (a.dataset.origin) {
       state.portfolioSource = {url:location.href, pos, label:a.dataset.origin,
         key:entry()?.key, parent:source};
+      if (sheet) state.portfolioSource.sheetDepth = 1;
     } else if (source && a.closest(".pn") && !a.hasAttribute("data-return") &&
                new URL(".",a.href).href === new URL(".",location.href).href) {
       // Previous / next projects keep the original card, even after several jumps.
-      state.portfolioSource = source;
+      state.portfolioSource = source.sheetDepth ?
+        {...source, sheetDepth:source.sheetDepth+1} : source;
     }
     go(a.href,state);
   });
@@ -210,8 +225,9 @@
   // markup into an inert template. No fetched scripts run and audio never detaches.
   async function go(href, state = {}, traversing = false) {
     const url = new URL(href,location.href);
-    if (path(url.href) === current && !traversing && jumpFar(url)) return;
-    if (!internal(url) || path(url.href) === current) {
+    const local = path(url.href) === current && !traversing && !state.portfolioSource?.sheetDepth;
+    if (local && jumpFar(url)) return;
+    if (!internal(url) || local) {
       location.assign(url.href);
       return;
     }
@@ -388,7 +404,11 @@
     // Browser-created fragment entries start without state. Keep the latest
     // checkpoints on them, too, so reloading #playable or a slide is safe.
     if (Object.keys(demos).length) patch(snapshot());
-    if (path(location.href) !== current) {
+    // A project can also be opened from its own menu. Rebuild its
+    // return link if we cross that boundary without changing pathname.
+    const viaBrief = event.state?.portfolioLayer?.id === "quick-cv" || active?.dialog.id === "quick-cv";
+    const next = event.state?.portfolioSource;
+    if (path(location.href) !== current || (viaBrief && (next?.key !== source?.key || next?.url !== source?.url))) {
       // Stop browser history from easing toward the destination's saved scroll
       // position while the old (often much shorter) document is still visible.
       html.classList.remove("smooth");
