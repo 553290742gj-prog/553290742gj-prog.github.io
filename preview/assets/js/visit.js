@@ -149,11 +149,11 @@
       const projects=[
         ["BREAD CAFE","projects/bread-cafe.html#overview",text("把访谈中的等待压力，做成能暂停、打字和只改一项的点单原型。","待つ間の緊張に着目。ひと息置いたり、温度だけを直したりできる注文画面を Unity で試作。")],
         ["SPEECHPLAY","projects/speechplay.html#playable",text("从纸板到可拼搭的实物关卡，我设计并试作了轨道和记录练习的应用。","紙模型から組み替え式のコースへ。実物の試作と、練習を記録するアプリを設計。")],
-        ["Style Draw","ai/style-draw.html#frame-6",text("两人协作，用 Claude Code 开发运营后台和手机端。我参与设计与开发，让规则修改可以先预览再发布。","2人で Claude Code を使って制作。管理画面とスマホ版の設計・実装に参加し、公開前にルール変更を確認できるようにしました。")]
+        ["Style Draw","ai/style-draw.html#frame-6",text("我用 Claude Code 独立设计并开发了运营后台和手机端。发布前，运营人员可以预览规则修改后的效果。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
       brief.innerHTML=`<div class="book-paper"><div class="sheet-bar"><span>GUO JUN &nbsp; / &nbsp; 60 SEC.</span>${closeHTML}</div>
       <header><h2 id="quick-cv-title">${text("你好，我是郭骏","はじめまして、郭 駿です")}<i>。</i></h2></header>
-      <p>${text("在东京造形大学学习媒体设计，正在寻找 UI/UX 与交互设计实习。我用 Figma、Unity 和代码，把用户研究变成可以亲手试的原型。","東京造形大学でメディアデザインを学ぶ研究生です。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
+      <p>${text("我在东京造形大学攻读媒体设计硕士学位，正在寻找 UI/UX 与交互设计实习。我用 Figma、Unity 和代码，把用户研究变成可以亲手试的原型。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
       <div class="brief-list">${projects.map(([title,url,copy])=>`<a data-route="project" href="${ref(url)}"><b>${title}</b><span>${copy}</span><i>↗</i></a>`).join("")}</div>
       <p class="brief-honors">${text("2023 中国用户体验大赛 · 全国总决赛一等奖<br>2025 蓝桥杯交互设计（UI）· 省赛一等奖、国赛三等奖","2023 中国ユーザーエクスペリエンスコンテスト 全国決勝一等賞<br>2025 藍橋杯 UI デザイン部門 省大会一等賞・全国大会三等賞")}</p>
       <div class="brief-links"><a class="download" href="${menu.querySelector(".cv-link").href}" download>${text("下载一页简历","略歴をダウンロード")} ↓</a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ↗</a></div></div>`;
