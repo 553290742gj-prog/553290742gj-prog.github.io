@@ -66,13 +66,40 @@ window.portfolio.mount(signal => {
     info.textContent = season.title;
   },{signal});
   setSeason();
+  // Match the wall light to the same local time as the Tokyo clock.
+  // Blend over an hour either side of twilight, keeping Work bright at night.
+  // The seasonal shift is a palette choice, not an astronomical sunrise time.
+  let lightMinute;
   function updateLight() {
+    const time = tokyo.dateTime;
+    if (!time || time === lightMinute) return;
+    lightMinute = time;
     if (season.value === "auto") setSeason();
-    const hour = parseInt(tokyo.dateTime,10);
-    if (!Number.isFinite(hour)) return;
-    const light = hour < 5 || hour >= 19 ? "late" :
-      hour < 10 ? "morning" : hour < 16 ? "noon" : "sunset";
-    if (scene.dataset.light !== light) scene.dataset.light = light;
+    const [hour,minute] = time.split(":").map(Number);
+    const local = hour + minute/60;
+    if (!Number.isFinite(local)) return;
+    const monthNumber = Number(month.format(new Date()));
+    const shift = Math.cos((monthNumber - 6.5)*Math.PI/6);
+    const sunrise = 5.6 - shift, dusk = 17.6 + shift;
+    const mix = (start,end) => {
+      const t = clamp((local-start)/(end-start),0,1);
+      return t*t*(3-2*t);
+    };
+    const dawn = mix(sunrise-1,sunrise+1);
+    const noon = mix(8,12);
+    const golden = mix(dusk-3,dusk);
+    const blue = mix(dusk,dusk+1.65);
+    const ambient = {
+      morning:dawn - noon,
+      afternoon:noon - golden,
+      sunset:golden - blue,
+      late:1 - dawn + blue
+    };
+    for (const [key,weight] of Object.entries(ambient)) {
+      scene.style.setProperty("--light-"+key,weight.toFixed(3));
+    }
+    scene.dataset.light = local < sunrise || local >= dusk+.825 ? "late" :
+      local < 10 ? "morning" : local < dusk-1.5 ? "noon" : "sunset";
   }
   if (tokyo) {
     const time = new MutationObserver(updateLight);
@@ -512,6 +539,8 @@ window.portfolio.mount(signal => {
       drops += "M"+x+" "+y+"v"+(8+i%6)+"M"+x+" "+(128+y)+"v"+(8+i%6);
     }
     group.querySelector(".sky").insertAdjacentHTML("afterbegin",`
+      <div class="blue-hour"></div>
+      ${group.classList.contains("day") ? '<div class="noon-light"></div><div class="sunlight"></div>' : ""}
       <div class="weather-pane">
         <i><svg viewBox="0 0 480 256" preserveAspectRatio="none"><path d="${drops}"/></svg></i>
         <i><svg viewBox="0 0 480 256" preserveAspectRatio="none"><path d="${drops}"/></svg></i>

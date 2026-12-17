@@ -37,11 +37,57 @@
       if (saved !== null && +saved >= 0 && +saved <= 1) sound.volume = +saved;
     } catch {}
   }
-  let lastVolume = sound.volume || .5;
+  // The slider and mute button represent the listener's level, not the
+  // transient fade. Keep one audio element across navigation and interruptions.
+  let volume = sound.volume, lastVolume = volume || .5;
+  let gain = 1, fadeTask, audio, bus;
+  function applyGain(value) {
+    gain = value;
+    if (adjustable) sound.volume = volume * gain;
+    else if (bus) bus.gain.value = gain;
+  }
   function setVolume(level) {
-    sound.volume = level;
+    volume = level;
     if (level) lastVolume = level;
+    applyGain(gain);
     try { localStorage.setItem("gj-volume", String(level)); } catch {}
+    sync();
+  }
+  // Hardware-only volume (notably iPhone): set up a gain node lazily in
+  // the song-selection gesture. Leave native playback intact if unavailable.
+  function prepareFade() {
+    if (adjustable || bus) return true;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
+    try {
+      audio = new Audio();
+      const gainNode = audio.createGain();
+      gainNode.connect(audio.destination);
+      audio.createMediaElementSource(sound).connect(gainNode);
+      bus = gainNode;
+      audio.resume().catch(()=>{});
+      return true;
+    } catch {
+      audio?.close().catch(()=>{});
+      audio = null;
+      return false;
+    }
+  }
+  function fadeTo(to,duration,done) {
+    clearTimeout(fadeTask);
+    const from = gain;
+    const start = performance.now();
+    function tick() {
+      const t = Math.min(1,(performance.now()-start)/duration);
+      applyGain(t === 1 ? to : from + (to-from) * (1-Math.cos(Math.PI*t))/2);
+      if (t < 1) fadeTask = setTimeout(tick,16);
+      else done?.();
+    }
+    tick();
+  }
+  function resetFade() {
+    clearTimeout(fadeTask);
+    if (gain !== 1) applyGain(1);
   }
 
   function sync() {
@@ -55,7 +101,7 @@
     } else if (!delay) {
       delay = setTimeout(() => { loading = true; sync(); },300);
     }
-    const silent = sound.volume === 0;
+    const silent = volume === 0;
     const playing = !failed && running && !sound.paused && !silent;
     const action = ja ? (failed ? "再試行" : pending ? "読み込み中止" : playing ? "一時停止" : "再生")
       : (failed ? "重试播放" : pending ? "取消加载" : playing ? "暂停" : "播放");
@@ -94,11 +140,15 @@
   async function play() {
     blocked = false;
     try {
-      // A failed media request stays failed until load() resets the element.
-      if (sound.error) sound.load();
+      if (audio && audio.state !== "running") audio.resume().catch(()=>{});
+      if (sound.src !== record.src) {
+        running = false;
+        sound.src = record.src;
+      } else if (sound.error) sound.load();
       await sound.play();
     } catch (error) {
       if (error.name === "AbortError") return;
+      resetFade();
       blocked = true;
       sync();
     }
@@ -107,30 +157,49 @@
     const button = e.target.closest("[data-audio],.record-rack [data-record]");
     if (!button) return;
     const next = tracks.find(track => track.id === button.dataset.record);
-    if (next && next !== record) {
+    const changing = next && next !== record;
+    if (changing) {
       record = next;
       try { localStorage.setItem("gj-record",record.id); } catch {}
-      running = false;
-      sound.pause();
-      sound.src = record.src;
     }
-    if (adjustable && !sound.volume && (running || sound.paused)) setVolume(lastVolume);
-    else if (!sound.paused && !sound.error) return sound.pause();
+    if (adjustable && !volume) setVolume(lastVolume);
+    else if (!changing && !sound.paused && !sound.error) {
+      sound.pause();
+      return;
+    }
     interruptedBy = null;
     for (const video of document.querySelectorAll("video")) {
       if (!video.muted && video.volume) video.pause();
     }
-    play();
+    if (changing && running && !sound.paused && prepareFade()) {
+      sync();
+      // A second selection supersedes the first. Re-selecting the audible
+      // song before the swap simply restores its level without restarting it.
+      if (sound.src === record.src) return fadeTo(1,230);
+      fadeTo(0,210,() => {
+        if (!sound.paused && !interruptedBy) play();
+      });
+    } else {
+      clearTimeout(fadeTask);
+      play();
+    }
   });
   // play signals intent. Wait for playing to spin both records, including
   // after a buffering pause, and keep a pending request cancellable.
   for (const event of ["play","playing","waiting","pause","error","emptied"]) {
     sound.addEventListener(event,() => {
+      if (event === "playing" && gain < 1 && sound.src === record.src) fadeTo(1,340);
+      if (sound.paused || event === "error") resetFade();
       running = event === "playing";
       sync();
     });
   }
-  sound.addEventListener("volumechange",sync);
+  sound.addEventListener("volumechange",() => {
+    if (!adjustable || Math.abs(sound.volume - gain*volume) < .000001) return;
+    volume = sound.volume;
+    if (volume) lastVolume = volume;
+    sync();
+  });
   addEventListener("pageshow",sync);
   addEventListener("pagehide",() => {
     interruptedBy = null;
@@ -178,7 +247,8 @@
     if (slider) {
       const value = panel.querySelector("span");
       const update = () => {
-        const level = Math.round(100 * sound.volume);
+        const level = Math.round(100 * volume);
+        if (slider.valueAsNumber === level && value.textContent) return;
         slider.value = level;
         slider.setAttribute("aria-valuetext",level + "%");
         slider.style.setProperty("--level",level + "%");
@@ -259,7 +329,7 @@
     signal.addEventListener("abort",close);
   }
 
-  // The desk bell has its own output. Never route the persistent song through Web Audio.
+  // The desk bell has its own short-lived output, independent of song changes.
   function mountBell(signal) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !document.querySelector(".hero")) return;

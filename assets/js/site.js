@@ -35,7 +35,7 @@ window.portfolio.mount(signal => {
     if (translation) {
       // Scrolling into a demo does not add a hash. Reopen that same area
       // across languages rather than dropping the visitor back at the title.
-      const visible = scrollY > 80 && [...document.querySelectorAll("#playable, .counter#overview")].find(el => {
+      const visible = scrollY > 80 && [...document.querySelectorAll("#playable, .counter#overview, #making[open]")].find(el => {
         const rect = el.getBoundingClientRect();
         return rect.top < innerHeight * .6 && rect.bottom > innerHeight * .4;
       });
@@ -89,8 +89,11 @@ window.portfolio.mount(signal => {
   const covers = document.querySelectorAll("#work picture source");
   if ((book || covers.length) && matchMedia("(max-width:960px)").matches && "IntersectionObserver" in window) {
     const pending = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='9'/%3E 1x";
+    // During Back/Forward the address can change while the previous page
+    // is still mounted. Ignore its observer until the destination takes over.
+    const owner = location.pathname;
     const load = image => {
-      if (!deferred.has(image)) return;
+      if (signal.aborted || location.pathname !== owner || !deferred.has(image)) return;
       const source = image.closest("picture")?.querySelector("source") || image;
       source.srcset = deferred.get(image);
       deferred.delete(image);

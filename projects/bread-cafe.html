@@ -29,21 +29,23 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-bread-cafe.jpg">
 <link rel="stylesheet" href="../assets/css/style.css?v=7f0e3a288c">
 <link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=416a31ae68" media="not all">
-<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=ad9b47ea4c" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=0594fb345f" media="not all">
 <link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=a765994034" media="all">
 <link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=df21c79536" media="not all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../assets/css/visit.css?v=7d35c32ceb">
+<link rel="stylesheet" href="../assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="../assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="../assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="all">
-<script src="../assets/js/navigation.js?v=fa0371e501" defer></script>
-<script src="../assets/js/music.js?v=3419dd06cc" defer></script>
+<script src="../assets/js/navigation.js?v=284f383395" defer></script>
+<script src="../assets/js/music.js?v=92f4ee894d" defer></script>
 <script src="../assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="../assets/js/site.js?v=6932728b6e" defer></script>
-<script src="../assets/js/visit.js?v=16924e3ae5" defer></script>
+<script src="../assets/js/site.js?v=6c12d96941" defer></script>
+<script src="../assets/js/visit.js?v=0ca31c0590" defer></script>
+<script src="../assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="../assets/js/case.js?v=50c37e7609" defer></script>
-<script src="../assets/js/studio.js?v=177a4a1e4f" defer></script>
+<script src="../assets/js/studio.js?v=4cb17edafe" defer></script>
 <script src="../assets/js/after.js?v=6bde736f3a" defer></script>
 <script src="../assets/js/ai.js?v=1270a71a18" defer></script>
 <script src="../assets/js/interactions.js?v=b9e400836e" defer></script>
@@ -153,6 +155,13 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   <section class="pis"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 访谈洞察</div><h3>沉默的时候，也会有压力</h3><p>有人担心让店员等太久，有人担心对方没听懂。我把这两种顾虑分别落实到等待和确认环节。</p><a class="decision-ref" id="note-7" href="#p7" aria-label="查看访谈洞察原图，第 7 页">查看原图 · P07<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:45ms"><div class="k">02 / 点单便签</div><h3>只改听错的那一项</h3><p>我把店员听到的饮品和冷热写在便签上。即使温度听错了，点一下就能改好，已经说清楚的部分会保留。</p><a class="decision-ref" id="note-15" href="#p15" aria-label="查看点单便签原图，第 15 页">查看原图 · P15<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:90ms"><div class="k">03 / 暂停与继续</div><h3>让练习者决定何时继续</h3><p>点「等一下」后，店员会回应「好，准备好再继续」。没有倒计时，想换成文字也可以接着点单。</p><a class="decision-ref" id="note-16" href="#p16" aria-label="查看暂停与继续原图，第 16 页">查看原图 · P16<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
+  <details class="field-note" id="making">
+    <summary><span>开发与验证</span><strong>只改冷热，原来的饮品还在吗？</strong><i aria-hidden="true"></i></summary>
+    <div class="note-body">
+      <ol><li><h3><span>01</span>改动前</h3><p>Unity 初版让练习者重新点单。一次听错，连已经说清楚的部分也要再说一遍。</p></li><li><h3><span>02</span>拆开两个选项</h3><p>我在 Unity 里把饮品和冷热分开存。点「冰」只更新温度，店员再按整张便签复述。</p></li><li><h3><span>03</span>下一步试用</h3><p>计划用 5 到 8 分钟走完一次点单，记录练习者能否自己发现听错的地方、改好它，再对照出餐结果。</p></li></ol>
+      <a class="decision-ref" id="making-source" href="#p19"><span>查看原稿</span><b>试用方案</b> P19 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </details>
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>20 页 · 4 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">

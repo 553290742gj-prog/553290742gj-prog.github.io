@@ -9,6 +9,7 @@ import json
 import os
 from ai_works import AI_WORKS
 from game_log import game_log
+from project_notes import render_note
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EMAIL = "553290742gj@gmail.com"
@@ -33,7 +34,7 @@ PROJECTS = [
     },
     {
         "slug": "speechplay", "no": "02", "accent": "#3B7A61",
-        "name": "SPEECHPLAY UNIVERSE", "sub": "把儿童口肌训练做成可以拼搭的闯关游戏",
+        "name": "SPEECHPLAY UNIVERSE", "sub": "让老师现场调整难度的儿童口肌训练轨道",
         "kind": "PRODUCT / UX DESIGN", "tags": "产品设计 · 实物原型 · APP",
         "period": "2024.11 — 2025.04", "nature": "个人项目",
         "tools": "Rhino · Arduino · 3D 打印 · Figma",
@@ -65,7 +66,7 @@ PROJECTS = [
     },
     {
         "slug": "ar-pressure-quest", "no": "04", "accent": "#C45A2A",
-        "name": "AR PRESSURE QUEST", "sub": "言语障碍儿童的 AR 口肌康复训练游戏",
+        "name": "AR PRESSURE QUEST", "sub": "用压力传感器控制小球的手机 AR 赛道",
         "kind": "AR GAME / UX DESIGN", "tags": "AR 游戏 · 传感器交互 · Unity",
         "period": "2025.08 — 2025.11", "nature": "个人项目",
         "tools": "Unity · Vuforia AR · 薄膜压力传感器",
@@ -86,7 +87,7 @@ ABOUT = {
         ("2026.04 — 至今", "东京造形大学 · 媒体设计 · 硕士在读"),
         ("2021.09 — 2025.06", "深圳技术大学 · 本科 · 工业设计"),
     ],
-    "experience": [("UI 实习生", "深圳新旦智能科技有限责任公司 · iOS 多模态智能体 Web 端界面设计、竞品调研")],
+    "experience": [("UI 实习生", "深圳新旦智能科技有限责任公司 · 参与竞品调研，完成多模态智能体的 Web 端界面设计和组件迭代。")],
     "skills": [
         ("用户研究", "文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计"),
         ("设计", "Figma、Photoshop、Illustrator、即时设计、XMind"),
@@ -167,12 +168,14 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <link rel="stylesheet" href="{root}assets/css/extras.css">
 <link rel="stylesheet" href="{root}assets/css/ja.css">
 <link rel="stylesheet" href="{root}assets/css/visit.css">
+<link rel="stylesheet" href="{root}assets/css/notes.css">
 <link rel="stylesheet" href="{root}assets/css/compare.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
 <script src="{root}assets/js/navigation.js" defer></script>
 <script src="{root}assets/js/music.js" defer></script>
 <script src="{root}assets/js/extras.js" defer></script>
 <script src="{root}assets/js/site.js" defer></script>
 <script src="{root}assets/js/visit.js" defer></script>
+<script src="{root}assets/js/notes.js" defer></script>
 <script src="{root}assets/js/case.js" defer></script>
 <script src="{root}assets/js/studio.js" defer></script>
 <script src="{root}assets/js/after.js" defer></script>
@@ -609,7 +612,7 @@ def build_index():
     <div class="wide">
       <div class="index-label">05 / 联系我</div>
       <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
-      <p>正在寻找 UI/UX 与交互设计实习，欢迎联系我。</p>
+      <p>我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span></p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ARROW}</a>
       <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
       <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
@@ -751,6 +754,7 @@ def build_project(i, p):
     <div><b>我负责</b>{e(p['role'])}</div>
   </div>
   <section class="pis"><h2 class="sr-only">设计决策</h2>{decisions}</section>
+  {render_note(p["slug"], anchor, ARROW)}
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>{len(imgs)} 页 · {len(chapters)} 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">

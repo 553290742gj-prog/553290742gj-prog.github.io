@@ -29,21 +29,23 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-style-draw.jpg">
 <link rel="stylesheet" href="../assets/css/style.css?v=7f0e3a288c">
 <link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=416a31ae68" media="not all">
-<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=ad9b47ea4c" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=0594fb345f" media="not all">
 <link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=a765994034" media="not all">
 <link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=df21c79536" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="not all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../assets/css/visit.css?v=7d35c32ceb">
+<link rel="stylesheet" href="../assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="../assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="../assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="not all">
-<script src="../assets/js/navigation.js?v=fa0371e501" defer></script>
-<script src="../assets/js/music.js?v=3419dd06cc" defer></script>
+<script src="../assets/js/navigation.js?v=284f383395" defer></script>
+<script src="../assets/js/music.js?v=92f4ee894d" defer></script>
 <script src="../assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="../assets/js/site.js?v=6932728b6e" defer></script>
-<script src="../assets/js/visit.js?v=16924e3ae5" defer></script>
+<script src="../assets/js/site.js?v=6c12d96941" defer></script>
+<script src="../assets/js/visit.js?v=0ca31c0590" defer></script>
+<script src="../assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="../assets/js/case.js?v=50c37e7609" defer></script>
-<script src="../assets/js/studio.js?v=177a4a1e4f" defer></script>
+<script src="../assets/js/studio.js?v=4cb17edafe" defer></script>
 <script src="../assets/js/after.js?v=6bde736f3a" defer></script>
 <script src="../assets/js/ai.js?v=1270a71a18" defer></script>
 <script src="../assets/js/interactions.js?v=b9e400836e" defer></script>
@@ -120,7 +122,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       </div>
     </div><figcaption>这里可以模拟修改抽奖次数，不会发布真实活动。</figcaption></figure></div>
     </div>
-    <div class="ai-copy"><h2>用 Vibe Coding 做穿搭测试</h2><p>我独立设计并开发了运营后台和手机端，用 Claude Code 实现交互，用 Figma AI 试画穿搭。几轮试玩后，我选了杂志拼贴风，把测试结果做成一张拍立得风格卡。</p><h2>中奖率加起来有 110%？</h2><p>Claude 起草活动规则，程序核对概率、库存和时间。我测试了 14 条需求，12 条完成配置，1 条因中奖率总和超标被拦截，另 1 条需要先确认活动站点。</p><h2>已经抽过一次，还能再抽吗？</h2><p>先在玩家端用掉一次机会，再把上限从 1 次改到 2 次。运营能在发布前预览结果。确认后，玩家多了一次机会，之前的抽奖记录也保留下来。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
+    <div class="ai-copy"><h2>用 Vibe Coding 做穿搭测试</h2><p>我用 Claude Code 搭建运营后台和手机端，让两端读取同一份活动配置。在后台调整抽奖次数，就能预览玩家会看到的变化。我用 Figma AI 试画穿搭，最后把结果做成拍立得风格卡。</p><h2>中奖率加起来有 110%？</h2><p>我把生成草稿和发布校验分开。Claude 起草规则，程序核对概率、库存和时间。测试的 14 条需求里，12 条完成配置，1 条需要先确认站点，还有 1 条的三档中奖率合计 110%。草稿标出了错误，直接提交到服务器也被拦截。</p><h2>已经抽过一次，还能再抽吗？</h2><p>先在玩家端用掉一次机会，再把上限从 1 次改到 2 次。运营能在发布前预览结果。确认后，玩家多了一次机会，之前的抽奖记录也保留下来。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
   </div>
   <div class="pn">
     <a data-return href="../ai.html"><span>← 返回</span><b>AI 专栏</b></a>
