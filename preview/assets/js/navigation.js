@@ -15,6 +15,20 @@
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
+  // During Back/Forward the old DOM can remain visible after the URL changes.
+  // Resolve responsive images against the page they belong to, including the
+  // room layers that are decoded only when the mode changes.
+  function resolveImages(scope, base) {
+    for (const node of scope.querySelectorAll("img, picture source")) {
+      for (const attr of ["srcset", "data-srcset", "src", "data-src", "data-poster"]) {
+        const value = node.getAttribute(attr);
+        if (!value || !/^(?:\.\.\/)*assets\//.test(value)) continue;
+        node.setAttribute(attr, value.replace(/(^|,\s*)((?:\.\.\/)*assets\/[^,\s]+)/g,
+          (_, separator, file) => separator + new URL(file, base).href));
+      }
+    }
+  }
+  resolveImages(document, location.href);
   const byId = id => document.getElementById(id);
   const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
   const path = url => url.split("#")[0];
@@ -242,6 +256,7 @@
       const content = template.content;
       // In a template, noscript fallback posters can become active on insertion.
       content.querySelectorAll("noscript").forEach(node => node.remove());
+      resolveImages(content, url.href);
       const section = content.querySelector('link[data-section][media="all"]')?.dataset.section;
       const nav = content.querySelector("nav.nav");
       if (!section || !nav || !content.querySelector("main")) throw new Error("Not a portfolio page");
