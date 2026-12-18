@@ -14,8 +14,8 @@
     if (!overview) return;
     const slug = location.pathname.split("/").pop().split(".")[0];
     const projects = {
-      "bread-cafe":[t("从重新选择到只改一项","選び直しから、一項目の修正へ"),t("早期原型里，店员听错了就得重新选择。我把饮品和冷热拆成两项，确认前可以只改听错的那一项。两张图都来自 Unity 桌面原型。","初期版では聞き違いがあると、注文を選び直す必要がありました。新版では飲み物と温度を分け、違うところだけを直せます。どちらも Unity の PC 版です。"),
-        [15,62,129,302,t("当场核对","その場で確認")],[16,430,129,302,t("回顾等待","待ち時間の振り返り")]],
+      "bread-cafe":[t("从热咖啡改成冰咖啡","ホットからアイスへ"),t("拖动分隔线，看看便签上的「冷热」一栏。点温度旁的铅笔，改选冰饮，饮品一栏仍然是咖啡。","仕切りを動かして、注文メモの「温度」を見比べてみてください。鉛筆を押してアイスに変えても、飲み物はコーヒーのままです。"),
+        [15,413,128,308,t("核对订单","注文の確認")],[16,46,128,308,t("口型练习","口の練習")]],
       speechplay:[t("从纸板到木质轨道","紙の模型から木製コースへ"),t("纸板试跑暴露出固定路线的局限。换成木质底板和可拆障碍后，老师可以边观察小球，边调整下一轮的路线。","紙の模型では難易度がほぼ固定でした。木製の台と取り外せる障害物なら、ボールの動きを見ながら次のコースを組み直せます。"),
         [13,48,164,237,t("纸板试跑","紙の試作")],[25,44,92,212,t("实物试用","実物での試行")]],
       "ar-soul":[t("从一张草图到送信的向导","スケッチから手紙を届けるガイドへ"),t("草图里，掌机的屏幕就是一张脸。定稿时我保留了举手和信封的动作提示，给机身加上明黄色，让人更容易在街景中找到它。","携帯ゲーム機の画面を顔に見立てたスケッチです。手を挙げるしぐさと封筒の吹き出しを残し、街並みの中でも見つけやすい黄色に仕上げました。"),
@@ -23,6 +23,8 @@
       "ar-pressure-quest":[t("从木质关卡到 AR 赛道","木のコースを AR のステージに"),t("我把木质关卡上的挡板换成了赛道上的树桩。压力传感器接入 Unity 后，小球越过哪一道障碍，成了看得见的反馈。","木のコースにある仕切りを、AR の画面では丸太に置き換えました。圧力センサーを Unity に接続し、ボールがどこまで進んだかで力の変化を示します。"),
         [13,83,155,302,t("关卡反馈","プレイ中の表示")],[14,298,162,187,t("实物识别","ボードの認識")]]
     };
+    if (ja) projects["bread-cafe"] = [t("从重新选择到只改一项","選び直しから、一項目の修正へ"),t("早期原型里，店员听错了就得重新选择。我把饮品和冷热拆成两项，确认前可以只改听错的那一项。两张图都来自 Unity 桌面原型。","初期版では聞き違いがあると、注文を選び直す必要がありました。新版では飲み物と温度を分け、違うところだけを直せます。どちらも Unity の PC 版です。"),
+        [15,62,129,302,t("当场核对","その場で確認")],[16,430,129,302,t("回顾等待","待ち時間の振り返り")]];
     const project = projects[slug];
     if (!project) return;
     const pics = [...document.querySelectorAll(".pages a[data-lb]")];
@@ -43,6 +45,7 @@
     section.id = "iteration";
     section.innerHTML = `<div><div class="kicker">${t("原型记录","制作の記録")} &nbsp;/&nbsp; IN PRACTICE</div><h2>${title}</h2><p>${copy}</p></div>${crop(before)}${crop(after)}`;
     document.querySelector(".pis").before(section);
+    addProjectTrailer(t,signal);
     if (slug === "bread-cafe") {
       addCafeFilm(t,signal);
     } else {
@@ -61,6 +64,133 @@
     }
   });
 
+  function addProjectTrailer(t,signal) {
+    const link = document.querySelector(".cafe-trailer");
+    const dialogs = window.portfolioDialog;
+    if (!link || !dialogs || !window.HTMLDialogElement) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "cafe-trailer";
+    dialog.setAttribute("aria-labelledby","trailer-title");
+    link.setAttribute("aria-haspopup","dialog");
+    link.setAttribute("aria-controls",dialog.id);
+    dialog.innerHTML = `<header><h2 id="trailer-title">BREAD CAFE <span>/ 00:18</span></h2>
+      <button class="film-close" type="button" aria-label="${t("关闭","閉じる")}" autofocus>×</button></header>
+      <div class="cafe-screen">
+        <video width="1920" height="1080" playsinline preload="none" aria-label="${t("在 Unity 咖啡厅练习口型、点咖啡和取杯","Unityのカフェで口の動きを練習し、注文してコーヒーを受け取る")}"></video>
+        <button type="button" class="cafe-start" aria-label="${t("播放实机预览","実機映像を再生")}">${play}</button>
+      </div>
+      <div class="trailer-note"><span role="status">${t("Unity 实机 · 中文原声","Unity 実機映像 · 中国語音声")}</span>
+        <a download>${t("下载视频","ダウンロード")} ↓</a></div>`;
+    document.body.append(dialog);
+    const video = dialog.querySelector("video");
+    const start = dialog.querySelector(".cafe-start");
+    const hint = dialog.querySelector('[role="status"]');
+    if (link.dataset.clipTitle) {
+      dialog.querySelector("h2").firstChild.data = link.dataset.clipTitle + " ";
+      dialog.querySelector("h2 span").textContent = "/ " + link.dataset.time;
+      start.setAttribute("aria-label","播放" + link.dataset.clipTitle + "预览");
+      if (link.dataset.clipNote) {
+        hint.textContent = link.dataset.clipNote;
+        video.setAttribute("aria-label",link.dataset.clipAlt);
+        video.width = 1280; video.height = 720;
+        video.muted = true;
+      }
+    }
+    const caption = hint.textContent;
+    const url = link.href;
+    dialog.querySelector("[download]").href = url;
+
+    let loadingTimer;
+    function buffering() {
+      if (!link.dataset.clipTitle) return;
+      clearTimeout(loadingTimer);
+      loadingTimer = setTimeout(() => {
+        if (dialog.open && !video.error && !video.paused && video.readyState < 3)
+          hint.textContent = "视频加载中…";
+      },650);
+    }
+    function restoreNote() {
+      clearTimeout(loadingTimer);
+      if (!video.error) hint.textContent = caption;
+    }
+    video.addEventListener("waiting",buffering,{signal});
+    video.addEventListener("playing",restoreNote,{signal});
+    video.addEventListener("pause",restoreNote,{signal});
+    signal.addEventListener("abort",() => clearTimeout(loadingTimer),{once:true});
+
+    // Keep the HD file off the network until the viewer chooses to play it.
+    function watch() {
+      if (!video.hasAttribute("src")) {
+        for (const lang of ["zh","ja"]) {
+          if (!link.dataset[lang]) continue;
+          const track = document.createElement("track");
+          track.kind = "subtitles";
+          track.srclang = lang;
+          track.label = lang === "zh" ? "中文" : "日本語";
+          track.src = link.dataset[lang];
+          track.default = lang === t("zh","ja");
+          video.append(track);
+        }
+        // Some browsers initially disable both tracks despite the default flag.
+        // Set the page language once, then respect the viewer's own CC choice.
+        video.addEventListener("loadedmetadata",() => {
+          for (const track of video.textTracks) {
+            track.mode = track.language === t("zh","ja") ? "showing" : "disabled";
+          }
+        },{once:true});
+        video.src = url;
+      } else if (video.error) {
+        video.load();
+      }
+      hint.textContent = caption;
+      hint.parentElement.classList.remove("failed");
+      video.controls = true;
+      start.hidden = true;
+      video.play().catch(() => {
+        if (!signal.aborted && !video.error && video.paused) start.hidden = false;
+      });
+    }
+    start.onclick = watch;
+    video.onplay = () => { start.hidden = true; buffering(); };
+    video.onerror = () => {
+      if (signal.aborted) return;
+      clearTimeout(loadingTimer);
+      hint.textContent = t("加载失败，点击重试","読み込みに失敗しました。もう一度再生してください");
+      hint.parentElement.classList.add("failed");
+      video.controls = false;
+      start.hidden = false;
+    };
+    link.addEventListener("click",event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (dialog.open) return;
+      video.poster = link.dataset.poster;
+      dialogs.open(dialog,link,"#video");
+      if (!dialog.open) return;
+      if (event.isTrusted) watch();
+      else start.hidden = false;
+    },{signal});
+    dialog.onclick = event => {
+      if (event.target === dialog || event.target.closest(".film-close")) dialogs.close(dialog);
+    };
+    dialog.onclose = () => {
+      video.pause();
+      if (video.readyState) video.currentTime = 0;
+      video.controls = false;
+    };
+    signal.addEventListener("abort",() => {video.pause();dialog.remove();},{once:true});
+
+    // A shared link opens the poster quietly and closes back to the order slip.
+    function openShared() {
+      if (signal.aborted || location.hash !== "#video" || history.state?.portfolioLayer || document.querySelector("dialog[open]")) return;
+      history.replaceState(history.state,"","#overview");
+      document.getElementById("overview").scrollIntoView({behavior:"instant"});
+      link.click();
+    }
+    window.addEventListener("hashchange",openShared,{signal});
+    if (location.hash === "#video") requestAnimationFrame(openShared);
+  }
+
   function addCafeFilm(t,signal) {
     const reset = document.querySelector('.order-note [data-go="reset"]');
     const button = document.createElement("button");
@@ -68,18 +198,32 @@
     button.id = "see-barista";
     button.className = "order-action";
     button.setAttribute("aria-haspopup","dialog");
-    button.innerHTML = play + t("看店员出餐 · 15 秒","受け取りまでを見る · 15秒");
+    button.innerHTML = play + t("看店员出餐 · 9 秒","受け取りまでを見る · 15秒");
     reset.classList.replace("order-action","order-replay");
     reset.before(button);
     const layer = document.createElement("dialog");
     layer.id = "cafe-playback";
     layer.setAttribute("aria-labelledby","film-name");
-    layer.innerHTML = `<div><header><h2 id="film-name">${t("出餐与取杯","ドリンクを受け取る")}</h2><button class="film-close" type="button" aria-label="${t("关闭","閉じる")}">×</button></header>
-      <video controls muted playsinline preload="none" aria-label="${t("店员转身制作饮品，练习者从台面拿起杯子","店員が飲み物を作り、カウンターで受け取る場面")}"></video>
-      <p>${t("Unity 桌面原型实录 · 此处演示取杯动作，饮品与网页练习不同。","Unity PC 版の録画。受け取り動作の例で、飲み物はウェブ体験と異なります。")}</p></div>`;
+    layer.innerHTML = `<div><header><h2 id="film-name">${t("制作与递杯","ドリンクを受け取る")}</h2><button class="film-close" type="button" aria-label="${t("关闭","閉じる")}">×</button></header>
+      <video controls muted playsinline preload="none" aria-label="${t("店员磨豆、制作咖啡，把杯子放上托盘","店員が飲み物を作り、カウンターで受け取る場面")}"></video>
+      <p>${t("Unity 实录 · 这里用热咖啡订单展示店员的递杯动作。","Unity PC 版の録画。受け取り動作の例で、飲み物はウェブ体験と異なります。")}</p></div>`;
     document.body.append(layer);
     const player = layer.querySelector("video");
-    player.src = new URL("barista.mp4",clips).href;
+    const slip = reset.closest("form");
+    function prepareServing(){
+      if (player.hasAttribute("src")) return;
+      if (slip.dataset.serve) {
+        player.poster = slip.dataset.servePoster;
+        const track = document.createElement("track");
+        track.kind = "captions"; track.srclang = "zh"; track.label = "中文";
+        track.src = slip.dataset.caption; track.default = true;
+        player.append(track);
+        player.addEventListener("loadedmetadata",() => {
+          if (track.track) track.track.mode = "showing";
+        },{once:true,signal});
+      }
+      player.src = slip.dataset.serve || new URL("barista.mp4",clips).href;
+    }
     player.addEventListener("error",()=>{
       const a = document.createElement("a");
       a.textContent=t("暂时无法播放，打开实机画面","再生できません。実機画面を見る");
@@ -88,6 +232,7 @@
     });
     button.onclick = () => {
       window.portfolioDialog.open(layer,button);
+      prepareServing();
       player.currentTime = 0;
       player.play().catch(()=>{});
     };
@@ -99,6 +244,13 @@
   }
 
   function addPreviews(signal,t) {
+    // WebKit can pause at frame zero when a native loop wraps. An explicit
+    // stop, leaving the card or hiding the page clears the previewing state.
+    document.getElementById("work").addEventListener("seeked",event => {
+      const clip = event.target;
+      if (clip.loop && clip.paused && clip.currentTime < .1 && !document.hidden &&
+          clip.matches(".thumb.previewing[data-loop] video")) clip.play().catch(()=>{});
+    },{capture:true,signal});
     const explicitPreview = matchMedia("(hover:none), (pointer:coarse), (prefers-reduced-motion:reduce)");
     if (!explicitPreview.matches || !("IntersectionObserver" in window)) return;
     let current;
@@ -114,7 +266,7 @@
       button.type = "button";
       button.className = "clip-toggle";
       wrap.append(button);
-      const start = play + t("预览","プレビュー");
+      const start = play + t("预览","プレビュー") + (thumb.dataset.duration ? " <small>" + thumb.dataset.duration + "</small>" : "");
       const name = card.querySelector("h3").textContent.trim();
       button.innerHTML = start;
       const label = active => button.setAttribute("aria-label", name + " " + (active ? t("结束预览","プレビューを終了") : t("播放预览","プレビューを再生")));
@@ -134,6 +286,7 @@
         if (!movie) {
           movie = document.createElement("video");
           movie.playsInline = movie.muted = true;
+          movie.loop = thumb.hasAttribute("data-loop") && !matchMedia("(prefers-reduced-motion:reduce)").matches;
           movie.setAttribute("aria-hidden","true");
           movie.onplaying = () => {if (!movie.paused && current === stop) thumb.classList.add("previewing");};
           movie.onended = stop;

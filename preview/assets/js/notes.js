@@ -10,6 +10,9 @@ window.portfolio.mount(signal => {
     const enabled = value >= 300;
     const state = enabled ? (ja ? "移動できる" : "允许移动") : (ja ? "設定値未満" : "未达到门槛");
     sample.classList.toggle("ready",enabled);
+    sample.querySelectorAll("[data-force]").forEach(button => {
+      button.setAttribute("aria-pressed",String(Number(button.dataset.force)===value));
+    });
     raw.style.setProperty("--pressure", (100 * raw.valueAsNumber / 1023) + "%");
     sample.querySelector("output").textContent = "1023 − " + raw.value + " = " + value;
     sample.querySelector("strong").textContent = state;
@@ -28,6 +31,13 @@ window.portfolio.mount(signal => {
   if(raw){
     if (saved?.value != null) raw.value=saved.value;
     raw.addEventListener("input",()=>{refreshReading();remember()},{signal});
+    sample.querySelectorAll("[data-force]").forEach(button => {
+      button.addEventListener("click", () => {
+        raw.value = 1023 - Number(button.dataset.force);
+        refreshReading(); remember();
+      }, {signal});
+    });
+    if (!ja) sample.querySelector(".reading").setAttribute("role","status");
     sample.hidden=false;
     refreshReading();
   }

@@ -159,7 +159,20 @@ window.portfolio.mount(signal => {
       start.type = "button";
       start.setAttribute("aria-label",(ja ? "再生 " : "播放 ") + video.getAttribute("aria-label"));
       start.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
-      video.controls = false;
+      const key = video.dataset.clipKey;
+    if (key) {
+      const length = { activity:31, voice:28, quiz:29, window:21 }[key];
+      const time = document.createElement("span");
+      time.className = "clip-time";
+      time.textContent = (video.muted ? "无声" : "有声") + " · 00:" + length;
+      start.append(time);
+      // WebKit can ignore a default track when the source is assigned on demand.
+      const cc = video.querySelector("track[default]");
+      if (cc) video.addEventListener("loadedmetadata", () => {
+        if (cc.track) cc.track.mode = "showing";
+      }, {once:true,signal});
+    }
+    video.controls = false;
       video.poster = video.dataset.poster;
       video.src = video.dataset.src;
       video.hidden = false;
@@ -225,12 +238,21 @@ window.portfolio.mount(signal => {
       const caption = frames[i].querySelector("figcaption");
       caption.dataset.step = String(i + 1).padStart(2,"0") + " / " + String(frames.length).padStart(2,"0");
     });
+    for (const link of gallery.closest(".ai-case").querySelectorAll('a[href^="#frame-"]')) {
+      const i = frames.findIndex(f => "#"+f.id === link.hash);
+      if (i < 0) continue;
+      link.addEventListener("click",event => {
+        if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); activate(i,true);
+        buttons[i].focus({preventScroll:true});
+      },{signal});
+    }
     if (shortcuts) {
       for (const button of shortcuts.querySelectorAll("button")) {
         const i = frames.findIndex(frame => frame.id === button.getAttribute("aria-controls"));
         button.addEventListener("click", () => {
           activate(i, true);
-          frames[i].querySelector("video, input:checked")?.focus({preventScroll:true});
+          frames[i].querySelector("video, input:checked, .odds [data-step]")?.focus({preventScroll:true});
         }, {signal});
       }
       shortcuts.hidden = false;
@@ -247,7 +269,7 @@ window.portfolio.mount(signal => {
       if (index >= 0) show(index, 0);
     },{signal});
     gallery.addEventListener("keydown", ev => {
-      if (ev.defaultPrevented || ev.target.closest("video, .rule-demo") || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      if (ev.defaultPrevented || ev.target.closest("video, .rule-demo, .odds") || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       const keys = {ArrowRight:wrap(current+1), ArrowLeft:wrap(current-1), Home:0, End:frames.length-1};
       if (!Object.hasOwn(keys, ev.key)) return;
       ev.preventDefault();
@@ -297,6 +319,102 @@ window.portfolio.mount(signal => {
     },{once:true});
   });
   // Local sandbox for the Style Draw rule change. No network or real prizes.
+      // Replay X01 with the same total-probability ceiling as the draw server.
+    // The public sandbox never touches a live activity or sends input anywhere.
+    (function initOdds(odds) {
+      if (!odds) return;
+      const get = selector => odds.querySelector(selector);
+      const inputs = [...odds.querySelectorAll("input")];
+      const original = ["60","30","20"];
+      const submit = get("[data-submit]"), repair = get("[data-fix]");
+      const result = get(".odds-result");
+      let live = progress.odds?.live || null;
+      const labels = ["头奖","二等奖","三等奖","未中奖"];
+
+      // Hundredths of a percent keep decimal drafts such as 33.33 + 33.33 + 33.34 exact.
+      function toPoints(str) {
+        const s = str.normalize("NFKC").trim().replace(/%$/,"");
+        if (!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null;
+        const points = Math.round(Number(s)*100);
+        return points <= 10000 ? points : null;
+      }
+      const pct = n => n/100 + "%";
+      function display(values) {
+        if (!values) {
+          if (result.querySelector("h3")) return;
+          result.innerHTML = '<div class="odds-empty"><svg width="55" height="43" viewBox="0 0 55 43" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><g transform="rotate(-10 27 22)"><path d="M5 7h45v9a5.5 5.5 0 0 0 0 11v9H5v-9a5.5 5.5 0 0 0 0-11z"/><path d="M36 7v29" stroke-dasharray="3 3"/><path d="m21 14 2 5 5 .5-4 3.5 1 5-4-2.5-5 2.5 1-5-4-3.5 5-.5Z"/></g></svg><h3>尚未发布</h3></div>';
+          return;
+        }
+        if (!result.querySelector("dl")) {
+          const dl = document.createElement("dl");
+          for (const name of labels) {
+            const dt = document.createElement("dt");
+            dt.textContent = name;
+            dl.append(dt,document.createElement("dd"));
+          }
+          result.replaceChildren(dl);
+        }
+        result.querySelectorAll("dd").forEach((el,i) => el.textContent = pct(values[i]));
+      }
+      function renderDraft(action = "edit") {
+        const draft = inputs.map(el => el.value);
+        const values = draft.map(toPoints);
+        const invalid = values.includes(null);
+        const total = values.reduce((s,n) => s+(n||0),0);
+        const ok = !invalid && total <= 10000;
+        const full = values.concat(10000-total);
+        const unchanged = ok && live && values.every((n,i) => n === live[i]);
+        const rejected = action === "send" && !ok;
+        if (action === "send" && ok) live = full;
+        const current = unchanged || (ok && action === "send");
+        const state = !ok ? "error" : current ? "saved" : "draft";
+        odds.dataset.state = state;
+        get("[data-sum]").textContent = invalid ? "—" : pct(total);
+        get(".odds-bar").classList.toggle("over", !invalid && total>10000);
+        inputs.forEach((el,i) => {
+          const val = values[i];
+          el.setAttribute("aria-invalid",String(val===null));
+          const steps = el.closest(".odds-line").querySelectorAll("button");
+          steps[0].disabled = val===0;
+          steps[1].disabled = val===10000;
+          get(".odds-bar").children[i].style.width = (invalid ? 0 : val / Math.max(total,10000) * 100) + "%";
+        });
+        const reason = invalid ? "请填 0 至 100 的数字，最多两位小数。" :
+          "超出上限 " + (total-10000)/100 + " 个百分点，请调低。";
+        get(".odds-status").textContent = !ok ? (rejected ? "已拦截 · " : "") + reason :
+          current ? "模拟发布成功，玩家端已更新。" :
+          "校验通过 · 未中奖概率 " + pct(10000-total) + "。";
+        submit.textContent = current ? "已模拟发布 ✓" : ok ? "确认模拟发布" : rejected ? "发布已拦截" : "尝试发布";
+        submit.disabled = !!current;
+        repair.hidden = ok;
+        const initial = !invalid && values[0]===6000 && values[1]===3000 && values[2]===2000;
+        repair.textContent = initial ? "头奖改为 5%" : "试用 5 / 30 / 20";
+        get("[data-phase]").textContent = current ? "已发布" : ok ? "草稿预览" : live ? "原规则" : "待校验";
+        display(ok ? full : live);
+        get("[data-detail]").textContent = current ? "新规则已生效，仅限本次模拟。" :
+          ok ? (live ? "确认发布后才会替换原规则。" : "这是预览，玩家还看不到。") :
+          live ? "草稿未通过，玩家仍使用原规则。" : "校验通过后，这里会显示中奖率。";
+        if (action !== "init") remember({odds:{draft,live}});
+      }
+      function fill(draft, action) {
+        inputs.forEach((el,i) => { el.value=draft[i]; });
+        renderDraft(action);
+      }
+      odds.addEventListener("input", () => renderDraft(), {signal});
+      odds.addEventListener("click", event => {
+        const button = event.target.closest("button[data-step]");
+        if (!button) return;
+        const input = button.parentElement.querySelector("input");
+        const next = (toPoints(input.value) || 0) + Number(button.dataset.step)*100;
+        input.value = String(Math.max(0,Math.min(10000,next))/100);
+        renderDraft();
+      }, {signal});
+      get("[data-restore]").onclick = () => { live=null; fill(original); };
+      repair.onclick = () => { fill(["5","30","20"]); submit.focus({preventScroll:true}); };
+      odds.addEventListener("submit", event => { event.preventDefault(); renderDraft("send"); },{signal});
+      fill(progress.odds?.draft || original,"init");
+      odds.hidden = false;
+    })(document.querySelector(".odds"));
   const demo = document.querySelector(".rule-demo");
   if (!demo) return;
   const options = demo.querySelectorAll('input[name="limit"]');

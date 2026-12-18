@@ -64,6 +64,7 @@ window.portfolio.mount(signal => {
       if (!video) {
         video = document.createElement("video");
         video.muted = true;
+        video.loop = cover.hasAttribute("data-loop");
         video.playsInline = true;
         video.setAttribute("aria-hidden","true");
         video.addEventListener("ended",stop,{signal});

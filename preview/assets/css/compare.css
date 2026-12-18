@@ -8,6 +8,9 @@
 .cmp-pane{position:absolute;inset:0;overflow:hidden;background:var(--wash)}
 .cmp-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;user-select:none;pointer-events:none}
 .cmp-a{clip-path:inset(0 calc(100% - var(--portion)) 0 0)}
+/* Both Unity shots have the same order slip in the lower left. */
+html:lang(zh-CN) [data-pair=bread-cafe] .cmp-pane img{width:212%;height:auto;left:-4%;top:-110%}
+html:lang(zh-CN) [data-pair=bread-cafe] .cmp-frame i{top:12%;width:clamp(28px,8vw,36px);height:clamp(28px,8vw,36px)}
 [data-pair=speechplay] .cmp-a img{width:337.552%;height:auto;left:-20.253%;top:-127%}
 [data-pair=ar-soul] .cmp-a{background:white}
 [data-pair=ar-soul] .cmp-b{background:#fff0cd}

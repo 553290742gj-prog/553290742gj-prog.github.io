@@ -7,7 +7,7 @@
     const t = (zh,ja) => jp ? ja : zh;
     const title = t("作品短片","作品映像");
     const chapters = [
-      [2,"BREAD CAFE","projects/bread-cafe.html#overview",t("等一等，再把热茶改成冰茶","ひと呼吸おいて、アイスティーに変更")],
+      [2,"BREAD CAFE","projects/bread-cafe.html#overview",t("先练一句，再点一杯咖啡","ひと呼吸おいて、アイスティーに変更")],
       [12,"SPEECHPLAY","projects/speechplay.html#playable",t("拼两段弯道，让球滚到终点","カーブをつないでゴールへ")],
       [20,"AR-SOUL TREASURE","projects/ar-soul.html#playable",t("跟着向导散步，拍一张纪念卡","ガイドと散歩して記念の一枚を撮る")],
       [28,"AR PRESSURE QUEST","projects/ar-pressure-quest.html#playable",t("按住蓄力，越过两道障碍","長押しで力をためて柵を越える")],

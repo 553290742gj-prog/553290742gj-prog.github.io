@@ -47,7 +47,7 @@
       <button type="button" id="menu-stamps" aria-haspopup="dialog">${text("工作室收藏册","スタジオ手帳")} <span class="earned-count"></span></button>`;
     menu.querySelector("nav").after(controls);
     const info={
-      cafe:[text("冰红茶","アイスティー"),text("在咖啡店改好订单","注文を直して確定"),"projects/bread-cafe.html#overview",
+      cafe:[text("冰咖啡","アイスティー"),text("在咖啡店改好订单","注文を直して確定"),"projects/bread-cafe.html#overview",
         text("只改冷热就能确认订单。我想让练习者在被听错时，依然可以按自己的节奏把话说完。","温度だけを直して注文を確定できます。聞き違いがあっても、自分のペースで伝えられるようにしました。")],
       track:[text("弯弯轨道","カーブの道"),text("拼好轨道并试跑","コースをつないで試走"),"projects/speechplay.html#playable",
         text("同一块底板，换两段弯轨就能改变路线。带练的老师可以先观察再调整，孩子不用从头再来。","同じ台でも、カーブを組み替えれば別のコースになります。様子を見ながら難易度を変えられます。")],
@@ -157,15 +157,15 @@
     }
     function fillBrief(){
       const projects=[
-        ["BREAD CAFE","projects/bread-cafe.html#overview",text("点单时按「等一下」，店员会回应。我在 Unity 里把饮品和温度分开，听错了只需改一项。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
-        ["SPEECHPLAY","projects/speechplay.html#playable",text("我先用纸板试跑，再做成能换弯道的木质轨道。老师可以现场调难度，用配套应用记录练习。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
-        ["Style Draw","ai/style-draw.html#frame-6",text("我用 Claude Code 独立设计并开发了运营后台和手机端。改完抽奖次数，可以先看玩家那边会怎么变。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
+        ["BREAD CAFE","projects/bread-cafe.html#overview",text("我把访谈里提到的等待压力，做成了能暂停、打字、只改冷热的点单流程。试试改一杯咖啡。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
+        ["SPEECHPLAY","projects/speechplay.html#playable",text("我用纸板试跑，再做出能拆换的木质轨道。孩子卡在哪个弯道，老师就能换掉哪一段。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
+        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("我用 Claude Code 独立设计开发了运营后台和手机端。试试修正一份中奖率合计 110% 的草稿。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
       const cv = menu.querySelector(".cv-link");
       const portfolio = menu.querySelector(".documents .download:not(.cv-link)");
       brief.innerHTML=`<div class="book-paper"><div class="sheet-bar"><span>GUO JUN &nbsp; / &nbsp; 60 SEC.</span>${closeHTML}</div>
       <header><h2 id="quick-cv-title">${text("你好，我是郭骏","はじめまして、郭 駿です")}<i>。</i></h2></header>
-      <p>${text("我在东京造形大学攻读媒体设计硕士学位，正在寻找 UI/UX 与交互设计实习。我用 Figma、Unity 和代码，把用户研究变成可以亲手试的原型。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
+      <p>${text("东京造形大学媒体设计硕士在读，正在寻找国内 UI/UX 与交互设计实习。我从工业设计走到交互设计，会做实物，也会写代码。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
       <div class="brief-list">${projects.map(([title,url,copy],i)=>`<a id="brief-project-${i}" data-route="project" data-origin="${text("个人介绍","自己紹介")}" href="${ref(url)}"><b>${title}</b><span>${copy}</span>${arrow}</a>`).join("")}</div>
       <p class="brief-honors">${text("2023 中国用户体验大赛 · 全国总决赛一等奖<br>2025 蓝桥杯交互设计（UI）· 省赛一等奖、国赛三等奖","2023 中国ユーザーエクスペリエンスコンテスト 全国決勝一等賞<br>2025 藍橋杯 UI デザイン部門 省大会一等賞・全国大会三等賞")}</p>
       <div class="brief-links">

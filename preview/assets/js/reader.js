@@ -22,7 +22,7 @@ window.portfolio.mount(() => {
   const slides = [...book.querySelectorAll("[data-lb]")];
   const topics = [...document.querySelectorAll("#overview, #playable, #role, #iteration, #decisions, #making, #process")];
   const label = {
-    overview:document.querySelector(".counter") ? t("试着改一杯茶的温度","飲み物の温度を変更する") : t("项目概览","概要"),
+    overview:document.querySelector(".counter") ? t("试着把热咖啡改成冰的","飲み物の温度を変更する") : t("项目概览","概要"),
     playable:t("交互试玩","ブラウザで体験"),
     role:t("我的工作与工具","担当と使用ツール"),
     iteration:t("前后对比","試作の比較"),
@@ -40,6 +40,35 @@ window.portfolio.mount(() => {
     <nav id="contents-pages" aria-label="${t("原始展板","制作資料")}" hidden></nav>`;
   list.querySelector("h2").textContent = document.querySelector("main h1").textContent;
   document.body.append(list);
+  const pair = document.querySelector(".project-pair");
+  if (pair) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "切换作品";
+    button.setAttribute("aria-controls","contents-work");
+    list.querySelector('[role="group"]').append(button);
+    const works = document.createElement("nav");
+    works.id = "contents-work";
+    works.hidden = true;
+    works.setAttribute("aria-label","切换作品");
+    const cases = [
+      ["bread-cafe","BREAD CAFE","改单练习"],
+      ["speechplay","SPEECHPLAY UNIVERSE","实物轨道"],
+      ["ar-soul","AR-SOUL TREASURE","户外寻宝"],
+      ["ar-pressure-quest","AR PRESSURE QUEST","压力赛道"]
+    ];
+    cases.forEach(([key,name,note],index) => {
+      const link = document.createElement("a");
+      link.href = key+".html";
+      link.innerHTML = '<small>0' + (index+1) + '</small><span>' + name + '</span><em>' + note + '</em>';
+      if (link.pathname === location.pathname) {
+        link.setAttribute("aria-current","page");
+        link.href = "#overview";
+      }
+      works.append(link);
+    });
+    list.append(works);
+  }
   const panels = [...list.querySelectorAll("nav")];
   const buttons = [...list.querySelectorAll("[aria-controls]")];
   [topics,slides].forEach((group,n) => {
@@ -51,8 +80,8 @@ window.portfolio.mount(() => {
       link.querySelector("span").textContent = n ? target.querySelector(".board-caption strong").textContent : label[target.id];
       panel.append(link);
     });
-    buttons[n].onclick = () => show(n);
   });
+  buttons.forEach((button,n) => { button.onclick = () => show(n); });
 
   function show(n) {
     buttons.forEach((button,i) => {
@@ -68,8 +97,8 @@ window.portfolio.mount(() => {
     const inBook = book.open && slides[0].getBoundingClientRect().top <= line;
     const targets = inBook ? slides : topics;
     const selected = targets.filter(el => el.getBoundingClientRect().top <= line).pop() || targets[0];
-    list.querySelector("[aria-current]")?.removeAttribute("aria-current");
-    list.querySelector('a[href="#'+selected.id+'"]').setAttribute("aria-current","location");
+    list.querySelector('[aria-current="location"]')?.removeAttribute("aria-current");
+    panels[Number(inBook)].querySelector('a[href="#'+selected.id+'"]').setAttribute("aria-current","location");
     dialogs.open(list,opener);
     opener.setAttribute("aria-expanded","true");
     show(Number(inBook));
@@ -81,9 +110,20 @@ window.portfolio.mount(() => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       // Restore the source position before expanding the requested chapter.
-      dialogs.close(list, () => window.portfolio.go(link.href));
+      dialogs.close(list, () => {
+        const source = history.state?.portfolioSource;
+        if (link.pathname === location.pathname || !source) {
+          window.portfolio.go(link.href);
+          return;
+        }
+        // Keep the original card or intro sheet as the return destination.
+        window.portfolio.go(link.href, {portfolioSource:source.sheetDepth ?
+          {...source,sheetDepth:source.sheetDepth+1} : source});
+      });
       return;
     }
+    // A shorter tab can move the centered dialog past the click point.
+    if (event.target.closest("[aria-controls]")) return;
     const rect = list.getBoundingClientRect();
     if (event.target.closest(".sheet-x") || event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dialogs.close(list);
