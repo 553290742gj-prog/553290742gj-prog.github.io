@@ -40,6 +40,7 @@
     const [title,copy,before,after] = project;
     const section = document.createElement("section");
     section.className = "project-proof";
+    section.id = "iteration";
     section.innerHTML = `<div><div class="kicker">${t("原型记录","制作の記録")} &nbsp;/&nbsp; IN PRACTICE</div><h2>${title}</h2><p>${copy}</p></div>${crop(before)}${crop(after)}`;
     document.querySelector(".pis").before(section);
     if (slug === "bread-cafe") {

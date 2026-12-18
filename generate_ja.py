@@ -7,6 +7,7 @@ artwork and original documents are kept intact.
 from html import escape, unescape
 from pathlib import Path
 from project_notes import LABELS as NOTE_LABELS
+from board_captions import LABELS as BOARD_LABELS
 import re
 
 
@@ -19,6 +20,7 @@ PAGES = (
 )
 
 MESSAGES = {
+    **BOARD_LABELS,
     **NOTE_LABELS,
     "一页简历 PDF": "略歴 PDF",
 
@@ -27,6 +29,8 @@ MESSAGES = {
     "郭骏的交互设计作品集。东京造形大学媒体设计硕士在读，用实体产品、AR、VR 和代码探索交流与康复。": "郭 駿のポートフォリオ。東京造形大学大学院の修士課程でメディアデザインを学んでいます。プロダクトやAR・VRの試作を通して、対話やリハビリを支えるデザインを探っています。",
     "主导航": "メインナビゲーション",
     "跳到精选作品 ↓": "作品一覧へ ↓",
+    "跳到正文 ↓": "本文へ ↓",
+    "60 秒认识我": "60秒で自己紹介",
     "郭骏 · 首页": "郭 駿 · ホーム",
     "工作室模式": "スタジオのモード",
     "Work 日间工作模式": "Work 昼の仕事モード",
@@ -75,6 +79,7 @@ MESSAGES = {
 
     # Selected work and profile
     "02 / 精选作品": "02 / 主な作品",
+    "作品短片": "作品映像",
     "让每个人，都能按自己的节奏表达。": "誰もが、自分のペースで伝えられるように。",
     "我用实体产品、AR 和 VR，探索交流与康复中的设计。": "プロダクトやAR・VRを通して、対話やリハビリを支えるデザインを探っています。",
     "查看项目": "作品を見る",
@@ -197,7 +202,7 @@ MESSAGES = {
     "看 Unity 实机画面": "Unityの実機画面を見る",
     "周期": "期間",
     "性质": "種別",
-    "个人研究项目（ゼミ课题）": "個人研究（ゼミ課題）",
+    "个人研究项目（硕士课题）": "個人研究（ゼミ課題）",
     "工具": "使用ツール",
     "我负责": "担当",
     "从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。": "インタビューから会話で負担を感じる場面を整理し、注文の流れと画面を設計。Unityでカフェの空間とデスクトップ版の試作を制作しました。",
@@ -219,7 +224,7 @@ MESSAGES = {
     "查看原图 · P16": "資料を見る · P16",
 
     # Gallery and related projects
-    "完整设计过程": "制作プロセス（中国語）",
+    "完整设计过程": "制作プロセス",
     "20 页 · 4 个章节": "全20ページ · 4章",
     "项目目录": "作品の目次",
     "目录 · CONTENTS": "目次 · CONTENTS",
@@ -228,7 +233,7 @@ MESSAGES = {
     "定义与原则": "設計方針",
     "原型与设计": "試作",
     "验证与规划": "検証と計画",
-    "点击图片放大，左右翻页查看细节": "画像を押すと拡大し、左右に送れます。",
+    "点开展板看原图，左右翻页": "中国語の原稿に日本語の解説を添えました。画像を押すと拡大できます。",
     "下一个 →": "次の作品 →",
 
     # SPEECHPLAY UNIVERSE
@@ -480,7 +485,8 @@ def render(source, page):
         .replace('/assets/share/zh/', '/assets/share/ja/')
         .replace('href="' + relative[3:] + 'ja/' + page + '" lang="ja" hreflang="ja"',
                  'href="' + relative + page + '" lang="zh-CN" hreflang="zh-CN"')
-        .replace("assets/pdf/郭骏-交互设计作品集.pdf", "assets/pdf/guo-jun-portfolio-ja.pdf")
+        .replace("assets/reel/work-zh.mp4", "assets/reel/work-ja.mp4")
+        .replace("assets/pdf/guo-jun-portfolio-zh.pdf", "assets/pdf/guo-jun-portfolio-ja.pdf")
         .replace("assets/pdf/guo-jun-cv.pdf", "assets/pdf/guo-jun-cv-ja.pdf")
         .replace('property="og:url" content="' + SITE + canonical + '"',
                  'property="og:url" content="' + SITE + 'ja/' + canonical + '"')

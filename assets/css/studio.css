@@ -64,6 +64,10 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
 .pin.caption-below span::before{inset:auto 0 100%}
 .pin.caption-below.is-on span{transform:translate(var(--shift),0)}
 .pin.caption-below.is-on:active span{transform:translate(var(--shift),-5%) scale(.95)}
+/* Keep the label away from adjacent toys on touch-enabled tablets, too. */
+.pin.touch-label[data-object] span{--gap:var(--touch-gap)}
+.pin.touch-label span::before{display:none}
+.pin.touch-label span{transition:opacity .13s,transform .16s var(--ease)}
 .touch-preview .pin.is-on span{min-height:44px;font-size:12px}
 .touch-preview .pin span::before{display:none}
 [data-object="poster"] span,[data-object="pad"] span{--shift:-69%}
@@ -78,9 +82,6 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   .pin::before{width:15px;height:15px;box-shadow:0 1px 6px #42230655,0 0 0 3px #ffffff60}
   .pin::after{width:7px;height:7px}
   .pin span{font-size:11px;padding-right:10px}
-  .pin.touch-label[data-object] span{--gap:var(--touch-gap)}
-  .pin.touch-label span::before{display:none}
-  .pin.touch-label span{transition:opacity .13s,transform .16s var(--ease)}
   .studio[data-active] .spots .touch-label.is-on::before{
     background:transparent;box-shadow:0 0 0 2px white,0 0 0 4px var(--orange);
     opacity:.92;top:50%;transform:translate(-50%,-50%) scale(1.25)
@@ -89,11 +90,33 @@ html:not([data-theme=dark]) .day-pin::before,html:not([data-theme=dark]) .day-pi
   [data-object="poster"] span,[data-object="pad"] span,[data-object="vr"] span{--shift:-83%}
   [data-object="vinyl"] span{--shift:-65%}
 }
-@media(max-width:470px){
-  /* Divide the small gap between the two faces, keeping the marker over the cat. */
-  [data-theme=dark] .pin[data-object=cat]{min-width:31px;margin-left:1.5%}
-  [data-theme=dark] .pin[data-object=cat]::before,[data-theme=dark] .pin[data-object=cat]::after{left:35%}
-  [data-theme=dark] .prop-control[data-object=toast]{min-width:32px;transform:translateX(-12%)}
+/* Leave space between neighbouring hit areas on the small camera view.
+   The offsets affect controls only, never the artwork or its animation. */
+.spots{container-type:inline-size}
+@container (max-width:650px){
+  .spots .pin,.spots .prop-control:not(.charm-control){border-radius:26%}
+  .spots .prop-control[data-object=toast]{
+    min-width:clamp(33px,9cqw,44px);min-height:clamp(33px,9cqw,44px);margin-top:clamp(-5px,2.6% - 13.5px,0px)
+  }
+  .spots .pin[data-object=pastry]{
+    margin-top:clamp(0px,13px - 1.9%,7px);min-height:clamp(34px,9cqw,44px)
+  }
+  [data-theme=dark] .spots .pin[data-object=cat]{min-width:30px;margin-left:clamp(0px,15px - 2%,8px)}
+  [data-theme=dark] .spots .pin[data-object=cat]::before,[data-theme=dark] .spots .pin[data-object=cat]::after{left:36%}
+  [data-theme=dark] .spots .prop-control[data-object=toast]{transform:translateX(-6%)}
+  .spots .prop-control[data-object=lamp]{margin-left:clamp(-9px,4% - 23px,0px);margin-top:clamp(-5px,1.2% - 11px,-2px)}
+  .spots .prop-control[data-object=bell]{
+    min-width:clamp(30px,8cqw,44px);min-height:clamp(26px,6.3cqw,42px);margin-top:clamp(2.5px,12px - 1.8%,5.5px);margin-left:clamp(0px,12px - 2%,5px);border-radius:35%
+  }
+  .spots .prop-control[data-object=board]{margin-top:clamp(-4px,1.5% - 9px,0px)}
+  .spots .prop-control[data-object=seat]{margin-top:clamp(0px,14px - 2.5%,6px)}
+  .spots .pin[data-object=vr]{margin-top:clamp(-4px,2.4% - 12px,0px);min-width:clamp(32px,9cqw,44px)}
+  .spots .pin[data-object=pad]{margin-top:clamp(-4px,1.5% - 9px,0px);min-height:clamp(30px,8cqw,44px)}
+  .spots .prop-control.charm-control{margin-top:clamp(0px,17px - 3%,8px);border-radius:13%}
+}
+@container (max-width:370px){
+  .spots .pin[data-object=monitor]{z-index:2}
+  .spots .pin[data-object=vinyl]{margin-top:-3px}
 }
 @media(max-width:350px){
   .pin[data-object=monitor]{max-width:13vw}

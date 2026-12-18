@@ -272,7 +272,7 @@ window.portfolio.mount(signal => {
     impulse = null;
   },{signal});
   function placeLabel(el, roomTop, height) {
-    if (!compact.matches) {
+    if (!compact.matches && el !== touched) {
       // Keep the whole clickable label below the sticky navigation.
       const top = roomTop + el.offsetTop - el.offsetHeight/2;
       el.classList.toggle("caption-below",top < el.firstElementChild.offsetHeight + 34);

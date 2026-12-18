@@ -11,7 +11,7 @@
       initializers.push(setup);
       setup(page.signal);
     },
-    go, remember, progress
+    go, remember, progress, languageState
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
@@ -36,9 +36,13 @@
   const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
   // Keep native anchor easing for clicks, never animate reload or history restoration.
   addEventListener("pageshow", () => requestAnimationFrame(() => html.classList.add("smooth")));
-  addEventListener("pagehide", () => html.classList.remove("smooth"));
+  addEventListener("pagehide", () => {
+    cancelVisit();
+    html.classList.remove("smooth");
+  });
   // Match just the chosen, visible cover on either side of a transition.
   function shareCover(otherPage) {
+    if (document.querySelector("dialog[open]")) return;
     const card = [...document.querySelectorAll(".card")].find(a => path(a.href) === path(otherPage));
     // A shared cover is meaningful only on a card ↔ detail transition.
     if (!card && !/\/(?:index\.html|ai\.html)?$/.test(new URL(otherPage).pathname)) return;
@@ -88,6 +92,13 @@
       }
     };
   }
+  // These controls illustrate the same prototype in both languages.
+  // Keep values on this visit only, leaving copied URLs free of UI state.
+  function languageState(link) {
+    if (!link.matches("a[hreflang]") || !byId("process")) return {};
+    const {proofPosition, makingNote, portfolioBook} = history.state || {};
+    return {proofPosition,makingNote,portfolioBook};
+  }
   function remember(el, hash) {
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     patch({portfolioPosition:pos},hash);
@@ -96,7 +107,7 @@
   function restore(pos) {
     if (!pos) return;
     const el = byId(pos.id);
-    if (el && (pos.width !== innerWidth || pos.height !== innerHeight)) {
+    if (el && !el.closest(".nav") && (pos.width !== innerWidth || pos.height !== innerHeight)) {
       el.scrollIntoView({behavior:"instant", block:"center"});
     } else {
       scrollTo({top:pos.y, behavior:"instant"});
@@ -168,22 +179,27 @@
 
   // Keep short local scrolls native. Crossing several screens uses a single
   // cut with a soft fade instead of scrolling every intervening page into view.
-  function jumpFar(url) {
+  function jumpFar(url, requested = false) {
     const target = byId(url.hash.slice(1));
-    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#overview,.case-book .chap")) return false;
+    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#overview,#playable,#role,#iteration,#decisions,#making,#process,.case-book [data-lb]")) return false;
     const inset = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
-    if (Math.abs(target.getBoundingClientRect().top - inset) < innerHeight * 1.25) return false;
+    const details = target.closest("details");
+    const hidden = details && !details.open;
+    const far = hidden || Math.abs(target.getBoundingClientRect().top - inset) >= innerHeight * 1.25;
+    if (!requested && !far) return false;
     const move = () => {
       const state = {...history.state};
       delete state.portfolioPosition;
       if (location.href !== url.href) history.pushState(state,"",url.href);
-      if (target.id === "top") scrollTo({top:0,behavior:"instant"});
-      else target.scrollIntoView({behavior:"instant",block:"start"});
+      if (details) details.open = true;
+      const behavior = far || prefersStill.matches ? "instant" : "auto";
+      if (target.id === "top") scrollTo({top:0,behavior});
+      else target.scrollIntoView({behavior,block:"start"});
       const focus = target.id === "top" ? document.querySelector(".logo") : target;
       if (focus.tabIndex < 0 && !focus.hasAttribute("tabindex")) focus.tabIndex = -1;
       focus.focus({preventScroll:true});
     };
-    if (document.startViewTransition && !prefersStill.matches) {
+    if (far && document.startViewTransition && !prefersStill.matches) {
       const change = document.startViewTransition(move);
       change.ready.catch(() => {});
     } else move();
@@ -191,7 +207,9 @@
   }
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
-    if (!a || !isPlain(e) || a.closest("dialog") || a.target || a.hasAttribute("download")) return;
+    if (!a || !isPlain(e) || a.target || a.hasAttribute("download")) return;
+    if (internal(a) && current === path(location.href)) cancelVisit();
+    if (a.closest("dialog")) return;
     if (a.hash && path(a.href) === path(location.href) && !history.state?.portfolioLayer) {
       remember(a);
       if (a.classList.contains("skip-studio") && html.classList.contains("smooth")) {
@@ -203,19 +221,21 @@
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || e.defaultPrevented || !isPlain(e) || a.target || a.hasAttribute("download") || !internal(a)) return;
-    const sheet = a.closest("#quick-cv[open]") && history.state?.portfolioLayer;
+    const sheet = a.closest("#quick-cv[open], #reel-dialog[open]") && history.state?.portfolioLayer;
     if (!sheet && path(a.href) === path(location.href)) {
       if (!a.classList.contains("skip-studio") && !a.closest("dialog") && jumpFar(new URL(a.href))) e.preventDefault();
       return;
     }
     e.preventDefault();
     // Preserve the page scroll target outside the dialog and the focused
-    // project inside it separately. Closing before navigation would pop #minute.
+    // project inside it separately. Closing the sheet would pop its history entry.
     const pos = sheet ? history.state.portfolioPosition : remember(a);
     if (sheet) {
-      patch({portfolioLayer:{...sheet, focusId:a.id, scrollTop:byId(sheet.id).scrollTop}});
+      const dialog = byId(sheet.id);
+      const reelTime = dialog.querySelector("video")?.currentTime || sheet.reelTime;
+      patch({portfolioLayer:{...sheet, focusId:a.id, scrollTop:dialog.scrollTop, reelTime}});
     }
-    const state = {};
+    const state = languageState(a);
     if (a.dataset.origin) {
       state.portfolioSource = {url:location.href, pos, label:a.dataset.origin,
         key:entry()?.key, parent:source};
@@ -235,24 +255,67 @@
     return /^(?:ja\/)?(?:(?:index|ai|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
   }
 
+  // A slow response must not replace a menu or a different destination chosen later.
+  let notice;
+  function clearNotice() {
+    notice?.remove();
+    notice = null;
+  }
+  function cancelVisit() {
+    pending?.abort();
+    pending = null;
+    clearNotice();
+  }
+  function routingMessage(retry) {
+    clearNotice();
+    const jp = html.lang === "ja";
+    notice = document.createElement("div");
+    const place = document.querySelector("dialog[open]") || document.body;
+    if (!retry) {
+      notice.className = "route-wait";
+      notice.setAttribute("role","status");
+      notice.innerHTML = '<span class="sr-only">' + (jp ? "読み込み中" : "正在加载") + '</span>';
+    } else {
+      const origin = document.activeElement;
+      notice.className = "route-error";
+      notice.innerHTML = `<span role="status">${jp ? "ページを読み込めませんでした" : "页面没能加载"}</span>
+        <button type="button">${jp ? "再試行" : "重试"}</button>
+        <button type="button" aria-label="${jp ? "閉じる" : "关闭提示"}">×</button>`;
+      const [again, close] = notice.querySelectorAll("button");
+      const dismiss = () => {
+        clearNotice();
+        if (origin?.isConnected) origin.focus({preventScroll:true});
+      };
+      close.onclick = dismiss;
+      again.onclick = () => { dismiss(); retry(); };
+    }
+    place.append(notice);
+  }
+
   // Both languages use standalone HTML pages. Pull only the next page's
   // markup into an inert template. No fetched scripts run and audio never detaches.
   async function go(href, state = {}, traversing = false) {
+    cancelVisit();
     const url = new URL(href,location.href);
     const local = path(url.href) === current && !traversing && !state.portfolioSource?.sheetDepth;
-    if (local && jumpFar(url)) return;
+    if (local && jumpFar(url,true)) return;
     if (!internal(url) || local) {
       location.assign(url.href);
       return;
     }
-    pending?.abort();
     const request = pending = new AbortController();
     const before = current;
+    const delay = setTimeout(() => {
+      if (pending === request) routingMessage();
+    },200);
+    let received = false;
     try {
       const response = await fetch(url, {signal:request.signal,mode:"same-origin"});
       if (!response.ok) throw new Error("Page unavailable");
       const template = document.createElement("template");
       template.innerHTML = await response.text();
+      received = true;
+      if (request.signal.aborted) return;
       const content = template.content;
       // In a template, noscript fallback posters can become active on insertion.
       content.querySelectorAll("noscript").forEach(node => node.remove());
@@ -260,9 +323,28 @@
       const section = content.querySelector('link[data-section][media="all"]')?.dataset.section;
       const nav = content.querySelector("nav.nav");
       if (!section || !nav || !content.querySelector("main")) throw new Error("Not a portfolio page");
+      const styles = [...document.querySelectorAll("link[data-section]")];
+      // A fast tap can beat the browser's low-priority stylesheet downloads.
+      // Keep the current view usable until the destination can be measured.
+      const missing = styles.filter(link => link.dataset.section === section && !link.sheet);
+      if (missing.length) await new Promise((resolve,reject) => {
+        const watch = new AbortController();
+        const stop = () => { clearTimeout(timer); watch.abort(); };
+        const finish = () => { stop(); resolve(); };
+        const fail = () => { stop(); reject(new Error("Stylesheet unavailable")); };
+        const timer = setTimeout(fail,5000);
+        const opts = {signal:watch.signal};
+        request.signal.addEventListener("abort",finish,opts);
+        for (const link of missing) {
+          link.addEventListener("load",() => { if (missing.every(l => l.sheet)) finish(); },opts);
+          link.addEventListener("error",fail,opts);
+        }
+      });
       if (request.signal.aborted) return;
       const replace = () => {
         if (request.signal.aborted) return;
+        clearNotice();
+        pending = null;
         if (!traversing) history.pushState({...state, ...snapshot()},"",url.href);
         current = path(location.href);
         page.abort();
@@ -271,8 +353,13 @@
         html.lang = url.pathname.slice(root.pathname.length).startsWith("ja/") ? "ja" : "zh-CN";
         html.classList.remove("smooth");
         document.body.dataset.section = section;
-        for (const link of document.querySelectorAll("link[data-section]")) {
-          link.media = link.dataset.section === section ? "all" : "not all";
+        for (const link of styles) {
+          // Toggling the link attribute can briefly discard the parsed CSS in
+          // WebKit, shifting anchors after scrollIntoView has already run.
+          const next = link.dataset.section === section ? "all" : "not all";
+          const media = link.sheet?.media;
+          if (media && media.mediaText !== next) media.mediaText = next;
+          else if (!media && link.media !== next) link.media = next;
         }
         document.title = content.querySelector("title").textContent;
         for (const tag of document.head.querySelectorAll('link[hreflang],link[rel="canonical"]')) {
@@ -306,8 +393,14 @@
         window.dispatchEvent(new Event("portfolio:show"));
         requestAnimationFrame(() => html.classList.add("smooth"));
       };
-      if (!document.startViewTransition || prefersStill.matches) {
+      // WebKit can lose the page during a view-transition snapshot of a
+      // modal backdrop. Sheets already animate their entrance and exit.
+      const crossingSheet = state?.portfolioLayer || document.querySelector("dialog[open]");
+      if (!document.startViewTransition || prefersStill.matches || crossingSheet) {
         replace();
+        if (crossingSheet && !state?.portfolioLayer && !prefersStill.matches) {
+          document.querySelector("main")?.animate?.([{opacity:.7},{opacity:1}],{duration:165,easing:"ease-out"});
+        }
       } else {
         const oldCover = shareCover(url.href);
         let newCover;
@@ -327,12 +420,15 @@
         await transition.updateCallbackDone;
       }
     } catch (error) {
-      // Leave the original static URLs usable on a network failure or version mismatch.
-      if (!request.signal.aborted) {
-        if (traversing || current === path(url.href)) location.reload();
-        else location.assign(url.href);
-      }
+      // A failed fetch leaves the visitor's work intact. If history has
+      // already moved or the page format changed, let the browser load it.
+      if (request.signal.aborted) return;
+      clearNotice();
+      if (traversing || current === path(url.href)) location.reload();
+      else if (received) location.assign(url.href);
+      else routingMessage(() => go(url.href,state));
     } finally {
+      clearTimeout(delay);
       if (pending === request) pending = null;
     }
   }
@@ -341,6 +437,7 @@
   let active = null;
   function open(dialog, trigger, hash = location.href) {
     if (dialog.open || active) return;
+    if (current === path(location.href)) cancelVisit();
     const saved = history.state?.portfolioLayer;
     const pos = saved ? history.state.portfolioPosition : remember(trigger);
     const layer = {id:dialog.id, trigger:trigger.id};
@@ -415,15 +512,16 @@
   }
   addEventListener("pageshow", resume);
   addEventListener("popstate", event => {
-    pending?.abort();
+    cancelVisit();
     // Browser-created fragment entries start without state. Keep the latest
     // checkpoints on them, too, so reloading #playable or a slide is safe.
     if (Object.keys(demos).length) patch(snapshot());
     // A project can also be opened from its own menu. Rebuild its
     // return link if we cross that boundary without changing pathname.
-    const viaBrief = event.state?.portfolioLayer?.id === "quick-cv" || active?.dialog.id === "quick-cv";
+    const viaSheet = [event.state?.portfolioLayer?.id, active?.dialog.id].some(
+      id => id === "quick-cv" || id === "reel-dialog");
     const next = event.state?.portfolioSource;
-    if (path(location.href) !== current || (viaBrief && (next?.key !== source?.key || next?.url !== source?.url))) {
+    if (path(location.href) !== current || (viaSheet && (next?.key !== source?.key || next?.url !== source?.url))) {
       // Stop browser history from easing toward the destination's saved scroll
       // position while the old (often much shorter) document is still visible.
       html.classList.remove("smooth");

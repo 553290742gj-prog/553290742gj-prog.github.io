@@ -10,10 +10,11 @@ import os
 from ai_works import AI_WORKS
 from game_log import game_log
 from project_notes import render_note
+from board_captions import BOARDS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EMAIL = "553290742gj@gmail.com"
-PDF = "assets/pdf/郭骏-交互设计作品集.pdf"
+PDF = "assets/pdf/guo-jun-portfolio-zh.pdf"
 CV = "assets/pdf/guo-jun-cv.pdf"
 
 PROJECTS = [
@@ -21,7 +22,7 @@ PROJECTS = [
         "slug": "bread-cafe", "no": "01", "accent": "#4E6352",
         "name": "BREAD CAFE", "sub": "面向成人口吃者的分级 VR 交流练习空间",
         "kind": "VR / UX RESEARCH", "tags": "用户研究 · 交互设计 · Unity",
-        "period": "2026.05 — 2026.11", "nature": "个人研究项目（ゼミ课题）",
+        "period": "2026.05 — 2026.11", "nature": "个人研究项目（硕士课题）",
         "tools": "Figma · Unity URP · Blender",
         "role": "从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。",
         "decisions": [
@@ -117,7 +118,9 @@ LOGO = '<svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="no
 def head(title, root, desc=DESC, path=""):
     og = (path or "index.html").removesuffix(".html").replace("/", "-") + ".jpg"
     home = root + "index.html" if path else ""
-    skip = '' if path else '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>'
+    skip = ('<a class="skip-studio" href="#main">跳到正文 ↓</a>' if path else
+            '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>')
+    alternate = f'href="{root}ja/{path or "index.html"}" lang="ja" hreflang="ja"'
     theme_control = '''    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
     </button>
@@ -183,11 +186,16 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <script src="{root}assets/js/interactions.js" defer></script>
 <script src="{root}assets/js/playables.js" defer></script>
 <script src="{root}assets/js/compare.js" defer></script>
+<script src="{root}assets/js/reader.js" defer></script>
+<script src="{root}assets/js/reel.js" defer></script>
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
 <nav class="nav" aria-label="主导航">{skip}<div class="wide">
-  <a class="logo" href="{home}#top" aria-label="郭骏 · 首页">{LOGO}</a>
+  <div class="identity">
+    <a class="logo" href="{home}#top" aria-label="郭骏 · 首页">{LOGO}</a>
+    <a class="nav-lang" {alternate}>日本語</a>
+  </div>
   <div class="links">
 {theme_control}    <button class="nav-sound" type="button" data-audio aria-controls="beat" aria-pressed="false" aria-label="播放背景音乐" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -202,7 +210,7 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
   </div>
 </div></nav>
 <dialog id="menu" aria-label="网站菜单">
-  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" href="{root}ja/{path or 'index.html'}" lang="ja" hreflang="ja">日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
+  <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" {alternate}>日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
   <nav aria-label="页面目录">
     <a href="{home}#top">Home <small>首页</small>{ARROW}</a>
     <a href="{home}#work">Selected work <small>精选作品</small>{ARROW}</a>
@@ -264,9 +272,12 @@ def ai_images(p, slide):
     base = "../assets/ai/" + p["slug"] + "/"
     style = layout[0] if layout else "single"
     if style.endswith(".mp4"):
-        player = f'<video controls playsinline preload="none" aria-label="{e(caption)}"'
-        return (f'{player} hidden data-poster="{base}{images}" data-src="{base}{style}"></video>'
-                f'<noscript>{player} poster="{base}{images}" src="{base}{style}"></video></noscript>')
+        w, h = {"quiz.mp4": (750, 1624), "voice.mp4": (896, 960)}.get(style, (1280, 720))
+        player = (f'<video controls playsinline preload="none" width="{w}" height="{h}" '
+                  f'aria-label="{e(caption)}"')
+        return (f'<div class="ai-clip" style="--ratio:{w}/{h}">'
+                f'{player} hidden data-poster="{base}{images}" data-src="{base}{style}"></video>'
+                f'<noscript>{player} poster="{base}{images}" src="{base}{style}"></video></noscript></div>')
     parts = []
     for i, filename in enumerate(images.split(), 1):
         src = base + filename
@@ -286,7 +297,7 @@ def ai_title(p):
 
 
 def rule_demo():
-    """A local illustration of the one-to-two change from the team demo."""
+    """Local illustration of a change to the draw limit."""
     return """<div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
@@ -301,7 +312,7 @@ def rule_demo():
       <div class="rule-mobile">
         <div class="kicker">玩家端 · <span data-state>当前规则</span></div>
         <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i></div>
-        <p data-count aria-live="polite">还可抽奖 1 次</p>
+        <p data-count role="status" aria-atomic="true">还可抽奖 1 次</p>
         <button type="button" data-draw>模拟使用一次</button>
       </div>
     </div>"""
@@ -348,7 +359,7 @@ def build_ai(i, p):
         next_link = '<a class="next" href="../ai.html"><span>浏览全部 →</span><b>Creative Lab</b></a>'
     path = f"ai/{p['slug']}.html"
     out = head(p["name"] + " · 郭骏 AI 作品", "../", desc=p["intro"], path=path) + f"""
-<main class="wrap ai-case">
+<main class="wrap ai-case" id="main" tabindex="-1">
   <a class="back" href="../ai.html">← AI 专栏</a>
   <header>
     <div class="kicker">{e(p["kind"])}{(" · " + e(p["role"])) if p.get("role") else ""}</div>
@@ -360,7 +371,7 @@ def build_ai(i, p):
       <div class="ai-switch" role="group" aria-label="选择项目画面" hidden>{''.join(controls)}</div>
       <div class="ai-stage pages" aria-live="polite">{''.join(frames)}</div>
     </div>
-    <div class="ai-copy">{text}<div class="ai-tools">{e(p['tools'])}</div></div>
+    <div class="ai-copy" id="story">{text}<div class="ai-tools">{e(p['tools'])}</div></div>
   </div>
   <div class="pn">
     {previous_link}
@@ -384,7 +395,7 @@ def build_ai_index():
       <div class="tags"><span>{e(p['tools'])}</span></div>
     </a>""")
     out = head("AI 创作专栏 · 郭骏", "", desc="衣橱风格局、双语面谈室与 BREAD CAFE 雨夜点单。", path="ai.html") + f"""
-<main class="lab"><div class="wrap">
+<main class="lab" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="index.html#ai">← 返回作品集</a>
   <div class="sec-title"><h1 lang="en">Creative Lab<sup>({len(cards):02d})</sup></h1><span>AI 创作专栏</span></div>
   <div class="grid">{''.join(cards)}</div>
@@ -561,24 +572,32 @@ def build_index():
       </div>
       <div class="headline" lang="en"><a href="#work">I design<i>.</i></a> <a id="code" data-origin="工作室" href="ai.html">I code<i>.</i></a> <a href="#track-dance">I dance<i>.</i></a></div>
       <div class="hero-bottom">
-        <span class="index-label">01 / 郭骏 · Portfolio 2026</span>
-        <button class="sound" type="button" data-audio aria-label="播放本站原创节拍" aria-pressed="false" hidden><span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span class="sound-state">Sound off</span></button>
-        <div class="beat-status" role="status" hidden>
+        <button class="hero-minute" id="hero-minute" type="button" aria-controls="quick-cv" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 6v6l4 2.5"/></svg>
+          60 秒认识我
+        </button>
+        <button class="beat-status" type="button" data-audio aria-controls="beat" aria-label="播放本站原创节拍" aria-pressed="false" hidden>
           <span class="beat-track" aria-hidden="true"></span>
           <span class="beat-title">Sound off</span>
-        </div>
+        </button>
         <button class="explode" type="button" aria-pressed="false" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
           <span>拆分场景</span>
         </button>
-        <a href="#work">探索 {len(PROJECTS)} 个作品 <span aria-hidden="true">↓</span></a>
+        <a href="#work">精选作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       </div>
     </div>
   </header>
 
   <section class="section wide" id="work" aria-labelledby="work-title" tabindex="-1">
     <div class="heading" data-reveal>
-      <div><div class="index-label">02 / 精选作品</div>
+      <div>
+        <div class="index-label work-label"><span>02 / 精选作品</span>
+          <a id="open-reel" href="assets/reel/work-zh.mp4" data-poster="assets/reel/poster.webp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 7.7v8.6l6.5-4.3z"/></svg>
+            作品短片 <span>00:48</span>
+          </a>
+        </div>
         <h2 id="work-title">Selected work<sup>({len(PROJECTS):02d})</sup></h2>
       </div>
       <p>让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。</p>
@@ -601,10 +620,10 @@ def build_index():
       <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
     </div>
     <div class="bio">
-      <div data-reveal><h3>教育背景</h3><div class="rows">{rows(ABOUT['education'])}</div></div>
-      <div data-reveal><h3>工作经历</h3><div class="rows">{rows(ABOUT['experience'])}</div></div>
-      <div data-reveal><h3>专业技能</h3><div class="rows">{rows(ABOUT['skills'])}</div></div>
-      <div data-reveal><h3>荣誉经历</h3><div class="rows">{rows(ABOUT['awards'])}</div></div>
+      <div data-reveal id="education"><h3>教育背景</h3><div class="rows">{rows(ABOUT['education'])}</div></div>
+      <div data-reveal id="experience"><h3>工作经历</h3><div class="rows">{rows(ABOUT['experience'])}</div></div>
+      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows">{rows(ABOUT['skills'])}</div></div>
+      <div data-reveal id="awards"><h3>荣誉经历</h3><div class="rows">{rows(ABOUT['awards'])}</div></div>
     </div>
   </section>
 {after_hours()}
@@ -728,12 +747,22 @@ def build_project(i, p):
         f'<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>'
         for k, (n, label, title, copy) in enumerate(p["decisions"])
     )
-    gallery = "\n".join(
-        f'<a id="{anchor(n)}" href="../assets/img/{p["slug"]}/{f}-2000.webp" data-lb data-reveal'
-        + (' class="chap"' if n in chapters else "")
-        + ">" + img("../assets/img/" + p["slug"], f, f"{p['name']} 第 {n} 页", "(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px", 'loading="lazy"') + "</a>"
-        for n, f in enumerate(imgs, 1)
-    )
+    captions = BOARDS.get(p["slug"])
+    if captions and len(captions) != len(imgs):
+        raise ValueError(f'Check the page captions for {p["slug"]}: {len(captions)} for {len(imgs)} pages')
+
+    def plate(n, frame):
+        title, _, note, _ = captions[n-1] if captions else ("", "", "", "")
+        image = img("../assets/img/" + p["slug"], frame, f"{p['name']} 第 {n} 页",
+                    "(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px", 'loading="lazy"')
+        chapter = ' class="chap"' if n in chapters else ""
+        return (f'<a id="{anchor(n)}" href="../assets/img/{p["slug"]}/{frame}-2000.webp" data-lb data-reveal{chapter}>'
+                f'{image}<span class="board-caption"><span aria-hidden="true">{n:02d}</span>'
+                f'<strong>{e(title)}</strong><span class="board-guide">{e(note)}</span>'
+                '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/>'
+                '<path d="M10 6.5v7m-3.5-3.5h7m1.6 5.1L21 21"/></svg></span></a>')
+
+    gallery = "\n".join(plate(n, frame) for n, frame in enumerate(imgs, 1))
     toc = '<a href="#overview"><i>00</i>项目概览</a>'
     toc += "".join(f'<a href="#ch{n}"><i>{k:02d}</i>{e(name)}</a>' for k, (n, name) in enumerate(p.get("chapters", []), 1))
     pn = ""
@@ -741,25 +770,25 @@ def build_project(i, p):
     pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
     out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {p['sub']}。{p['role']}", path=f"projects/{p['slug']}.html") + f"""
 <div class="progress"><span></span></div>
-<main class="p-hero"><div class="wrap">
+<main class="p-hero" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
   <div class="sub" data-reveal style="--d:40ms">{e(p['sub'])}</div>
   {case_feature(p)}
-  <div class="facts" data-reveal style="--d:80ms">
+  <div class="facts" id="role" data-reveal style="--d:80ms">
     <div><b>周期</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
   </div>
-  <section class="pis"><h2 class="sr-only">设计决策</h2>{decisions}</section>
+  <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2>{decisions}</section>
   {render_note(p["slug"], anchor, ARROW)}
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>{len(imgs)} 页 · {len(chapters)} 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">
     <nav class="toc" aria-label="项目目录"><div class="t">目录 · CONTENTS</div>{toc}</nav>
-    <div class="pages"><div class="label">点击图片放大，左右翻页查看细节</div>
+    <div class="pages"><div class="label">点开展板看原图，左右翻页</div>
 {gallery}
     </div>
   </div>

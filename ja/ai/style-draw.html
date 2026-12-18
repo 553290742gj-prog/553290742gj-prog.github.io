@@ -27,35 +27,40 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/ja/ai-style-draw.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/ja/ai-style-draw.jpg">
-<link rel="stylesheet" href="../../assets/css/style.css?v=7f0e3a288c">
-<link rel="stylesheet" data-section="home" href="../../assets/css/home.css?v=416a31ae68" media="not all">
-<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css?v=0594fb345f" media="not all">
-<link rel="stylesheet" data-section="project" href="../../assets/css/project.css?v=a765994034" media="not all">
-<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css?v=df21c79536" media="all">
+<link rel="stylesheet" href="../../assets/css/style.css?v=f182863803">
+<link rel="stylesheet" data-section="home" href="../../assets/css/home.css?v=4150a62f8a" media="not all">
+<link rel="stylesheet" data-section="home" href="../../assets/css/studio.css?v=49392f6b5d" media="not all">
+<link rel="stylesheet" data-section="project" href="../../assets/css/project.css?v=9680b5bc49" media="not all">
+<link rel="stylesheet" data-section="ai" href="../../assets/css/ai.css?v=7c1279a2d9" media="all">
 <link rel="stylesheet" href="../../assets/css/playables.css?v=7b263751c8" data-section="project" media="not all">
 <link rel="stylesheet" href="../../assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="../../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../../assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="../../assets/css/visit.css?v=02430f027f">
 <link rel="stylesheet" href="../../assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="../../assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="not all">
-<script src="../../assets/js/navigation.js?v=284f383395" defer></script>
-<script src="../../assets/js/music.js?v=92f4ee894d" defer></script>
-<script src="../../assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="../../assets/js/site.js?v=6c12d96941" defer></script>
-<script src="../../assets/js/visit.js?v=0ca31c0590" defer></script>
+<script src="../../assets/js/navigation.js?v=b8267bff5f" defer></script>
+<script src="../../assets/js/music.js?v=c4b9cc781e" defer></script>
+<script src="../../assets/js/extras.js?v=950f5bd172" defer></script>
+<script src="../../assets/js/site.js?v=6a5e06bfbb" defer></script>
+<script src="../../assets/js/visit.js?v=6ca3cf9ab0" defer></script>
 <script src="../../assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="../../assets/js/case.js?v=50c37e7609" defer></script>
-<script src="../../assets/js/studio.js?v=4cb17edafe" defer></script>
-<script src="../../assets/js/after.js?v=6bde736f3a" defer></script>
-<script src="../../assets/js/ai.js?v=1270a71a18" defer></script>
+<script src="../../assets/js/studio.js?v=5cca426319" defer></script>
+<script src="../../assets/js/after.js?v=fd0478276e" defer></script>
+<script src="../../assets/js/ai.js?v=5ab87a89f6" defer></script>
 <script src="../../assets/js/interactions.js?v=b9e400836e" defer></script>
 <script src="../../assets/js/playables.js?v=8661af02db" defer></script>
 <script src="../../assets/js/compare.js?v=f9eeb92713" defer></script>
+<script src="../../assets/js/reader.js?v=fb64566bc4" defer></script>
+<script src="../../assets/js/reel.js?v=fb9cc248d6" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
-<nav class="nav" aria-label="メインナビゲーション"><div class="wide">
-  <a class="logo" href="../index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+<nav class="nav" aria-label="メインナビゲーション"><a class="skip-studio" href="#main">本文へ ↓</a><div class="wide">
+  <div class="identity">
+    <a class="logo" href="../index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+    <a class="nav-lang" href="../../ai/style-draw.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+  </div>
   <div class="links">
     <button class="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false" title="配色を切り替える">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
@@ -82,10 +87,10 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     <a href="../index.html#contact">Contact <small>お問い合わせ</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="../../assets/pdf/guo-jun-cv-ja.pdf?v=ba7e1af853" download>略歴 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../../assets/pdf/guo-jun-portfolio-ja.pdf?v=5eb3327b90" download>作品集 PDF（日本語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="../../assets/pdf/guo-jun-portfolio-ja.pdf?v=9f1524ab82" download>作品集 PDF（日本語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
-<main class="wrap ai-case">
+<main class="wrap ai-case" id="main" tabindex="-1">
   <a class="back" href="../ai.html">← AIを使った制作</a>
   <header>
     <div class="kicker">個人制作 · デザインと開発を一人で担当</div>
@@ -103,7 +108,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   <div class="ai-body">
     <div class="ai-gallery">
       <div class="ai-switch" role="group" aria-label="表示する場面を選択" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">概要</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 運営側のデモ</button><button type="button" aria-controls="frame-2" aria-pressed="false">ルールの確認</button><button type="button" aria-controls="frame-3" aria-pressed="false">変更前後の比較</button><button type="button" aria-controls="frame-4" aria-pressed="false">スマホ画面</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 回答デモ</button><button type="button" aria-controls="frame-6" aria-pressed="false">ルールを試す</button></div>
-      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../../assets/ai/style-draw/portfolio.webp" data-lb title="拡大する"><img hidden decoding="async" alt="概要 · 図1"><noscript><img src="../../assets/ai/style-draw/portfolio.webp" loading="lazy" alt="概要 · 図1"></noscript></a></div><figcaption>Style Drawのキービジュアルと遊び方。</figcaption></figure><figure class="ai-frame" id="frame-1"><video controls playsinline preload="none" aria-label="企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。" hidden data-poster="../../assets/ai/style-draw/console.webp" data-src="../../assets/ai/style-draw/activity-solo.mp4"></video><noscript><video controls playsinline preload="none" aria-label="企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。" poster="../../assets/ai/style-draw/console.webp" src="../../assets/ai/style-draw/activity-solo.mp4"></video></noscript><figcaption>企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="拡大する"><img hidden decoding="async" alt="ルールの確認 · 図1"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="ルールの確認 · 図1"></noscript></a></div><figcaption>ルール、変更前後の回数、参加者のスマホ画面を並べて確認します。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="拡大する"><img hidden decoding="async" alt="変更前後の比較 · 図1"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="変更前後の比較 · 図1"></noscript></a></div><figcaption>設定の違いを確認してから、運営が公開するかどうかを決めます。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図1"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="スマホ画面 · 図1"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図2"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="スマホ画面 · 図2"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図3"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="スマホ画面 · 図3"></noscript></a></div><figcaption>キャンペーンのトップ画面から、スタイルカード、詳しい診断結果へ。</figcaption></figure><figure class="ai-frame" id="frame-5"><video controls playsinline preload="none" aria-label="好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4"></video><noscript><video controls playsinline preload="none" aria-label="好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4"></video></noscript><figcaption>好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
+      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../../assets/ai/style-draw/portfolio.webp?v=b5202d3af2" data-lb title="拡大する"><img hidden decoding="async" alt="概要 · 図1"><noscript><img src="../../assets/ai/style-draw/portfolio.webp?v=b5202d3af2" loading="lazy" alt="概要 · 図1"></noscript></a></div><figcaption>Style Drawのキービジュアルと遊び方。</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-clip" style="--ratio:1280/720"><video controls playsinline preload="none" width="1280" height="720" aria-label="企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。" hidden data-poster="../../assets/ai/style-draw/publish.webp?v=de71270066" data-src="../../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"></video><noscript><video controls playsinline preload="none" width="1280" height="720" aria-label="企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。" poster="../../assets/ai/style-draw/publish.webp?v=de71270066" src="../../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"></video></noscript></div><figcaption>企画の作成から修正、公開までを31秒で紹介します。中国語のAI音声を使用しています。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="拡大する"><img hidden decoding="async" alt="ルールの確認 · 図1"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="ルールの確認 · 図1"></noscript></a></div><figcaption>ルール、変更前後の回数、参加者のスマホ画面を並べて確認します。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="拡大する"><img hidden decoding="async" alt="変更前後の比較 · 図1"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="変更前後の比較 · 図1"></noscript></a></div><figcaption>設定の違いを確認してから、運営が公開するかどうかを決めます。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図1"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="スマホ画面 · 図1"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図2"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="スマホ画面 · 図2"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="拡大する"><img hidden decoding="async" alt="スマホ画面 · 図3"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="スマホ画面 · 図3"></noscript></a></div><figcaption>キャンペーンのトップ画面から、スタイルカード、詳しい診断結果へ。</figcaption></figure><figure class="ai-frame" id="frame-5"><div class="ai-clip" style="--ratio:750/1624"><video controls playsinline preload="none" width="750" height="1624" aria-label="好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4"></video><noscript><video controls playsinline preload="none" width="750" height="1624" aria-label="好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4"></video></noscript></div><figcaption>好みの服を選んでカードを受け取った後、抽選に参加するかを決めます。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / ルールを試す</div>
         <h2>抽選を1回から2回に。</h2>
@@ -117,12 +122,12 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
       <div class="rule-mobile">
         <div class="kicker">参加者画面 · <span data-state>現在のルール</span></div>
         <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i></div>
-        <p data-count aria-live="polite">あと1回引けます</p>
+        <p data-count role="status" aria-atomic="true">あと1回引けます</p>
         <button type="button" data-draw>1回引いてみる</button>
       </div>
     </div><figcaption>ここでは抽選回数の変更を試せます。実際にイベントが公開されることはありません。</figcaption></figure></div>
     </div>
-    <div class="ai-copy"><h2>Vibe Codingで作るコーデ診断</h2><p>Claude Codeを使い、運営画面とスマホ版が同じイベント設定を読み込むように実装しました。抽選回数を変えると、参加者側の表示をプレビューできます。コーデのイラストはFigma AIで試作し、診断結果をインスタント写真風のカードにまとめました。</p><h2>当選確率を足すと110％？</h2><p>Claudeがルールの案を作り、公開前にプログラムで確率・在庫・期間を確認します。テストした14件のうち12件は設定が完了し、1件は対象サイトの確認が必要でした。残る1件は当選確率の合計が110％。画面でエラーを示し、サーバーへの直接送信でも公開を防ぎました。</p><h2>もう一度、引ける？</h2><p>参加者が一度引いた後に、上限を1回から2回に変更。運営は公開前に結果を確認できます。確定すると、それまでの抽選履歴を残したまま、もう一度引けるようになります。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
+    <div class="ai-copy" id="story"><h2>Vibe Codingで作るコーデ診断</h2><p>Claude Codeを使い、運営画面とスマホ版が同じイベント設定を読み込むように実装しました。抽選回数を変えると、参加者側の表示をプレビューできます。コーデのイラストはFigma AIで試作し、診断結果をインスタント写真風のカードにまとめました。</p><h2>当選確率を足すと110％？</h2><p>Claudeがルールの案を作り、公開前にプログラムで確率・在庫・期間を確認します。テストした14件のうち12件は設定が完了し、1件は対象サイトの確認が必要でした。残る1件は当選確率の合計が110％。画面でエラーを示し、サーバーへの直接送信でも公開を防ぎました。</p><h2>もう一度、引ける？</h2><p>参加者が一度引いた後に、上限を1回から2回に変更。運営は公開前に結果を確認できます。確定すると、それまでの抽選履歴を残したまま、もう一度引けるようになります。</p><div class="ai-tools">Claude API · Claude Code · Figma AI</div></div>
   </div>
   <div class="pn">
     <a data-return href="../ai.html"><span>← 戻る</span><b>AIを使った制作</b></a>
