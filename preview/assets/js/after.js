@@ -200,8 +200,6 @@ window.portfolio.mount(signal => {
       for (const {target,isIntersecting} of entries) target.classList.toggle("out-of-view",!isIntersecting);
     });
     watch.observe(album);
-    const meter = document.querySelector(".sound");
-    if (meter) watch.observe(meter);
     signal.addEventListener("abort", () => watch.disconnect());
 
     // Stagger only rows entering together, not the entire off-screen résumé.

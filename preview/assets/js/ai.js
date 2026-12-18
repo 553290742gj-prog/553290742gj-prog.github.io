@@ -126,7 +126,53 @@ window.portfolio.mount(signal => {
       <button type="button">${ja ? "次へ" : "下一节"} <span aria-hidden="true">→</span></button>`;
     const [previous,step,next] = pager.children;
     if (frames.length > 1) gallery.append(pager);
-    let current = -1;
+    let current = -1, scrollFrame;
+    function edges(){
+      scrollFrame = 0;
+      controls.classList.toggle("more-left",controls.scrollLeft > 2);
+      controls.classList.toggle("more-right",controls.scrollWidth - controls.clientWidth - controls.scrollLeft > 2);
+    }
+    function revealTab(animate) {
+      if (current < 0 || controls.hidden) return;
+      const tab = buttons[current].getBoundingClientRect(), box = controls.getBoundingClientRect();
+      const inset = 24;
+      if (tab.left < box.left+inset || tab.right > box.right-inset) {
+        const smooth = animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        controls.scrollBy({left:tab.left+tab.width/2-box.left-box.width/2,behavior:smooth?"smooth":"instant"});
+      }
+      edges();
+    }
+    controls.addEventListener("focusin",event => {
+      if (!event.target.matches(":focus-visible")) return;
+      const tab = event.target.getBoundingClientRect(), box = controls.getBoundingClientRect();
+      if (tab.left < box.left + 20 || tab.right > box.right - 20) {
+        controls.scrollBy({left:tab.left+tab.width/2-box.left-box.width/2,behavior:"instant"});
+      }
+    },{signal});
+    controls.addEventListener("scroll",()=>{
+      if(!scrollFrame)scrollFrame=requestAnimationFrame(edges);
+    },{passive:true,signal});
+    function prepareClip(video) {
+      // A copied chapter link opens a clear still, without a native loading
+      // spinner or a request for video bytes. A deliberate tap starts playback.
+      const start = document.createElement("button");
+      start.type = "button";
+      start.setAttribute("aria-label",(ja ? "再生 " : "播放 ") + video.getAttribute("aria-label"));
+      start.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+      video.controls = false;
+      video.poster = video.dataset.poster;
+      video.src = video.dataset.src;
+      video.hidden = false;
+      video.after(start);
+      function showControls() {
+        const moveFocus = document.activeElement === start;
+        video.controls = true;
+        start.remove();
+        if (moveFocus) video.focus({preventScroll:true});
+      }
+      video.addEventListener("play",showControls,{once:true,signal});
+      start.addEventListener("click",() => video.play().catch(showControls),{signal});
+    }
     function select(index, direction = 0) {
       if (index === current) return;
       if (current !== -1) frames[current].querySelector("video")?.pause();
@@ -138,16 +184,13 @@ window.portfolio.mount(signal => {
         img.hidden = false;
       }
       const video = frames[index].querySelector("video[hidden]");
-      if (video) {
-        video.poster = video.dataset.poster;
-        video.src = video.dataset.src;
-        video.hidden = false;
-      }
+      if (video) prepareClip(video);
       frames.forEach((frame,i) => {
         frame.hidden = i !== index;
         buttons[i].setAttribute("aria-pressed", String(i === index));
         frame.classList.toggle("entering", i === index && direction !== 0);
       });
+      revealTab(Boolean(direction));
       previous.setAttribute("aria-controls", frames[wrap(index-1)].id);
       next.setAttribute("aria-controls", frames[wrap(index+1)].id);
       step.textContent = frames[index].querySelector("figcaption").dataset.step;
@@ -216,16 +259,17 @@ window.portfolio.mount(signal => {
       } else buttons[current].scrollIntoView({block:"nearest"});
     },{signal});
     controls.hidden = buttons.length < 2;
-    // Match the fragment offset to the actual height of the wrapping controls.
+    // Keep the active chapter visible after rotation and text resizing.
     function measure() {
       if (signal.aborted) return;
       const space = controls.offsetHeight + parseFloat(getComputedStyle(controls).marginBottom);
       gallery.style.setProperty("--switch-height", space + "px");
+      revealTab(false);
     }
     measure();
     const observer = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
     observer?.observe(controls);
-    // In landscape the two rows of chapter tabs would push the pager below the fold.
+    // Reframe the phone strip after the available height changes.
     matchMedia("(orientation:landscape)").addEventListener("change", () => {
       const rect = frames[current].querySelector(".phone-strip")?.getBoundingClientRect();
       if (rect && rect.top < innerHeight && rect.bottom > 0 && !document.querySelector("dialog[open]")) {
@@ -248,6 +292,7 @@ window.portfolio.mount(signal => {
     addEventListener("pagehide",pauseVideos,{signal});
     signal.addEventListener("abort", () => {
       observer?.disconnect();
+      cancelAnimationFrame(scrollFrame);
       pauseVideos();
     },{once:true});
   });

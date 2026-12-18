@@ -145,6 +145,9 @@
     }
     const about=get(".about-side");
     if(about){
+      const hero=get("#hero-minute");
+      hero.hidden=false;
+      hero.onclick=()=>openSheet(brief,hero);
       const short=document.createElement("button");
       short.className="quick-start";short.id="read-minute";short.type="button";
       short.setAttribute("aria-haspopup","dialog");
@@ -154,16 +157,22 @@
     }
     function fillBrief(){
       const projects=[
-        ["BREAD CAFE","projects/bread-cafe.html#overview",text("把访谈中的等待压力，做成能暂停、打字和只改一项的点单原型。","待つ間の緊張に着目。ひと息置いたり、温度だけを直したりできる注文画面を Unity で試作。")],
-        ["SPEECHPLAY","projects/speechplay.html#playable",text("从纸板到可拼搭的实物关卡，我设计并试作了轨道和记录练习的应用。","紙模型から組み替え式のコースへ。実物の試作と、練習を記録するアプリを設計。")],
-        ["Style Draw","ai/style-draw.html#frame-6",text("我用 Claude Code 独立设计并开发了运营后台和手机端。发布前，运营人员可以预览规则修改后的效果。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
+        ["BREAD CAFE","projects/bread-cafe.html#overview",text("点单时按「等一下」，店员会回应。我在 Unity 里把饮品和温度分开，听错了只需改一项。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
+        ["SPEECHPLAY","projects/speechplay.html#playable",text("我先用纸板试跑，再做成能换弯道的木质轨道。老师可以现场调难度，用配套应用记录练习。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
+        ["Style Draw","ai/style-draw.html#frame-6",text("我用 Claude Code 独立设计并开发了运营后台和手机端。改完抽奖次数，可以先看玩家那边会怎么变。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
+      const cv = menu.querySelector(".cv-link");
+      const portfolio = menu.querySelector(".documents .download:not(.cv-link)");
       brief.innerHTML=`<div class="book-paper"><div class="sheet-bar"><span>GUO JUN &nbsp; / &nbsp; 60 SEC.</span>${closeHTML}</div>
       <header><h2 id="quick-cv-title">${text("你好，我是郭骏","はじめまして、郭 駿です")}<i>。</i></h2></header>
       <p>${text("我在东京造形大学攻读媒体设计硕士学位，正在寻找 UI/UX 与交互设计实习。我用 Figma、Unity 和代码，把用户研究变成可以亲手试的原型。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
       <div class="brief-list">${projects.map(([title,url,copy],i)=>`<a id="brief-project-${i}" data-route="project" data-origin="${text("个人介绍","自己紹介")}" href="${ref(url)}"><b>${title}</b><span>${copy}</span>${arrow}</a>`).join("")}</div>
       <p class="brief-honors">${text("2023 中国用户体验大赛 · 全国总决赛一等奖<br>2025 蓝桥杯交互设计（UI）· 省赛一等奖、国赛三等奖","2023 中国ユーザーエクスペリエンスコンテスト 全国決勝一等賞<br>2025 藍橋杯 UI デザイン部門 省大会一等賞・全国大会三等賞")}</p>
-      <div class="brief-links"><a class="download" href="${menu.querySelector(".cv-link").href}" download>${text("下载一页简历","略歴をダウンロード")} ${arrow}</a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ${arrow}</a></div></div>`;
+      <div class="brief-links">
+        <a class="download" href="${cv.href}" download aria-label="${text("下载一页简历 PDF","略歴 PDF をダウンロード")}">${text("一页简历","略歴")}<span> PDF</span> ${arrow}</a>
+        <a class="download" href="${portfolio.href}" download aria-label="${text("下载 16 页作品集 PDF","作品集 PDF をダウンロード、16ページ")}">作品集<span> PDF</span> ${arrow}</a>
+        <a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ${arrow}</a>
+      </div></div>`;
     }
     function openSheet(dlg,trigger){
       if(dlg.open || !trigger || signal.aborted)return;

@@ -30,23 +30,46 @@ window.portfolio.mount(signal => {
     syncTheme();
   }, {signal});
   const dialogs = window.portfolioDialog;
+  // A language switch follows the visible content, even after a manual
+  // scroll. Use stable fragments rather than copying an offset between scripts.
+  function readingAnchor() {
+    if (scrollY < 60) return "";
+    const inset = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
+    const line = (innerHeight + inset) / 2;
+    const selected = document.getElementById(location.hash.slice(1));
+    if (selected?.matches("main [id]:not(dialog)") && selected.getClientRects().length) {
+      const rect = selected.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(selected).scrollMarginTop) || 0;
+      if (Math.abs(rect.top - inset - margin) < 24) return selected.id;
+    }
+    const near = (selector, y = line) => [...document.querySelectorAll(selector)].find(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.height && rect.top <= y && rect.bottom >= y;
+    });
+    if (book?.open) {
+      const page = near(".case-book .pages a");
+      if (page) return page.id;
+    }
+    const targets = "#playable, #overview, #making[open], #iteration, #decisions, #role, #process, .ai-frame:not([hidden]), .ai-copy, .card, .bio > div";
+    const detail = near(targets) || near(targets,line - 32) || near(targets,line + 32);
+    if (detail) return detail.id;
+    const section = near("main > section");
+    if (section?.id === "after-hours") return section.querySelector(".track[open]")?.id || section.id;
+    return section?.id || near("main [id]:target, #contact",innerHeight * .65)?.id || "";
+  }
+  const direct = document.querySelector(".nav-lang");
+  for (const type of ["pointerdown","focus","click"]) {
+    direct.addEventListener(type, () => { direct.hash = readingAnchor(); });
+  }
   openMenu.onclick = () => {
     const translation = menu.querySelector(".language-link");
-    if (translation) {
-      // Scrolling into a demo does not add a hash. Reopen that same area
-      // across languages rather than dropping the visitor back at the title.
-      const visible = scrollY > 80 && [...document.querySelectorAll("#playable, .counter#overview, #making[open]")].find(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.top < innerHeight * .6 && rect.bottom > innerHeight * .4;
-      });
-      // A copied chapter link is intentionally broad. The language switch
-      // can be more precise and keep the sheet currently being read.
-      const reading = book?.open && shots.find(shot => {
-        const rect = shot.getBoundingClientRect();
-        const line = Math.max(160,innerHeight*.35);
-        return rect.top <= line && rect.bottom >= line;
-      });
-      translation.hash = reading?.id || visible?.id || location.hash;
+    translation.hash = readingAnchor();
+    const sections = [...document.querySelectorAll("main > section")];
+    const current = sections.reverse().find(el=>el.getBoundingClientRect().top <= innerHeight * .48);
+    const hash = sections.length ? "#" + (current?.id || "top") : "";
+    for (const link of menu.querySelectorAll("nav a")) {
+      if (link.hash === hash) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
     }
     openMenu.setAttribute("aria-expanded","true");
     dialogs.open(menu,openMenu);
@@ -58,7 +81,7 @@ window.portfolio.mount(signal => {
     if (link && !link.hasAttribute("download")) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      dialogs.close(menu, () => window.portfolio.go(link.href));
+      dialogs.close(menu, () => window.portfolio.go(link.href, window.portfolio.languageState(link)));
     } else if (link || event.target.closest("button") || event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialogs.close(menu);
   });
@@ -133,7 +156,6 @@ window.portfolio.mount(signal => {
   if (book) {
     const containsPage = hash => !history.state?.portfolioLayer &&
       /^#(?:p|ch)\d+$/.test(hash) && book.contains(document.getElementById(hash.slice(1)));
-    shots.forEach((shot,i) => { shot.dataset.page = (i+1) + " / " + shots.length; });
     if (history.state?.portfolioBook || containsPage(location.hash)) book.open = true;
     book.addEventListener("toggle", () => {
       try { history.replaceState({...history.state, portfolioBook:book.open}, ""); } catch {}
@@ -164,9 +186,14 @@ window.portfolio.mount(signal => {
     let next = 0;
     const line = Math.max(160,innerHeight*.35);
     if (book.open && shots.length > 1) {
-      const first = shots[0].getBoundingClientRect().top;
-      const stride = shots[1].getBoundingClientRect().top - first;
-      const n = Math.max(1, Math.min(shots.length, 1 + Math.floor((line-first)/Math.max(1,stride))));
+      // Explanations wrap differently across languages and viewport sizes.
+      let lo = 0, hi = shots.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (shots[mid].getBoundingClientRect().top <= line) lo = mid + 1;
+        else hi = mid;
+      }
+      const n = Math.max(1,lo);
       if (n !== readingPage) {
         readingPage = n;
         directory.textContent = (ja ? "資料 · " : "图册 · ") + n + " / " + shots.length;
@@ -188,7 +215,7 @@ window.portfolio.mount(signal => {
   function shareSection() {
     if (!book?.open || document.querySelector("dialog[open]") || signal.aborted) return;
     const target = location.hash === "#process" ? book.querySelector("summary") : document.getElementById(location.hash.slice(1));
-    if (target?.matches(".pages a, #video, #playable, #minute, #stamps, summary") && target.getBoundingClientRect().bottom > 0 &&
+    if (target?.matches(".pages a, #video, #playable, #minute, #stamps, #iteration, #role, #making, #decisions, summary") && target.getBoundingClientRect().bottom > 0 &&
         target.getBoundingClientRect().top < innerHeight) return;
     const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
     const hash = inArticle ? links[active]?.hash : "#top";
@@ -228,7 +255,7 @@ window.portfolio.mount(signal => {
       </div>
       <button class="lb-prev" aria-label="${ja ? "前のページ" : "上一页"}">‹</button>
       <div class="lb-stage"><img alt="" draggable="false"></div>
-      <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="hint"></span></div>
+      <div class="lb-cap"><span class="n" aria-live="polite"></span><span class="lb-label"></span><span class="hint"></span></div>
       <button class="lb-next" aria-label="${ja ? "次のページ" : "下一页"}">›</button>`;
     document.body.appendChild(lb);
     const stage = lb.querySelector(".lb-stage"), img = stage.querySelector("img");
@@ -344,8 +371,9 @@ window.portfolio.mount(signal => {
         shots.forEach((shot,i) => {
           const source = shot.querySelector("img");
           const button = document.createElement("button");
-          button.setAttribute("aria-label",ja ? source.alt + "を見る" : "查看" + source.alt);
-          button.title = source.alt;
+          const what = shot.querySelector(".board-caption strong")?.textContent || source.alt;
+          button.title = (i + 1) + " / " + what;
+          button.setAttribute("aria-label",button.title);
           const preview = new Image();
           preview.alt = "";
           preview.loading = "lazy";
@@ -375,7 +403,10 @@ window.portfolio.mount(signal => {
       cur = (i + shots.length) % shots.length;
       parts.hidden = !canRead();
       reset();
-      img.alt = shots[cur].querySelector("img").alt; img.src = shots[cur].getAttribute("href");
+      const caption = shots[cur].querySelector(".board-caption");
+      img.alt = caption ? caption.querySelector(".board-guide").textContent : shots[cur].querySelector("img").alt;
+      lb.querySelector(".lb-label").textContent = caption?.querySelector("strong").textContent || "";
+      img.src = shots[cur].getAttribute("href");
       num.textContent = `${ja ? "画像" : "图片"} ${cur + 1} / ${shots.length}`;
       markThumbnail();
       if (lb.open && links.length && history.state?.portfolioLayer) {

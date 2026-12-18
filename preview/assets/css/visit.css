@@ -14,6 +14,9 @@
 .book-paper{padding:clamp(18px,3vw,32px);padding-top:16px;background:var(--paper);text-align:left}
 #studio-book .book-paper{background:radial-gradient(color-mix(in srgb,var(--ink) 8%,transparent) .85px,transparent 1px) 0 0/16px 16px,color-mix(in srgb,var(--paper),#ffa649 5%)}
 .sheet-bar{font-size:11px;font-weight:700;letter-spacing:.09em}
+.book-paper>.sheet-bar{position:sticky;top:0;z-index:2;background:inherit;min-height:54px;margin-block:-5px}
+.book-paper .sheet-x:focus-visible{outline-offset:-2px}
+:is(#quick-cv,#studio-book){scroll-padding-top:60px}
 .sheet-x{border-radius:50%;font:26px/1 Arial;background:var(--wash);width:44px;height:44px;transition:background-color .16s,color .16s}
 .book-paper header{position:static;margin:12px 0 8px}
 .book-paper h2{font-size:clamp(26px,5vw,40px);font-weight:600;letter-spacing:-.055em;line-height:1.22;text-wrap:balance}
@@ -34,6 +37,8 @@
 .gj-sheet .arrow,.quick-start .arrow,.reason-note .arrow,.beat-sticker .arrow{display:inline-block;width:1.14em;vertical-align:-.17em}
 .quick-start .arrow,.brief-links .arrow{margin-left:5px}
 .brief-links .download{gap:0}
+.brief-links .download span{margin-left:.34em}
+.brief-links .download:first-child{color:var(--accent)}
 .post-open .arrow{margin-left:8px}
 .post-open[download] .arrow{transform:rotate(135deg)}
 .post-view img{width:100%;height:auto;max-height:57dvh;object-fit:contain;margin:16px auto 0;filter:drop-shadow(1px 3px 9px #341e151a)}
@@ -58,7 +63,14 @@
 #stamp-flash svg,.beat-sticker svg:not(.arrow){width:38px}
 .spots .prop-control.suggested-prop{outline:2px solid #fff0ce!important;outline-offset:1px;box-shadow:0 0 0 6px #ff953d66;z-index:7}
 .spots .suggested-prop::before{content:attr(data-nudge);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;padding:5px 11px;background:#ffefd4;color:#503311;font-size:12px;font-weight:600;border-radius:16px;box-shadow:0 3px 8px #20130340;pointer-events:none}
-@media(max-width:375px){.brief-links{flex-direction:column;align-items:flex-start}}
+@media(max-width:510px){
+  .brief-links .download{font-size:13px}
+  .brief-links .download span{display:none}
+}
+@media(max-width:389px){
+  .brief-links a:last-child{flex-basis:100%}
+  .brief-links .download span{display:inline}
+}
 @media (hover:hover){
   .visit-tools button:hover,.quick-start:hover,.brief-list a:hover,.post-prev:hover,.reason-note button:hover,.beat-sticker:hover,.brief-links a:not(.download):hover{color:var(--accent)}
   .sheet-x:hover,.post-open:hover{color:white;background:var(--action)}

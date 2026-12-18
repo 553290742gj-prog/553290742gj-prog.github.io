@@ -29,35 +29,40 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/ja/ai.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/ja/ai.jpg">
-<link rel="stylesheet" href="../assets/css/style.css?v=7f0e3a288c">
-<link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=416a31ae68" media="not all">
-<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=0594fb345f" media="not all">
-<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=a765994034" media="not all">
-<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=df21c79536" media="all">
+<link rel="stylesheet" href="../assets/css/style.css?v=f182863803">
+<link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=4150a62f8a" media="not all">
+<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=49392f6b5d" media="not all">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=9680b5bc49" media="not all">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=7c1279a2d9" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="not all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="../assets/css/visit.css?v=02430f027f">
 <link rel="stylesheet" href="../assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="../assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="not all">
-<script src="../assets/js/navigation.js?v=284f383395" defer></script>
-<script src="../assets/js/music.js?v=0f757c9c3a" defer></script>
-<script src="../assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="../assets/js/site.js?v=0f1913cb6a" defer></script>
-<script src="../assets/js/visit.js?v=956435abb5" defer></script>
+<script src="../assets/js/navigation.js?v=b8267bff5f" defer></script>
+<script src="../assets/js/music.js?v=d5a9e3ab1e" defer></script>
+<script src="../assets/js/extras.js?v=950f5bd172" defer></script>
+<script src="../assets/js/site.js?v=389d8dce51" defer></script>
+<script src="../assets/js/visit.js?v=0e64ed98e0" defer></script>
 <script src="../assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="../assets/js/case.js?v=50c37e7609" defer></script>
-<script src="../assets/js/studio.js?v=0a1ec02199" defer></script>
-<script src="../assets/js/after.js?v=6bde736f3a" defer></script>
-<script src="../assets/js/ai.js?v=1270a71a18" defer></script>
+<script src="../assets/js/studio.js?v=76efa774f8" defer></script>
+<script src="../assets/js/after.js?v=fd0478276e" defer></script>
+<script src="../assets/js/ai.js?v=5ab87a89f6" defer></script>
 <script src="../assets/js/interactions.js?v=b9e400836e" defer></script>
 <script src="../assets/js/playables.js?v=8661af02db" defer></script>
 <script src="../assets/js/compare.js?v=f9eeb92713" defer></script>
+<script src="../assets/js/reader.js?v=fb64566bc4" defer></script>
+<script src="../assets/js/reel.js?v=fb9cc248d6" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
-<nav class="nav" aria-label="メインナビゲーション"><div class="wide">
-  <a class="logo" href="index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+<nav class="nav" aria-label="メインナビゲーション"><a class="skip-studio" href="#main">本文へ ↓</a><div class="wide">
+  <div class="identity">
+    <a class="logo" href="index.html#top" aria-label="郭 駿 · ホーム"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+    <a class="nav-lang" href="../ai.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+  </div>
   <div class="links">
     <button class="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false" title="配色を切り替える">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
@@ -84,10 +89,10 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <a href="index.html#contact">Contact <small>お問い合わせ</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv-ja.pdf?v=deda11a194" download>略歴 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../assets/pdf/guo-jun-portfolio-ja.pdf?v=4ba5c042d8" download>作品集 PDF（日本語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="../assets/pdf/guo-jun-portfolio-ja.pdf?v=d112fb0264" download>作品集 PDF（日本語） <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
-<main class="lab"><div class="wrap">
+<main class="lab" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="index.html#ai">← 作品集に戻る</a>
   <div class="sec-title"><h1 lang="en">Creative Lab<sup>(03)</sup></h1><span>AIを使った制作</span></div>
   <div class="grid">    <a class="card" id="lab-style-draw" data-origin="AIを使った制作" href="ai/style-draw.html" data-reveal>

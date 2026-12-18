@@ -29,35 +29,40 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/index.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/index.jpg">
-<link rel="stylesheet" href="assets/css/style.css?v=7f0e3a288c">
-<link rel="stylesheet" data-section="home" href="assets/css/home.css?v=416a31ae68" media="all">
-<link rel="stylesheet" data-section="home" href="assets/css/studio.css?v=0594fb345f" media="all">
-<link rel="stylesheet" data-section="project" href="assets/css/project.css?v=a765994034" media="not all">
-<link rel="stylesheet" data-section="ai" href="assets/css/ai.css?v=df21c79536" media="not all">
+<link rel="stylesheet" href="assets/css/style.css?v=f182863803">
+<link rel="stylesheet" data-section="home" href="assets/css/home.css?v=4150a62f8a" media="all">
+<link rel="stylesheet" data-section="home" href="assets/css/studio.css?v=49392f6b5d" media="all">
+<link rel="stylesheet" data-section="project" href="assets/css/project.css?v=9680b5bc49" media="not all">
+<link rel="stylesheet" data-section="ai" href="assets/css/ai.css?v=7c1279a2d9" media="not all">
 <link rel="stylesheet" href="assets/css/playables.css?v=7b263751c8" data-section="project" media="not all">
 <link rel="stylesheet" href="assets/css/extras.css?v=b37c85ba04">
 <link rel="stylesheet" href="assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="assets/css/visit.css?v=510613c3ee">
+<link rel="stylesheet" href="assets/css/visit.css?v=02430f027f">
 <link rel="stylesheet" href="assets/css/notes.css?v=3de9144ba8">
 <link rel="stylesheet" href="assets/css/compare.css?v=58b9ae7ed3" data-section="project" media="not all">
-<script src="assets/js/navigation.js?v=284f383395" defer></script>
-<script src="assets/js/music.js?v=0f757c9c3a" defer></script>
-<script src="assets/js/extras.js?v=d2978bbd25" defer></script>
-<script src="assets/js/site.js?v=0f1913cb6a" defer></script>
-<script src="assets/js/visit.js?v=956435abb5" defer></script>
+<script src="assets/js/navigation.js?v=b8267bff5f" defer></script>
+<script src="assets/js/music.js?v=d5a9e3ab1e" defer></script>
+<script src="assets/js/extras.js?v=950f5bd172" defer></script>
+<script src="assets/js/site.js?v=389d8dce51" defer></script>
+<script src="assets/js/visit.js?v=0e64ed98e0" defer></script>
 <script src="assets/js/notes.js?v=9909adc68e" defer></script>
 <script src="assets/js/case.js?v=50c37e7609" defer></script>
-<script src="assets/js/studio.js?v=0a1ec02199" defer></script>
-<script src="assets/js/after.js?v=6bde736f3a" defer></script>
-<script src="assets/js/ai.js?v=1270a71a18" defer></script>
+<script src="assets/js/studio.js?v=76efa774f8" defer></script>
+<script src="assets/js/after.js?v=fd0478276e" defer></script>
+<script src="assets/js/ai.js?v=5ab87a89f6" defer></script>
 <script src="assets/js/interactions.js?v=b9e400836e" defer></script>
 <script src="assets/js/playables.js?v=8661af02db" defer></script>
 <script src="assets/js/compare.js?v=f9eeb92713" defer></script>
+<script src="assets/js/reader.js?v=fb64566bc4" defer></script>
+<script src="assets/js/reel.js?v=fb9cc248d6" defer></script>
 </head>
 <body id="top" data-section="home">
 <audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
 <nav class="nav" aria-label="主导航"><a class="skip-studio" href="#work">跳到精选作品 ↓</a><div class="wide">
-  <a class="logo" href="#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+  <div class="identity">
+    <a class="logo" href="#top" aria-label="郭骏 · 首页"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg></a>
+    <a class="nav-lang" href="ja/index.html" lang="ja" hreflang="ja">日本語</a>
+  </div>
   <div class="links">
     <div class="modes" role="group" aria-label="工作室模式" hidden>
       <button type="button" class="mode" data-mode="light" aria-pressed="true" aria-label="Work 日间工作模式" title="日间工作模式"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>Work</button>
@@ -85,7 +90,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <a href="#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf?v=6351449e00" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="assets/pdf/guo-jun-portfolio-zh.pdf?v=bdb528e124" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <main>
@@ -148,24 +153,32 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       </div>
       <div class="headline" lang="en"><a href="#work">I design<i>.</i></a> <a id="code" data-origin="工作室" href="ai.html">I code<i>.</i></a> <a href="#track-dance">I dance<i>.</i></a></div>
       <div class="hero-bottom">
-        <span class="index-label">01 / 郭骏 · Portfolio 2026</span>
-        <button class="sound" type="button" data-audio aria-label="播放本站原创节拍" aria-pressed="false" hidden><span class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span class="sound-state">Sound off</span></button>
-        <div class="beat-status" role="status" hidden>
+        <button class="hero-minute" id="hero-minute" type="button" aria-controls="quick-cv" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 6v6l4 2.5"/></svg>
+          60 秒认识我
+        </button>
+        <button class="beat-status" type="button" data-audio aria-controls="beat" aria-label="播放本站原创节拍" aria-pressed="false" hidden>
           <span class="beat-track" aria-hidden="true"></span>
           <span class="beat-title">Sound off</span>
-        </div>
+        </button>
         <button class="explode" type="button" aria-pressed="false" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
           <span>拆分场景</span>
         </button>
-        <a href="#work">探索 4 个作品 <span aria-hidden="true">↓</span></a>
+        <a href="#work">精选作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       </div>
     </div>
   </header>
 
   <section class="section wide" id="work" aria-labelledby="work-title" tabindex="-1">
     <div class="heading" data-reveal>
-      <div><div class="index-label">02 / 精选作品</div>
+      <div>
+        <div class="index-label work-label"><span>02 / 精选作品</span>
+          <a id="open-reel" href="assets/reel/work-zh.mp4?v=894d06d464" data-poster="assets/reel/poster.webp?v=7081ecd1d0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 7.7v8.6l6.5-4.3z"/></svg>
+            作品短片 <span>00:48</span>
+          </a>
+        </div>
         <h2 id="work-title">Selected work<sup>(04)</sup></h2>
       </div>
       <p>让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。</p>
@@ -217,17 +230,17 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <p>比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。</p>
       <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-1">看一次 Vibe Coding 实践 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf?v=6351449e00" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+      <a class="download" href="assets/pdf/guo-jun-portfolio-zh.pdf?v=bdb528e124" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
     <div class="bio">
-      <div data-reveal><h3>教育背景</h3><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 媒体设计 · 硕士在读</span></div>
+      <div data-reveal id="education"><h3>教育背景</h3><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 媒体设计 · 硕士在读</span></div>
 <div><b>2021.09 — 2025.06</b><span>深圳技术大学 · 本科 · 工业设计</span></div></div></div>
-      <div data-reveal><h3>工作经历</h3><div class="rows"><div><b>UI 实习生</b><span>深圳新旦智能科技有限责任公司 · 参与竞品调研，完成多模态智能体的 Web 端界面设计和组件迭代。</span></div></div></div>
-      <div data-reveal><h3>专业技能</h3><div class="rows"><div><b>用户研究</b><span>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</span></div>
+      <div data-reveal id="experience"><h3>工作经历</h3><div class="rows"><div><b>UI 实习生</b><span>深圳新旦智能科技有限责任公司 · 参与竞品调研，完成多模态智能体的 Web 端界面设计和组件迭代。</span></div></div></div>
+      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows"><div><b>用户研究</b><span>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</span></div>
 <div><b>设计</b><span>Figma、Photoshop、Illustrator、即时设计、XMind</span></div>
 <div><b>Vibe Coding</b><span>用 Claude Code 写交互原型，在浏览器里边试边改，再用实际操作验证流程。</span></div>
 <div><b>三维与开发</b><span>Blender、Rhino、Unity（URP）、Vuforia AR、Arduino、3D 打印</span></div></div></div>
-      <div data-reveal><h3>荣誉经历</h3><div class="rows"><div><b>2025</b><span>全国大学生数字媒体科技作品及创意竞赛 · 广东省二等奖 / 国赛三等奖</span></div>
+      <div data-reveal id="awards"><h3>荣誉经历</h3><div class="rows"><div><b>2025</b><span>全国大学生数字媒体科技作品及创意竞赛 · 广东省二等奖 / 国赛三等奖</span></div>
 <div><b>2025</b><span>第十六届蓝桥杯交互设计（UI）· 省赛一等奖 / 国赛三等奖</span></div>
 <div><b>2023</b><span>中国用户体验大赛 · 全国总决赛一等奖</span></div>
 <div><b>2023</b><span>深圳技术大学“付朗兹杯”创新创业大赛 · 二等奖</span></div>
@@ -345,7 +358,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <p>我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span></p>
       <a class="email" href="mailto:553290742gj@gmail.com">553290742gj@gmail.com <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf?v=6351449e00" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-      <a class="download" href="../assets/pdf/郭骏-交互设计作品集.pdf" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+      <a class="download" href="assets/pdf/guo-jun-portfolio-zh.pdf?v=bdb528e124" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
   </section>
 </main>

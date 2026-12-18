@@ -128,8 +128,6 @@
       button.setAttribute("aria-busy", String(loading));
       button.setAttribute("aria-label", label);
       if (nav) button.title = failed ? (ja ? "再生できませんでした。押して再試行" : "未能播放，点此重试") : label;
-      const state = button.querySelector(".sound-state");
-      if (state) state.textContent = stateText;
       const text = button.querySelector(".listen-label");
       if (text) {
         text.textContent = ja ? record.name+" を"+action : action+" "+record.name;
