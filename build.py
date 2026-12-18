@@ -117,6 +117,8 @@ LOGO = '<svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="no
 
 def head(title, root, desc=DESC, path=""):
     og = (path or "index.html").removesuffix(".html").replace("/", "-") + ".jpg"
+    if og == "projects-bread-cafe.jpg":
+        og = "projects-bread-cafe-counter.jpg"
     home = root + "index.html" if path else ""
     skip = ('<a class="skip-studio" href="#main">跳到正文 ↓</a>' if path else
             '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>')
@@ -713,7 +715,7 @@ def case_feature(p):
     base = "../assets/img/" + slug
     if slug == "bread-cafe":
         return f"""<div class="counter" id="overview">
-    <div class="p-cover">{img(base, 'p01', 'BREAD CAFE 咖啡店柜台和店员', '(max-width:760px) 188vw, 1120px', 'fetchpriority="high"')}</div>
+    <div class="p-cover">{img(base + '/counter', 'barista', 'BREAD CAFE 咖啡店柜台和店员', '(max-width:600px) 118vw, (max-width:1100px) 760px, 880px', 'fetchpriority="high"')}</div>
     <a id="video" class="cafe-trailer" href="../assets/previews/bread-cafe-hd.mp4"
        data-poster="../assets/previews/bread-cafe.webp" data-zh="../assets/previews/bread-cafe.zh.vtt" data-ja="../assets/previews/bread-cafe.ja.vtt">
       <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>
@@ -763,10 +765,14 @@ def build_project(i, p):
 
     def plate(n, frame):
         title, _, note, _ = captions[n-1] if captions else ("", "", "", "")
-        image = img("../assets/img/" + p["slug"], frame, f"{p['name']} 第 {n} 页",
+        base = "../assets/img/" + p["slug"]
+        if p["slug"] == "bread-cafe" and n in (1, 2, 13, 14, 15, 16, 17):
+            # Separate the current Unity captures from the original boards used in preview.
+            base += "/counter"
+        image = img(base, frame, f"{p['name']} 第 {n} 页",
                     "(max-width:960px) 94vw, (max-width:1360px) 72vw, 1000px", 'loading="lazy"')
         chapter = ' class="chap"' if n in chapters else ""
-        return (f'<a id="{anchor(n)}" href="../assets/img/{p["slug"]}/{frame}-2000.webp" data-lb data-reveal{chapter}>'
+        return (f'<a id="{anchor(n)}" href="{base}/{frame}-2000.webp" data-lb data-reveal{chapter}>'
                 f'{image}<span class="board-caption"><span aria-hidden="true">{n:02d}</span>'
                 f'<strong>{e(title)}</strong><span class="board-guide">{e(note)}</span>'
                 '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/>'

@@ -8,7 +8,7 @@
     const ja = document.documentElement.lang === "ja";
     const t = (zh,jp) => ja ? jp : zh;
     const rows = {
-      "bread-cafe":[asset("cafe-early"),asset(ja ? "cafe-ja" : "cafe-zh"),t("早期界面","初期版"),t("单项修改","個別に修正")],
+      "bread-cafe":[asset(ja ? "coffee-hot-ja" : "coffee-hot-zh"),asset(ja ? "coffee-iced-ja" : "coffee-iced-zh"),t("热咖啡","ホット"),t("冰咖啡","アイス")],
       "speechplay":[proof.querySelector(".proof-pic img").src.replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
       "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("角色定稿","完成版")],
       "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("AR 实录","AR 実機映像")]
@@ -16,7 +16,8 @@
     const data = rows[name];
     if (!data) return;
     const [before,after,first,last] = data;
-    const midpoint = name === "speechplay" ? 35 : 50;
+    // Keep the divider between the drink and temperature fields.
+    const midpoint = name === "bread-cafe" ? 61 : name === "speechplay" ? 35 : 50;
     const heading = proof.querySelector("h2");
     heading.id = "compare-title";
     proof.setAttribute("aria-labelledby",heading.id);
@@ -80,8 +81,8 @@
     const guide = {
       "bread-cafe": {
         7:[[11,34,"左列列出四种交流顾虑。","左の列に会話の不安を四つ整理。"],[71,34,"右列对应每种顾虑的界面回应。","右の列はそれぞれに対応する画面の工夫。"]],
-        15:[[24,63,"点饮品或冷热，只改听错的那项。","飲み物と温度は別々に修正できます。"],[76,61,"指菜单上的图，也可以完成选择。","メニューの絵を指しても選べます。"]],
-        16:[[20,40,"先看口型，准备好再继续。","口の動きを見て、自分のペースで再開。"],[73,50,"回顾刚才的停顿，从这里再试。","待ってもらった場面からやり直せます。"]]
+        15:[[21.5,55.5,"先记下咖啡，再选冷热。","コーヒーをメモに残してから温度を選びます。"],[67.5,58,"点温度旁的铅笔，保留已经选好的饮品。","温度の横の鉛筆を押せば、飲み物はそのままです。"]],
+        16:[[13.5,39,"可以慢放口型，准备好再试说。","口の動きをゆっくり見てから練習できます。"],[69.5,47.5,"取杯后可以留在店里，也可以换个练习。","受け取った後は店に残ることも、別の練習を選ぶこともできます。"]]
       },
       speechplay: {
         13:[[27,52,"纸板和小球先验证关卡能否跑通。","紙のコースとボールで動きを確かめます。"],[59,40,"试跑时分别观察唇力、舌力和呼吸。","唇・舌・息に合わせ、三つの動きを試作。"]],

@@ -93,7 +93,7 @@
 .case-link span, .decision-ref span { transition: transform .25s var(--ease); }
 .case-link:hover span, .decision-ref:hover span { transform: translateY(3px); }
 
-/* The same café artwork as the homepage cover, with a working order slip. */
+/* A full-frame Unity still sits beside the interactive order slip. */
 .counter {
   display: grid;
   grid-template-columns: 53% 1fr;
@@ -106,7 +106,10 @@
 .counter .p-cover { position: absolute; inset: 0 0 0 44%; z-index: -1; }
 .counter .p-cover img {
   top: 0;
-  width: max(210%, 800px);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 50%;
   transform: none;
   right: 0;
 }
@@ -518,7 +521,6 @@
   .feature-copy { padding: 24px; }
   .counter { display: flex; padding-top: min(44vw, 275px); }
   .counter .p-cover { inset: 0 0 auto; height: min(66vw, 400px); }
-  .counter .p-cover img { width: 200%; }
   .counter .p-cover::after { background: linear-gradient(transparent 50%, #2b1f17); }
   .order-note { margin: 0 auto 24px; width: min(92%, 435px); }
   .order-fallback { padding: 28px; }
@@ -547,11 +549,13 @@
   .cs .pages .label { letter-spacing: 0; }
   .case-book summary { gap: 10px; min-height: 70px; }
   .case-book summary span, .counter-caption { font-size: 12px; }
+  .counter .p-cover img { object-position: 36% center; }
   .feature-copy { padding: 20px; }
   .order-note { padding-inline: 16px; }
   .note-content section { min-height: 253px; }
 }
 @media (max-width: 365px) {
+  .counter .p-cover img { object-position: 20% center; }
   .counter-caption { font-size: 11px; }
   .receipt-head b { font-size: 18px; }
   .note-content p { font-size: 13px; }
