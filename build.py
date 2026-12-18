@@ -248,15 +248,20 @@ def preview(p, root=""):
     path = f"assets/previews/{p['slug']}.mp4"
     if not os.path.isfile(os.path.join(HERE, path)):
         return ""
-    return f' data-preview="{root}{path}"'
+    loop = " data-loop" if p["slug"] == "bread-cafe" else ""
+    return f' data-preview="{root}{path}"{loop}'
 
 
 def card(p, root=""):
     # The cover is double-width inside the thumb. Keep a 1400 px ceiling
     # on narrow high-DPI phones and reserve the large board for the viewer.
     art = root + "assets/img/" + p['slug'] + "/p01"
+    if p["slug"] == "bread-cafe":
+        cover = f'<img src="{root}assets/previews/bread-cafe.webp" alt="" width="1440" height="810" loading="lazy" decoding="async">'
+    else:
+        cover = f"""<picture><source media="(max-width:760px)" srcset="{art}-800.webp 800w, {art}-1400.webp 1400w" sizes="180vw">{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:1600px) 95vw, 1500px", 'loading="lazy" fetchpriority="low"')}</picture>"""
     return f"""    <a class="card {p['slug']}" id="work-{p['slug']}" data-origin="精选作品" href="{root}projects/{p['slug']}.html" data-reveal>
-      <div class="thumb"{preview(p, root)}><picture><source media="(max-width:760px)" srcset="{art}-800.webp 800w, {art}-1400.webp 1400w" sizes="180vw">{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:1600px) 95vw, 1500px", 'loading="lazy" fetchpriority="low"')}</picture>
+      <div class="thumb"{preview(p, root)}>{cover}
         <span class="count">{p['no']} / {len(PROJECTS):02d}</span><span class="go">查看项目 {ARROW}</span>
       </div>
       <div class="no">{e(p['kind'])}</div>
@@ -709,11 +714,16 @@ def case_feature(p):
     if slug == "bread-cafe":
         return f"""<div class="counter" id="overview">
     <div class="p-cover">{img(base, 'p01', 'BREAD CAFE 咖啡店柜台和店员', '(max-width:760px) 188vw, 1120px', 'fetchpriority="high"')}</div>
+    <a id="video" class="cafe-trailer" href="../assets/previews/bread-cafe-hd.mp4"
+       data-poster="../assets/previews/bread-cafe.webp" data-zh="../assets/previews/bread-cafe.zh.vtt" data-ja="../assets/previews/bread-cafe.ja.vtt">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>
+      实机预览 <span>00:18</span>
+    </a>
     <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰红茶听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
     {order_demo()}
   </div>
   <div class="counter-caption"><span>点单便签 · 网页交互示例</span>
-    <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">看 Unity 实机画面 {ARROW}</a>
+    <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">查看雨夜点单流程 {ARROW}</a>
   </div>"""
     kind, title, body, page, alt = p["feature"]
     if p["video"]:

@@ -44,6 +44,7 @@
     section.innerHTML = `<div><div class="kicker">${t("原型记录","制作の記録")} &nbsp;/&nbsp; IN PRACTICE</div><h2>${title}</h2><p>${copy}</p></div>${crop(before)}${crop(after)}`;
     document.querySelector(".pis").before(section);
     if (slug === "bread-cafe") {
+      addCafeTrailer(t,signal);
       addCafeFilm(t,signal);
     } else {
       const next = document.createElement("a");
@@ -60,6 +61,102 @@
       }
     }
   });
+
+  function addCafeTrailer(t,signal) {
+    const link = document.querySelector(".cafe-trailer");
+    const dialogs = window.portfolioDialog;
+    if (!link || !dialogs || !window.HTMLDialogElement) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "cafe-trailer";
+    dialog.setAttribute("aria-labelledby","trailer-title");
+    link.setAttribute("aria-haspopup","dialog");
+    link.setAttribute("aria-controls",dialog.id);
+    dialog.innerHTML = `<header><h2 id="trailer-title">BREAD CAFE <span>/ 00:18</span></h2>
+      <button class="film-close" type="button" aria-label="${t("关闭","閉じる")}" autofocus>×</button></header>
+      <div class="cafe-screen">
+        <video width="1920" height="1080" playsinline preload="none" aria-label="${t("在 Unity 咖啡厅练习口型、点咖啡和取杯","Unityのカフェで口の動きを練習し、注文してコーヒーを受け取る")}"></video>
+        <button type="button" class="cafe-start" aria-label="${t("播放实机预览","実機映像を再生")}">${play}</button>
+      </div>
+      <div class="trailer-note"><span role="status">${t("Unity 实机 · 中文原声","Unity 実機映像 · 中国語音声")}</span>
+        <a download>${t("下载视频","ダウンロード")} ↓</a></div>`;
+    document.body.append(dialog);
+    const video = dialog.querySelector("video");
+    const start = dialog.querySelector(".cafe-start");
+    const hint = dialog.querySelector('[role="status"]');
+    const caption = hint.textContent;
+    const url = link.href;
+    dialog.querySelector("[download]").href = url;
+
+    // Keep the HD file off the network until the viewer chooses to play it.
+    function watch() {
+      if (!video.hasAttribute("src")) {
+        for (const lang of ["zh","ja"]) {
+          const track = document.createElement("track");
+          track.kind = "subtitles";
+          track.srclang = lang;
+          track.label = lang === "zh" ? "中文" : "日本語";
+          track.src = link.dataset[lang];
+          track.default = lang === t("zh","ja");
+          video.append(track);
+        }
+        // Some browsers initially disable both tracks despite the default flag.
+        // Set the page language once, then respect the viewer's own CC choice.
+        video.addEventListener("loadedmetadata",() => {
+          for (const track of video.textTracks) {
+            track.mode = track.language === t("zh","ja") ? "showing" : "disabled";
+          }
+        },{once:true});
+        video.src = url;
+      } else if (video.error) {
+        video.load();
+      }
+      hint.textContent = caption;
+      hint.parentElement.classList.remove("failed");
+      video.controls = true;
+      start.hidden = true;
+      video.play().catch(() => {
+        if (!signal.aborted && !video.error && video.paused) start.hidden = false;
+      });
+    }
+    start.onclick = watch;
+    video.onplay = () => { start.hidden = true; };
+    video.onerror = () => {
+      if (signal.aborted) return;
+      hint.textContent = t("加载失败，点击重试","読み込みに失敗しました。もう一度再生してください");
+      hint.parentElement.classList.add("failed");
+      video.controls = false;
+      start.hidden = false;
+    };
+    link.addEventListener("click",event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (dialog.open) return;
+      video.poster = link.dataset.poster;
+      dialogs.open(dialog,link,"#video");
+      if (!dialog.open) return;
+      if (event.isTrusted) watch();
+      else start.hidden = false;
+    },{signal});
+    dialog.onclick = event => {
+      if (event.target === dialog || event.target.closest(".film-close")) dialogs.close(dialog);
+    };
+    dialog.onclose = () => {
+      video.pause();
+      if (video.readyState) video.currentTime = 0;
+      video.controls = false;
+    };
+    signal.addEventListener("abort",() => {video.pause();dialog.remove();},{once:true});
+
+    // A shared link opens the poster quietly and closes back to the order slip.
+    function openShared() {
+      if (signal.aborted || location.hash !== "#video" || history.state?.portfolioLayer || document.querySelector("dialog[open]")) return;
+      history.replaceState(history.state,"","#overview");
+      document.getElementById("overview").scrollIntoView({behavior:"instant"});
+      link.click();
+    }
+    window.addEventListener("hashchange",openShared,{signal});
+    if (location.hash === "#video") requestAnimationFrame(openShared);
+  }
 
   function addCafeFilm(t,signal) {
     const reset = document.querySelector('.order-note [data-go="reset"]');
@@ -99,6 +196,13 @@
   }
 
   function addPreviews(signal,t) {
+    // WebKit can pause at frame zero when a native loop wraps. An explicit
+    // stop, leaving the card or hiding the page clears the previewing state.
+    document.getElementById("work").addEventListener("seeked",event => {
+      const clip = event.target;
+      if (clip.loop && clip.paused && clip.currentTime < .1 && !document.hidden &&
+          clip.matches(".thumb.previewing[data-loop] video")) clip.play().catch(()=>{});
+    },{capture:true,signal});
     const explicitPreview = matchMedia("(hover:none), (pointer:coarse), (prefers-reduced-motion:reduce)");
     if (!explicitPreview.matches || !("IntersectionObserver" in window)) return;
     let current;
@@ -134,6 +238,7 @@
         if (!movie) {
           movie = document.createElement("video");
           movie.playsInline = movie.muted = true;
+          movie.loop = thumb.hasAttribute("data-loop") && !matchMedia("(prefers-reduced-motion:reduce)").matches;
           movie.setAttribute("aria-hidden","true");
           movie.onplaying = () => {if (!movie.paused && current === stop) thumb.classList.add("previewing");};
           movie.onended = stop;
