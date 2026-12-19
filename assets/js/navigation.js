@@ -33,6 +33,7 @@
   const byId = id => document.getElementById(id);
   const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
   const path = url => url.split("#")[0];
+  const pagePath = href => new URL(href,root).pathname.replace(/\/index\.html$/, "/");
   const entry = () => window.navigation?.currentEntry;
   const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
   // Keep native anchor easing for clicks, never animate reload or history restoration.
@@ -44,14 +45,14 @@
   // Match just the chosen, visible cover on either side of a transition.
   function shareCover(otherPage) {
     if (document.querySelector("dialog[open]")) return;
-    const card = [...document.querySelectorAll(".card")].find(a => path(a.href) === path(otherPage));
+    const card = [...document.querySelectorAll(".card")].find(a => pagePath(a.href) === pagePath(otherPage));
     // A shared cover is meaningful only on a card ↔ detail transition.
     if (!card && !/\/(?:index\.html|ai\.html)?$/.test(new URL(otherPage).pathname)) return;
     const cover = card?.querySelector(".thumb") ||
       document.querySelector(".p-cover, #frame-0:not([hidden]) .ai-media");
     if (!cover) return;
     const box = cover.getBoundingClientRect();
-    if (box.bottom <= document.querySelector(".nav").offsetHeight || box.top >= innerHeight) return;
+    if (!box.width || box.bottom <= document.querySelector(".nav").offsetHeight || box.top >= innerHeight) return;
     cover.style.viewTransitionName = "artwork";
     cover.classList.add("sharing");
     return {
@@ -61,6 +62,19 @@
         cover.classList.remove("sharing");
       }
     };
+  }
+  // Fetch the one selected cover in parallel with its page's stylesheet.
+  // Fragment visits go directly to the demo, and need no extra image.
+  function warmCover(content,url) {
+    if (url.hash || navigator.connection?.saveData) return;
+    const dest = content.querySelector(".p-cover img");
+    if (!dest || !dest.getAttribute("src") || dest.closest("picture")) return;
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "high";
+    if (dest.sizes) image.sizes = dest.sizes;
+    if (dest.srcset) image.srcset = dest.srcset;
+    image.src = dest.src;
   }
   function patch(data, href = location.href) {
     try { history.replaceState({...history.state, ...data}, "", href); } catch {}
@@ -103,13 +117,27 @@
   }
   function remember(el, hash) {
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
+    // Mobile browser chrome, late-loading images and a case with saved progress
+    // can shift the entire document. Keep the selected work under the same eye line.
+    if (el?.id && el.matches(".card,.prototype,#lab-link,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+      const box = el.getBoundingClientRect();
+      if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
+    }
     patch({portfolioPosition:pos},hash);
     return pos;
   }
   function restore(pos) {
     if (!pos) return;
     const el = byId(pos.id);
-    if (el && !el.closest(".nav") && (pos.width !== innerWidth || pos.height !== innerHeight)) {
+    if (el && Number.isFinite(pos.top) && el.getClientRects().length) {
+      const box = el.getBoundingClientRect();
+      let top = pos.top;
+      const inset = document.querySelector(".nav")?.getBoundingClientRect().bottom || 0;
+      if (top + box.height < inset+18 || top > innerHeight-32 || Math.abs(pos.width-innerWidth)>64) {
+        top = Math.max(inset+12,(innerHeight+inset-box.height)/2);
+      }
+      scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});
+    } else if (el && !el.closest(".nav") && (pos.width !== innerWidth || pos.height !== innerHeight)) {
       el.scrollIntoView({behavior:"instant", block:"center"});
     } else {
       scrollTo({top:pos.y, behavior:"instant"});
@@ -147,7 +175,6 @@
     }
     if (!source || new URL(source.url).origin !== location.origin) return;
     // The published home page is reachable both as / and as /index.html.
-    const pagePath = href => new URL(href).pathname.replace(/\/index\.html$/, "/");
     if (pagePath(back.href) !== pagePath(source.url) || source.label === "工作室" || source.label === "スタジオ") {
       const list = back.cloneNode(true);
       list.classList.replace("back","all-cases");
@@ -242,6 +269,17 @@
       patch({portfolioLayer:{...sheet, focusId:a.id, scrollTop:dialog.scrollTop, reelTime}});
     }
     const state = languageState(a);
+    if (a.id === "next-iteration" && source?.pos?.id === a.id && pagePath(a.href) === pagePath(source.url)) {
+      // The two related prototypes link both ways. Do not grow an endless
+      // chain of "back to the other project" links between these two cases.
+      const previous = window.navigation?.entries().find(item =>
+        item.key === source.key && item.url === source.url && item.index < entry().index);
+      const linked = source;
+      const back = () => go(linked.url, {portfolioSource:linked.parent,portfolioPosition:linked.pos});
+      if (previous) window.navigation.traverseTo(previous.key).committed.catch(back);
+      else back();
+      return;
+    }
     if (a.dataset.origin) {
       state.portfolioSource = {url:location.href, pos, label:a.dataset.origin,
         key:entry()?.key, parent:source};
@@ -374,12 +412,16 @@
     const delay = setTimeout(() => {
       if (pending === request) routingMessage();
     },200);
-    let received = false;
+    let received = false, timedOut = false;
+    const deadline = setTimeout(() => {
+      if (pending === request) {timedOut = true; request.abort();}
+    },12000);
     try {
       const response = await fetch(url, {signal:request.signal,mode:"same-origin"});
       if (!response.ok) throw new Error("Page unavailable");
       const template = document.createElement("template");
       template.innerHTML = await response.text();
+      clearTimeout(deadline);
       received = true;
       if (request.signal.aborted) return;
       const content = template.content;
@@ -389,6 +431,7 @@
       const section = content.querySelector('link[data-section][media="all"]')?.dataset.section;
       const nav = content.querySelector("nav.nav");
       if (!section || !nav || !content.querySelector("main")) throw new Error("Not a portfolio page");
+      warmCover(content,url);
       await prepareView(content,url.href,section);
       if (request.signal.aborted) return;
       const styles = [...document.querySelectorAll("link[data-section]")];
@@ -470,7 +513,7 @@
           document.querySelector("main")?.animate?.([{opacity:.7},{opacity:1}],{duration:165,easing:"ease-out"});
         }
       } else {
-        const oldCover = shareCover(url.href);
+        const oldCover = !url.hash || state.portfolioPosition ? shareCover(url.href) : null;
         let newCover;
         const transition = document.startViewTransition(async () => {
           replace();
@@ -490,13 +533,14 @@
     } catch (error) {
       // A failed fetch leaves the visitor's work intact. If history has
       // already moved or the page format changed, let the browser load it.
-      if (request.signal.aborted) return;
+      if (request.signal.aborted && (!timedOut || pending !== request)) return;
       clearNotice();
       if (traversing || current === path(url.href)) location.reload();
       else if (received) location.assign(url.href);
       else routingMessage(() => go(url.href,state));
     } finally {
       clearTimeout(delay);
+      clearTimeout(deadline);
       if (pending === request) pending = null;
     }
   }
@@ -515,6 +559,18 @@
     }
     dialog.showModal();
   }
+  function dismiss(record, returnFocus) {
+    const {dialog, trigger, pos} = record;
+    active = null;
+    dialog.close();
+    dialog.classList.remove("is-closing");
+    if (returnFocus) {
+      restore(pos);
+      trigger.focus({preventScroll:true});
+    }
+    dialog.dispatchEvent(new Event("layer:closed"));
+    if (returnFocus) record.follow?.();
+  }
   function finish() {
     const record = active;
     if (!record || record.exiting) return;
@@ -528,13 +584,7 @@
         active = {dialog,trigger,pos};
         return;
       }
-      active = null;
-      dialog.close();
-      dialog.classList.remove("is-closing");
-      restore(pos);
-      trigger.focus({preventScroll:true});
-      dialog.dispatchEvent(new Event("layer:closed"));
-      record.follow?.();
+      dismiss(record, true);
     };
     // Fragment focus restoration runs immediately after popstate, so let it finish first.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return requestAnimationFrame(done);
@@ -562,6 +612,13 @@
     if (active || layer || pos) {
       html.classList.remove("smooth");
       requestAnimationFrame(() => html.classList.add("smooth"));
+    }
+    // A pasted fragment arrives before the outgoing sheet can finish animating.
+    // Release it now so the new link's hashchange can open the intended sheet.
+    // A normal Back has a saved position and keeps its exit animation and focus.
+    if (active && event.type === "popstate" &&
+        (layer ? layer.id !== active.dialog.id : !pos && location.hash)) {
+      dismiss(active, false);
     }
     if (active && !layer) return finish();
     if (active) return;

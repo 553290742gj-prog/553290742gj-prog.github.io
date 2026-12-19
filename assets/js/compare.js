@@ -8,7 +8,7 @@
     const ja = document.documentElement.lang === "ja";
     const t = (zh,jp) => ja ? jp : zh;
     const rows = {
-      "bread-cafe":[asset(ja ? "coffee-hot-ja" : "coffee-hot-zh"),asset(ja ? "coffee-iced-ja" : "coffee-iced-zh"),t("热咖啡","ホット"),t("冰咖啡","アイス")],
+      "bread-cafe": ja ? [asset("cafe-early"),asset(ja ? "cafe-ja" : "cafe-zh"),t("早期界面","初期版"),t("单项修改","個別に修正")] : [asset("coffee-hot-zh"),asset("coffee-iced-zh"),"热咖啡","冰咖啡"],
       "speechplay":[proof.querySelector(".proof-pic img").src.replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
       "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("角色定稿","完成版")],
       "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("AR 实录","AR 実機映像")]
@@ -17,7 +17,7 @@
     if (!data) return;
     const [before,after,first,last] = data;
     // Keep the divider between the drink and temperature fields.
-    const midpoint = name === "bread-cafe" ? 61 : name === "speechplay" ? 35 : 50;
+    const midpoint = !ja && name === "bread-cafe" ? 61 : name === "speechplay" ? 35 : 50;
     const heading = proof.querySelector("h2");
     heading.id = "compare-title";
     proof.setAttribute("aria-labelledby",heading.id);
@@ -87,8 +87,120 @@
       board.addEventListener("pointerdown",loadPair,{once:true,passive:true,signal});
       signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
     } else loadPair();
+    if(!ja&&(name==="speechplay"||name==="ar-pressure-quest")){
+      journey(signal,proof,name,board,heading,refs,loadPair);
+    }
+    if (location.hash==="#iteration"&&!board.hidden)loadPair();
     addKey(signal, name, t, ja);
   });
+
+  // These two cases are successive iterations. Reuse their existing comparison
+  // at the appropriate stage instead of putting a second gallery on the page.
+  function journey(signal,root,name,comparison,title,refs,loadPair){
+    const physical=name==="speechplay",start=physical?1:3;
+    const on=(e,k,f)=>e.addEventListener(k,f,{signal});
+    const point=window.portfolio.progress("evolution");
+    const source=new URL("../field/",media);
+    const frame=(name,alt,cls="")=>`<img class="${cls}" data-file="${name}" alt="${alt}" width="960" height="540" decoding="async">`;
+    const parts=[
+      ["纸板","小球到底卡在哪儿？","我先用纸板、吸管和小球试做关卡。路线一旦粘住，想让孩子少过一道弯，就得把做好的部分拆开。","纸板原型 · 试跑记录",
+       `<div class="lane-paper">${frame("wm1-collage","纸板关卡的转动挡板、模块连接和小球位置")}${frame("wm1-process","试跑时小球停在挡板前","paper-a")}${frame("wm1-process","吹气穿过纸板轨道","paper-b")}</div>`],
+      ["木质轨道","换一段路，保留其他部分。","我把挡板做成可拆的。老师看到小球在同一个位置停下，可以先拿掉一块障碍，让孩子接着试。","木质关卡 · 设计渲染",
+       frame("device","三块木质关卡嵌在同一块长底板上，旁边放着可替换的配件")],
+      ["传感器","力度只差 1，会发生什么？","我让 Arduino 把压力读数送进 Unity。联调时，原始读数 724 对应力度 299，换成 723 就达到移动门槛。这个门槛只用于原型。","探头结构 · 联调逻辑模拟",
+       `<div class="lane-sensor">${frame("t1-diagram","探头由吹气筒、挡板、底盖和可替换插头组成")}
+       <div class="lane-lab"><div role="group" aria-label="模拟联调力度"><button type="button" data-signal="299" aria-pressed="true">299</button><button type="button" data-signal="300" aria-pressed="false">300</button></div>
+       <output aria-live="polite">1023 − 724 = 299</output><span class="lane-state">未达门槛</span></div></div>`],
+      ["Unity AR","木板上的挡板，变成了赛道。","原版用 Vuforia 识别木板。我把压力值接进 Unity，力度达标后，方向键才能让小球前进。玩家可以边看口型示范，边观察小球的反应。","Unity 原型 · 关卡实录",
+       frame("pressure-stage","Unity 的 AR 原型中，木板上叠着森林关卡和力度显示")],
+      ["手机实景","没有探头，也能试一次。","我把赛道和口型示范带到手机上。轻点放置，按住推进，松手停下。网页用触摸模拟输入，不读取真实压力。","网页试玩 · 浏览器模拟取景",
+       `<div class="lane-live">${frame("forest","森林赛道和三道横杆的模型渲染图")}${frame("live-forest","手机网页实景中的森林赛道、口型示范和模拟压力条")}</div>`]
+    ];
+    const text=title.parentNode;
+    root.classList.add("evolution");
+    text.classList.add("lane-intro");
+    const header=text.querySelector(".kicker");
+    const copy=text.querySelector("p");
+    copy.setAttribute("aria-live","polite");
+    const steps=document.createElement("nav");
+    steps.className="lane-steps";
+    steps.setAttribute("aria-label","从实体关卡到手机实景的五步迭代");
+    steps.innerHTML=parts.map((entry,i)=>`<button type="button" aria-pressed="false" id="evolution-${i+1}"><small>0${i+1}</small>${entry[0]}</button>`).join("");
+    const wrapper=document.createElement("div");wrapper.className="lane-scene";
+    const figure=document.createElement("figure");figure.hidden=true;
+    root.prepend(steps);root.append(wrapper);wrapper.append(comparison,figure);
+    const go=document.createElement("a");
+    go.id="next-iteration";go.className="lane-next";
+    go.href=physical?"ar-pressure-quest.html#iteration":"speechplay.html#iteration";
+    go.dataset.origin=physical?"SPEECHPLAY":"AR 闯关";
+    go.innerHTML=(physical?"继续看 AR PRESSURE QUEST":"回看 SPEECHPLAY 的实物原型")+' <span aria-hidden="true">↗</span>';
+    text.append(go);
+    const options=[...steps.children];
+    let active=-1,raw=299;
+    function simulate(value){
+      raw=Number(value);
+      const up=raw>=300;
+      figure.querySelector(".lane-lab").classList.toggle("enabled",up);
+      for(const n of figure.querySelectorAll("button"))n.setAttribute("aria-pressed",String(+n.dataset.signal===raw));
+      figure.querySelector("output").textContent="1023 − "+(1023-raw)+" = "+raw;
+      figure.querySelector(".lane-state").textContent=up?"允许移动":"未达门槛";
+    }
+    function display(i,init=false){
+      if(active===i||!parts[i])return;
+      active=i;root.dataset.moment=String(i+1);
+      const [label,head,story,caption,art]=parts[i];
+      header.textContent="原型演进　/　0"+(i+1)+" · "+label;
+      title.textContent=head;copy.textContent=story;
+      options.forEach((n,j)=>n.setAttribute("aria-pressed",String(i===j)));
+      comparison.hidden=i!==start;refs.hidden=i!==start;
+      figure.hidden=i===start;
+      if(i===start){
+        figure.replaceChildren();
+        if(!init)loadPair();
+      }
+      else{
+        figure.innerHTML=`<div class="lane-window">${art}</div><figcaption>${caption}</figcaption>`;
+        if(i===4){
+          const play=document.createElement("a");
+          play.id="lane-play";
+          play.href=physical?"ar-pressure-quest.html#playable":"#playable";
+          if(physical)play.dataset.origin="SPEECHPLAY";
+          play.innerHTML='试玩赛道 <svg aria-hidden="true" viewBox="0 0 20 20" class="arrow"><path d="M4 16 16 4M4 4h12v12"/></svg>';
+          figure.querySelector("figcaption").append(play);
+        }
+        figure.querySelectorAll("img").forEach(img=>{
+          const label=img.dataset.file;
+          img.src=label==="pressure-stage"?asset(label):label==="forest"?new URL("../ar/forest.webp",media).href:new URL(label+".webp",source).href;
+          img.onerror=()=>{if(img.isConnected){figure.classList.add("lane-error");figure.querySelector("figcaption").firstChild.nodeValue="图片暂时未载入，文字与下方原稿仍可阅读。"}};
+        });
+        figure.classList.remove("lane-error");
+        if(i===2)simulate(raw);
+      }
+      if(!init){
+        point.save({step:i,raw});
+        if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+          [title,copy,wrapper].forEach(el=>el.animate?.([{opacity:.52,translate:"0 4px"},{opacity:1,translate:"0 0"}],{duration:250,easing:"cubic-bezier(.17,.75,.2,1)"}));
+        }
+      }
+    }
+    on(figure,"click",e=>{
+      const n=e.target.closest("[data-signal]");
+      if(!n)return;
+      simulate(n.dataset.signal);point.save({step:active,raw});
+    });
+    for(const [i,btn]of options.entries()){
+      on(btn,"click",()=>display(i));
+      on(btn,"keydown",e=>{
+        const key={ArrowLeft:-1,ArrowRight:1,Home:-i,End:parts.length-i-1}[e.key];
+        if(key==null)return;
+        e.preventDefault();
+        const j=(i+key+parts.length)%parts.length;
+        display(j);options[j].focus({preventScroll:true});
+      });
+    }
+    if(point.saved?.raw===300)raw=300;
+    display(Number.isInteger(point.saved?.step)&&parts[point.saved.step]?point.saved.step:start,true);
+  }
 
   // Each pair points to actual content on the corresponding 16:9 original
   // board. The cues move with its existing zoom, pinch and pan transforms.
@@ -98,8 +210,8 @@
     const guide = {
       "bread-cafe": {
         7:[[11,34,"左列列出四种交流顾虑。","左の列に会話の不安を四つ整理。"],[71,34,"右列对应每种顾虑的界面回应。","右の列はそれぞれに対応する画面の工夫。"]],
-        15:[[21.5,55.5,"先记下咖啡，再选冷热。","コーヒーをメモに残してから温度を選びます。"],[67.5,58,"点温度旁的铅笔，保留已经选好的饮品。","温度の横の鉛筆を押せば、飲み物はそのままです。"]],
-        16:[[13.5,39,"可以慢放口型，准备好再试说。","口の動きをゆっくり見てから練習できます。"],[69.5,47.5,"取杯后可以留在店里，也可以换个练习。","受け取った後は店に残ることも、別の練習を選ぶこともできます。"]]
+        15:ja ? [[24,63,"点饮品或冷热，只改听错的那项。","飲み物と温度は別々に修正できます。"],[76,61,"指菜单上的图，也可以完成选择。","メニューの絵を指しても選べます。"]] : [[21.5,55.5,"先记下咖啡，再选冷热。","コーヒーをメモに残してから温度を選びます。"],[67.5,58,"点温度旁的铅笔，保留已经选好的饮品。","温度の横の鉛筆を押せば、飲み物はそのままです。"]],
+        16:ja ? [[20,40,"先看口型，准备好再继续。","口の動きを見て、自分のペースで再開。"],[73,50,"回顾刚才的停顿，从这里再试。","待ってもらった場面からやり直せます。"]] : [[13.5,39,"可以慢放口型，准备好再试说。","口の動きをゆっくり見てから練習できます。"],[69.5,47.5,"取杯后可以留在店里，也可以换个练习。","受け取った後は店に残ることも、別の練習を選ぶこともできます。"]]
       },
       speechplay: {
         13:[[27,52,"纸板和小球先验证关卡能否跑通。","紙のコースとボールで動きを確かめます。"],[59,40,"试跑时分别观察唇力、舌力和呼吸。","唇・舌・息に合わせ、三つの動きを試作。"]],

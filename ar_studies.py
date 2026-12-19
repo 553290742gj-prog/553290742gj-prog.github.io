@@ -62,14 +62,28 @@ def selector(kind, index, shot):
     )
 
 
-def playable(kind):
-    # Version the entry URL with the same revision as the player modules.
+AR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg>'
+
+
+def entry(kind):
     shell = (Path(__file__).parent / "ar/index.html").read_text(encoding="utf-8")
-    version = re.search(r'src="\./main\.js\?v=([0-9a-f]+)"', shell)[1]
-    url = f"../ar/?play={kind}&amp;v={version}"
+    version = re.search(r'\./main\.js\?v=([0-9a-f]+)', shell)[1]
+    return f"../ar/?play={kind}&amp;v={version}"
+
+
+def shortcut(kind, trailer):
+    label = "实景合影" if kind == "guide" else "实景闯关"
+    url = entry(kind) + "&amp;start=ar-" + ANGLES[kind][0][0]
+    return (f'\n    <div class="ar-shortcuts">{trailer.strip()}\n'
+            f'      <a class="ar-quick" id="ar-quick" data-ar-quick href="{url}">'
+            f'{AR_ICON}<span>{label}</span></a></div>\n    ')
+
+
+def playable(kind):
+    url = entry(kind)
     if kind == "guide":
         mode, heading = "动作", "Pato 的四个动作"
-        intro = "我把手稿里的黄色掌机做成了向导。远远看去，能认出它在招手。走近一点，还能看见它眨眼。"
+        intro = "我在 Blender 里把黄色掌机做成向导，再把模型和四组动作带到手机上。远看能认出招手，转近了还能看见它眨眼。"
         caption = "在校园照片里寻宝，或用手机把 Pato 放到身边。合影保存在本机。"
         cta, detail, live_title = "开始寻宝", "转动模型", "实景合影"
         topic, width, height = "角色设计", 856, 738
@@ -91,7 +105,7 @@ def playable(kind):
     <p>{intro}</p>
     <div class="ar-parts" role="group" aria-label="选择{mode}">{actions}</div>
     <p class="ar-explanation" aria-live="polite">{escape(note)}</p>
-    <div class="ar-launch"><a data-ar-main id="ar-start" href="{url}" aria-haspopup="dialog">{cta} <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><a data-ar-live href="{url}&amp;start=ar-{tag}" aria-label="{live_title}，{name}"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg>{live_title}</a></div>
+    <div class="ar-launch"><a data-ar-main id="ar-start" href="{url}" aria-haspopup="dialog">{cta} <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><a id="ar-live" data-ar-live href="{url}&amp;start=ar-{tag}" aria-label="{live_title}，{name}">{AR_ICON}<span>{live_title}</span></a></div>
   </div>
   <figure class="ar-motion">
     <div class="ar-stage">

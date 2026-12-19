@@ -523,6 +523,9 @@
     const trigger=area.querySelector("[data-ar-main]");
     const turn=area.querySelector("[data-ar-model]");
     const live=area.querySelector("[data-ar-live]");
+    const quick=document.querySelector("[data-ar-quick]");
+    const devices=[quick,live].filter(Boolean);
+    const desktop=matchMedia("(min-width: 780px) and (hover:hover) and (pointer:fine)");
     const examples=Array.from(area.querySelectorAll("[data-angle]"));
     const rail=area.querySelector(".ar-parts");
     const art=area.querySelector(".ar-study img");
@@ -606,11 +609,12 @@
       counter.textContent="0"+(i+1)+" / 0"+examples.length;
       path.searchParams.set("start",choice.dataset.angle);
       turn.href=path.href;
+      trigger.href=new URL("?play="+area.dataset.prototype+"&v="+path.searchParams.get("v")+"&scene="+choice.dataset.angle,path).href;
       if(live){
         const phone=new URL(path);
         phone.searchParams.set("start","ar-"+choice.dataset.angle);
-        live.href=phone.href;
-        live.setAttribute("aria-label",(guide?"实景合影，":"实景闯关，")+choice.textContent);
+        for(const link of devices)link.href=phone.href;
+        deviceLabels();
       }
       turn.setAttribute("aria-label",guide?"转动模型，"+choice.textContent:"进入"+choice.textContent+"关卡");
       if(art.src===pic.src){art.alt=pic.alt;return}
@@ -628,7 +632,35 @@
       if(shift==null)return;
       ev.preventDefault();select((active+shift+examples.length)%examples.length);remember();examples[active].focus();
     });
-    if(progress.saved?.view)select(progress.saved.view);
+    function deviceLabels(){
+      for(const link of devices){
+        const title=(desktop.matches?"扫码":"实景")+(guide?"合影":"闯关");
+        link.querySelector("span").textContent=title;
+        link.setAttribute("aria-label",title+"，"+examples[active].textContent.trim());
+        if(desktop.matches)link.setAttribute("aria-haspopup","dialog");
+        else link.removeAttribute("aria-haspopup");
+      }
+    }
+    function receive(initial=false){
+      let receipt;
+      try{
+        const key="gj-ar-return:"+location.pathname;
+        const data=JSON.parse(sessionStorage.getItem(key)||"null");
+        sessionStorage.removeItem(key);
+        if(data&&Math.abs(Date.now()-data.at)<86400000)receipt=data;
+      }catch{}
+      const index=examples.findIndex(x=>x.dataset.angle===(receipt?.scene||new URL(location.href).searchParams.get("look")));
+      if(index!==-1)select(index);
+      else if(initial)select(progress.saved?.view||0);
+      if(receipt?.earned){
+        awarded=true;
+        progress.earned(receipt.arrival?{arrival:true,id:stamp}:stamp);
+      }
+      if(receipt||index!==-1)remember();
+    }
+    receive(true);
+    on(window,"pageshow",event=>{if(event.persisted)receive()});
+    on(desktop,"change",deviceLabels);
     const layers=window.portfolioDialog;
     if(!layers||!window.HTMLDialogElement)return;
     const label=guide?"AR-SOUL TREASURE":"AR PRESSURE QUEST";
@@ -664,7 +696,7 @@
       if(eligible&&!signal.aborted){progress.earned(stamp);remember()}
       eligible=false;
     }
-    function open(link){
+    function open(link,restoreTo=link){
       if(modal.open||document.querySelector("dialog[open]"))return;
       movie?.pause();
       wait.hidden=false;
@@ -676,7 +708,7 @@
       frame.setAttribute("referrerpolicy","same-origin");
       frame.title=guide?"AR 寻宝互动原型":"压力闯关互动原型";
       frame.src=link.href;
-      layers.open(modal,link,"#playable");
+      layers.open(modal,restoreTo,restoreTo===quick?"#overview":"#playable");
       if(!modal.open){empty();return}
       size();holder.append(frame);
       timer=setTimeout(()=>{wait.querySelector("span").textContent="载入时间较长，可以尝试单独打开。"},11000);
@@ -685,6 +717,12 @@
       if(!frame||ev.origin!==location.origin||ev.source!==frame.contentWindow||ev.data?.source!=="guojun-ar")return;
       switch(ev.data.key){
         case "ready":clearTimeout(timer);wait.hidden=true;frame.focus({preventScroll:true});break;
+        case "entry-error":clearTimeout(timer);wait.hidden=true;break;
+        case "scene":{
+          const idx=examples.findIndex(e=>e.dataset.angle===ev.data.scene);
+          if(idx>=0&&idx!==active){select(idx);remember()}
+          break;
+        }
         case "close":close();break;
         case "earned":
           if(ev.data.stamp!==stamp)return;
@@ -697,6 +735,131 @@
       if(event.button||event.ctrlKey||event.altKey||event.shiftKey||event.metaKey)return;
       event.preventDefault();open(link);
     }));
+    // Desktop relay. A phone opens a self-contained link for this particular
+    // pose or course. The QR itself is local, with no tracking or shortener.
+    const pass=document.createElement("dialog");
+    pass.id="ar-pass";
+    pass.setAttribute("aria-labelledby","pass-title");
+    pass.innerHTML=`<div class="pass-sheet">
+       <div class="pass-row"><span>${label}</span>
+         <button type="button" class="pass-close" aria-label="关闭扫码窗口" autofocus><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M4 14L14 4"/></svg></button>
+       </div>
+       <div class="pass-body">
+        <div class="pass-left">
+          <h2 id="pass-title">${guide?"把 Pato 带到身边":"把赛道放上桌面"}<i>.</i></h2>
+          <p>${guide?"用手机扫码，放好 Pato，拍张合影。":"用手机扫码，放好赛道，按住推进。"}</p>
+          <div class="pass-stage">
+            <img alt="" decoding="async">
+            <button type="button" class="pass-replay" aria-label="播放动作"></button>
+          </div>
+          <div class="pass-options" role="group" aria-label="${guide?"选择动作":"选择赛道"}">${examples.map((x,i)=>`<button type="button" data-pick="${i}">${x.textContent.trim()}</button>`).join("")}</div>
+        </div>
+        <div class="pass-right">
+         <div class="pass-code"><img alt="用手机相机扫描，打开所选实景体验" width="245" height="245"></div>
+         <strong role="status"></strong>
+         <p>相机画面仅在手机上处理。</p>
+         <button type="button" class="pass-copy">复制手机链接</button>
+         <input type="text" aria-label="手机体验链接" readonly hidden>
+        </div>
+       </div>
+       <div class="pass-bottom"><button type="button" class="pass-instead">在电脑上${guide?"转动模型":"试玩本关"} <span aria-hidden="true">↗</span></button>
+       <a class="pass-here">用这台设备的相机</a></div>
+    </div>`;
+    document.body.append(pass);
+    const stage=pass.querySelector(".pass-stage");
+    const pickers=Array.from(pass.querySelectorAll("[data-pick]"));
+    const copy=pass.querySelector(".pass-copy");
+    const input=pass.querySelector("input");
+    const toggle=pass.querySelector(".pass-replay");
+    const code=pass.querySelector(".pass-code img");
+    let clip=null,copyTimer=0,opener;
+    function control(){
+      const going=clip&&!clip.paused&&!clip.ended;
+      toggle.setAttribute("aria-label",(going?"暂停":"播放")+examples[active].textContent.trim()+"预览");
+      toggle.innerHTML=going?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>';
+    }
+    function clearPass(){
+      clearTimeout(copyTimer);copy.textContent="复制手机链接";input.hidden=true;
+      if(clip){
+        const last=clip;clip=null;last.pause();last.removeAttribute("src");last.load();last.remove();
+      }
+      control();
+    }
+    function playPass(){
+      if(!clip){
+        const v=document.createElement("video");
+        v.setAttribute("aria-hidden","true");v.muted=true;v.defaultMuted=true;v.playsInline=true;
+        v.disablePictureInPicture=true;
+        v.onplaying=()=>{if(clip===v){v.classList.add("arrived");control()}};
+        v.onpause=v.onended=()=>{if(clip===v)control()};
+        v.onerror=()=>{if(clip===v){clearPass();toggle.hidden=true}};
+        const x=examples[active];
+        v.src=x.dataset.film||"../assets/ar/relay-"+x.dataset.angle+".mp4?v="+path.searchParams.get("v");
+        stage.append(v);clip=v;
+      }
+      if(clip.ended)clip.currentTime=0;
+      clip.play()?.catch(control);
+    }
+    function viewPass(){
+      clearPass();toggle.hidden=false;
+      const x=examples[active],name=x.dataset.angle;
+      stage.dataset.name=name;
+      stage.querySelector("img").src=x.dataset.image;
+      pass.querySelector(".pass-here").href=live.href;
+      pass.querySelector(".pass-right strong").textContent=(guide?"Pato · ":"第 "+(active+1)+" 关 · ")+x.textContent.trim();
+      pickers.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(i===active)));
+      const pic=new Image();
+      code.hidden=true;
+      code.parentNode.dataset.state="loading";
+      pic.onload=()=>{
+        if(!pass.open||examples[active]!==x)return;
+        code.src=pic.src;code.hidden=false;code.parentNode.dataset.state="ready";
+      };
+      pic.onerror=()=>{if(examples[active]===x)code.parentNode.dataset.state="failed"};
+      pic.src="../assets/ar/pass-"+name+".svg?v="+path.searchParams.get("v");
+      if(!quiet.matches&&!conserve)playPass();
+    }
+    on(toggle,"click",()=>{if(clip&&!clip.paused)clip.pause();else playPass()});
+    on(document,"visibilitychange",()=>{if(document.hidden)clip?.pause()});
+    on(quiet,"change",()=>{if(quiet.matches)clip?.pause()});
+    on(pass.querySelector(".pass-close"),"click",()=>layers.close(pass));
+    on(pass,"click",e=>{if(e.target===pass)layers.close(pass)});
+    on(pass,"layer:closed",clearPass);
+    on(pass,"close",()=>{if(!pass.open)clearPass()});
+    on(pass.querySelector(".pass-instead"),"click",()=>{
+      layers.close(pass,()=>{if(!signal.aborted)open(turn,opener)});
+    });
+    on(copy,"click",async()=>{
+      const href=live.href;
+      clearTimeout(copyTimer);
+      try{
+        await navigator.clipboard.writeText(href);
+        if(signal.aborted||!pass.open||href!==live.href)return;
+        copy.textContent="已复制链接";
+        copyTimer=setTimeout(()=>copy.textContent="复制手机链接",2200);
+      }catch{
+        if(signal.aborted||!pass.open||href!==live.href)return;
+        input.value=href;input.hidden=false;input.focus();input.select();
+      }
+    });
+    pickers.forEach((btn,i)=>on(btn,"click",()=>{
+      if(i===active)return;
+      select(i);remember();viewPass();
+    }));
+    for(const a of devices)on(a,"click",e=>{
+      if(e.button||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+      // Forward should reopen the computer demo when it replaced a QR code.
+      // Keep its original trigger so closing restores the same scroll position.
+      const restoring=history.state?.portfolioLayer?.id;
+      if(restoring===modal.id){e.preventDefault();open(turn,a);return}
+      if(!desktop.matches&&restoring!==pass.id)return;
+      e.preventDefault();
+      if(document.querySelector("dialog[open]"))return;
+      opener=a;movie?.pause();
+      layers.open(pass,a,a===quick?"#overview":"#playable");
+      if(pass.open)viewPass();
+    });
+    on(signal,"abort",()=>{clearPass();pass.remove()},{once:true});
     on(modal.querySelector(".ar-close"),"click",close);
     on(modal,"click",e=>{if(e.target===modal)close()});
     on(modal,"layer:closed",empty);

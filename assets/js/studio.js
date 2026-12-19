@@ -596,21 +596,45 @@ window.portfolio.mount(signal => {
     }
   }
   const loading = new Set();
+  // Deep links into a case list should not fetch hidden room textures.
+  const anchor = location.hash.slice(1);
+  let hold = "IntersectionObserver" in window && (
+    (anchor && !["top","stamps","minute","reel","rhythm"].includes(anchor) && !!document.getElementById(anchor)) ||
+    history.state?.portfolioPosition?.y > innerHeight);
+  function retryPoster(group){
+    const poster = group.querySelector(".scene-poster");
+    if (poster.srcset && poster.complete && !poster.naturalWidth) poster.removeAttribute("srcset");
+  }
   async function assemble(group) {
     if (signal.aborted || loading.has(group) || group.classList.contains("ready")) return;
     const poster = group.querySelector(".scene-poster[data-poster]");
-    if (poster && !poster.hasAttribute("src")) poster.src = poster.dataset.poster;
+    if (poster && !poster.hasAttribute("src")) {
+      if(poster.dataset.srcset)poster.srcset=poster.dataset.srcset;
+      poster.src = poster.dataset.poster;
+    }
     loading.add(group);
     const imgs = [...group.querySelectorAll(".layer img,img.layer")];
     for (const img of imgs) {
       if (!img.dataset.src || img.hasAttribute("src")) continue;
-      img.fetchPriority = group === currentRoom() ? "auto" : "low";
+      img.fetchPriority = "low";
       if (img.dataset.srcset) img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
     }
     const sources = new Map(imgs.map(img => [img.src,img]));
     try {
-      await Promise.all([...sources.values()].map(img => img.decode()));
+      await Promise.all([...sources.values()].map(async img => {
+        try { await img.decode(); }
+        catch (err) {
+          // Fall back to the original atlas once if a responsive asset fails.
+          // A changed media query may also interrupt decoding a valid image.
+          const siblings=imgs.filter(other=>other.src===img.src);
+          if (img.complete && !img.naturalWidth && img.srcset) {
+            for(const other of siblings)other.removeAttribute("srcset");
+            await img.decode();
+          } else if (!img.complete) await img.decode();
+          else if (!img.naturalWidth)throw err;
+        }
+      }));
     } catch {
       if (!imgs.every(img => img.complete && img.naturalWidth)) return;
     } finally {
@@ -632,9 +656,13 @@ window.portfolio.mount(signal => {
     const room = currentRoom();
     toggle.hidden = !room.classList.contains("ready");
     if (toggle.hidden && manual) setManual(false);
-    return assemble(room);
+    if (!hold) return assemble(room);
   }
   groups.forEach(group => {
+    group.addEventListener("error",e=>{
+      if(e.target.matches?.(".scene-poster"))retryPoster(group);
+    },{signal,capture:true});
+    retryPoster(group);
     group.addEventListener("load", () => {
       if (group === currentRoom() && !loading.has(group) && !group.classList.contains("ready") &&
           [...group.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) assemble(group);
@@ -708,11 +736,20 @@ window.portfolio.mount(signal => {
       if (signal.aborted) return;
       scene.classList.toggle("offstage",!entry.isIntersecting);
       wake();
-      if (entry.isIntersecting) beat();
+      if (entry.isIntersecting) {
+        if (hold) { hold=false; assemble(currentRoom()); }
+        beat();
+      }
       if (!entry.isIntersecting) clearInteraction();
     });
     observer.observe(stage);
   }
+  addEventListener("online",()=>{
+    const room=currentRoom();
+    if(hold||loading.has(room)||room.classList.contains("ready"))return;
+    for(const img of room.querySelectorAll("img[src]"))if(img.complete&&!img.naturalWidth)img.src=img.src;
+    assemble(room);
+  },{signal});
   document.addEventListener("visibilitychange",() => {
     wake();
     if (document.hidden) clearInteraction();

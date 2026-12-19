@@ -14,7 +14,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 import ar_studies
-from ai_works import AI_WORKS
+from ai_works import AI_WORKS, STYLE_DRAW_TESTS
 from game_log import game_log
 from project_notes import render_note
 from board_captions import BOARDS
@@ -30,7 +30,7 @@ PROJECTS = [
         "cover": ("VR / UX RESEARCH", "听错了冷热，", "还要重说一遍吗？"),
         "contribution": ("访谈与交互设计", "Unity 实机"),
         "summary": ("我为有口吃困扰的成年人设计 VR 点单练习。", "把饮品和温度分开，听错了只需改一项。"),
-        "evidence": ("原型进度", "我用 15 个模拟角色预演了点单流程。下一步，请练习者亲手改一次订单。", "看试用方案"),
+        "evidence": ("原型进度", "我用 15 个模拟角色预演了对话。真人试用前，先把「能否自己核对订单」做成一个可试的任务。", "看实机与试用"),
         "try": "试着把热咖啡改成冰的",
         "name": "BREAD CAFE", "sub": "面向成人口吃者的分级 VR 交流练习空间",
         "kind": "VR / UX RESEARCH", "tags": "用户研究 · 交互设计 · Unity",
@@ -242,18 +242,32 @@ def head(title, root, desc=DESC, path="", *, ja_source=False, share_desc=None):
       <button type="button" class="mode" data-mode="dark" aria-pressed="false" aria-label="Play 夜间玩乐模式" title="夜间玩乐模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/></svg>Play</button>
     </div>
 '''
+    transition = "<style>@view-transition {navigation:auto}</style>"
+    before_theme = ""
+    if path == "projects/bread-cafe.html" and not ja_source:
+        transition = '''<style>
+@view-transition {navigation:auto}
+/* Keep the guided solution off screen until a shared task opens. */
+html[data-direct-trial] body>main,html[data-direct-trial] body>footer{visibility:hidden}
+html[data-direct-trial] body::before{content:"正在打开点单任务…";position:fixed;inset:0;display:grid;place-items:center;background:var(--paper,#f5f5f3);color:var(--ink,#171717);font-size:15px;z-index:101}
+</style>'''
+        before_theme = '''if(location.hash==="#try" && window.HTMLDialogElement){
+  document.documentElement.setAttribute("data-direct-trial","");
+  document.addEventListener("DOMContentLoaded",()=>document.documentElement.removeAttribute("data-direct-trial"),{once:true});
+}
+'''
     section = "home" if not path else "ai" if path.startswith("ai") else "project"
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@view-transition {{navigation:auto}}</style>
+{transition}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#f5f5f3">
 <script>
-try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; }} catch {{}}
+{before_theme}try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; }} catch {{}}
 </script>
 <link rel="icon" href="{root}assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{root}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -513,8 +527,52 @@ def odds_demo(target, limit):
     </div>
   </form>
   <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
-  <figcaption>测试 X01 · 仅在本地模拟，不发奖。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
+  <figcaption>沿用 X01 的三档概率，次数可调。仅作模拟。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
 </figure>"""
+
+
+def sample_log(odds, limit):
+    """Show the original validation inputs and their individual outcomes."""
+    labels = {"generated": "新建", "modified": "修改", "reused": "复用",
+              "clarification_required": "追问", "blocked": "拦截"}
+    total = len(STYLE_DRAW_TESTS)
+    current = STYLE_DRAW_TESTS[0][1]
+    groups = []
+    for key, label in labels.items():
+        n = sum(t[1] == key for t in STYLE_DRAW_TESTS)
+        selected = str(key == current).lower()
+        groups.append(f'<button type="button" data-group="{key}" aria-pressed="{selected}">'
+                      f'{label}<span>{n}</span></button>')
+    menu = "".join(groups)
+    cards = []
+    for index, (code, kind, title, request, result) in enumerate(STYLE_DRAW_TESTS):
+        hidden = " hidden" if index else ""
+        cards.append(f'''      <article data-sample="{code}" data-outcome="{kind}"{hidden}>
+        <div class="sample-line"><span>{code}　/　{labels[kind]}</span><code lang="en">{kind}</code></div>
+        <h3>{e(title)}</h3>
+        <blockquote>{e(request)}</blockquote>
+        <p>{e(result)}</p>
+      </article>''')
+    rows = "\n".join(cards)
+    return f'''<section class="sample-log" id="test-log" aria-labelledby="test-title">
+    <div class="sample-about">
+      <div class="kicker">STYLE DRAW　/　测试记录</div>
+      <h2 id="test-title">哪些请求应该先停下来？</h2>
+      <p>我用 {total} 条需求测试后台。除了生成活动，还要看它能否保留旧规则、发现冲突，并把需要决定的事交还给运营。</p>
+      <div class="sample-menu" role="group" aria-label="按处理结果查看需求" hidden>{menu}</div>
+      <div class="sample-jumps"><a href="#{odds}">试着修复 110% <span aria-hidden="true">↑</span></a><a href="#{limit}">试着改次数 <span aria-hidden="true">↑</span></a></div>
+    </div>
+    <div class="sample-records">
+      <div class="sample-page" aria-live="polite" aria-atomic="true">
+{rows}
+      </div>
+      <div class="sample-controls" hidden>
+        <button type="button" data-move="-1" aria-label="上一条测试记录"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+        <span>01 / {total:02d}</span>
+        <button type="button" data-move="1" aria-label="下一条测试记录"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>'''
 
 
 def build_ai(i, p, *, ja_source=False):
@@ -553,14 +611,18 @@ def build_ai(i, p, *, ja_source=False):
             controls.append(f'<button type="button" aria-controls="{odds}" aria-pressed="false">双端发布</button>')
             frames.append("\n" + odds_demo(odds, target) + "\n")
     sections = [f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"]]
+    tools = e(p['tools'])
+    samples = ""
     if p["slug"] == "style-draw" and not ja_source:
-        sections[1] += (
-            f'<a class="try-odds" href="#{odds}">改一改这份草稿 →</a>'
-            '<details class="test-excerpt"><summary>查看测试原文 · X01</summary>'
-            '<blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote>'
-            '<p>这条请求被系统拦截，返回「blocked」。演示沿用 X01 的三档中奖率。玩家端从项目默认规则开始，每人 1 次，方便对照修改前后还剩几次。</p></details>'
-        )
+        sections[1] += f'<a class="try-odds" href="#test-log">翻看 {len(STYLE_DRAW_TESTS)} 条测试记录 ↓</a>'
         sections[2] += f'<a class="try-odds" href="#{target}">去改抽奖次数 →</a>'
+        sections.append(
+            '<details class="test-excerpt"><summary>查看测试原文 · X01</summary>'
+            f'<blockquote>{e(STYLE_DRAW_TESTS[0][3])}</blockquote>'
+            '<p>测试返回「blocked」。网页示例沿用三档中奖率，玩家端从每人 1 次开始，方便对照修改前后的变化。</p></details>'
+        )
+        tools += "<br>穿搭插画用 Figma AI 试画，风格卡由我编排。"
+        samples = "\n  " + sample_log(odds, target)
     text = "".join(sections)
     if "related" in p:
         slug, label = p["related"]
@@ -588,8 +650,8 @@ def build_ai(i, p, *, ja_source=False):
       <div class="ai-switch" role="group" aria-label="选择项目画面" hidden>{''.join(controls)}</div>
       <div class="ai-stage pages" aria-live="polite">{''.join(frames)}</div>
     </div>
-    <div class="ai-copy" id="story">{text}<div class="ai-tools">{e(p['tools'])}</div></div>
-  </div>
+    <div class="ai-copy" id="story">{text}<div class="ai-tools">{tools}</div></div>
+  </div>{samples}
   <div class="pn">
     {previous_link}
     {next_link}
@@ -732,6 +794,7 @@ def after_hours(*, ja_source=False):
 
 
 def build_index(*, ja_source=False):
+    skills = ABOUT['skills']
     if ja_source:
         work_intro = '让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。'
         why = '比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。'
@@ -739,7 +802,9 @@ def build_index(*, ja_source=False):
         coding_frame, coding_label = 1, "看一次 Vibe Coding 实践"
     else:
         work_intro = '我用木板、传感器和代码做交互原型。<br>这四个项目，都能在网页里动手试试。'
-        why = '点咖啡时，店员只听错了冷热，为什么要让人把整句话再说一遍？我把这个问题带进 Unity，做了一张能暂停、能打字、也能只改一个字的点单便签。'
+        why = '我的第一条赛道是拿纸板粘的。后来我拆掉胶带，换成能移动的木挡板，又把压力传感器接进 Unity。现在，拿起手机就能把这条赛道放到自己的桌上。'
+        skills = [(name, '用 Claude Code 把运营后台和手机端接起来，再用 14 条需求核对发布规则。' if name == "Vibe Coding" else text)
+                  for name, text in skills]
         contact = '我在寻找国内的 UI/UX 与交互设计实习。<span class="internship-info">如果你也喜欢把想法做成能玩的原型，欢迎找我聊聊。</span>'
         coding_frame, coding_label = 7, "Vibe Coding 实践 · 试着修正 110% 的中奖率"
 
@@ -758,8 +823,9 @@ def build_index(*, ja_source=False):
 
         def image(name, style="", cls=""):
             path = f"assets/studio/{prefix}{name}"
+            small = "" if ja_source else f"{path}-840.webp 840w, {path}-1008.webp 1008w, "
             return (f'<img class="{cls}" style="{style}" data-src="{path}-1120.webp" '
-                    f'data-srcset="{path}-1120.webp 1120w, {path}-2240.webp 2240w" '
+                    f'data-srcset="{small}{path}-1120.webp 1120w, {path}-2240.webp 2240w" '
                     'sizes="(max-width:440px) 84vw, (max-width:760px) 101vw, (max-height:800px) and (pointer:fine) min(83vw,116svh), '
                     '(max-aspect-ratio:13/10) 89vw, min(81vw,120svh,1320px)" '
                     f'fetchpriority="{priority}" alt="" draggable="false">')
@@ -797,8 +863,14 @@ def build_index(*, ja_source=False):
           <path d="M29 42C21 31 42 19 30 12"/>
         </svg>'''
         vinyl = '<div class="groove"></div><div class="waveform"><b></b><b></b><b></b><b></b><b></b></div>'
-        poster = (f'<img class="scene-poster" {"data-poster" if prefix else "src"}="assets/studio/{prefix}preview.webp" '
-                  'alt="" width="1120" height="560" fetchpriority="high">')
+        cover = f"assets/studio/{prefix}preview"
+        responsive = ""
+        if not ja_source:
+            attr = "data-srcset" if prefix else "srcset"
+            responsive = (f'{attr}="{cover}-840.webp 840w, {cover}.webp 1120w" '
+                          'sizes="(max-width:440px) 84vw, 100vw" ')
+        poster = (f'<img class="scene-poster" {"data-poster" if prefix else "src"}="{cover}.webp" '
+                  f'{responsive}alt="" width="1120" height="560" fetchpriority="high">')
         return "\n".join([
             poster, image("empty", cls="layer empty"), image("room", cls="layer room"),
             plane("sky", skyline),
@@ -912,7 +984,7 @@ def build_index(*, ja_source=False):
     <div class="bio">
       <div data-reveal id="education"><h3>教育背景</h3><div class="rows">{rows(ABOUT['education'])}</div></div>
       <div data-reveal id="experience"><h3>工作经历</h3><div class="rows">{rows(ABOUT['experience'])}</div></div>
-      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows">{rows(ABOUT['skills'])}</div></div>
+      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows">{rows(skills)}</div></div>
       <div data-reveal id="awards"><h3>荣誉经历</h3><div class="rows">{rows(ABOUT['awards'])}</div></div>
     </div>
   </section>
@@ -1012,9 +1084,11 @@ PLAY_ICON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" 
 def project_trailer(p):
     label, note, alt = p["trailer"]
     clip = f'../assets/previews/{p["slug"]}-story'
-    return (f'\n    <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="{e(p["name"])}" '
+    link = (f'\n    <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="{e(p["name"])}" '
             f'data-clip-note="{e(note)}" data-clip-alt="{e(alt)}" href="{clip}.mp4" '
             f'data-poster="{clip}.webp" data-zh="{clip}.zh.vtt">{PLAY_ICON}{e(label)} <span>00:12</span></a>\n    ')
+    player = ar_studies.PLAYERS.get(p["slug"])
+    return ar_studies.shortcut(player, link) if player else link
 
 
 def teacher_desk():
@@ -1240,7 +1314,8 @@ def render_pages(*, ja_source=False):
 # Stable URLs for boards and gallery images; version the payloads that can change in place.
 VERSIONED = re.compile(
     r'(?<![\w./-])(?:\.\./)*(?P<path>assets/(?:[\w./-]+\.(?:css|js|pdf|mp4|vtt)|'
-    r'studio/(?:night-)?(?:preview|furniture-\d+)\.webp|sleeves/life\.svg|reel/poster\.webp|'
+    r'studio/(?:night-)?(?:preview(?:-840)?|furniture-\d+|(?:swivel|room|empty)-(?:840|1008))\.webp|'
+    r'field/[\w-]+\.webp|sleeves/life\.svg|reel/poster\.webp|'
     r'previews/(?:bread-cafe|[\w-]+-story)\.webp|ai/style-draw/(?:portfolio|publish)\.webp|'
     r'ar/[\w-]+\.webp|playables/harbor-(?:small|wide)\.webp|ai/cafe/hall-live-(?:768|1120)\.webp|'
     r'ai/style-draw/(?:parcel-cut|commute)\.webp|ai/teacher/writing\.webp))(?=["\s,])'

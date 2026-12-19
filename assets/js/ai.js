@@ -444,15 +444,20 @@ window.portfolio.mount(signal => {
       render("use");
     }
     function setLimit(n){state.cap=n;render();}
+    // Let touch and mouse users keep the page still while controls change.
+    // Keyboard users should never be left on a hidden or disabled control.
+    const keyboard = button => document.activeElement === button && button.matches(":focus-visible");
     form.addEventListener("input",()=>render(),{signal});
     form.addEventListener("submit",e=>{
       e.preventDefault();
+      const moveFocus=keyboard(submit);
       render("send");
-      if(submit.disabled) (consume.disabled ? get('[data-look="live"]') : consume).focus({preventScroll:true});
+      if(moveFocus && submit.disabled) (consume.disabled ? get('[data-look="live"]') : consume).focus({preventScroll:true});
     },{signal});
     form.addEventListener("click",e=>{
       const b=e.target.closest("button");
       if(!b||b.disabled||b===submit)return;
+      const moveFocus=keyboard(b);
       const data=b.dataset;
       if("step" in data){
         const input=b.parentElement.querySelector("input");
@@ -460,20 +465,24 @@ window.portfolio.mount(signal => {
         input.value=String(Math.max(0,Math.min(10000,n))/100);
         render();
       } else if(b===fix){
-        fill(["5","30","20"]);render();submit.focus({preventScroll:true});
+        fill(["5","30","20"]);render();
+        if(moveFocus)submit.focus({preventScroll:true});
       } else if(b===undo && state.prior){
         state.live=state.prior;
         state.prior=null;
         state.cap=state.live.cap;
         fill(state.live.values.slice(0,3).map(n=>String(n/100)));
         render("undo");
-        get('[data-look="live"]').focus({preventScroll:true});
+        if(moveFocus)get('[data-look="live"]').focus({preventScroll:true});
       } else if("look" in data){
         state.view=data.look;render("view");
       } else if("cap" in data)setLimit(Number(data.cap));
       else if("restore" in data){
         state=initial();fill(state.draft);render("reset");
-      } else if(b===consume) use();
+      } else if(b===consume){
+        use();
+        if(moveFocus && consume.disabled) (undo.hidden ? get('[data-look="live"]') : undo).focus({preventScroll:true});
+      }
     },{signal});
     caps.forEach(el=>el.addEventListener("change",()=>setLimit(+el.value),{signal}));
     apply.addEventListener("click",()=>{
@@ -531,3 +540,47 @@ window.portfolio.mount(signal => {
   },{signal});
   refresh(false);
 });
+
+// Original test requests with a short explanation of each recorded outcome.
+window.portfolio.mount(signal=>{
+  const root=document.getElementById("test-log");
+  if(!root)return;
+  const check=window.portfolio.progress("runs");
+  const samples=[...root.querySelectorAll("[data-sample]")];
+  const menu=root.querySelector(".sample-menu"),controls=root.querySelector(".sample-controls");
+  const groups=[...menu.querySelectorAll("button")];
+  const on=(node,key,fn)=>node.addEventListener(key,fn,{signal});
+  let n=0;
+  function show(next,init=false){
+    n=(next+samples.length)%samples.length;
+    const item=samples[n];
+    samples.forEach(s=>s.hidden=s!==item);
+    groups.forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.group===item.dataset.outcome)));
+    controls.querySelector("span").textContent=String(n+1).padStart(2,"0")+" / "+samples.length;
+    if(init)return;
+    check.save({item:item.dataset.sample});
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+      item.animate?.([{opacity:.4,translate:"0 5px"},{opacity:1,translate:"0 0"}],{duration:240,easing:"ease-out"});
+    }
+  }
+  for(const [i,btn] of groups.entries()){
+    on(btn,"click",()=>{
+      let idx=samples.findIndex(s=>s.dataset.outcome===btn.dataset.group);
+      if(samples[n].dataset.outcome===btn.dataset.group&&samples[n+1]?.dataset.outcome===btn.dataset.group)idx=n+1;
+      show(idx);
+    });
+    on(btn,"keydown",e=>{
+      const shift={ArrowLeft:-1,ArrowRight:1,Home:-i,End:groups.length-i-1}[e.key];
+      if(shift==null)return;
+      e.preventDefault();
+      const to=groups[(i+shift+groups.length)%groups.length];to.focus();to.click();
+    });
+  }
+  for(const btn of controls.querySelectorAll("button"))on(btn,"click",()=>show(n+Number(btn.dataset.move)));
+  on(controls,"keydown",e=>{
+    if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+    e.preventDefault();show(n+(e.key==="ArrowLeft"?-1:1));
+  });
+  menu.hidden=controls.hidden=false;
+  show(Math.max(0,samples.findIndex(x=>x.dataset.sample===check.saved?.item)),true);
+})
