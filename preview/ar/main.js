@@ -1,7 +1,7 @@
-import {Room,clip} from './viewer.js?v=bb77717bc6';
-import {icon,find,message} from './ui.js?v=bb77717bc6';
-import {Guide} from './explore.js?v=bb77717bc6';
-import {Quest} from './quest.js?v=bb77717bc6';
+import {Room,clip} from './viewer.js?v=e0de89101c';
+import {icon,find,message} from './ui.js?v=e0de89101c';
+import {Guide} from './explore.js?v=e0de89101c';
+import {Quest} from './quest.js?v=e0de89101c';
 const url=new URL(location.href);
 const quest=url.searchParams.get('play')==='quest';
 const embedded=window.parent!==window;
@@ -19,25 +19,31 @@ exit.innerHTML=icon('back')+'<span>返回作品</span>';
 if(embedded)exit.remove();
 function fit(){
   const root=document.documentElement;
-  const full=innerWidth>=760&&innerHeight>=650&&!embedded;
+  // A previous, wider stage can inflate innerWidth while a phone rotates.
+  const screenW=root.clientWidth,screenH=root.clientHeight;
+  const full=screenW>=760&&screenH>=650&&!embedded;
   const safe=s=>parseFloat(getComputedStyle(root).getPropertyValue('--safe-'+s))||0;
   const pad=full?34:0;
   const compactExit=!full&&!embedded?37:0;
   document.body.style.setProperty('--return-h',compactExit+'px');
-  const w=Math.max(220,innerWidth-safe('l')-safe('r')-pad*2);
-  const h=Math.max(260,(window.visualViewport?.height||innerHeight)-safe('b')-safe('t')-pad*2-compactExit);
-  const typing=app.dataset.page==='letter-page'&&document.body.classList.contains('writing')&&h/Math.min(w/390,1)<690;
+  const w=Math.max(220,screenW-safe('l')-safe('r')-pad*2);
+  const writing=app.dataset.page==='letter-page'&&document.body.classList.contains('writing');
+  const viewH=writing?Math.min(screenH,window.visualViewport?.height||screenH):screenH;
+  const available=viewH-safe('b')-safe('t')-pad*2-compactExit;
+  const spread=!quest&&w>=482&&w/Math.max(1,available)>1.24&&available<=585;
+  const h=Math.max(spread&&writing?108:260,available);
+  const typing=writing&&(spread?h<282:h/Math.min(w/390,1)<690);
+  document.body.classList.toggle('spread',spread);
+  document.body.style.setProperty('--input-top',(window.visualViewport?.offsetTop||0)+safe('t')+compactExit+Math.max(0,available)*.5+'px');
   document.body.classList.toggle('short-keyboard',typing);
   // Preserve the original landscape board while using a dedicated portrait
   // composition for touch controls when the device is upright.
   const portrait=quest&&w/h<1.20;
-  const wide=w/h>1.22;
-  const width=quest&&!portrait?960:390;
-  const minH=typing?383:quest&&!portrait?522:726;
-  const maxH=quest&&!portrait?605:866;
+  const width=spread?(typing?658:clip(Math.round(336*w/h),706,882)):quest&&!portrait?960:390;
+  const minH=spread?(typing?132:334):typing?383:quest&&!portrait?522:726;
+  const maxH=spread?(typing?226:500):quest&&!portrait?605:866;
   const cover=clip(h*width/w,minH,maxH);
   let scale=Math.min(w/width,h/cover,quest&&!portrait?1.92:full?1.38:2.1);
-  if(!quest&&wide&&h<480&&!typing)scale=Math.max(scale,.67);
   host.style.width=width*scale+'px';host.style.height=cover*scale+'px';
   app.style.setProperty('--height',cover+'px');
   app.style.setProperty('--factor',scale);
@@ -49,9 +55,11 @@ function fit(){
   document.body.classList.toggle('scrollable',h<cover*scale-2);
 }
 fit();addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+window.visualViewport?.addEventListener('scroll',()=>{if(document.body.classList.contains('writing'))fit()});
 for(const event of ['focusin','focusout']){
   app.addEventListener(event,e=>{if(e.target.id==='reply-text')requestAnimationFrame(fit)});
 }
+new ResizeObserver(fit).observe(document.documentElement);
 new ResizeObserver(()=>room.resize()).observe(host);
 let cleanup=null;
 const context={

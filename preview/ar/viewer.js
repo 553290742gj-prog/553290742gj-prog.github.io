@@ -7,7 +7,7 @@ const {sin,cos,min,max}=Math;
 const LUT=Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,i/255,i/255),T.SRGBColorSpace).r);
 const cache=new Map();
 const base=new URL('./media/',import.meta.url);
-export function asset(name){return new URL(name,base).href+"?v=bb77717bc6"}
+export function asset(name){return new URL(name,base).href+"?v=e0de89101c"}
 function decode(bytes,tag,shader){
   const d=new DataView(bytes), group=new T.Group(), meshes={},home={};
   let i=0;
@@ -194,6 +194,14 @@ export class Room {
     driver.shadowMap.type=T.PCFShadowMap;
     const scene=new T.Scene(), camera=new T.OrthographicCamera(-3,3,3,-3,.08,52);
     this.renderer=driver;this.scene=scene;this.camera=camera;
+    // On WebKit, resizing a live WebGL buffer can leave the composited
+    // layer blank even while readback still works. Reuse a bounded buffer
+    // and render only the top-left viewport needed by the current slot.
+    if(navigator.vendor==='Apple Computer, Inc.'){
+      const side=Math.min(screen.width,screen.height)*clip(devicePixelRatio||1,1.5,2.35);
+      this.surface=clip(Math.round(side),640,1120);
+      this.host.style.overflow='hidden';
+    }
     const ambient=new T.HemisphereLight(0xfff8f4,0xfad0bf,1.68);
     const sun=new T.DirectionalLight(0xfff8ed,2.52);
     sun.position.set(-4.2,7.2,3.5);sun.castShadow=true;
@@ -293,9 +301,19 @@ export class Room {
     if(this.fallback||!w||!h||!this.camera)return;
     const viewScale=parseFloat(getComputedStyle(this.host).getPropertyValue('--factor'))||1;
     const density=clip((window.devicePixelRatio||1)*viewScale,1.35,2.4);
-    const k=min(density,1400/max(w,h));
+    const edge=this.surface,k=min(density,(edge||1400)/max(w,h));
     const width=Math.round(w*k),height=Math.round(h*k);
-    if(this.canvas.width!==width||this.canvas.height!==height)this.renderer.setSize(width,height,false);
+    if(edge){
+      if(this.canvas.width!==edge)this.renderer.setSize(edge,edge,false);
+      this.renderer.setViewport(0,edge-height,width,height);
+      this.renderer.setScissor(0,edge-height,width,height);
+      this.renderer.setScissorTest(true);
+      this.canvas.style.width=edge/width*100+'%';
+      this.canvas.style.height=edge/height*100+'%';
+    }else if(this.canvas.width!==width||this.canvas.height!==height){
+      this.renderer.setSize(width,height,false);
+    }
+    this.frameWidth=width;this.frameHeight=height;
     this.aspect=width/height;
     this.render();
   }

@@ -1,6 +1,6 @@
-import {asset,clip} from './viewer.js?v=bb77717bc6';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=bb77717bc6';
-import {Course} from './course.js?v=bb77717bc6';
+import {asset,clip} from './viewer.js?v=e0de89101c';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=e0de89101c';
+import {Course} from './course.js?v=e0de89101c';
 const levels=[
  {file:'forest',name:'森林越栏',kind:'唇力',what:'苹果',how:'翻过三道横杆',tips:'按住推进，苹果会自动跃过横杆。松开就会停下，可以分几次通过。',medal:'小猫'},
  {file:'city',name:'城市开路',kind:'舌力',what:'小车',how:'推开三处路障',tips:'小车停在路障前时继续按住，两侧的挡板会沿轨道慢慢打开。',medal:'小狗'},

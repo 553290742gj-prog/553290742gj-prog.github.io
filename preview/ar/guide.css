@@ -203,3 +203,127 @@
 @keyframes walkin{from{transform:scale(1)}to{transform:scale(1.13)}}
 @keyframes ping{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.35)}}
 @keyframes drop-in{from{scale:.78;translate:0 21px;opacity:0}to{scale:1;translate:0 0;opacity:1}}
+
+/* Landscape phone layouts. Scale the columns as a pair and keep the
+   shutter on the thumb side of the picture. The portrait screens stay intact. */
+.guide.spread .view{padding:16px 23px 19px}
+.guide.spread .view.guide-home{padding:0 53% 19px 23px;background:
+ radial-gradient(ellipse 60% 90% at 96% 6%,#ffd439c0,transparent),
+ linear-gradient(154deg,#ffed84 0%,#fff6bc 34%,#fffaf2 65%,#fff 100%)}
+.spread .guide-mast{height:35%;min-height:98px;max-height:149px}
+.spread .gu-logo{width:clamp(168px,25%,190px)}
+.spread .guide-mast h1{width:100%}.spread .guide-mast .gu-logo{width:58%}
+.spread .hero-guide{top:0;bottom:0;right:-3px;width:41%;height:100%;margin:0}
+.spread .hero-pato{width:100%;height:calc(100% - 10px);top:0}
+.spread .spin-me{bottom:-1px;padding:3px 8px}
+.spread .zone-tabs{position:absolute;top:18px;right:3.5%;width:44%;min-height:52px;background:#fff}
+.spread .zone-tabs button{min-height:43px;font-size:15px}
+.spread .destinations{position:absolute;left:50%;right:1.2%;top:82px;bottom:14px;height:auto;min-height:0;max-height:none;margin:0;overflow:hidden;border-radius:21px}
+.spread .carousel{bottom:21px}
+.spread .carousel .destination{width:78%;max-width:78%;max-height:none}
+.spread .standfirst{max-width:calc(100% - 32px)}
+.spread .collection{margin:8px 0 0}
+.spread .ticket-line{margin-top:9px}
+.spread .pocket{gap:8px}
+.spread .ticket-line .ticket{width:96%;max-width:102px}
+.spread :is(.go-trip,.map-button){height:54px;min-height:54px}
+.spread .map-button{width:54px}
+.spread .go-trip{font-size:16px}
+.spread .gu-knob{width:43px;height:43px}
+.spread .gu-primary{min-height:50px}
+.spread .gu-head{min-height:46px}
+.spread .section-title{margin:8px 0 4px}
+.spread .section-title h2{font-size:26px;margin-top:5px}
+.spread .section-title p{font-size:12px}
+.spread .view:is(.studio,.map-page,.reward,.recall,.treasure,.gallery){padding-right:53%;justify-content:space-between}
+.spread .view:is(.studio,.map-page,.reward,.recall,.treasure,.gallery)>.gu-head{margin-bottom:auto}
+.spread .note{font-size:14.5px;line-height:1.58;margin-bottom:auto}
+.spread .studio .island,.spread .artwork{position:absolute;inset:0 4px 0 47%;margin:0;max-height:none}
+.spread .island::before{inset:9% 8%;width:auto;max-width:95%;height:82%;aspect-ratio:1}
+.spread .gestures,.spread .gallery .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 17px}
+.spread .gestures button{flex-direction:column;min-height:65px;border-radius:15px;font-size:14px;gap:5px}
+.spread .gestures button .icon{width:21px;height:21px}
+.spread .map-stops{position:absolute;inset:13px 19px 13px 50%;gap:9px}
+.spread .map-stop{flex:1 1 0;min-height:0;max-height:125px;padding:7px;gap:13px}
+.spread .map-stop>img{height:100%;width:34%;min-height:0}
+.spread .map-stop>span{gap:3px}
+.spread .map-stop small{font-size:11.5px}
+.spread .map-page .note{margin-top:5px;max-width:18em}
+.spread .walk .event-orb{left:27%;top:30%;translate:-50% 0;gap:14px}
+.spread .walk.arrived .event-orb{top:40%;scale:1.04}
+.spread .walk .orb{width:66px;height:66px}
+.spread .walk .route-arrows{top:calc(30% + 116px);left:calc(27% - 28px)}
+.spread .walk .route-arrows .icon{height:44px}
+.spread .walk .talk{align-self:flex-end;width:44%;margin-left:auto;padding:15px 16px}
+.spread .walk .talk p{font-size:15px;line-height:1.56;margin:7px 0 11px}
+.spread .walk .little-guide{left:auto;right:2px;bottom:calc(100% - 9px);height:min(150px,calc(var(--height) - 192px));width:165px}
+.spread .lens-view .gu-head{padding-right:83px}
+.spread .draw-label{position:absolute;top:14px;left:48%;translate:-64% 0;font-size:14px;padding:11px 16px}
+.spread .doodle .draw-label{translate:-50% 0}
+.spread .shutter-tools{position:absolute;inset:0;margin:0;padding:0}
+.spread .shutter-row{position:absolute;right:15px;top:50%;translate:0 -50%;height:90%;max-height:354px;width:86px;grid-template-columns:1fr;grid-template-rows:1fr 1.38fr 1fr}
+.spread .shutter-row .chip{padding-inline:13px}
+.spread .palette{position:absolute;left:20px;bottom:18px;gap:4px;padding:4px 8px}
+.spread .swatch,.spread .stamp{width:46px;height:46px}
+.spread .focus-guide{width:auto;left:45%;translate:-50% 0;top:22%;height:68%;aspect-ratio:1.12}
+.spread .lens-view:not(.doodle) .take-pato{width:50%;left:20%;top:19%;height:72%}
+.spread .doodle .take-pato{width:27%;left:56%;top:57%;height:37%}
+.spread .lens-view::after{background:linear-gradient(90deg,transparent,#0f193c38);inset:0 0 0 79%}
+.spread :is(.polaroid,.recall-body) canvas{object-fit:contain}
+.guide.spread .view.review{justify-content:center;gap:17px;padding-left:59%}
+.spread .review .gu-head{margin-bottom:auto;position:relative;justify-content:start}
+.spread .review .gu-head>b{position:static;font-size:25px;margin-left:5px}
+.spread .postcard,.spread .recall-body{position:absolute;inset:21px 45% 22px 22px;margin:0;border-radius:18px}
+.spread .postcard figcaption{padding:14px 3px 17px}
+.spread .retakes{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:1px}
+.spread .recall-body{inset:18px 20px 18px 50%}
+.spread .recall-body.text{width:50%;inset:46px 19px 46px auto;padding:21px;font-size:17px;line-height:1.65;overflow:auto;white-space:pre-wrap}
+.spread .recall .section-title{margin-bottom:auto}
+.guide.spread .letter-page{padding:13px 18px 15px}
+.spread .letter-page .gu-head{position:absolute;top:12px;left:15px;width:calc(46% - 34px)}
+.spread .letter-page .chip{background:#fff}
+.spread .letter-page .mail-route{top:0;left:17%;width:39%}
+.guide.spread .note-paper{flex:1;display:grid;grid-template-columns:44% minmax(0,1fr);
+ grid-template-rows:auto minmax(55px,1fr) auto auto;gap:7px 6%;margin:0;border-radius:0;background:none;padding:13px 15px 14px 6px;box-shadow:none;isolation:isolate}
+.spread .note-paper::before{content:"";position:absolute;inset:0 0 0 48%;background:#fff;border-radius:21px;z-index:-1;box-shadow:var(--sheet-shadow)}
+.spread .note-paper>*{grid-column:2}
+.spread .note-paper .letter-head{grid-column:1;grid-row:1/3;align-self:end;display:grid;gap:5px;height:69px;position:relative;top:29px}
+.spread .note-paper .mail-pato{grid-column:auto;position:absolute;inset:48px 53% auto auto;height:calc(27% + 10px);width:121px}
+.spread .note-paper p{grid-column:1;grid-row:3/5;align-self:center;margin:27px 0 0;font-size:16px;line-height:1.67}
+.spread .note-paper small{grid-column:1;position:absolute;bottom:3px;left:0;font-size:12px;text-align:left}
+.spread .note-paper label{grid-row:1;margin:0;font-size:13px}
+.spread .note-paper #reply-text{grid-row:2;padding:7px 10px;font-size:max(16px,calc(16px / var(--factor)));line-height:1.33;min-height:0;height:100%}
+.spread .answers{grid-row:3;gap:6px}
+.spread .answers button{min-height:40px;font-size:14px;padding:5px 10px}
+.spread .note-paper .gu-primary{grid-row:4;min-height:46px}
+.guide.short-keyboard #stage{position:absolute;top:var(--input-top);left:50%;transform:translate(-50%,-50%)}
+.guide.spread.short-keyboard .letter-page{padding:6px 13px 10px}
+.guide.spread.short-keyboard .note-paper{padding:8px 9px;grid-template-columns:minmax(0,1fr) 178px;grid-template-rows:minmax(0,1fr) 18px;gap:4px 9px}
+.guide.spread.short-keyboard .note-paper::before{inset:0;border-radius:17px}
+.guide.spread.short-keyboard .note-paper :is(label,p),.guide.short-keyboard .mail-route{display:none}
+.guide.spread.short-keyboard .note-paper small{position:static;grid-row:2;grid-column:2;text-align:center;font-size:10px}
+.guide.spread.short-keyboard #reply-text{grid-column:1;grid-row:1/3}
+.guide.spread.short-keyboard .note-paper .gu-primary{grid-row:1;grid-column:2;align-self:center}
+.spread .reward-sky{position:absolute;width:52%;height:95%;inset:2% 0 0 auto;object-fit:contain}
+.spread .reward .card-gift{position:absolute;right:26%;top:8%;translate:50% 0}
+.spread .reward .ticket{width:clamp(215px,calc(var(--height)*.69),282px)}
+.spread .happy-pato{position:absolute;inset:auto 4% 2% auto;min-height:0;width:43%;height:51%}
+.spread .gift-copy{margin:10px 0 auto;text-align:left}
+.spread .gift-copy strong{font-size:15px}.spread .memento-actions{justify-content:start}
+.spread .treasure .section-title{margin:7px 0}
+.spread .card-fan{position:absolute;left:74%;top:50%;translate:-50% -50%;height:238px;width:335px;margin:0}
+.spread .trio-pato{min-height:0;flex:1 1 auto;max-height:197px;width:100%}
+.spread .treasure>p{margin:4px auto 12px;font-weight:600}
+.spread .gallery>p{margin:6px 0 auto;text-align:left}
+.spread .gallery .album{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guide.spread .gallery .album button{padding:0 9px}
+.guide:not(.spread) :is(.recall-body,.polaroid) canvas.wide-card{object-fit:contain}
+/* Keep cross-orientation shots inside a paper frame of the same proportions. */
+.spread .postcard{inset:50% auto auto 28.6%;transform:translate(-50%,-50%) rotate(-1.4deg);min-height:0;
+  width:clamp(171px,calc((var(--height) - 110px)*var(--photo-ratio) + 24px),calc(55% - 22px))}
+.spread .polaroid,.guide:not(.spread) .wide-shot .polaroid{flex:none;aspect-ratio:var(--photo-ratio)}
+.spread .polaroid{max-height:calc(var(--height) - 110px)}
+.spread .postcard:not(.wide-shot) figcaption{font-size:14px;padding:11px 0 14px}
+.spread .postcard:not(.wide-shot) small{font-size:8px;letter-spacing:0}
+.guide:not(.spread) .postcard.wide-shot{flex:none;min-height:0;margin:auto 0 28px}
+.guide:not(.spread) .wide-shot~.gu-primary{margin-bottom:auto}

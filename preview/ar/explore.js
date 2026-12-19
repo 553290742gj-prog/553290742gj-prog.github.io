@@ -1,5 +1,5 @@
-import {asset,clip} from './viewer.js?v=bb77717bc6';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=bb77717bc6';
+import {asset,clip} from './viewer.js?v=e0de89101c';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=e0de89101c';
 const chapters=[
   {place:'林间小径',subject:'合影',event:'和向导合影',why:'找一束光，和 Pato 拍张合影。',card:'舒适区',icon:'lens',phrase:'把出发的这一刻留在照片里。',invite:'站稳再拍照。你可以调整我的位置，也可以用自己的相机拍一张。'},
   {place:'湖畔公园',subject:'涂鸦',event:'为公园添一笔',why:'画一画湖面上的倒影。',card:'成长领域',icon:'paint',phrase:'这片湖，多了一笔你的颜色。',invite:'这里有个小小的公共艺术任务。给湖边添一笔，不用画得很像。'},
@@ -124,7 +124,7 @@ export class Guide {
   studio(){
     this.scene('studio',uiHead('<span class="chip frost">PATO &nbsp; / &nbsp; <span id="pose-no">0'+(this.pose+1)+'</span></span>')+
       placeHeading('AR-SOUL TREASURE','你的向导 Pato')+
-      `<p class="note"><span class="rotate-only">左右拖动转身，也可以点下面的动作。</span><span class="fallback-only">选择动作，看看 Pato 的不同表情。</span></p>
+      `<p class="note"><span class="rotate-only">左右拖动转身，也可以点选动作。</span><span class="fallback-only">选择动作，看看 Pato 的不同表情。</span></p>
         <div class="island"><img class="cheer-mark" src="${asset('joy.webp')}" alt=""><div class="turntable"></div></div>
         <div class="gestures">${gestures.map((x,i)=>b('pose-'+i,icon(['wave','lens','mail','sparkle'][i])+x,'','',`aria-pressed="${i===this.pose}"`)).join('')}</div>
         ${big('home','回到寻宝手记')}`,()=>this.model('.turntable',attitudes[this.pose],{controls:true}));
@@ -176,7 +176,7 @@ export class Guide {
       </div>`,signal=>{
       this.loaded=this.model('.take-pato',draw?'wave':'camera',{controls:!draw,angle:draw?.21:-.19});
       if(draw)this.enablePen(signal);
-      if(!draw&&this.room.fallback)find('.draw-label').textContent='校园实景照片 · 点下方快门和向导合影';
+      if(!draw&&this.room.fallback)find('.draw-label').textContent='校园实景照片 · 点快门和向导合影';
     });
   }
   async camera(){
@@ -215,6 +215,14 @@ export class Guide {
   blur(){if(this.stream)this.stopCamera()}
   enablePen(signal){
     const pen=find('#paint');let stroke;
+    const resize=()=>{
+      const w=pen.clientWidth,h=pen.clientHeight;
+      if(!w||!h||!pen.isConnected)return;
+      if(pen.width===w*3&&pen.height===h*3)return;
+      pen.width=w*3;pen.height=h*3;this.redraw();
+    };
+    const layout=new ResizeObserver(resize);layout.observe(pen);
+    signal.addEventListener('abort',()=>layout.disconnect());resize();
     const add=e=>{
       if(!stroke)return;
       const [x,y]=xy(e,pen);const p=stroke[stroke.length-1];
@@ -222,28 +230,33 @@ export class Guide {
       stroke.push([x,y]);this.redraw();
     };
     bindDrag(pen,e=>{
-      stroke=[];this.ink.push({color:colors[this.pen],stroke});
+      stroke=[];this.ink.push({color:colors[this.pen],stroke,ratio:pen.width/pen.height});
       if(this.ink.length>45)this.ink.shift();
       add(e);
     },e=>{for(const point of e.getCoalescedEvents?.()||[])add(point);add(e)},()=>{stroke=null},{signal,block:true});
   }
   stamp(){
     const n=this.ink.length%4, [x,y]=[[.67,.39],[.38,.28],[.53,.56],[.18,.37]][n];
-    const stroke=[];
-    for(let i=0;i<=144;i++){
-      const t=i*Math.PI/72,r=.069*(1+.41*Math.cos(t*6));
-      stroke.push([x+Math.sin(t)*r,y+Math.cos(t)*r*.52]);
-    }
-    this.ink.push({color:colors[this.pen],stroke});if(this.ink.length>45)this.ink.shift();this.redraw();
+    this.ink.push({color:colors[this.pen],flower:[x,y]});if(this.ink.length>45)this.ink.shift();this.redraw();
   }
   redraw(){
-    const c=find('#paint'),ctx=c.getContext('2d');
-    ctx.clearRect(0,0,c.width,c.height);ctx.lineWidth=9.5;ctx.lineCap='round';ctx.lineJoin='round';
-    for(const {stroke,color} of this.ink){
-      if(!stroke.length)continue;
+    const c=find('#paint');if(!c)return;
+    const ctx=c.getContext('2d'),w=c.width,h=c.height,short=Math.min(w,h);
+    ctx.clearRect(0,0,w,h);ctx.lineWidth=short*.0082;ctx.lineCap='round';ctx.lineJoin='round';
+    for(const {stroke,flower,ratio,color} of this.ink){
       ctx.strokeStyle=color;ctx.beginPath();
-      stroke.forEach(([x,y])=>ctx.lineTo(x*c.width,y*c.height));
-      if(stroke.length===1)ctx.lineTo(stroke[0][0]*c.width+.03,stroke[0][1]*c.height);
+      if(flower){
+        for(let i=0;i<=144;i++){
+          const t=i*Math.PI/72,r=short*.069*(1+.41*Math.cos(t*6));
+          ctx.lineTo(flower[0]*w+Math.sin(t)*r,flower[1]*h+Math.cos(t)*r);
+        }
+      }else if(stroke?.length){
+        // Preserve the shape and its anchor if the device rotates mid-sketch.
+        const a=ratio||w/h, k=Math.min(w/a,h);
+        const x=stroke[0][0]*(w-a*k),y=stroke[0][1]*(h-k);
+        for(const [u,v] of stroke)ctx.lineTo(x+u*a*k,y+v*k);
+        if(stroke.length===1)ctx.lineTo(stroke[0][0]*w+.03,stroke[0][1]*h);
+      }
       ctx.stroke();
     }
   }
@@ -258,16 +271,20 @@ export class Guide {
       await Promise.all([this.loaded,source.decode()]);
       if(!exposure.isConnected)return;
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-      const a=exposure.getBoundingClientRect(),box=this.room.host.getBoundingClientRect(),fit=1080/a.width;
-      canvas.width=1080;canvas.height=Math.round(a.height*fit);
+      const a=exposure.getBoundingClientRect(),box=this.room.host.getBoundingClientRect(),width=a.width>a.height?1920:1080,fit=width/a.width;
+      canvas.width=width;canvas.height=Math.round(a.height*fit);
+      if(width>canvas.height)canvas.className='wide-card';
+      ctx.imageSmoothingQuality='high';
       const usingLive=this.stream&&video.videoWidth&&!video.hidden;
       ctx.save();
       if(!usingLive&&'filter' in ctx)ctx.filter=getComputedStyle(source).filter;
       compose(ctx,usingLive?video:source,canvas.width,canvas.height);ctx.restore();
       this.room.render();
       ctx.save();ctx.translate((box.x-a.x)*fit,(box.y-a.y)*fit);
-      compose(ctx,this.room.image,box.width*fit,box.height*fit,false);ctx.restore();
-      if(draw)ctx.drawImage(find('#paint'),0,0,canvas.width,canvas.height);
+      if(this.room.fallback)compose(ctx,this.room.image,box.width*fit,box.height*fit,false);
+      else ctx.drawImage(this.room.image,0,0,this.room.frameWidth,this.room.frameHeight,0,0,box.width*fit,box.height*fit);
+      ctx.restore();
+      if(draw){this.redraw();ctx.drawImage(find('#paint'),0,0,canvas.width,canvas.height);}
       this.stopCamera();
       this.framePhoto=canvas;
       this.review();
@@ -281,7 +298,10 @@ export class Guide {
         <figcaption>${this.chapter.place}<small>AR-SOUL &nbsp; / &nbsp; 0${this.index+1}</small></figcaption>
       </figure><div class="retakes">${b('again',this.index===0?'再拍一张':'重新画','frost')+b('save',icon('save')+'保存到本机','frost')}</div>
       ${big('earn','收下这张卡片'+icon('next'))}`,()=>{
-        find('.polaroid').append(this.framePhoto);
+        const card=find('.postcard'),photo=this.framePhoto;
+        card.style.setProperty('--photo-ratio',photo.width/photo.height);
+        card.classList.toggle('wide-shot',photo.width>photo.height);
+        find('.polaroid').append(photo);
       });
   }
   save(canvas=this.framePhoto){
@@ -309,10 +329,10 @@ export class Guide {
         const input=find('#reply-text');
         input.value=this.reply;this.updateReply();
         input.addEventListener('input',()=>{this.reply=input.value;this.updateReply()},{signal});
-        // Don't let WebKit move the reply action under the pointer as the
-        // keyboard collapses between pointerdown and click.
-        find('[data-action=earn]').addEventListener('pointerdown',e=>{
-          if(document.activeElement===input&&e.isPrimary&&e.button===0)e.preventDefault();
+        // Keep focus until click. Cancelling a touch pointerdown suppresses
+        // the click in WebKit, so only cancel the mouse focus change.
+        find('[data-action=earn]').addEventListener('mousedown',e=>{
+          if(document.activeElement===input&&e.button===0)e.preventDefault();
         },{signal});
         input.addEventListener('focus',()=>document.body.classList.add('writing'),{signal});
         input.addEventListener('blur',()=>document.body.classList.remove('writing'),{signal});
