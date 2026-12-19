@@ -1,6 +1,6 @@
-import {asset,clip} from './viewer.js?v=8c9b87b293';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=8c9b87b293';
-import {Course} from './course.js?v=8c9b87b293';
+import {asset,clip} from './viewer.js?v=46c93f32f7';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=46c93f32f7';
+import {Course} from './course.js?v=46c93f32f7';
 const levels=[
  {file:'forest',name:'森林越栏',kind:'唇力',what:'苹果',how:'翻过三道横杆',tips:'按住推进，苹果会自动跃过横杆。松开就会停下，可以分几次通过。',medal:'小猫'},
  {file:'city',name:'城市开路',kind:'舌力',what:'小车',how:'推开三处路障',tips:'小车停在路障前时继续按住，两侧的挡板会沿轨道慢慢打开。',medal:'小狗'},
@@ -10,6 +10,7 @@ const image=(name,i,alt='')=>`<img draggable="false" src="${asset(name+'-'+i+'.w
 const no=i=>'0'+(i+1);
 const step=(id,t,more='',ex='')=>b(id,t,'step '+more,'',ex);
 const back=()=>b('back',icon('back'),'q-back dim','返回');
+const liveEntry=()=>b('reality',icon('focus')+'实景 AR','to-live','进入实景闯关');
 const setting=()=>b('settings',icon('adjust')+'输入设置','q-settings dim');
 function stageHeader(title,description,extra=''){
   return `<header class="q-head">${back()}<div><h2>${title}</h2><p>${description}</p></div>${extra}</header>`;
@@ -46,7 +47,13 @@ export class Quest {
     safe(()=>localStorage.setItem('gj.quest.controls.v2',JSON.stringify({assist,toggle,threshold,sensitivity})));
   }
   start(key){
+    const live=key==='ar'||key?.startsWith('ar-');
+    if(live)key=key.slice(3)||'forest';
     const l=levels.findIndex(x=>x.file===key);
+    if(live&&l!==-1){
+      this.lineup=[l,(l+1)%3,(l+2)%3];this.app.dataset.board=this.item.file;
+      this.openAR();return;
+    }
     if(l!==-1){this.lineup=[l,(l+1)%3,(l+2)%3];this.begin()}
     else if(key==='order')this.choose();
     else if(key==='settings')this.settings();
@@ -54,7 +61,7 @@ export class Quest {
   }
   home(){
     this.resetKeys();this.race=null;this.app.removeAttribute('data-board');
-    this.render('quest-home',`<div class="quest-top"><img class="speech-logo" src="${asset('playmark.webp')}" alt="SPEECHPLAY UNIVERSE">${setting()}</div>
+    this.render('quest-home',`<div class="quest-top"><img class="speech-logo" src="${asset('playmark.webp')}" alt="SPEECHPLAY UNIVERSE">${liveEntry()}${setting()}</div>
       <div class="wood-stack">
         <div class="print-stack" aria-hidden="true">${repeat(3,i=>postcard(i))}</div>
         <nav class="box-tabs" aria-label="预览关卡">${repeat(3,i=>b('cover-'+i,lands[i],'','预览'+levels[i].name))}</nav>
@@ -134,7 +141,7 @@ export class Quest {
   }
   preview(){
     const c=this.item;this.app.dataset.board=c.file;
-    this.render('alignment',`${topography(this.level)}<div class="q-row">${back()}<span class="theme dim">${this.stage}　${c.kind}关卡</span></div>
+    this.render('alignment',`${topography(this.level)}<div class="q-row">${back()}<span class="theme dim">${this.stage}　${c.kind}关卡</span>${liveEntry()}</div>
       <div class="board-preview"></div>
       <div class="orbit-hint dim rotate-only">${icon('turn')} 拖动木板，转一转</div>
       <section class="instructions milk"><p class="stage-code">${codes[this.level]}　/　${c.kind}</p><h2>${c.name}</h2>
@@ -143,7 +150,8 @@ export class Quest {
         <div class="q-actions">${b('settings',icon('adjust')+'输入设置','milk')+step('race','开始闯关'+icon('next'))}</div>
       </section>`,()=>this.room.put(find('.board-preview'),c.file,{controls:true,run:this.race,angle:.245,side:-.105}));
   }
-  play(resume=false){
+  play(resume=false,live=null){
+    this.inReality=!!live;
     if(!resume)this.race=new Course(this.level);
     this.ready=false;this.resetKeys();
     const c=this.item;
@@ -152,9 +160,9 @@ export class Quest {
         <small>${this.stage}　${c.kind}练习</small><strong>${c.name}</strong>
         <span class="passes">已通过　0 / 3</span><span class="progress" aria-hidden="true"><i></i><em></em><em></em><em></em></span>
       </section>
-      <button type="button" class="move-demo dim" aria-label="播放${c.kind}动作示意">
-        <video aria-hidden="true" playsinline muted loop disablepictureinpicture preload="none" poster="data:image/svg+xml,${encodeURIComponent(cueArt[this.level])}"></video>
-        <span>播放示意</span>
+      <button type="button" class="move-demo dim" aria-label="播放${c.kind}口型示范">
+        <video aria-hidden="true" playsinline muted loop disablepictureinpicture preload="none" poster="${asset('mouth-'+this.level+'.webp')}"></video>
+        <span>播放示范</span>
       </button>
       ${b('pause',icon('stop')+' <span>暂停</span>','pause-button dim','暂停闯关')}
       <div class="signal dim"><span class="sim-title">模拟压力</span><b class="value">0 <small>/ 1023</small></b><div class="gauge" aria-hidden="true"><i></i><span style="left:${this.threshold/10.23}%"></span></div><small class="threshold">启动阈值　${this.threshold}</small></div>
@@ -162,15 +170,19 @@ export class Quest {
         ${this.level===2?b('assist','辅助转向 <span></span>','toggle dim'):''}
         ${this.level===1?'<span class="rail-status dim">碰到路障时<br>保持输入</span>':b('left',icon('back'),'pad dim','向左移动')+b('right',icon('next'),'pad dim','向右移动')}
       </div>
-      ${b('push',`<strong>${this.toggle?'点击推进':'按住推进'}</strong><span>${this.toggle?'再点一下松开':this.level===2?'按住可左右滑动':matchMedia('(pointer: coarse)').matches?'松手即可停下':'或按住空格键'}</span>`,'power step',this.toggle?'点击推进，再点松开':matchMedia('(pointer: coarse)').matches?'按住推进，松手停下':'按住推进，也支持长按空格键')}
+      ${b('push',`<span class="pedal-face"><svg viewBox="0 0 26 22" aria-hidden="true" focusable="false"><path d="M4 10 13 3 22 10"/><path d="M4 19 13 12 22 19"/></svg><strong>${this.toggle?'点击推进':'按住推进'}</strong><small></small></span>`,'power',this.toggle?'点击推进，再点停止':matchMedia('(pointer: coarse)').matches?'按住推进，松手停下':'按住推进，也支持长按空格键')}
       <div class="game-help dim" role="status">准备赛道…</div>`,async signal=>{
         const use=(el,fn)=>el.addEventListener('click',fn,{signal});
-        this.attachCue(signal);
+        if(live)live.mount(signal);else this.attachCue(signal);
         let start=0;
         this.widgets={progress:find('.progress i'),passes:find('.passes'),meter:find('.gauge i'),value:find('.value'),push:find('[data-action=push]'),help:find('.game-help'),left:find('[data-action=left]'),right:find('[data-action=right]')};
         const w=this.widgets;
         this.showToggles();
         const button=w.push;
+        w.title=button.querySelector('strong');
+        w.tip=button.querySelector('small');
+        w.touch=matchMedia('(pointer: coarse)').matches;
+        w.tip.textContent=this.toggle?'再点一下停下':this.level===2?'按住可左右滑动':w.touch?'松手即可停下':'或按住空格键';
         bindDrag(button,e=>{
           start=e.clientX;this.steer=0;
           if(!this.toggle)this.pointer=1;
@@ -182,7 +194,6 @@ export class Quest {
         use(button,e=>{
           if(this.toggle||!e.detail){
             this.coast=!this.coast;
-            button.setAttribute('aria-pressed',String(this.coast));
           }
         });
         const hold=(node,k)=>{
@@ -193,8 +204,8 @@ export class Quest {
           }});
         };
         hold(w.left,'left');hold(w.right,'right');
-        await this.room.put(find('.board-game'),c.file,{run:this.race,side:this.level===2?.224:0,update:dt=>this.frame(dt),pause:()=>this.blur()});
-        if(!signal.aborted){this.ready=true;this.frame(0)}
+        await this.room.put(find('.board-game'),c.file,{run:this.race,side:this.level===2?.224:0,update:dt=>{live?.tick();this.frame(dt)},pause:()=>this.blur()});
+        if(!signal.aborted){if(live)live.ready();else{this.ready=true;this.frame(0)}}
       });
   }
   attachCue(signal){
@@ -202,8 +213,9 @@ export class Quest {
     const quiet=matchMedia('(prefers-reduced-motion: reduce)');
     const still=()=>{
       if(signal.aborted)return;
-      label.textContent='播放示意';
-      button.setAttribute('aria-label','播放'+this.item.kind+'动作示意');
+      button.classList.remove('running');
+      label.textContent='播放示范';
+      button.setAttribute('aria-label','播放'+this.item.kind+'口型示范');
     };
     const unavailable=()=>{
       if(signal.aborted||!video.hasAttribute('src'))return;
@@ -216,8 +228,9 @@ export class Quest {
       video.play()?.catch(e=>e?.name==='AbortError'?still():unavailable());
     };
     video.addEventListener('playing',()=>{
-      label.textContent='动作示意';
-      button.setAttribute('aria-label','暂停'+this.item.kind+'动作示意');
+      button.classList.add('running');
+      label.textContent='口型示范';
+      button.setAttribute('aria-label','暂停'+this.item.kind+'口型示范');
     },{signal});
     video.addEventListener('pause',still,{signal});
     video.addEventListener('error',unavailable,{signal});
@@ -248,7 +261,18 @@ export class Quest {
     w.meter.closest('.signal').classList.toggle('enough',raw>=this.threshold);
     const clearing=this.level===1&&r.blocked,turn=this.level===2&&r.blocked&&!this.assist;
     const status=clearing?'保持输入':turn?(r.side<0?'向左转':'向右转'):'推进中';
-    show(w.push.firstChild,this.coast?'点击停止':r.boost?status:this.toggle?'点击推进':'按住推进');
+    const caption=this.coast?'点击停止':r.boost?status:this.toggle?'点击推进':'按住推进';
+    show(w.title,caption);
+    const hint=this.coast?(turn?status:'再点一下停下'):this.toggle?'再次点击停下':this.level===2?'按住可左右滑动':boost?'松开即可停下':w.touch?'松手即可停下':'或按住空格键';
+    show(w.tip,hint);
+    const point=turn?(r.side<0?'left':'right'):'up';
+    if(w.push.dataset.point!==point)w.push.dataset.point=point;
+    w.push.classList.toggle('driving',r.boost);
+    if(this.toggle||this.coast||w.push.hasAttribute('aria-pressed')){
+      if(w.push.getAttribute('aria-pressed')!==String(this.coast))w.push.setAttribute('aria-pressed',String(this.coast));
+      const name=this.coast?'点击停止':'点击推进，再点停止';
+      if(w.push.getAttribute('aria-label')!==name)w.push.setAttribute('aria-label',name);
+    }
     if(w.left){w.left.classList.toggle('hint',turn&&r.side<0);w.right.classList.toggle('hint',turn&&r.side>0)}
     if(w.left){w.left.classList.toggle('on',steer<0);w.right.classList.toggle('on',steer>0)}
     let s=this.toggle?'点击推进，再点一次停下':'按住推进，松开就会停下';
@@ -265,7 +289,7 @@ export class Quest {
   }
   resetKeys(){this.keyPower=this.steer=this.pointer=this.power=0;this.gamepad.clear();this.coast=false}
   key(e,on){
-    if(this.page!=='playing'||e.metaKey||e.altKey||e.ctrlKey)return;
+    if(this.page!=='playing'||!this.ready||e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
     if(!['ArrowLeft','ArrowRight','ArrowUp','KeyW','KeyA','KeyD','Space'].includes(k))return;
     if(k==='Space'&&on&&e.target.matches('button:focus-visible:not(.power)'))return;
@@ -278,15 +302,20 @@ export class Quest {
   }
   blur(){
     this.resetKeys();
+    if(this.live){
+      if(document.hidden||this.live.mode==='placed')this.live.hide();
+      return;
+    }
     if(this.page==='playing')this.pause();
   }
-  hide(){this.blur()}
+  hide(){if(this.live)this.live.hide();else this.blur()}
   pause(){
     this.resetKeys();
     this.render('paused',`<section class="pause-menu milk">
       <small>${this.item.name}　/　${this.race.passed} 处已通过</small>
       <h2>已暂停</h2><p>已经保留当前位置。</p>
-      ${step('resume',icon('play')+'继续闯关')}
+      ${step('resume',icon('play')+(this.inReality?'继续实景闯关':'继续闯关'))}
+      ${this.inReality?b('plain','普通模式继续本关','milk'):''}
       ${b('restart','重新开始本关','milk')+b('settings','输入设置','milk')+b('order','返回选关','text-btn')}
       </section>`);
   }
@@ -307,8 +336,8 @@ export class Quest {
   back(){
     switch(this.page){
       case 'quest-home':return false;
-      case 'playing':this.pause();break;
-      case 'paused':this.play(true);break;
+      case 'playing':if(this.live&&!this.live.started)this.preview();else this.pause();break;
+      case 'paused':this.action('resume');break;
       case 'settings':
         if(this.previous==='paused')this.pause();
         else if(this.previous==='alignment')this.preview();
@@ -324,6 +353,12 @@ export class Quest {
       case 'home':this.home();break;
       case 'back':this.back();break;
       case 'cover':this.cover=Number(k);this.showCover();break;
+      case 'reality':
+        if(this.page==='quest-home'){
+          this.lineup=[this.cover,(this.cover+1)%3,(this.cover+2)%3];this.i=0;this.times=[];
+          this.app.dataset.board=this.item.file;
+        }
+        this.openAR();break;
       case 'quick':this.lineup=[this.cover,(this.cover+1)%3,(this.cover+2)%3];this.begin();break;
       case 'order':this.choose();break;
       case 'settings':this.settings();break;
@@ -334,10 +369,21 @@ export class Quest {
         this.showOrder();break;
       }
       case 'confirm':if(this.lineup.length)this.begin();break;
-      case 'race':case 'restart':this.play();break;
-      case 'next':if(this.i+1<this.lineup.length)this.begin(this.i+1);else this.recap();break;
+      case 'race':this.play();break;
+      case 'restart':if(this.inReality)this.openAR();else this.play();break;
+      case 'next':
+        if(this.i+1>=this.lineup.length)this.recap();
+        else if(this.inReality){
+          const next=find('[data-action=next]');
+          if(next?.disabled)break;
+          if(next)next.disabled=true;
+          this.i++;this.app.dataset.board=this.item.file;this.openAR();
+        }
+        else this.begin(this.i+1);
+        break;
       case 'pause':this.pause();break;
-      case 'resume':this.play(true);break;
+      case 'resume':if(this.inReality)this.openAR('',true);else this.play(true);break;
+      case 'plain':this.play(true);break;
       case 'assist':this.assist=!this.assist;this.persist();this.showToggles();break;
       case 'tap':this.toggle=!this.toggle;this.persist();this.showToggles();break;
       case 'threshold':this.sensitivity=this.threshold===300&&this.sensitivity===299?300:299;this.threshold=300;this.displaySettings();break;
@@ -345,10 +391,3 @@ export class Quest {
     }
   }
 }
-
-// Static frames follow the artwork in models/Graphics/cue-*.svg. Available before the first decoded frame.
-const cueArt=[
-  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><clipPath id="opening"><path d="M-68.7 -4Q-42.6 -43.9 0 -32.5Q41.9 -43.9 68.7 -4C52.2 47.6 -52.2 47.6 -68.7 -4Z"/></clipPath></defs><rect width="256" height="256" fill="#FFE3BB"/><g transform="translate(128,128)" stroke-linecap="round" stroke-linejoin="round"><g fill="#F7BE8F"><ellipse cx="-84" cy="-19" rx="14" ry="7"/><ellipse cx="84" cy="-19" rx="14" ry="7"/></g><path d="M-24-62q3 3 9 3M15-59q6 0 9-3" stroke="#B87849" stroke-width="5" fill="none"/><path d="M-77.7 -6Q-38.5 -50.5 -16.5 -47.5Q-5 -42.5 0 -42.5Q5 -42.5 16.5 -47.5Q38.5 -50.5 77.7 -6C50.9 66.2 -50.9 66.2 -77.7 -6Z" fill="#F07858" stroke="#6D392C" stroke-width="4.6"/><path d="M-68.7 -4Q-42.6 -43.9 0 -32.5Q41.9 -43.9 68.7 -4C52.2 47.6 -52.2 47.6 -68.7 -4Z" fill="#492A30"/><g clip-path="url(#opening)"><path d="M-53.6 -59.6 H53.6V-18.8Q0 -6.7 -53.6 -18.8Z" fill="#FFFEF9"/><path fill="#FFFDF1" d="M-46.7 39.5V23.4Q0 14.1 46.7 23.4V39.5Z"/></g><path d="M-68.7 -4Q-42.6 -43.9 0 -32.5Q41.9 -43.9 68.7 -4C52.2 47.6 -52.2 47.6 -68.7 -4Z" fill="none" stroke="#592E28" stroke-width="3.2"/><path d="M-17 57.5q17 6 34 0" stroke="#E6A270" fill="none" stroke-width="4"/></g></svg>',
-  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><clipPath id="opening"><path d="M-69 -4Q-42.78 -44.54 0 -32.98Q42.1 -44.54 69 -4C52.44 48.28 -52.44 48.28 -69 -4Z"/></clipPath></defs><rect width="256" height="256" fill="#FFE3BB"/><g transform="translate(128,128)" stroke-linecap="round" stroke-linejoin="round"><g fill="#F7BE8F"><ellipse cx="-84" cy="-19" rx="14" ry="7"/><ellipse cx="84" cy="-19" rx="14" ry="7"/></g><path d="M-24-62q3 3 9 3M15-59q6 0 9-3" stroke="#B87849" stroke-width="5" fill="none"/><path d="M-78 -6Q-38.64 -51 -16.56 -48Q-5 -43 0 -43Q5 -43 16.56 -48Q38.64 -51 78 -6C51.06 67.0 -51.06 67.0 -78 -6Z" fill="#F07858" stroke="#6D392C" stroke-width="4.6"/><path d="M-69 -4Q-42.78 -44.54 0 -32.98Q42.1 -44.54 69 -4C52.44 48.28 -52.44 48.28 -69 -4Z" fill="#492A30"/><g clip-path="url(#opening)"><path d="M-53.82 -60.52 H53.82V-19.0Q0 -6.8 -53.82 -19.0Z" fill="#FFFEF9"/><path d="M-43 49Q-32 -21.6 0 -19.32Q37 -16.0 44 49Z" fill="#FC8470" stroke="#AE4443" stroke-width="3"/><path d="M0 -6.5v13" stroke="#DA5146" stroke-width="3.5"/></g><path d="M-69 -4Q-42.78 -44.54 0 -32.98Q42.1 -44.54 69 -4C52.44 48.28 -52.44 48.28 -69 -4Z" fill="none" stroke="#592E28" stroke-width="3.2"/><path d="M-17 58q17 6 34 0" stroke="#E6A270" fill="none" stroke-width="4"/></g></svg>',
-  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><clipPath id="opening"><path d="M-39 0C-39 -34.58 39 -34.58 39 0C39 34.58 -39 34.58 -39 0Z"/></clipPath></defs><rect width="256" height="256" fill="#FFE3BB"/><g transform="translate(128,128)" stroke-linecap="round" stroke-linejoin="round"><g fill="#F7BE8F"><ellipse cx="-84" cy="-19" rx="14" ry="7"/><ellipse cx="84" cy="-19" rx="14" ry="7"/></g><path d="M-24-62q3 3 9 3M15-59q6 0 9-3" stroke="#B87849" stroke-width="5" fill="none"/><path d="M-48 0C-48 -51.26 48 -51.26 48 0C48 54.44 -48 54.44 -48 0Z" fill="#F07858" stroke="#6D392C" stroke-width="4.6"/><path d="M-39 0C-39 -34.58 39 -34.58 39 0C39 34.58 -39 34.58 -39 0Z" fill="#492A30"/><g clip-path="url(#opening)"><ellipse cx="1" cy="32" rx="21" ry="12" fill="#EB7762"/></g><path d="M-39 0C-39 -34.58 39 -34.58 39 0C39 34.58 -39 34.58 -39 0Z" fill="none" stroke="#592E28" stroke-width="3.2"/><path d="M-17 50q17 6 34 0" stroke="#E6A270" fill="none" stroke-width="4"/></g></svg>'
-];

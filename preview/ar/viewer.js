@@ -7,7 +7,7 @@ const {sin,cos,min,max}=Math;
 const LUT=Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,i/255,i/255),T.SRGBColorSpace).r);
 const cache=new Map();
 const base=new URL('./media/',import.meta.url);
-export function asset(name){return new URL(name,base).href+"?v=8c9b87b293"}
+export function asset(name){return new URL(name,base).href+"?v=46c93f32f7"}
 // Portable soft studio for a handheld toy. Coordinates are in view space so
 // the broad windows move across the lacquer when a visitor turns Pato.
 // No environment downloads, shadow maps, post effects or baked dark creases.
@@ -297,6 +297,9 @@ export class Room {
       const side=Math.min(screen.width,screen.height)*clip(devicePixelRatio||1,1.5,2.35);
       this.surface=clip(Math.round(side),640,1120);
       this.host.style.overflow='hidden';
+      // Allocate before inserting the canvas. Some WebKit compositors keep
+      // the original empty layer if the backing surface changes after mount.
+      driver.setSize(this.surface,this.surface,false);
     }
     const ambient=new T.HemisphereLight(0xfff8f4,0xfad0bf,1.68);
     const sun=new T.DirectionalLight(0xfff8ed,2.52);
@@ -441,7 +444,7 @@ export class Room {
     }
     c.left=-c.right;c.bottom=-c.top;c.updateProjectionMatrix();
     this.renderer.shadowMap.enabled=this.tag!=='pato2'&&!(navigator.deviceMemory&&navigator.deviceMemory<4);
-    this.renderer.render(this.scene,c);
+    if(this.projection)this.projection.project();else this.renderer.render(this.scene,c);
   }
   draw(time){
     this.raf=0;

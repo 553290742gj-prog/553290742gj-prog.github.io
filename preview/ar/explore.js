@@ -1,5 +1,5 @@
-import {asset,clip} from './viewer.js?v=8c9b87b293';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=8c9b87b293';
+import {asset,clip} from './viewer.js?v=46c93f32f7';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=46c93f32f7';
 const chapters=[
   {place:'林间小径',subject:'合影',event:'和向导合影',why:'和 Pato 一起，把树影拍进照片。',card:'舒适区',icon:'lens',phrase:'把出发的这一刻留在照片里。',invite:'试着转一转我，找好角度就按快门。也可以换成你眼前的风景。'},
   {place:'湖畔公园',subject:'涂鸦',event:'为公园添一笔',why:'画一画湖面上的倒影。',card:'成长领域',icon:'paint',phrase:'这片湖，多了一笔你的颜色。',invite:'在水面上画点什么吧。可以用手指画，也可以盖一朵花。'},
@@ -46,6 +46,7 @@ export class Guide {
   get count(){return chapters.filter((c,i)=>this.got(i)).length}
   next(j){for(let k=1;k<=3;k++)if(!this.got((j+k)%3))return (j+k)%3;return (j+1)%3}
   start(key){
+    if(key==='ar'||key?.startsWith('ar-')){this.openAR(key.slice(3));return}
     if(key==='pato'||attitudes.includes(key)){this.pose=Math.max(0,attitudes.indexOf(key));this.studio()}
     else if(['photo','draw','mail'].includes(key)){
       this.index=['photo','draw','mail'].indexOf(key);this.route();
@@ -76,6 +77,7 @@ export class Guide {
       </section>
       <div class="gu-foot">
         ${b('map',icon('map'),'map-button frost','查看探索地图')}
+        ${b('reality',icon('focus')+'<span>AR 合影</span>','to-live','和 Pato 实景合影')}
         ${b(this.count===3?'treasure':'go',`<span class="gu-knob">${icon('chest')}</span><span class="explore-label">${this.count===3?'合成纪念品':this.count?'继续探索':'开始探索'}</span>${icon('forward')}`,'go-trip')}
       </div>`,signal=>{
       this.model('.hero-pato');this.showPlaces();
@@ -163,6 +165,7 @@ export class Guide {
     else this.frame();
   }
   frame(){
+    this.arPhoto=false;
     const draw=this.index===1;
     this.ink=[];this.pen=0;this.zoom=1;this.framePhoto=null;this.snapPending=false;
     this.scene('lens-view'+(draw?' doodle':''),`
@@ -220,8 +223,8 @@ export class Guide {
       if(b){b.textContent='用我的相机';find('.draw-label').textContent=this.room.fallback?'校园实景照片':'校园实景 · 拖动 Pato 转身'}
     }
   }
-  hide(){this.stopCamera()}
-  blur(){if(this.stream)this.stopCamera()}
+  hide(){this.live?.hide();this.stopCamera()}
+  blur(){if(this.live?.mode==='placed')this.live.hide();if(this.stream)this.stopCamera()}
   enablePen(signal){
     const pen=find('#paint');let stroke;
     const resize=()=>{
@@ -304,18 +307,34 @@ export class Guide {
     if(this.index===0)this.earned();
     this.scene('review',uiHead('<b>打卡手记</b>')+
       `<figure class="postcard"><div class="polaroid"></div>
-        <figcaption>${this.chapter.place}<small>AR-SOUL &nbsp; / &nbsp; 0${this.index+1}</small></figcaption>
+        <figcaption>${this.arPhoto?'和 Pato 的合影':this.chapter.place}<small>AR-SOUL &nbsp; / &nbsp; 0${this.index+1}</small></figcaption>
       </figure><div class="retakes">${b('again',this.index===0?'再拍一张':'重新画','frost')+b('save',icon('save')+'保存到本机','frost')}</div>
       ${big('earn','收下这张卡片'+icon('next'))}`,()=>{
         const card=find('.postcard'),photo=this.framePhoto;
         card.style.setProperty('--photo-ratio',photo.width/photo.height);
         card.classList.toggle('wide-shot',photo.width>photo.height);
         find('.polaroid').append(photo);
+        this.localPhoto=null;
+        if(this.arPhoto&&navigator.canShare&&navigator.share)photo.toBlob(blob=>{
+          if(!blob||this.framePhoto!==photo||!card.isConnected)return;
+          const file=new File([blob],'AR-SOUL-Pato.jpg',{type:'image/jpeg'});
+          if(safe(()=>navigator.canShare({files:[file]}))){
+            this.localPhoto=file;
+            find('[data-action=save]').innerHTML=icon('save')+'保存或分享';
+          }
+        },'image/jpeg',.94);
       });
   }
   save(canvas=this.framePhoto){
     if(!canvas)return;
-    const name='AR-SOUL-'+this.chapter.place+'.jpg';
+    if(this.arPhoto&&this.localPhoto&&canvas===this.framePhoto){
+      navigator.share({files:[this.localPhoto]}).catch(err=>{
+        if(err?.name==='AbortError')return;
+        this.localPhoto=null;this.save(canvas);
+      });
+      return;
+    }
+    const name='AR-SOUL-'+(this.arPhoto?'Pato':this.chapter.place)+'.jpg';
     canvas.toBlob(blob=>{
       if(!blob){message('保存失败，请再试一次。');return}
       const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
@@ -400,7 +419,8 @@ export class Guide {
   }
   back(){
     if(this.page==='guide-home')return false;
-    if(this.page==='review'){this.frame();return}
+    if(this.page==='live-pato'){this.home();return}
+    if(this.page==='review'){this.action('again');return}
     if(this.page==='recall'){this.reward();return}
     if(this.page.startsWith('lens-view')||this.page==='letter-page'){this.route(true);return}
     this.home();
@@ -429,7 +449,8 @@ export class Guide {
       case 'clear':this.ink.length=0;this.redraw();break;
       case 'zoom':this.zoom=this.zoom===1?1.35:1;find('[data-action=zoom]').textContent=this.zoom===1?'1×':'1.35×';find('.take-pato').style.transform='scale('+this.zoom+')';break;
       case 'reset':this.zoom=1;this.room.reset(-.19);find('.take-pato').style.transform='';find('[data-action=zoom]').textContent='1×';break;
-      case 'again':this.frame();break;
+      case 'reality':this.openAR();break;
+      case 'again':if(this.arPhoto)this.openAR(this.arPhoto);else this.frame();break;
       case 'save':this.save();break;
       case 'device':this.camera();break;
       case 'earn':this.earn();break;

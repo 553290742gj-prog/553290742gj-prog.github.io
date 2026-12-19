@@ -1,7 +1,7 @@
-import {Room,clip} from './viewer.js?v=8c9b87b293';
-import {icon,find,message} from './ui.js?v=8c9b87b293';
-import {Guide} from './explore.js?v=8c9b87b293';
-import {Quest} from './quest.js?v=8c9b87b293';
+import {Room,clip} from './viewer.js?v=46c93f32f7';
+import {icon,find,message} from './ui.js?v=46c93f32f7';
+import {Guide} from './explore.js?v=46c93f32f7';
+import {Quest} from './quest.js?v=46c93f32f7';
 const url=new URL(location.href);
 const quest=url.searchParams.get('play')==='quest';
 const embedded=window.parent!==window;
@@ -64,6 +64,17 @@ new ResizeObserver(()=>room.resize()).observe(host);
 let cleanup=null;
 const context={
   app,room,embedded,
+  async openAR(pose='',resume=false){
+    const snapshot=app.firstElementChild;
+    try{
+      const {Reality}=await import('./reality.js?v=46c93f32f7');
+      if(app.firstElementChild!==snapshot||room.disposed)return;
+      new Reality(game,quest,pose,resume).start();
+    }catch{
+      if(!app.firstElementChild)game.home();
+      message('实景模式加载失败，普通模式仍可试玩。');
+    }
+  },
   earned(){if(embedded)window.parent.postMessage({source:'guojun-ar',key:'earned',stamp:quest?'medal':'photo'},location.origin)},
   render(where,content,after){
     cleanup?.();room.detach();message('');

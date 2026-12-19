@@ -177,3 +177,10 @@
  #work .thumb.ar-cover .cover-line small{font-size:8px;margin-bottom:1.45cqw}
  #work .thumb.ar-cover .go{padding:6px 10px;font-size:11px}
 }
+/* Open the camera view in the top-level tab so iOS can use the full screen. */
+.ar-launch a[data-ar-live]{color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1px var(--line);gap:9px}
+.ar-launch [data-ar-live] svg{color:var(--accent);height:20px;width:20px;translate:none}
+.ar-launch a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(hover:hover){.ar-launch a[data-ar-live]:hover{box-shadow:inset 0 0 0 1px var(--accent)}}
+@media(max-width:760px){.ar-launch a[data-ar-live],.ar-launch a[data-ar-main]{flex:1;gap:8px;padding-inline:10px}}
+@media(max-width:364px){.ar-launch a[data-ar-live],.ar-launch a[data-ar-main]{padding-inline:5px;gap:7px;font-size:14px}}

@@ -522,6 +522,7 @@
     const original=window.portfolio.progress().saved;
     const trigger=area.querySelector("[data-ar-main]");
     const turn=area.querySelector("[data-ar-model]");
+    const live=area.querySelector("[data-ar-live]");
     const examples=Array.from(area.querySelectorAll("[data-angle]"));
     const rail=area.querySelector(".ar-parts");
     const art=area.querySelector(".ar-study img");
@@ -605,6 +606,12 @@
       counter.textContent="0"+(i+1)+" / 0"+examples.length;
       path.searchParams.set("start",choice.dataset.angle);
       turn.href=path.href;
+      if(live){
+        const phone=new URL(path);
+        phone.searchParams.set("start","ar-"+choice.dataset.angle);
+        live.href=phone.href;
+        live.setAttribute("aria-label",(guide?"实景合影，":"实景闯关，")+choice.textContent);
+      }
       turn.setAttribute("aria-label",guide?"转动模型，"+choice.textContent:"进入"+choice.textContent+"关卡");
       if(art.src===pic.src){art.alt=pic.alt;return}
       pic.decode().then(()=>{
@@ -631,7 +638,7 @@
     modal.dataset.prototype=area.dataset.prototype;
     modal.innerHTML=`<div class="ar-window">
        <div class="ar-toolbar"><h2 id="ar-live-title">${label}</h2>
-         <span class="ar-device">网页模拟</span>
+         <span class="ar-device">网页试玩</span>
          <span class="ar-feedback" role="status"></span>
          <button type="button" class="ar-close" aria-label="关闭体验，返回作品页" autofocus><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M4 14L14 4"/></svg></button>
        </div>
@@ -665,7 +672,7 @@
       wait.querySelector("a").href=link.href;
       feedback.textContent="";
       frame=document.createElement("iframe");
-      frame.setAttribute("allow",guide?"camera 'self'; microphone 'none'":"camera 'none'; microphone 'none'");
+      frame.setAttribute("allow","camera 'self'; microphone 'none'");
       frame.setAttribute("referrerpolicy","same-origin");
       frame.title=guide?"AR 寻宝互动原型":"压力闯关互动原型";
       frame.src=link.href;

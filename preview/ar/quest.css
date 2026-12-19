@@ -148,10 +148,12 @@
 .progress em:nth-child(2){right:69%}
 .progress em:nth-child(3){right:35%}
 .progress:not([data-count="0"]) em:nth-child(2),.progress[data-count="2"] em:nth-child(3),.progress[data-count="3"] em{background:var(--accent);box-shadow:0 0 0 2px #fff}
-.move-demo{border-radius:12px;width:100px;left:25px;top:189px;display:grid;gap:7px;justify-items:center}
-.quest .move-demo:focus-visible{outline-color:#8d471b}
-.move-demo video{pointer-events:none;width:76px;height:76px;object-fit:cover;border-radius:50%;background:#ffd8a8;outline:2px solid #fff;outline-offset:2px}
-.move-demo span{font-size:13px;color:#4d5b50;line-height:1.4}
+.move-demo{border-radius:12px;width:150px;left:32px;top:181px;display:grid;gap:8px;justify-items:center}
+.quest .move-demo:focus-visible{outline-color:var(--accent)}
+.move-demo video{pointer-events:none;display:block;width:100%;height:auto;aspect-ratio:25/13;object-fit:cover;border-radius:10px;background:#f2c5ae;box-shadow:0 0 0 2px #fffefa,0 3px 5px #5d452819}
+.move-demo span{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4;color:#425047}
+.move-demo span::before{content:"";display:block;box-sizing:border-box;width:9px;height:10px;background:var(--accent);clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.move-demo.running span::before{background:none;border-inline:3px solid var(--accent);clip-path:none}
 .pause-button{top:22px;right:24px;gap:7px;padding:0 9px}
 .pause-button .icon{width:20px;height:20px}
 .signal{width:159px;right:30px;bottom:165px;display:flex;flex-direction:column;gap:7px}
@@ -162,14 +164,30 @@
 .gauge i{background:var(--orange)}
 .gauge::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(5% - 1px),var(--pale) calc(5% - 1px) 5%)}
 .gauge span{width:2.5px;height:calc(100% + 10px);top:-5px;position:absolute;background:#222820;box-shadow:0 0 0 1px #fff;border-radius:1px;z-index:2}
-.signal.enough .gauge i{background:#22865f}
-.signal.enough .value{color:#136847}
-.quest .power{width:161px;height:110px;bottom:30px;right:28px;border-radius:26px;display:flex;flex-direction:column;gap:5px;
- box-shadow:inset 0 2px #ffb78a,0 5px 0 #d15e22,0 11px 18px -10px #88422240}
-.quest .power strong{font-weight:700;font-size:22px;line-height:1.38}
-.quest .power span{font-size:13px;font-weight:500;letter-spacing:0}
-.quest .power.lit,.quest .power:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 2px 7px #88340611,0 1px #bd5219;background:#ff9a50}
-.quest .power.lit strong::before{content:"";display:inline-block;width:8px;height:8px;background:#fff;border-radius:50%;margin-right:8px;vertical-align:middle}
+.signal.enough .gauge i{background:var(--accent)}
+.signal.enough .value{color:var(--accent)}
+/* The hit target stays fixed. Only the key cap travels down to its base. */
+.quest .power{width:161px;height:110px;bottom:30px;right:28px;border-radius:23px;padding:0;align-items:flex-start;touch-action:none}
+.quest .power:active:not(:disabled){transform:none}
+.pedal-face{position:relative;width:100%;height:calc(100% - 4px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+ border-radius:22px;border:1px solid #31210e12;background:#fffefa;box-shadow:0 4px #343c2d30,0 6px 9px -5px #343c2d1c;
+ color:var(--ink);transition:transform .15s var(--ease),border-color .16s,background-color .16s,box-shadow .15s,color .16s;pointer-events:none}
+.pedal-face svg{width:26px;height:22px;margin-bottom:3px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s var(--ease)}
+.pedal-face path:first-child{opacity:.38;transition:opacity .15s}
+.pedal-face strong{font-weight:700;font-size:20px;line-height:1.38;letter-spacing:.025em}
+.pedal-face small{font-size:13px;line-height:1.4;font-weight:500;color:#525c52}
+.power[data-point=left] svg{transform:rotate(-90deg)}
+.power[data-point=right] svg{transform:rotate(90deg)}
+.power.lit .pedal-face{transform:translateY(3px);background:color-mix(in srgb,var(--pale) 55%,white);color:var(--accent);
+ box-shadow:0 1px #343c2d26,inset 0 0 0 1px currentColor;border-color:var(--accent);transition-duration:.09s}
+.power.driving svg path:first-child{opacity:1}
+.power.driving[data-point=up] svg{transform:translateY(-2px)}
+.quest .power:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media (hover:hover){
+ .quest .power:hover:not(:disabled){filter:none}
+ .power:hover:not(.lit) .pedal-face{border-color:var(--accent);color:var(--accent)}
+}
+@media (prefers-reduced-motion:reduce){.power.driving[data-point=up] svg{transform:none}}
 .stick{bottom:27px;left:28px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;width:165px}
 .stick .toggle{min-height:44px;width:100%;font-size:15px;justify-content:space-between;margin-bottom:1px}
 .quest .pad{height:77px;flex:1;border-radius:22px;font-size:20px;background:#fffdf8;border:1px solid #31210e0d;box-shadow:0 3px 0 #2f352327}
@@ -264,14 +282,15 @@
 .portrait .playing .q-field img{opacity:.48}
 .portrait .playing .q-field::after{background:linear-gradient(var(--pale),transparent 40%,transparent 62%,var(--pale))}
 .portrait .board-game{width:102%;height:calc(var(--height) - 403px);left:-1%;top:110px}
-.portrait .hud{height:93px;top:23px;left:22px;width:195px;gap:8px;grid-template-columns:1fr auto;align-items:center;align-content:start}
+.portrait .hud{height:93px;top:23px;left:22px;width:166px;gap:8px;grid-template-columns:1fr auto;align-items:center;align-content:start}
 .portrait .hud strong{grid-area:2 / 1;font-size:20px}
 .portrait .hud small{grid-column:1/-1;font-size:13px}
 .portrait .hud .passes{grid-area:2 / 2;font-size:12px;margin:0}
 .portrait .progress{grid-column:1/-1;margin-top:3px}
-.portrait .move-demo{left:auto;right:73px;top:20px;width:75px}
-.portrait .move-demo video{width:55px;height:55px}
-.portrait .move-demo span{font-size:11px}
+.portrait .move-demo{left:auto;right:73px;top:21px;width:108px;gap:7px}
+.portrait .move-demo video{border-radius:8px}
+.portrait .move-demo span{font-size:12px}
+.portrait .move-demo span::before{width:7px;height:9px;border-width:2px}
 .portrait .pause-button{top:18px;right:13px;width:47px;height:48px;padding:0}
 .portrait .pause-button span{display:none}
 .portrait .pause-button .icon{width:24px;height:24px}
