@@ -17,7 +17,7 @@
     #entry .rail{border-radius:8px;background:#2a241716;width:140px;overflow:hidden}
     #entry .rail:after{content:"";display:block;height:3px;border-radius:8px;background:#bc6117;width:45%;animation:reading 1.5s ease-in-out alternate infinite}
     #entry[data-error] .rail{display:none}
-    #entry a{color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px}#entry [hidden]{display:none}
+    #entry a{display:inline-flex;align-items:center;color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px}#entry [hidden]{display:none}
     @keyframes reading{to{transform:translateX(122%)}}
     @media(prefers-reduced-motion:reduce){#entry .rail:after{animation:none}#entry .arrival{transition:none}}
   </style>
@@ -33,10 +33,23 @@
       const quest=q.get('play')==='quest',start=q.get('start')||'';
       const link=(rel,href)=>{
         const el=document.createElement('link');
-        el.rel=rel;el.href=href;document.head.append(el);
+        el.rel=rel;el.href=href;
+        document.head.append(el);
       };
-      link('stylesheet','./ui.css?v=c175405c8e');
-      link('stylesheet',quest?'./quest.css?v=c175405c8e':'./guide.css?v=c175405c8e');
+      // Dynamic styles may arrive after the matching view has rendered. Keep
+      // the loading screen on top until all controls have a usable contrast.
+      const style=href=>new Promise(resolve=>{
+        const el=document.createElement('link');
+        el.rel='stylesheet';el.href=href;
+        el.onload=()=>resolve(Boolean(el.sheet));
+        el.onerror=()=>resolve(false);
+        document.head.append(el);
+      });
+      window.arStylesReady=Promise.all([
+        style('./ui.css?v=c175405c8e'),
+        style(quest?'./quest.css?v=c175405c8e':'./guide.css?v=c175405c8e'),
+        style('./reality.css?v=c175405c8e')
+      ]).then(flags=>flags.every(Boolean));
       link('modulepreload',quest?'./quest.js?v=c175405c8e':'./explore.js?v=c175405c8e');
       if(quest)link('modulepreload','./course.js?v=c175405c8e');
       if(!/^ar(?:-|$)/.test(start))return;
@@ -58,7 +71,7 @@
       },{once:true});
     })();
   </script>
-  <link rel="stylesheet" href="./reality.css?v=c175405c8e">
+
 
 </head>
 <body>
@@ -78,8 +91,16 @@
     if(quest){loading.style.background='#eef5ed';loading.querySelector('[target]').href='../projects/ar-pressure-quest.html#video'}
     const info=loading.querySelector('span'),again=loading.querySelector('a');
     again.href=location.href;
+    again.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();location.reload();
+    });
     const slow=setTimeout(()=>{info.textContent='网络有点慢，还在加载。也可以先看演示。';again.hidden=false},7000);
-    import('./main.js?v=c175405c8e').catch(()=>{
+    const launch=async()=>{
+      if(!(await window.arStylesReady))throw new Error('Styles unavailable');
+      await import('./main.js?v=c175405c8e');
+    };
+    launch().catch(()=>{
       clearTimeout(slow);loading.dataset.error='';again.hidden=false;
       info.textContent=navigator.onLine?'互动原型没有载入，请重试或先看演示。':'网络已断开，恢复连接后可以重试。';
       if(parent!==window)parent.postMessage({source:'guojun-ar',key:'entry-error'},location.origin);
