@@ -1,5 +1,8 @@
 export const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const shapes={
+  focus:'<path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+  flipCamera:'<path d="M3 10V7h4l1.5-3h7L17 7h4v3m0 5v4H3v-4m4-2c0-4 5-6 8-3l1 1m-3 0h3V8m1 5c0 4-5 6-8 3l-1-1m3 0H8v3"/>',
   wave:'<path d="M5 14 3.6 9.5a1.4 1.4 0 1 1 2.7-.8L7.5 12 6 5.4c-.4-2 2.5-2.6 3-.8l1.6 5.9-.5-7a1.45 1.45 0 1 1 2.9 0l.6 6.4.6-5a1.5 1.5 0 0 1 3 .5l-.8 8.6 2.4-2.6c1.5-1.7 3.6.4 2.3 2.1L16 20c-4 4-9.5.8-11-6ZM2 16q.5 3.1 3 5m14-18q2 1 2.5 4"/>',
   back:'<path d="m15 5-7 7 7 7"/>',
   home:'<path d="M3 10.3 12 3l9 7.3V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
