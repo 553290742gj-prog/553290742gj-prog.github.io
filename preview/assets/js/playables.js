@@ -531,10 +531,70 @@
     let active=0,visit=0,awarded=!!progress.saved?.earned || !!(guide?original?.captured:original?.p===1);
     if(awarded)progress.earned(stamp);
     function remember(){progress.save({view:active,earned:awarded})}
+    // Inline clips use the same pose as the viewer. Never request an off-screen loop.
+    const quiet=matchMedia("(prefers-reduced-motion: reduce)");
+    const motionBtn=area.querySelector(".ar-clip-control");
+    const conserve=!!navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType||"");
+    let movie=null,readyToPlay=false,played=false,requested=0;
+    function indicator(playing){
+      if(!motionBtn)return;
+      const label=(playing?"暂停":movie?.ended?"重播":"播放")+examples[active].textContent+"动作";
+      motionBtn.dataset.mode=playing?"pause":movie?.ended?"replay":"play";
+      motionBtn.setAttribute("aria-label",label);motionBtn.title=label;
+    }
+    function clearClip(){
+      ++requested;
+      if(movie){
+        const old=movie;
+        movie=null;
+        old.pause();old.removeAttribute("src");old.load();old.remove();
+      }
+      indicator(false);
+    }
+    function startClip(manual=false){
+      const url=examples[active]?.dataset.film;
+      if(!url||signal.aborted||document.hidden)return;
+      if(!manual&&(!readyToPlay||played||quiet.matches||conserve||document.querySelector("dialog[open]")))return;
+      played=true;
+      if(!movie){
+        const v=document.createElement("video");
+        v.className="ar-inset";v.setAttribute("aria-hidden","true");
+        v.disablePictureInPicture=true;v.playsInline=true;v.defaultMuted=true;v.muted=true;
+        v.addEventListener("playing",()=>{
+          if(movie!==v||v.paused)return;
+          v.classList.add("showing");indicator(true);
+        });
+        v.addEventListener("pause",()=>{if(movie===v)indicator(false)});
+        v.addEventListener("ended",()=>{if(movie===v)indicator(false)});
+        v.addEventListener("error",()=>{if(movie===v)clearClip()});
+        movie=v;turn.append(v);v.src=url;
+      }
+      if(movie.ended)movie.currentTime=0;
+      const call=++requested;
+      movie.play()?.catch(()=>{if(call===requested)clearClip()});
+    }
+    if(guide&&motionBtn){
+      motionBtn.hidden=false;indicator(false);
+      on(motionBtn,"click",()=>{
+        if(movie&&!movie.paused&&!movie.ended){movie.pause();indicator(false)}
+        else startClip(true);
+      });
+      on(quiet,"change",()=>{if(quiet.matches)clearClip()});
+      on(document,"visibilitychange",()=>{if(document.hidden)movie?.pause()});
+      on(signal,"abort",clearClip,{once:true});
+      if(window.IntersectionObserver){
+        const observer=new IntersectionObserver(([entry])=>{
+          readyToPlay=entry.isIntersecting&&entry.intersectionRatio>=.25;
+          if(readyToPlay)startClip();else movie?.pause();
+        },{threshold:[0,.25]});
+        observer.observe(turn);on(signal,"abort",()=>observer.disconnect(),{once:true});
+      }
+    }
     function select(i){
       const choice=examples[i];
       if(!choice)return;
       active=i;
+      if(guide){clearClip();played=false;startClip();}
       area.dataset.active=String(i);
       const rev=++visit;
       const pic=new Image();
@@ -599,6 +659,7 @@
     }
     function open(link){
       if(modal.open||document.querySelector("dialog[open]"))return;
+      movie?.pause();
       wait.hidden=false;
       wait.querySelector("span").textContent="正在打开原型…";
       wait.querySelector("a").href=link.href;
@@ -633,7 +694,7 @@
     on(modal,"click",e=>{if(e.target===modal)close()});
     on(modal,"layer:closed",empty);
     on(modal,"close",()=>{if(!modal.open)empty()});
-    on(view,"resize",size);on(view,"scroll",size);
+    on(window,"resize",size);on(view,"resize",size);on(view,"scroll",size);
     on(signal,"abort",()=>{empty();modal.remove()},{once:true});
   });
 })();

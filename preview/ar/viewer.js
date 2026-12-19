@@ -7,7 +7,103 @@ const {sin,cos,min,max}=Math;
 const LUT=Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,i/255,i/255),T.SRGBColorSpace).r);
 const cache=new Map();
 const base=new URL('./media/',import.meta.url);
-export function asset(name){return new URL(name,base).href+"?v=e0de89101c"}
+export function asset(name){return new URL(name,base).href+"?v=8c9b87b293"}
+// Portable soft studio for a handheld toy. Coordinates are in view space so
+// the broad windows move across the lacquer when a visitor turns Pato.
+// No environment downloads, shadow maps, post effects or baked dark creases.
+function toy(surface){
+ return new T.ShaderMaterial({
+  vertexColors:true,side:T.DoubleSide,
+  defines:{SURFACE:surface},
+  vertexShader:`
+    varying vec3 vBase, vNormal, localPoint;
+    void main(){
+      vNormal=normalMatrix*normal;
+      localPoint=position;
+      vBase=color;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
+  fragmentShader:`
+    varying vec3 vBase, vNormal, localPoint;
+    float diffuse(vec3 n,vec3 l) {
+      float k=clamp(dot(n,l)*.61+.39,0.,1.);
+      return k*k*(1.9-.9*k);
+    }
+    float windowShape(vec3 n,vec3 c,vec2 radii,float feather) {
+      vec3 x=normalize(cross(vec3(0.,1.,0.),c));
+      vec2 st=abs(vec2(dot(n,x),dot(n,cross(c,x))))/radii;
+      float d=dot(st,st)*.47+.53*(st.x*st.x*st.x*st.x+st.y*st.y*st.y*st.y);
+      return max(0.,dot(c,n))*(1.-smoothstep(.0,1.+feather,d));
+    }
+    float drop(vec2 q,vec2 b,float r,float blur) {
+      vec2 a=abs(q)-b+r;
+      float d=min(max(a.x,a.y),0.)+length(max(a,vec2(0.)))-r;
+      return 1.-smoothstep(-blur*.55,blur,d);
+    }
+    void main(){
+      vec3 n=normalize(vNormal);
+      if(!gl_FrontFacing)n=-n;
+      vec3 p=localPoint;
+      float edge=1.-clamp(n.z,0.,1.);
+      vec3 k=normalize(vec3(-.49,.76,.65));
+      vec3 key=normalize(k+vec3(0.,0.,1.));
+      vec3 r=normalize(vec3(.78,.64,-.49));
+      float rim=diffuse(n,r);
+      float keyLight=diffuse(n,k);
+      float ice=diffuse(n,normalize(vec3(.8,.17,.75)));
+      float bounce=diffuse(n,normalize(vec3(-.06,-1.,.09)));
+      vec3 boxB=normalize(vec3(.54,.09,.81));
+      vec3 back=normalize(vec3(.79,.56,.32));
+      float snow=windowShape(n,key,vec2(.16,.207),3.72);
+      float strip=windowShape(n,boxB,vec2(.093,.27),4.5);
+      float outside=windowShape(n,back,vec2(.12,.259),2.8);
+      vec3 c;
+    #if SURFACE==1
+      // Soft display with a cool glint only on the rolled edge.
+      vec3 refl=normalize(vec3(-.43,.43,.84));
+      float band=smoothstep(.36,.92,p.y-p.x*.46);
+      c=vBase*(.96+.23*n.y)+vec3(.012,.018,.034)*band;
+      c+=vec3(.24,.36,.58)*(.09*snow+.064*strip+.26*edge*edge+.10*outside);
+      c+=vec3(.009,.017,.029)*pow(max(dot(n,refl),0.),6.);
+    #else
+      // Warm peach bounce under the yellow ABS, neutral bounce under the hands.
+      vec3 light=vec3(.414,.386,.451)+vec3(.544,.526,.532)*keyLight+vec3(.234,.228,.225)*rim
+                   +vec3(.138,.15,.158)*ice+vec3(.309,.093,.058)*bounce;
+      c=vBase*light;
+      #if SURFACE==0
+        c*=mix(vec3(.971,.804,.71),vec3(1.047,1.008,1.0),smoothstep(-1.16,.77,p.y));
+      #endif
+      float ao=1.;
+    #if SURFACE==0
+      if(p.z>.33){
+        float face=drop(p.xy-vec2(.009,.144),vec2(1.084,.695),.291,.056);
+        float dial=1.-smoothstep(.16,.239,distance(p.xy,vec2(.673,-.757)));
+        float buttons=1.-smoothstep(.083,.139,min(distance(p.xy,vec2(-.77,-.677)),distance(p.xy,vec2(-.495,-.801))));
+        ao-=(1.-smoothstep(.479,.505,p.z))*(.27*face+.18*dial+.214*buttons);
+      }
+    #elif SURFACE==3
+      float collar=1.-smoothstep(.021,.268,-p.y);
+      ao-=.143*collar;
+    #elif SURFACE==4
+      float join=1.-smoothstep(.015,.325,length(p));
+      ao-=join*.224;
+      c*=vec3(.78,.826,.88);
+    #endif
+      c*=ao;
+      float g=pow(max(0.,dot(n,key)),25.);
+      float rimglow=rim*(.14+.73*edge);
+    #if SURFACE==2 || SURFACE==3 || SURFACE==4
+      c+=vec3(.069*g+.042*snow+.021*strip+.098*outside+.119*rimglow+.024*edge);
+    #else
+      c+=vec3(.071*g+.14*snow+.061*strip+.304*outside+.128*rimglow+.023*edge);
+    #endif
+      c+=vec3(.077,.075,.069)*edge*edge*(1.-smoothstep(-.12,.19,n.x));
+    #endif
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`
+ });
+}
 function decode(bytes,tag,shader){
   const d=new DataView(bytes), group=new T.Group(), meshes={},home={};
   let i=0;
@@ -35,10 +131,10 @@ function decode(bytes,tag,shader){
     geo.setIndex(new T.BufferAttribute(indices,1));
     geo.computeBoundingSphere();
     const isPato=tag==='pato2',lit=/^(Eye|Wink|Smile|Beam|Display)/.test(name)&&isPato;
-    const mat=lit?shader.led:isPato?(name==='ScreenGlass'?shader.glass:shader.enamel):shader.wood;
+    const mat=lit?shader.led:isPato?(name==='ScreenGlass'?shader.glass:/^Boot/.test(name)?shader.shoe:/^(Hold|Sleeve)/.test(name)?shader.arm:/^(Glove|Brow|Letter)/.test(name)?shader.puff:shader.enamel):shader.wood;
     const obj=new T.Mesh(geo,mat);
-    obj.name=name;obj.castShadow=!lit&&name!=='Contact'&&name!=='ScreenGlass';
-    obj.receiveShadow=!lit&&name!=='ScreenGlass'&&name!=='Contact';
+    obj.name=name;obj.castShadow=!isPato&&name!=='Contact'&&name!=='ScreenGlass';
+    obj.receiveShadow=!isPato&&name!=='ScreenGlass'&&name!=='Contact';
     obj.position.copy(origin);
     if(isPato&&/^(Wink|Letter|CameraProp|Hold|Beam)/.test(name))obj.visible=false;
     meshes[name]=obj;home[name]=origin;group.add(obj);
@@ -215,9 +311,9 @@ export class Room {
     scene.add(ambient,sun,back,fill);
     this.lights={ambient,sun,back,fill};
     const sheet=(r,m=0)=>new T.MeshStandardMaterial({vertexColors:true,roughness:r,metalness:m,side:T.DoubleSide});
-    const enamel=sheet(.342,.023),glass=sheet(.457,.08),wood=sheet(.63);
+    const enamel=toy(0),glass=toy(1),puff=toy(2),shoe=toy(3),arm=toy(4),wood=sheet(.63);
     const led=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
-    this.shader={enamel,glass,wood,led};
+    this.shader={enamel,glass,puff,shoe,arm,wood,led};
   }
   bind(){
     const h=this.host;
@@ -280,7 +376,8 @@ export class Room {
     }
     if(this.fallback)await this.asStill();
     if(id!==this.serial)return;
-    this.render();this.host.dataset.state=this.fallback?'still':'ready';
+    if(this.fallback||this.fitted!==id)this.render();
+    this.host.dataset.state=this.fallback?'still':'ready';
     this.animate();
   }
   async asStill(){
@@ -298,11 +395,14 @@ export class Room {
   }
   resize(){
     const w=this.host.clientWidth,h=this.host.clientHeight;
-    if(this.fallback||!w||!h||!this.camera)return;
+    if(this.fallback||!w||!h||!this.camera||!this.current)return;
     const viewScale=parseFloat(getComputedStyle(this.host).getPropertyValue('--factor'))||1;
     const density=clip((window.devicePixelRatio||1)*viewScale,1.35,2.4);
     const edge=this.surface,k=min(density,(edge||1400)/max(w,h));
     const width=Math.round(w*k),height=Math.round(h*k);
+    // The host and its container can resize in the same frame. Fit once per
+    // buffer size, while always drawing a fresh composition after navigation.
+    if(this.fitted===this.serial&&this.frameWidth===width&&this.frameHeight===height)return;
     if(edge){
       if(this.canvas.width!==edge)this.renderer.setSize(edge,edge,false);
       this.renderer.setViewport(0,edge-height,width,height);
@@ -315,7 +415,7 @@ export class Room {
     }
     this.frameWidth=width;this.frameHeight=height;
     this.aspect=width/height;
-    this.render();
+    this.render();this.fitted=this.serial;
   }
   render(){
     if(this.fallback){if(this.run)flatPlay(this.host,this.run);return}
@@ -340,6 +440,7 @@ export class Room {
       }else gesture(state,this.t,this.pose,this.elevation,this.angle,this.media.matches,this.sway);
     }
     c.left=-c.right;c.bottom=-c.top;c.updateProjectionMatrix();
+    this.renderer.shadowMap.enabled=this.tag!=='pato2'&&!(navigator.deviceMemory&&navigator.deviceMemory<4);
     this.renderer.render(this.scene,c);
   }
   draw(time){

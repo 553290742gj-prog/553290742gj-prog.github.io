@@ -1,7 +1,7 @@
-import {Room,clip} from './viewer.js?v=e0de89101c';
-import {icon,find,message} from './ui.js?v=e0de89101c';
-import {Guide} from './explore.js?v=e0de89101c';
-import {Quest} from './quest.js?v=e0de89101c';
+import {Room,clip} from './viewer.js?v=8c9b87b293';
+import {icon,find,message} from './ui.js?v=8c9b87b293';
+import {Guide} from './explore.js?v=8c9b87b293';
+import {Quest} from './quest.js?v=8c9b87b293';
 const url=new URL(location.href);
 const quest=url.searchParams.get('play')==='quest';
 const embedded=window.parent!==window;
