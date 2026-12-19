@@ -559,6 +559,18 @@
     }
     dialog.showModal();
   }
+  function dismiss(record, returnFocus) {
+    const {dialog, trigger, pos} = record;
+    active = null;
+    dialog.close();
+    dialog.classList.remove("is-closing");
+    if (returnFocus) {
+      restore(pos);
+      trigger.focus({preventScroll:true});
+    }
+    dialog.dispatchEvent(new Event("layer:closed"));
+    if (returnFocus) record.follow?.();
+  }
   function finish() {
     const record = active;
     if (!record || record.exiting) return;
@@ -572,13 +584,7 @@
         active = {dialog,trigger,pos};
         return;
       }
-      active = null;
-      dialog.close();
-      dialog.classList.remove("is-closing");
-      restore(pos);
-      trigger.focus({preventScroll:true});
-      dialog.dispatchEvent(new Event("layer:closed"));
-      record.follow?.();
+      dismiss(record, true);
     };
     // Fragment focus restoration runs immediately after popstate, so let it finish first.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return requestAnimationFrame(done);
@@ -606,6 +612,13 @@
     if (active || layer || pos) {
       html.classList.remove("smooth");
       requestAnimationFrame(() => html.classList.add("smooth"));
+    }
+    // A pasted fragment arrives before the outgoing sheet can finish animating.
+    // Release it now so the new link's hashchange can open the intended sheet.
+    // A normal Back has a saved position and keeps its exit animation and focus.
+    if (active && event.type === "popstate" &&
+        (layer ? layer.id !== active.dialog.id : !pos && location.hash)) {
+      dismiss(active, false);
     }
     if (active && !layer) return finish();
     if (active) return;
