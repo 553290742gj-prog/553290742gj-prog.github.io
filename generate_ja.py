@@ -1,17 +1,15 @@
-"""Generate the Japanese portfolio from the same nine rendered pages as the Chinese site.
+"""Generate the Japanese portfolio from the shared templates and translation catalog.
 
 Keep the source keys explicit. A new Chinese UI label should be translated here
 instead of silently leaking into the Japanese version. User-facing names inside
 artwork and original documents are kept intact.
 """
 from html import escape, unescape
-from pathlib import Path
 from project_notes import LABELS as NOTE_LABELS
 from board_captions import LABELS as BOARD_LABELS
 import re
 
 
-ROOT = Path(__file__).resolve().parent
 SITE = "https://553290742gj-prog.github.io/"
 PAGES = (
     "index.html", "ai.html", "ai/cafe.html", "ai/teacher.html", "ai/style-draw.html",
@@ -494,12 +492,12 @@ def render(source, page):
     )
 
 
-def build():
-    pages = {p: render((ROOT / p).read_text(encoding="utf-8"), p) for p in PAGES}
-    for path, html in pages.items():
-        destination = ROOT / "ja" / path
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(html, encoding="utf-8")
+def build(sources=None):
+    from build import render_pages, write_pages
+    if sources is None:
+        sources = render_pages(ja_source=True)
+    pages = {p: render(sources[p], p) for p in PAGES}
+    write_pages(pages, "ja")
     print(f"built {len(pages)} Japanese portfolio pages")
 
 

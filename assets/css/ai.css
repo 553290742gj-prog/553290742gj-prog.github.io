@@ -218,3 +218,119 @@
   .rule-tickets i{height:48px;width:50px;font-size:21px}
   .rule-mobile p{margin-bottom:8px}
 }
+
+/* The cream ticket belongs to the Style Draw prototype. */
+.odds{--rust:#853d26;--edge:#ddc4a5;--rose:#9c442c;--saffron:#d88835;--moss:#467461;--safe:#27614c;--error:#9f3020;display:grid;grid-template-columns:minmax(240px,1.24fr) minmax(172px,.92fr);gap:clamp(16px,2.1vw,36px);padding:clamp(18px,2.15vw,34px);color:#37221b;background:#f2e6d3;border-radius:18px;align-items:center;color-scheme:light;line-height:1.45;font-variant-numeric:tabular-nums}
+.odds :is(button,input){font:inherit;color:inherit;touch-action:manipulation}
+.odds :focus-visible{outline:2px solid #833720;outline-offset:2px}
+.odds-meta,.odds-line,.odds-total,.odds-actions{display:flex;align-items:center;justify-content:space-between}
+.odds-meta{color:#80502b;letter-spacing:.075em;font-size:11px;font-weight:620;gap:2px}
+.odds-meta i{color:#b78f65;margin:0 .32em}
+.odds-meta [data-restore]{font-size:13px;padding:5px 8px;margin:-5px 0;min-height:36px;letter-spacing:.02em;text-decoration:underline;text-underline-offset:4px}
+.odds h2{font-size:clamp(20px,1.72vw,30px);letter-spacing:-.045em;line-height:1.24;margin:8px 0 12px}
+.odds-total{font-size:13px}
+.odds-total strong{font-size:clamp(21px,1.9vw,27px);color:var(--safe);letter-spacing:-.035em}
+.odds-bar{border-radius:20px;background:#decdb7;margin:4px 0 13px;display:flex;overflow:hidden;position:relative}
+.odds-bar i{display:block;height:8px;background:var(--tone)}
+.odds-bar.over:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-55deg,transparent 0 4px,#ffead86b 4px 6px)}
+.odds-bar i:nth-child(1),.odds-line:nth-child(1){--tone:var(--rose)}
+.odds-bar i:nth-child(2),.odds-line:nth-child(2){--tone:var(--saffron)}
+.odds-bar i:nth-child(3),.odds-line:nth-child(3){--tone:var(--moss)}
+.odds-line{font-size:14px;min-height:48px}
+.odds-line + .odds-line{border-top:1px solid #64380b1f}
+.odds-line label{display:flex;align-items:center;gap:8px;font-weight:550}
+.odds-line label:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tone)}
+.odds-line>div{display:flex;align-items:center;gap:4px}
+.odds-line span{display:flex;align-items:center;color:#75472a;gap:2px}
+.odds input{background:#fffaf1;width:3.9em;height:34px;color:#33201b;border:1px solid transparent;font-size:16px;font-weight:600;border-radius:8px;text-align:center;padding:0}
+.odds input[aria-invalid=true]{border-color:var(--error)}
+.odds-line button{font-size:20px;color:var(--rust);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;line-height:1}
+.odds button:disabled{opacity:.54;cursor:default}
+.odds-status{font-size:13px;font-weight:550;min-height:22px;margin:10px 0;color:var(--safe)}
+.odds[data-state=error] :is(.odds-status,.odds-total strong){color:var(--error)}
+.odds-actions{font-size:13px;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.odds-actions button{padding:7px 17px;min-height:42px;color:white;background:var(--rust);border-radius:40px;font-weight:570}
+.odds-actions [data-fix]{color:var(--rust);padding-inline:6px;text-decoration:underline;text-underline-offset:4px;background:none}
+.odds[data-state=saved] [data-submit]{background:var(--safe);opacity:1}
+.odds-slip{background:#fffaf1;box-shadow:0 1px 1px #784f3325,0 12px 26px -12px #69421752;border-radius:8px;padding:clamp(14px,1.7vw,25px);position:relative;isolation:isolate}
+.odds-slip [data-phase]{font-size:11px;background:#f1dfc9;color:#75472a;padding:4px 8px;border-radius:20px;letter-spacing:.02em}
+.odds[data-state=saved] [data-phase]{background:#dcebe0;color:var(--safe)}
+.odds-label{font-size:clamp(19px,1.9vw,28px);font-weight:820;letter-spacing:-.055em;line-height:1;margin-top:24px;color:#623328}
+.odds-label em{font-weight:450;font-style:italic;font-family:Georgia,serif}
+.odds-stitch{border-top:1px dashed var(--edge);margin:16px 0;position:relative}
+.odds-result{display:grid;align-items:center;min-height:116px}
+.odds-result dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;line-height:1.5}
+.odds-result dd{font-weight:680;text-align:right}
+.odds-result :is(dt,dd):nth-last-child(-n+2){color:#78553a;font-weight:400}
+.odds-empty{text-align:center;color:#895c39}
+.odds-empty svg{margin:auto}
+.odds-empty h3{font-size:15px;font-weight:500;margin-top:10px}
+.odds-slip p{font-size:13px;color:#6d4d38;min-height:2.9em}
+#frame-7 figcaption a,.try-odds{color:var(--accent);font-weight:550;text-decoration:underline;text-underline-offset:4px}
+#frame-7 figcaption a{display:inline-block}
+.try-odds{display:inline-flex;padding:6px 0;font-size:14px;align-items:center}
+@media(hover:hover){
+  .odds-line button:enabled:hover{background:#fffaf1}
+  .odds-actions [data-submit]:enabled:hover{background:#642811}
+  .odds-actions [data-fix]:hover,.odds-meta button:hover{color:#3b1f0f}
+}
+@media(prefers-reduced-motion:no-preference){
+  .odds-bar i{transition:width .2s ease}
+  .odds button{transition:scale .14s var(--ease),background .2s}
+  .odds button:enabled:active{scale:.96}
+  .odds[data-state=saved] .odds-slip{animation:slip-stamp .24s var(--ease)}
+  @keyframes slip-stamp{from{translate:0 5px;scale:.98}}
+}
+@media(max-width:620px){
+  .ai-frame:has(.odds){scroll-margin-top:var(--switch-height,55px)}
+  .odds{grid-template-columns:1fr;padding:14px 16px;gap:14px}
+  .odds h2{margin:4px 0 6px;font-size:21px}
+  .odds-bar{margin-bottom:7px}
+  .odds-line{min-height:45px}
+  .odds-line button{width:44px;height:43px}
+  .odds-status{margin:7px 0}
+  .odds-actions button{min-height:44px}
+  .odds-slip{padding:12px 14px}
+  .odds-slip .odds-meta{font-size:12px}
+  .odds-label,.odds-stitch{display:none}
+  .odds-result{min-height:45px;margin:5px 0}
+  .odds-result dl{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;font-size:13px}
+  .odds-result dd{grid-row:2;text-align:left;font-size:14px}
+  .odds-empty{display:flex;align-items:center;gap:9px}
+  .odds-empty svg{margin:0;width:36px;height:32px}
+  .odds-empty h3{margin:0}
+  .odds-slip p{min-height:auto;font-size:12px}
+}
+@media(max-width:355px){
+  .odds{padding-inline:12px}
+  .odds-line>div{gap:0}
+  .odds-actions{font-size:12px;gap:4px}
+  .odds-actions button{padding-inline:10px}
+  .odds-actions [data-fix]{padding-inline:1px}
+  .odds-slip{padding-inline:10px}
+  .odds-result dd{font-size:13px}
+}
+#frame-7 figcaption[data-step],.rule-demo+figcaption[data-step]{flex-wrap:wrap;gap:3px 12px}
+#frame-7 figcaption a,.rule-demo+figcaption a{min-height:34px;display:inline-flex;align-items:center}
+.odds-meta [data-restore]{min-height:40px}
+@media(max-width:620px){
+ .ai-frame:is(#frame-7,#frame-6) figcaption[data-step]{display:block;line-height:1.55}
+ #frame-7 figcaption a,.rule-demo+figcaption a{padding:3px 0;min-height:36px}
+ .ai-frame:is(#frame-7,#frame-6) .try-odds{font-size:13px}
+}
+.odds-break{display:none}
+@media(max-width:620px){.odds-break{display:block}}
+.ai-clip video[data-clip-key]::cue{color:#fff;background-color:#15120feb;font-size:clamp(13px,1.6vw,22px)}
+.ai-clip button:has(.clip-time) .clip-time{display:flex;align-items:center;position:absolute;bottom:12px;right:12px;gap:6px;min-height:27px;background:#161419d9;color:white;padding:6px 10px;border-radius:28px;font-size:12px;font-weight:550;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.ai-clip button:has(.clip-time) svg{background:#211a15d9}
+.ai-clip button:has(.clip-time):is(:hover,:focus-visible) svg{background:var(--action)}
+@media(max-width:400px){.ai-clip button:has(.clip-time) .clip-time{bottom:8px;right:8px;font-size:11px}}
+
+.test-excerpt{margin-top:10px;border-left:2px solid var(--line);padding-left:14px;color:var(--body);font-size:13px}
+.test-excerpt summary{min-height:39px;line-height:1.5;padding:9px 0;cursor:pointer;color:var(--muted)}
+.test-excerpt summary:hover,.test-excerpt[open] summary{color:var(--ink)}
+.test-excerpt blockquote{font-size:14px;line-height:1.8;color:var(--ink)}
+.ai-copy .test-excerpt p{margin-top:7px;font-size:13px}
+
+html:not(.js) .ai-case .try-odds,html:not(.js) #frame-7 figcaption{display:none}
+html:not(.js) #frame-7 noscript{display:block;padding:16px;background:var(--wash);color:var(--body);border-radius:12px;line-height:1.75}

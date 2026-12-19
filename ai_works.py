@@ -2,9 +2,19 @@
 同一组内的图片用空格分隔。第一组兼作首页封面，素材放在 assets/ai/<slug>/。
 """
 
+# The translation catalog uses the shared entries. A zh override changes only the Chinese detail page.
 AI_WORKS = [
     dict(
         slug="style-draw", name="Style Draw 衣橱风格局",
+        zh=dict(
+            intro="运营说一句话生成草稿，玩家答五道题拿穿搭卡。两端共用一份配置，发布前先校验。",
+            tools="Vibe Coding · Claude API · Claude Code · Figma AI",
+            process=[
+                ("我用代码把两端连了起来", "运营改一次规则，手机上哪一行会跟着变？我用 Claude Code 搭建后台和手机端，先把规则改动交给运营预览，确认后才更新玩家端。穿搭图用 Figma AI 试画，我再排成拍立得风格卡。"),
+                ("一句话生成，也要能拒绝", "我用 14 条需求测试生成流程。12 条生成配置，1 条缺少活动站点，需要追问。还有 1 条的中奖率合计 110%。我让草稿标出错误，并在服务端再做一次检查。"),
+                ("已经抽过一次，还能再抽吗？", "我把每人的抽奖上限和已用次数分开保存。先用掉一次，再把上限从 1 次改为 2 次，玩家还能抽 1 次。"),
+            ],
+        ),
         kind="个人项目", role="独立设计与开发", tools="Claude API · Claude Code · Figma AI",
         intro="运营用一句话起草活动，玩家答完五道看图题，拿到自己的穿搭风格卡。",
         process=[
@@ -42,6 +52,18 @@ AI_WORKS = [
     ),
     dict(
         slug="cafe", name="BREAD CAFE 雨夜点单",
+        zh=dict(
+            slides=[
+                ("点单确认", "用户在确认前可以分别修改饮品和冷热。", "order-live.webp"),
+                ("早期分镜", "AI 辅助生成的三种场景设想，咖啡店是一对一练习的起点。", "concept.webp"),
+                ("空间布局", "从入口看向柜台，练习者可以先在窗边停留。", "hall-live.webp"),
+                ("口型练习", "先听示范，再练一句「我想要一杯咖啡」。准备好了再回到柜台。", "mouth-live.webp"),
+                ("店员动作", "制作咖啡时，店员转身操作磨豆机。", "grind-live.webp"),
+                ("窗边实录", "窗边座位和雨夜街景的无声实机演示。", "rain-live.webp", "window.mp4"),
+            ],
+            alt={"order-live.webp": "确认订单时，饮品和冷热分别提供修改入口",
+                 "mouth-live.webp": "在柜台慢放口型示范，练习说出一杯咖啡"},
+        ),
         kind="交流练习 · 场景与交互", tools="Tripo · Blender · Unity",
         intro="在虚拟咖啡店点一杯饮品。练习者可以开口说、等一等，也可以换成打字。",
         process=[

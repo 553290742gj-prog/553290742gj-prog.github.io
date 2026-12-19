@@ -135,6 +135,15 @@
       }
     }
   }
+  let nearEnd = false;
+  sound.addEventListener("timeupdate",() => {
+    // The final timeupdate can already report zero before WebKit sends pause.
+    if (!sound.paused && sound.currentTime > .1) nearEnd = sound.duration - sound.currentTime < 1;
+  });
+  function pauseMusic() {
+    nearEnd = false;
+    sound.pause();
+  }
   async function play() {
     blocked = false;
     try {
@@ -162,7 +171,7 @@
     }
     if (adjustable && !volume) setVolume(lastVolume);
     else if (!changing && !sound.paused && !sound.error) {
-      sound.pause();
+      pauseMusic();
       return;
     }
     interruptedBy = null;
@@ -186,6 +195,14 @@
   // after a buffering pause, and keep a pending request cancellable.
   for (const event of ["play","playing","waiting","pause","error","emptied"]) {
     sound.addEventListener(event,() => {
+      // Some WebKit builds pause as the native loop seeks back to zero.
+      // Only recover that seek, never a listener's pause or a video interruption.
+      const wrapped = event === "pause" && nearEnd && sound.loop && sound.paused && sound.currentTime < .05;
+      if (event === "pause" || event === "emptied" || event === "error") nearEnd = false;
+      if (wrapped && !document.hidden && !interruptedBy && !sound.error && sound.src === record.src) {
+        play();
+        return;
+      }
       if (event === "playing" && gain < 1 && sound.src === record.src) fadeTo(1,340);
       if (sound.paused || event === "error") resetFade();
       running = event === "playing";
@@ -201,7 +218,7 @@
   addEventListener("pageshow",sync);
   addEventListener("pagehide",() => {
     interruptedBy = null;
-    sound.pause();
+    pauseMusic();
   });
 
   // Only a video that interrupted the song may restart it. A manual pause sticks.
@@ -217,7 +234,7 @@
       if (interruptedBy === video) restoreMusic();
     } else if (!sound.paused || interruptedBy) {
       interruptedBy = video;
-      sound.pause();
+      pauseMusic();
     }
   }
   for (const name of ["play","pause","ended","volumechange","error"]) {

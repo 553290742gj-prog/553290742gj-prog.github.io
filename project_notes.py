@@ -9,7 +9,7 @@ NOTES = {
         (
             ("改动前", "修正前", "Unity 初版让练习者重新点单。一次听错，连已经说清楚的部分也要再说一遍。", "Unity の初期版では、一か所聞き間違えると、伝わっていた内容まで最初から注文し直す必要がありました。"),
             ("拆开两个选项", "注文を二つに分ける", "我在 Unity 里把饮品和冷热分开存。点「冰」只更新温度，店员再按整张便签复述。", "飲み物と温度を別々に記録し、「アイス」を押すと温度だけが変わるようにしました。店員は修正後の注文を読み上げます。"),
-            ("下一步试用", "次の試用で見る点", "计划用 5 到 8 分钟走完一次点单，记录练习者能否自己发现听错的地方、改好它，再对照出餐结果。", "5〜8分の試用で、聞き違いに自分で気づき、修正し、注文どおりの品が届いたか確認できるかを観察する予定です。"),
+            ("下一步试用", "次の試用で見る点", "我用 15 个模拟角色核对过对话步骤和记录项。真人试用还没开始。计划每次用 5 到 8 分钟，观察练习者能否独立发现错误、修改并核对出餐。", "5〜8分の試用で、聞き違いに自分で気づき、修正し、注文どおりの品が届いたか確認できるかを観察する予定です。"),
         ),
         19, ("试用方案", "試用の計画"),
     ),
@@ -57,7 +57,7 @@ for title, steps, page, caption in NOTES.values():
         LABELS[zh], LABELS[body] = ja, jp
 
 
-def render_note(slug, anchor, arrow):
+def render_note(slug, anchor, arrow, *, ja_source=False):
     if slug not in NOTES:
         return ""
     title, steps, page, caption = NOTES[slug]
@@ -67,12 +67,22 @@ def render_note(slug, anchor, arrow):
     )
     pressure = ""
     if slug == "ar-pressure-quest":
-        pressure = """
+        hint = "拖动滑块，看看换算后的力度是否达到 300。这是原型代码里的示例值。"
+        examples = ""
+        if not ja_source:
+            hint = "原始读数越小，换算出的力度越大。试着切换下面两组数值，看看力度刚好达到 300 时会发生什么。"
+            examples = """
+        <div class="pressure-steps" role="group" aria-label="对比门槛两侧的力度">
+          <button type="button" data-force="299" aria-pressed="false">力度 299</button>
+          <button type="button" data-force="300" aria-pressed="true">力度 300</button>
+          <span aria-hidden="true"><i></i></span>
+        </div>"""
+        pressure = f"""
       <div class="pressure-sample" hidden>
         <label for="raw-pressure">模拟传感器读数</label>
         <input type="range" min="0" max="1023" value="723" id="raw-pressure" aria-describedby="pressure-hint">
         <div class="reading"><output for="raw-pressure">1023 − 723 = 300</output><strong>允许移动</strong></div>
-        <small id="pressure-hint">拖动滑块，看看换算后的力度是否达到 300。这是原型代码里的示例值。</small>
+        <small id="pressure-hint">{hint}</small>{examples}
       </div>"""
     return f"""<details class="field-note" id="making">
     <summary><span>开发与验证</span><strong>{escape(title[0])}</strong><i aria-hidden="true"></i></summary>

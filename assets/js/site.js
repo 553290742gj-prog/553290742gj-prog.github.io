@@ -57,13 +57,18 @@ window.portfolio.mount(signal => {
     if (section?.id === "after-hours") return section.querySelector(".track[open]")?.id || section.id;
     return section?.id || near("main [id]:target, #contact",innerHeight * .65)?.id || "";
   }
+  function translatedAnchor() {
+    const selected = document.getElementById(location.hash.slice(1));
+    const anchor = readingAnchor() || (selected?.matches(".ai-frame:not([hidden])") ? selected.id : "");
+    return !ja && anchor === "frame-7" && document.querySelector("#frame-7 .odds") ? "frame-6" : anchor;
+  }
   const direct = document.querySelector(".nav-lang");
   for (const type of ["pointerdown","focus","click"]) {
-    direct.addEventListener(type, () => { direct.hash = readingAnchor(); });
+    direct.addEventListener(type, () => { direct.hash = translatedAnchor(); });
   }
   openMenu.onclick = () => {
     const translation = menu.querySelector(".language-link");
-    translation.hash = readingAnchor();
+    translation.hash = translatedAnchor();
     const sections = [...document.querySelectorAll("main > section")];
     const current = sections.reverse().find(el=>el.getBoundingClientRect().top <= innerHeight * .48);
     const hash = sections.length ? "#" + (current?.id || "top") : "";
@@ -181,8 +186,9 @@ window.portfolio.mount(signal => {
     // Keep the overview's finish line independent of the optional slide deck.
     const end = summary.getBoundingClientRect().bottom;
     const max = Math.max(1,scrollY + end - innerHeight * .72);
-    bar.style.transform = "scaleX(" + Math.min(1, Math.max(0,scrollY/max)) + ")";
-    bar.classList.toggle("in-book", book.open && end < 80);
+    let ratio = Math.min(1, Math.max(0,scrollY/max));
+    const readingSlides = book.open && end < Math.max(100,innerHeight*.3);
+    bar.classList.toggle("in-book", ja ? book.open && end < 80 : readingSlides);
     let next = 0;
     const line = Math.max(160,innerHeight*.35);
     if (book.open && shots.length > 1) {
@@ -199,6 +205,23 @@ window.portfolio.mount(signal => {
         directory.textContent = (ja ? "資料 · " : "图册 · ") + n + " / " + shots.length;
       }
     }
+    if (!ja) {
+      if (readingSlides) ratio = readingPage / shots.length;
+      const percent = Math.round(100 * ratio);
+      const value = readingSlides ? "图册第 " + readingPage + " 页，共 " + shots.length + " 页" : "项目重点 " + percent + "%";
+      const meter = bar.parentElement;
+      if (meter.getAttribute("aria-valuetext") !== value) {
+        meter.setAttribute("aria-valuenow",String(percent));
+        meter.setAttribute("aria-valuetext",value);
+        const opener = document.getElementById("show-contents");
+        if (opener) {
+          opener.setAttribute("aria-label","项目目录 · " + value);
+          if (readingSlides) opener.dataset.page = readingPage + "/" + shots.length;
+          else delete opener.dataset.page;
+        }
+      }
+    }
+    bar.style.transform = "scaleX(" + ratio + ")";
     sections.forEach((el,i) => {
       if ((!i || book?.open) && el.getBoundingClientRect().top <= line) next=i;
     });
@@ -235,6 +258,7 @@ window.portfolio.mount(signal => {
     });
   },{passive:true,signal});
   addEventListener("resize",updateReading,{signal});
+  if (bar) document.querySelector("#making")?.addEventListener("toggle",updateReading,{signal});
   addEventListener("pageshow",updateReading,{signal});
   addEventListener("portfolio:show",updateReading,{signal});
   signal.addEventListener("abort",() => {

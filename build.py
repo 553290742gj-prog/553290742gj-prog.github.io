@@ -1,12 +1,18 @@
 """Generate the static portfolio site (index + one page per project).
 
 Edit PROJECTS / ABOUT below or AI_WORKS in ai_works.py, then run:  python build.py
+Use --lang zh or --lang ja to rebuild only one language.
 Page images live in assets/img/<slug>/pNN-{800,1400,2000}.webp (make_webp.py builds them from the PDF export).
 To add a video, set "video" to a Bilibili BV id (embedded) or a URL (shown as a link).
 """
+import argparse
+import hashlib
 import html
 import json
 import os
+import re
+from functools import lru_cache
+from pathlib import Path
 from ai_works import AI_WORKS
 from game_log import game_log
 from project_notes import render_note
@@ -20,6 +26,11 @@ CV = "assets/pdf/guo-jun-cv.pdf"
 PROJECTS = [
     {
         "slug": "bread-cafe", "no": "01", "accent": "#4E6352",
+        "cover": ("VR / UX RESEARCH", "听错了冷热，", "还要重说一遍吗？"),
+        "contribution": ("访谈与交互设计", "Unity 实机"),
+        "summary": ("我为有口吃困扰的成年人设计 VR 点单练习。", "把饮品和温度分开，听错了只需改一项。"),
+        "evidence": ("原型进度", "我用 15 个模拟角色预演了点单流程。下一步，请练习者亲手改一次订单。", "看试用方案"),
+        "try": "试着把热咖啡改成冰的",
         "name": "BREAD CAFE", "sub": "面向成人口吃者的分级 VR 交流练习空间",
         "kind": "VR / UX RESEARCH", "tags": "用户研究 · 交互设计 · Unity",
         "period": "2026.05 — 2026.11", "nature": "个人研究项目（硕士课题）",
@@ -35,6 +46,12 @@ PROJECTS = [
     },
     {
         "slug": "speechplay", "no": "02", "accent": "#3B7A61",
+        "cover": ("PRODUCT / UX DESIGN", "小球卡住了，", "换个弯道试试。"),
+        "contribution": ("产品设计与试制", "实物试用"),
+        "summary": ("我把儿童口肌练习做成可拼搭的木质轨道。", "老师能根据试跑情况，现场换挡板调难度。"),
+        "evidence": ("试用观察", "孩子调整口型后吹动了小球。老师能看见球停在哪一段，再把那段换掉。", "看试用记录"),
+        "try": "拼出一条能滚通的路线",
+        "trailer": ("实物演示", "工作坊实录 · 木质轨道与可拆挡板", "小球总卡住，老师能换条路吗？"),
         "name": "SPEECHPLAY UNIVERSE", "sub": "让老师现场调整难度的儿童口肌训练轨道",
         "kind": "PRODUCT / UX DESIGN", "tags": "产品设计 · 实物原型 · APP",
         "period": "2024.11 — 2025.04", "nature": "个人项目",
@@ -51,7 +68,14 @@ PROJECTS = [
     },
     {
         "slug": "ar-soul", "no": "03", "accent": "#C2651A",
+        "cover": ("MOBILE / AR DESIGN", "一个人出门，", "也能拍合影。"),
+        "contribution": ("AR 体验与角色设计", "户外实拍"),
+        "summary": ("我为不习惯社交的人设计了 AR 向导。", "跟它找路、拍照，一个人也能完成寻宝。"),
+        "evidence": ("试拍反馈", "有人想多拍些风景，也有人担心任务太难。我把第一步缩短为一张合影。", "看街头试拍"),
+        "try": "跟向导出发，留一张纪念卡",
+        "trailer": ("户外演示", "户外实拍 · 手机界面同步展示", "先和虚拟向导出去拍一张照。"),
         "name": "AR-SOUL TREASURE", "sub": "助力隐蔽青年重返社会的 AR 心灵寻宝 App",
+        "description": "给不习惯社交的年轻人设计一次独自完成的 AR 寻宝",
         "kind": "APP / AR UX DESIGN", "tags": "AR · APP · IP 设计",
         "period": "2025.02 — 2025.07", "nature": "个人项目",
         "tools": "Unity · Vuforia AR · Rhino · 3D 打印 · Figma",
@@ -67,6 +91,12 @@ PROJECTS = [
     },
     {
         "slug": "ar-pressure-quest", "no": "04", "accent": "#C45A2A",
+        "cover": ("AR / SENSOR INPUT", "用力够了吗？", "让小球来回答。"),
+        "contribution": ("关卡设计与 Unity 开发", "传感器原型"),
+        "summary": ("我把压力传感器接进 Unity 的 AR 赛道。", "练习口型时，力度够了，小球就能越过障碍。"),
+        "evidence": ("联调记录", "我用 300 作为原型的力度门槛。相差 1 个单位，小球的反应会有什么不同？", "调一次读数"),
+        "try": "按住蓄力，看小球越过障碍",
+        "trailer": ("实机演示", "Unity 实录 · 关卡编排与压力反馈", "力气够了吗？让小球来回答。"),
         "name": "AR PRESSURE QUEST", "sub": "用压力传感器控制小球的手机 AR 赛道",
         "kind": "AR GAME / UX DESIGN", "tags": "AR 游戏 · 传感器交互 · Unity",
         "period": "2025.08 — 2025.11", "nature": "个人项目",
@@ -245,50 +275,83 @@ def img(base, stem, alt, sizes, extra=""):
             f'width="2000" height="1125" decoding="async" {extra}>')
 
 
-def preview(p, root=""):
-    """A card only requests a silent clip after deliberate hover."""
-    path = f"assets/previews/{p['slug']}.mp4"
+def preview(p, root="", *, ja_source=False):
+    """Clips are requested only after a deliberate hover or tap."""
+    slug = p["slug"]
+    work = "cover" in p
+    if not ja_source:
+        if work and slug != "bread-cafe":
+            slug += "-story"
+        elif slug == "cafe":
+            slug = "bread-cafe-serve-story"
+    path = f"assets/previews/{slug}.mp4"
     if not os.path.isfile(os.path.join(HERE, path)):
         return ""
-    loop = " data-loop" if p["slug"] == "bread-cafe" else ""
-    return f' data-preview="{root}{path}"{loop}'
+    attrs = f' data-preview="{root}{path}"'
+    if work and not ja_source:
+        seconds = 18 if slug == "bread-cafe" else 12
+        return attrs + f' data-loop data-duration="00:{seconds}"'
+    return attrs + (" data-loop" if slug == "bread-cafe" else "")
 
 
-def card(p, root=""):
-    # The cover is double-width inside the thumb. Keep a 1400 px ceiling
-    # on narrow high-DPI phones and reserve the large board for the viewer.
-    art = root + "assets/img/" + p['slug'] + "/p01"
-    if p["slug"] == "bread-cafe":
-        cover = f'<img src="{root}assets/previews/bread-cafe.webp" alt="" width="1440" height="810" loading="lazy" decoding="async">'
+def card(p, root="", *, ja_source=False):
+    slug = p["slug"]
+    art = root + "assets/img/" + slug
+    if slug == "bread-cafe":
+        still, w, h = ("previews/bread-cafe.webp", 1440, 810) if ja_source else ("ai/cafe/hall-live.webp", 1600, 900)
+        cover = f'<img src="{root}assets/{still}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">'
     else:
-        cover = f"""<picture><source media="(max-width:760px)" srcset="{art}-800.webp 800w, {art}-1400.webp 1400w" sizes="180vw">{img(root + "assets/img/" + p['slug'], "p01", "", "(max-width:1600px) 95vw, 1500px", 'loading="lazy" fetchpriority="low"')}</picture>"""
-    return f"""    <a class="card {p['slug']}" id="work-{p['slug']}" data-origin="精选作品" href="{root}projects/{p['slug']}.html" data-reveal>
-      <div class="thumb"{preview(p, root)}>{cover}
-        <span class="count">{p['no']} / {len(PROJECTS):02d}</span><span class="go">查看项目 {ARROW}</span>
+        attrs = 'loading="lazy"'
+        if ja_source or slug != "speechplay":
+            attrs += ' fetchpriority="low"'
+        board = img(art, "p01", "", "(max-width:1600px) 95vw, 1500px", attrs)
+        cover = (f'<picture><source media="(max-width:760px)" srcset="{art}/p01-800.webp 800w, '
+                 f'{art}/p01-1400.webp 1400w" sizes="180vw">{board}</picture>')
+    if ja_source:
+        caption = f'<span class="count">{p["no"]} / {len(PROJECTS):02d}</span>'
+        role, summary = e(p["kind"]), e(p["sub"])
+    else:
+        kind, first, second = p["cover"]
+        caption = (f'<span class="cover-line" aria-hidden="true"><small>{p["no"]} <i></i> {e(kind)}</small>'
+                   f'<b>{e(first)}<br>{e(second)}</b></span>')
+        part, stage = p["contribution"]
+        role = f'<span>{e(part)}</span><span class="work-proof">{e(stage)}</span>'
+        summary = "<br>".join(map(e, p["summary"]))
+    return f"""    <a class="card {slug}" id="work-{slug}" data-origin="精选作品" href="{root}projects/{slug}.html" data-reveal>
+      <div class="thumb"{preview(p, root, ja_source=ja_source)}>{cover}
+        {caption}<span class="go">查看项目 {ARROW}</span>
       </div>
-      <div class="no">{e(p['kind'])}</div>
+      <div class="no">{role}</div>
       <h3>{e(p['name'])}<span class="circle">{ARROW}</span></h3>
-      <div class="sub">{e(p['sub'])}</div>
+      <div class="sub">{summary}</div>
     </a>
 """
 
 
-def ai_images(p, slide):
+def ai_images(p, slide, *, ja_source=False):
     """Only the selected frame owns live media URLs. Keep a static gallery without JS."""
     label, caption, images, *layout = slide
     base = "../assets/ai/" + p["slug"] + "/"
     style = layout[0] if layout else "single"
     if style.endswith(".mp4"):
         w, h = {"quiz.mp4": (750, 1624), "voice.mp4": (896, 960)}.get(style, (1280, 720))
-        player = (f'<video controls playsinline preload="none" width="{w}" height="{h}" '
+        options = track = ""
+        if not ja_source:
+            key = style.split(".")[0].removesuffix("-solo")
+            muted = "muted " if key in ("quiz", "window") else ""
+            default = "" if key == "quiz" else " default"
+            options = f'data-clip-key="{key}" {muted}'
+            track = (f'<track src="../assets/previews/{key}.zh.vtt" kind="captions" '
+                     f'srclang="zh" label="中文"{default}>')
+        player = (f'<video {options}controls playsinline preload="none" width="{w}" height="{h}" '
                   f'aria-label="{e(caption)}"')
         return (f'<div class="ai-clip" style="--ratio:{w}/{h}">'
-                f'{player} hidden data-poster="{base}{images}" data-src="{base}{style}"></video>'
-                f'<noscript>{player} poster="{base}{images}" src="{base}{style}"></video></noscript></div>')
+                f'{player} hidden data-poster="{base}{images}" data-src="{base}{style}">{track}</video>'
+                f'<noscript>{player} poster="{base}{images}" src="{base}{style}">{track}</video></noscript></div>')
     parts = []
     for i, filename in enumerate(images.split(), 1):
         src = base + filename
-        alt = f"{label} · 图 {i}"
+        alt = p.get("alt", {}).get(filename, f"{label} · 图 {i}")
         image = (f'<img hidden decoding="async" alt="{e(alt)}">'
                  f'<noscript><img src="{src}" loading="lazy" alt="{e(alt)}"></noscript>')
         image = f'<a href="{src}" data-lb title="点击放大">{image}</a>'
@@ -325,33 +388,96 @@ def rule_demo():
     </div>"""
 
 
-def build_ai(i, p):
+def odds_demo(target, limit):
+    """Replay the X01 validation case locally. The player sees only confirmed rules."""
+    rows = "\n".join(
+        f"""      <div class="odds-line">
+        <label for="tier-{i}">{name}</label>
+        <div>
+          <button type="button" data-step="-5" aria-label="{name}减少 5 个百分点">−</button>
+          <span><input id="tier-{i}" value="{rate}" inputmode="decimal" maxlength="18" aria-describedby="odds-tip" aria-label="{name}中奖率，百分比">%</span>
+          <button type="button" data-step="5" aria-label="{name}增加 5 个百分点">+</button>
+        </div>
+      </div>"""
+        for i, (name, rate) in enumerate((("头奖", 60), ("二等奖", 30), ("三等奖", 20)))
+    )
+    return f"""<figure class="ai-frame" id="{target}">
+  <form class="odds" aria-label="中奖率校验试玩" novalidate autocomplete="off" hidden>
+    <div class="odds-editor">
+      <div class="odds-meta"><span>STYLE DRAW <i>/</i> 运营端</span><button type="button" data-restore>重置</button></div>
+      <h2>这份草稿，能发布吗？</h2>
+      <div class="odds-total"><span>中奖率合计</span><strong data-sum>110%</strong></div>
+      <div class="odds-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="odds-fields">
+{rows}
+      </div>
+      <div class="odds-status" id="odds-tip" role="status" aria-atomic="true"></div>
+      <div class="odds-actions">
+        <button type="submit" data-submit>模拟发布</button>
+        <button type="button" data-fix>头奖改为 5%</button>
+      </div>
+    </div>
+    <div class="odds-player">
+      <div class="odds-slip">
+        <div class="odds-meta"><span>玩家端</span><span data-phase></span></div>
+        <div class="odds-label">STYLE <em>DRAW</em></div>
+        <div class="odds-stitch"></div>
+        <div class="odds-result"></div>
+        <div class="odds-stitch"></div>
+        <p data-detail></p>
+      </div>
+    </div>
+  </form>
+  <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
+  <figcaption>源自测试 X01 · 仅在本地模拟发布。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
+</figure>"""
+
+
+def build_ai(i, p, *, ja_source=False):
+    if not ja_source:
+        p = {**p, **p.get("zh", {})}
     controls, frames = [], []
     shortcuts = ''
     for j, slide in enumerate(p["slides"]):
         target = f"frame-{j}"
         video = slide[-1].endswith(".mp4")
         icon = "▶ " if video else ""
-        frames.append(f'<figure class="ai-frame" id="{target}">{ai_images(p, slide)}'
+        frames.append(f'<figure class="ai-frame" id="{target}">{ai_images(p, slide, ja_source=ja_source)}'
                       f'<figcaption>{e(slide[1])}</figcaption></figure>')
         controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="{str(j == 0).lower()}">'
                         f'{icon}{e(slide[0])}</button>')
     if p['slug'] == 'style-draw':
         target = f"frame-{len(frames)}"
+        odds = f"frame-{len(frames)+1}"
         walkthrough = next(j for j, slide in enumerate(p["slides"]) if slide[-1] == "activity-solo.mp4")
         shortcuts = f"""
     <div class="ai-shortcuts" hidden>
       <button type="button" aria-controls="frame-{walkthrough}">
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
       </button>
-      <button type="button" aria-controls="{target}">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>亲手改一次规则
+      <button type="button" aria-controls="{target if ja_source else odds}">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{"亲手改一次规则" if ja_source else "试着修正 110%"}
       </button>
     </div>"""
-        controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">规则试玩</button>')
+        label = "规则试玩" if ja_source else "改次数"
+        controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">{label}</button>')
+        caption = ("这里可以模拟修改抽奖次数，不会发布真实活动。" if ja_source else
+                   f'已用次数会保留，修改只在本地生效。<a class="try-odds" href="#{odds}">再试试校验中奖率 →</a>')
         frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo()}'
-                      '<figcaption>这里可以模拟修改抽奖次数，不会发布真实活动。</figcaption></figure>')
-    text = "".join(f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"])
+                      f'<figcaption>{caption}</figcaption></figure>')
+        if not ja_source:
+            controls.append(f'<button type="button" aria-controls="{odds}" aria-pressed="false">校验概率</button>')
+            frames.append("\n" + odds_demo(odds, target) + "\n")
+    sections = [f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"]]
+    if p["slug"] == "style-draw" and not ja_source:
+        sections[1] += (
+            f'<a class="try-odds" href="#{odds}">改一改这份草稿 →</a>'
+            '<details class="test-excerpt"><summary>查看测试原文 · X01</summary>'
+            '<blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote>'
+            '<p>生成结果为 blocked。三档合计超过 100%，需要运营确认后再改。这里仅演示概率校验。</p></details>'
+        )
+        sections[2] += f'<a class="try-odds" href="#{target}">去改抽奖次数 →</a>'
+    text = "".join(sections)
     if "related" in p:
         slug, label = p["related"]
         text += f'<a class="ai-related" id="research" data-origin="雨夜点单" href="../projects/{slug}.html">{e(label)} →</a>'
@@ -386,17 +512,18 @@ def build_ai(i, p):
   </div>
 </main>
 """ + FOOT
-    with open(os.path.join(HERE, path), "w", encoding="utf-8") as f:
-        f.write(out)
+    return out
 
 
-def build_ai_index():
+def build_ai_index(*, ja_source=False):
     cards = []
     for i, p in enumerate(AI_WORKS, 1):
-        art = f"assets/ai/{p['slug']}/{p['slides'][0][2]}"
+        slides = p["slides"] if ja_source else p.get("zh", {}).get("slides", p["slides"])
+        kind = p.get("role", p["kind"]) if not ja_source else p["kind"]
+        art = f"assets/ai/{p['slug']}/{slides[0][2]}"
         cards.append(f"""    <a class="card" id="lab-{p['slug']}" data-origin="AI 专栏" href="ai/{p['slug']}.html" data-reveal>
-      <div class="thumb"{preview(p)}><img src="{art}" alt="" width="1600" height="900"><span class="go">查看项目 {ARROW}</span></div>
-      <div class="no">{i:02d} · {e(p['kind'])}</div>
+      <div class="thumb"{preview(p, ja_source=ja_source)}><img src="{art}" alt="" width="1600" height="900"><span class="go">查看项目 {ARROW}</span></div>
+      <div class="no">{i:02d} · {e(kind)}</div>
       <h2><span>{ai_title(p)}</span><span class="circle">{ARROW}</span></h2>
       <div class="sub">{e(p['intro'])}</div>
       <div class="tags"><span>{e(p['tools'])}</span></div>
@@ -408,8 +535,7 @@ def build_ai_index():
   <div class="grid">{''.join(cards)}</div>
 </div></main>
 """ + FOOT
-    with open(os.path.join(HERE, "ai.html"), "w", encoding="utf-8") as f:
-        f.write(out)
+    return out
 
 
 # An album sleeve and one short note for each side of life outside the studio.
@@ -459,7 +585,18 @@ def after_hours():
   </section>'''
 
 
-def build_index():
+def build_index(*, ja_source=False):
+    if ja_source:
+        work_intro = '让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。'
+        why = '比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。'
+        contact = '我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span>'
+        coding_frame, coding_label = 1, "看一次 Vibe Coding 实践"
+    else:
+        work_intro = '我用木板、传感器和代码做交互原型。<br>这四个项目，都能在网页里动手试试。'
+        why = '点咖啡时，店员只听错了冷热，为什么要让人把整句话再说一遍？我把这个问题带进 Unity，做了一张能暂停、能打字、也能只改一个字的点单便签。'
+        contact = '我在寻找国内的 UI/UX 与交互设计实习。<span class="internship-info">如果你也喜欢把想法做成能玩的原型，欢迎找我聊聊。</span>'
+        coding_frame, coding_label = 7, "Vibe Coding 实践 · 试着修正 110% 的中奖率"
+
     def rows(items):
         return "\n".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in items)
 
@@ -607,10 +744,10 @@ def build_index():
         </div>
         <h2 id="work-title">Selected work<sup>({len(PROJECTS):02d})</sup></h2>
       </div>
-      <p>让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。</p>
+      <p>{work_intro}</p>
     </div>
     <div class="grid">
-{''.join(card(p) for p in PROJECTS)}    </div>
+{''.join(card(p, ja_source=ja_source) for p in PROJECTS)}    </div>
     <div id="ai">
       <a id="lab-link" data-origin="作品集" href="ai.html"><span class="kicker">Creative Lab</span> AI 创作专栏 <span class="total">({len(AI_WORKS):02d})</span> {ARROW}</a>
     </div>
@@ -621,8 +758,8 @@ def build_index():
       <h2 id="about-title">About<i>.</i></h2>
       <h3>郭骏 <span>Guo Jun</span></h3>
       <p>从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。</p>
-      <p>比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。</p>
-      <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-1">看一次 Vibe Coding 实践 {ARROW}</a>
+      <p>{why}</p>
+      <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-{coding_frame}">{coding_label} {ARROW}</a>
       <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
       <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
     </div>
@@ -638,7 +775,7 @@ def build_index():
     <div class="wide">
       <div class="index-label">05 / 联系我</div>
       <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
-      <p>我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span></p>
+      <p>{contact}</p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ARROW}</a>
       <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
       <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
@@ -646,35 +783,46 @@ def build_index():
   </section>
 </main>
 """ + FOOT
-    with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
-        f.write(out)
+    return out
 
-def video_block(v):
+def video_block(v, *, ja_source=False):
     if not v:
         return ""
     if v.startswith("BV"):
         src = f"https://player.bilibili.com/player.html?bvid={v}&autoplay=0&high_quality=1"
         return f'<div class="video" id="video" data-reveal><div class="frame"><iframe title="项目演示视频" src="{src}" allowfullscreen loading="lazy"></iframe></div></div>'
-    label = "去 B 站看实物演示" if "bilibili.com/" in v else "观看演示视频"
-    return f'<a class="case-link" id="video" href="{e(v)}" target="_blank" rel="noopener">{label} {ARROW}</a>'
+    if ja_source:
+        key = "video"
+        label = "去 B 站看实物演示" if "bilibili.com/" in v else "观看演示视频"
+    else:
+        key = "full-video"
+        label = "完整演示 · B 站" if "bilibili.com/" in v else "完整演示 · YouTube"
+    return f'<a class="case-link" id="{key}" href="{e(v)}" target="_blank" rel="noopener">{label} {ARROW}</a>'
 
 
-def order_demo():
-    return """<form class="order-note" aria-label="点单便签互动示例" hidden autocomplete="off">
+def order_demo(*, ja_source=False):
+    serving = "" if ja_source else (
+        ' data-serve-poster="../assets/previews/bread-cafe-serve-story.webp"'
+        ' data-serve="../assets/previews/bread-cafe-serve-story.mp4"'
+        ' data-caption="../assets/previews/bread-cafe-serve-story.zh.vtt"'
+    )
+    drink = "红茶" if ja_source else "咖啡"
+    hint = "店员记成了热饮，试着只改一下温度。" if ja_source else "店员记成了热咖啡，试着只改温度。"
+    return f"""<form class="order-note"{serving} aria-label="点单便签互动示例" hidden autocomplete="off">
       <div class="receipt-head">
         <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 2 4 0"/></svg>
         <b>Bread Café</b><span>ORDER &nbsp;#01</span>
       </div>
       <div class="note-content">
         <section data-step="edit">
-          <h2 tabindex="-1">你点了一杯冰红茶。</h2>
-          <p data-hint aria-live="polite">店员记成了热饮，试着只改一下温度。</p>
+          <h2 tabindex="-1">你点了一杯冰{drink}。</h2>
+          <p data-hint aria-live="polite">{hint}</p>
           <fieldset class="temperatures">
-            <legend class="sr-only">红茶的温度</legend>
+            <legend class="sr-only">{drink}的温度</legend>
             <span aria-hidden="true"><svg class="tea-icon" viewBox="0 0 32 32">
               <g class="tea-hot"><path d="M4 13h20v5a10 10 0 0 1-20 0ZM24 15h1a4 4 0 0 1 0 8h-2"/><path d="M10 9q2-2 0-4t1-4m6 8q2-2 0-4t1-4"/></g>
               <g class="tea-cold"><path d="M6 9h20l-2 20H8Zm-1 0h22M18 9l2-6h6"/><path d="m10 14 5-1 1 5-5 1Zm7 5 5 1-1 5-5-1Z"/></g>
-            </svg>红茶 <small>× 1</small></span>
+            </svg>{drink} <small>× 1</small></span>
             <label><input type="radio" name="temp" value="热" checked>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h14v4a7 7 0 0 1-14 0Zm14 1h1a3 3 0 0 1 0 6h-2M7 7c2-2-2-3 0-5m6 5c2-2-2-3 0-5"/></svg>热饮</label>
             <label><input type="radio" name="temp" value="冰">
@@ -696,46 +844,60 @@ def order_demo():
         <section data-step="write" hidden>
           <h2><label for="order-text">想喝冰的还是热的？</label></h2>
           <p id="order-help" aria-live="polite">写下你想要的温度，比如「麻烦换成冰的」。</p>
-          <input id="order-text" type="text" maxlength="24" placeholder="例如，冰红茶" aria-describedby="order-help" enterkeyhint="done">
+          <input id="order-text" type="text" maxlength="24" placeholder="例如，冰{drink}" aria-describedby="order-help" enterkeyhint="done">
           <button class="order-action" type="submit">更新便签 <span aria-hidden="true">→</span></button>
           <button type="button" data-go="edit">返回选项</button>
         </section>
         <section data-step="done" hidden>
-          <h2 tabindex="-1">好的，一杯冰红茶。</h2>
+          <h2 tabindex="-1">好的，一杯冰{drink}。</h2>
           <p>只改了温度，不用把整句话再说一遍。</p>
-          <div class="order-result">冰红茶 × 1 <b>已确认</b></div>
+          <div class="order-result">冰{drink} × 1 <b>已确认</b></div>
           <button class="order-action" type="button" data-go="reset">再试一次</button>
         </section>
       </div>
     </form>"""
 
 
-def case_feature(p):
+PLAY_ICON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>'
+
+
+def project_trailer(p):
+    label, note, alt = p["trailer"]
+    clip = f'../assets/previews/{p["slug"]}-story'
+    return (f'\n    <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="{e(p["name"])}" '
+            f'data-clip-note="{e(note)}" data-clip-alt="{e(alt)}" href="{clip}.mp4" '
+            f'data-poster="{clip}.webp" data-zh="{clip}.zh.vtt">{PLAY_ICON}{e(label)} <span>00:12</span></a>\n    ')
+
+
+def case_feature(p, *, ja_source=False):
     slug = p["slug"]
     base = "../assets/img/" + slug
     if slug == "bread-cafe":
+        drink = "红茶" if ja_source else "咖啡"
+        caption = "网页交互示例" if ja_source else "网页试玩"
+        attributes = '' if ja_source else ' data-clip-title="BREAD CAFE" data-time="00:18"'
         return f"""<div class="counter" id="overview">
     <div class="p-cover">{img(base + '/counter', 'barista', 'BREAD CAFE 咖啡店柜台和店员', '(max-width:600px) 118vw, (max-width:1100px) 760px, 880px', 'fetchpriority="high"')}</div>
-    <a id="video" class="cafe-trailer" href="../assets/previews/bread-cafe-hd.mp4"
+    <a id="video" class="cafe-trailer"{attributes} href="../assets/previews/bread-cafe-hd.mp4"
        data-poster="../assets/previews/bread-cafe.webp" data-zh="../assets/previews/bread-cafe.zh.vtt" data-ja="../assets/previews/bread-cafe.ja.vtt">
-      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>
+      {PLAY_ICON}
       实机预览 <span>00:18</span>
     </a>
-    <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰红茶听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
-    {order_demo()}
+    <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰{drink}听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
+    {order_demo(ja_source=ja_source)}
   </div>
-  <div class="counter-caption"><span>点单便签 · 网页交互示例</span>
+  <div class="counter-caption"><span>点单便签 · {caption}</span>
     <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">查看雨夜点单流程 {ARROW}</a>
   </div>"""
     kind, title, body, page, alt = p["feature"]
     if p["video"]:
-        link = video_block(p["video"])
+        link = video_block(p["video"], ja_source=ja_source)
     else:
         link = '<a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>'
     sizes = "(max-width:790px) 335vw, 170vw" if slug == "speechplay" else "(max-width:790px) 185vw, 1120px"
     picture = img(base, f"p{page:02d}", alt, sizes, 'fetchpriority="high"')
     return f"""<section class="case-feature {slug}" id="overview" aria-label="{e(kind)}">
-    <div class="p-cover">{picture}</div>
+    <div class="p-cover">{picture}{"" if ja_source else project_trailer(p)}</div>
     <div class="feature-copy">
       <div class="kicker">{e(kind)}</div>
       <h2>{e(title)}</h2>
@@ -745,10 +907,19 @@ def case_feature(p):
   </section>"""
 
 
-def build_project(i, p):
+def project_pair(i):
+    def link(delta):
+        project = PROJECTS[(i + delta) % len(PROJECTS)]
+        css = 'class="next" ' if delta == 1 else ''
+        label = "下一个项目 →" if delta == 1 else "← 上一个项目"
+        return (f'<a {css}href="{project["slug"]}.html"><span>{label}</span>'
+                f'<b>{e(project["name"])}</b><small>{e(project["try"])}</small></a>')
+
+    return f'<nav class="pn project-pair" data-reveal aria-label="切换作品">{link(-1)}{link(1)}</nav>'
+
+
+def build_project(i, p, *, ja_source=False):
     imgs = pages_of(p["slug"])
-    prev_p = PROJECTS[i - 1] if i > 0 else None
-    next_p = PROJECTS[i + 1] if i < len(PROJECTS) - 1 else None
     chapters = dict(p.get("chapters", []))
     def anchor(n):
         return f"ch{n}" if n in chapters else f"p{n}"
@@ -781,25 +952,38 @@ def build_project(i, p):
     gallery = "\n".join(plate(n, frame) for n, frame in enumerate(imgs, 1))
     toc = '<a href="#overview"><i>00</i>项目概览</a>'
     toc += "".join(f'<a href="#ch{n}"><i>{k:02d}</i>{e(name)}</a>' for k, (n, name) in enumerate(p.get("chapters", []), 1))
-    pn = ""
-    pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
-    pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
-    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {p['sub']}。{p['role']}", path=f"projects/{p['slug']}.html") + f"""
-<div class="progress"><span></span></div>
+    if ja_source:
+        prev_p = PROJECTS[i - 1] if i > 0 else None
+        next_p = PROJECTS[i + 1] if i < len(PROJECTS) - 1 else None
+        pn = ""
+        pn += f'<a href="{prev_p["slug"]}.html"><span>← 上一个</span><b>{e(prev_p["name"])}</b></a>' if prev_p else '<span></span>'
+        pn += f'<a class="next" href="{next_p["slug"]}.html"><span>下一个 →</span><b>{e(next_p["name"])}</b></a>' if next_p else '<a class="next" href="../index.html#work"><span>返回 →</span><b>全部作品</b></a>'
+        pair = f'<div class="pn" data-reveal>{pn}</div>'
+        progress = evidence = ''
+    else:
+        pair = project_pair(i)
+        progress = (' role="progressbar" aria-label="阅读进度" aria-valuemin="0"'
+                    ' aria-valuemax="100" aria-valuenow="0"')
+        title, status, more = p["evidence"]
+        evidence = (f'\n  <a class="case-evidence" href="#making"><b>{e(title)}</b><span>{e(status)}</span>'
+                    f'<strong>{e(more)} <span aria-hidden="true">↓</span></strong></a>')
+    intro = p["sub"] if ja_source else p.get("description", p["sub"])
+    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {intro}。{p['role']}", path=f"projects/{p['slug']}.html") + f"""
+<div class="progress"{progress}><span></span></div>
 <main class="p-hero" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
   <div class="sub" data-reveal style="--d:40ms">{e(p['sub'])}</div>
-  {case_feature(p)}
+  {case_feature(p, ja_source=ja_source)}
   <div class="facts" id="role" data-reveal style="--d:80ms">
     <div><b>周期</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
-  </div>
+  </div>{evidence}
   <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2>{decisions}</section>
-  {render_note(p["slug"], anchor, ARROW)}
+  {render_note(p["slug"], anchor, ARROW, ja_source=ja_source)}
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>{len(imgs)} 页 · {len(chapters)} 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">
@@ -809,22 +993,65 @@ def build_project(i, p):
     </div>
   </div>
   </details>
-  <div class="pn" data-reveal>{pn}</div>
+  {pair}
 </div></main>
 """ + FOOT
-    with open(os.path.join(HERE, "projects", f"{p['slug']}.html"), "w", encoding="utf-8") as f:
-        f.write(out)
+    return out
+
+
+def render_pages(*, ja_source=False):
+    """Render shared layouts in memory so each language can be built independently."""
+    pages = {
+        "index.html": build_index(ja_source=ja_source),
+        "ai.html": build_ai_index(ja_source=ja_source),
+    }
+    for i, p in enumerate(AI_WORKS):
+        pages[f'ai/{p["slug"]}.html'] = build_ai(i, p, ja_source=ja_source)
+    for i, p in enumerate(PROJECTS):
+        pages[f'projects/{p["slug"]}.html'] = build_project(i, p, ja_source=ja_source)
+    return pages
+
+
+# Stable URLs for boards and gallery images; version the payloads that can change in place.
+VERSIONED = re.compile(
+    r'(?<![\w./-])(?:\.\./)*(?P<path>assets/(?:[\w./-]+\.(?:css|js|pdf|mp4|vtt)|'
+    r'studio/(?:night-)?(?:preview|furniture-\d+)\.webp|sleeves/life\.svg|reel/poster\.webp|'
+    r'previews/(?:bread-cafe|[\w-]+-story)\.webp|ai/style-draw/(?:portfolio|publish)\.webp|'
+    r'ai/teacher/writing\.webp))(?=["\s,])'
+)
+
+
+def write_pages(pages, folder=""):
+    root = Path(HERE)
+
+    @lru_cache(None)
+    def version(path):
+        data = (root / path).read_bytes()
+        if path.endswith((".css", ".js", ".vtt", ".svg")):
+            data = data.replace(b"\r\n", b"\n")
+        return hashlib.sha256(data).hexdigest()[:10]
+
+    def stamp(m):
+        return f'{m[0]}?v={version(m["path"])}'
+
+    rendered = {name: VERSIONED.sub(stamp, page) for name, page in pages.items()}
+    for name, page in rendered.items():
+        dest = root / folder / name
+        if dest.exists() and dest.read_text(encoding="utf-8") == page:
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("w", encoding="utf-8", newline="\n") as output:
+            output.write(page)
 
 
 if __name__ == "__main__":
-    os.makedirs(os.path.join(HERE, "projects"), exist_ok=True)
-    build_index()
-    os.makedirs(os.path.join(HERE, "ai"), exist_ok=True)
-    build_ai_index()
-    for i, p in enumerate(AI_WORKS):
-        build_ai(i, p)
-    for i, p in enumerate(PROJECTS):
-        build_project(i, p)
-    import generate_ja
-    generate_ja.build()
-    print(f"built {len(PROJECTS)} original projects + {len(AI_WORKS)} AI projects")
+    parser = argparse.ArgumentParser(description="Build portfolio pages")
+    parser.add_argument("--lang", choices=("zh", "ja", "both"), default="both")
+    args = parser.parse_args()
+    if args.lang in ("zh", "both"):
+        pages = render_pages()
+        write_pages(pages)
+        print(f"built {len(pages)} Chinese portfolio pages")
+    if args.lang in ("ja", "both"):
+        import generate_ja
+        generate_ja.build(render_pages(ja_source=True))
