@@ -29,32 +29,17 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-style-draw.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-style-draw.jpg">
-<link rel="stylesheet" href="../assets/css/style.css?v=f182863803">
-<link rel="stylesheet" data-section="home" href="../assets/css/home.css?v=fd27cd76e3" media="not all">
-<link rel="stylesheet" data-section="home" href="../assets/css/studio.css?v=49392f6b5d" media="not all">
-<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=b37c6f9d79" media="not all">
-<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=a3fb08ea38" media="all">
-<link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="not all">
+<link rel="stylesheet" href="../assets/css/style.css?v=cc271ef8f9">
+<link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=4202620bce" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
-<link rel="stylesheet" href="../assets/css/ja.css?v=3f736273c6">
-<link rel="stylesheet" href="../assets/css/visit.css?v=02430f027f">
-<link rel="stylesheet" href="../assets/css/notes.css?v=3de9144ba8">
-<link rel="stylesheet" href="../assets/css/compare.css?v=4de30c57f9" data-section="project" media="not all">
-<script src="../assets/js/navigation.js?v=b8267bff5f" defer></script>
-<script src="../assets/js/music.js?v=d5a9e3ab1e" defer></script>
-<script src="../assets/js/extras.js?v=85734e3dee" defer></script>
-<script src="../assets/js/site.js?v=4327081777" defer></script>
-<script src="../assets/js/visit.js?v=e2ebc8295b" defer></script>
-<script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
-<script src="../assets/js/case.js?v=f1e18fcc77" defer></script>
-<script src="../assets/js/studio.js?v=76efa774f8" defer></script>
-<script src="../assets/js/after.js?v=fd0478276e" defer></script>
-<script src="../assets/js/ai.js?v=1a722bea75" defer></script>
+<link rel="stylesheet" href="../assets/css/visit.css?v=6eb6b685de">
+<script src="../assets/js/navigation.js?v=465bc2292a" defer></script>
+<script src="../assets/js/music.js?v=e838bdd6fe" defer></script>
+<script src="../assets/js/extras.js?v=763594491d" defer></script>
+<script src="../assets/js/site.js?v=dd70c71338" defer></script>
+<script src="../assets/js/visit.js?v=8d2bd92701" defer></script>
+<script src="../assets/js/ai.js?v=859bdb3b58" defer></script>
 <script src="../assets/js/interactions.js?v=dc414ae607" defer></script>
-<script src="../assets/js/playables.js?v=8661af02db" defer></script>
-<script src="../assets/js/compare.js?v=d8fe931310" defer></script>
-<script src="../assets/js/reader.js?v=7238a9aaf4" defer></script>
-<script src="../assets/js/reel.js?v=a395bc1a61" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -103,33 +88,35 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
       </button>
       <button type="button" aria-controls="frame-7">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>试着修正 110%
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>试试双端发布
       </button>
     </div>
   </header>
   <div class="ai-body">
     <div class="ai-gallery">
-      <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">项目概览</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 运营演示</button><button type="button" aria-controls="frame-2" aria-pressed="false">规则预览</button><button type="button" aria-controls="frame-3" aria-pressed="false">版本对照</button><button type="button" aria-controls="frame-4" aria-pressed="false">手机体验</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 答题演示</button><button type="button" aria-controls="frame-6" aria-pressed="false">改次数</button><button type="button" aria-controls="frame-7" aria-pressed="false">校验概率</button></div>
+      <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">项目概览</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 运营演示</button><button type="button" aria-controls="frame-2" aria-pressed="false">规则预览</button><button type="button" aria-controls="frame-3" aria-pressed="false">版本对照</button><button type="button" aria-controls="frame-4" aria-pressed="false">手机体验</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 答题演示</button><button type="button" aria-controls="frame-6" aria-pressed="false">改次数</button><button type="button" aria-controls="frame-7" aria-pressed="false">双端发布</button></div>
       <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../assets/ai/style-draw/portfolio.webp?v=b5202d3af2" data-lb title="点击放大"><img hidden decoding="async" alt="项目概览 · 图 1"><noscript><img src="../assets/ai/style-draw/portfolio.webp?v=b5202d3af2" loading="lazy" alt="项目概览 · 图 1"></noscript></a></div><figcaption>衣橱风格局的活动主视觉与玩法介绍。</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-clip" style="--ratio:1280/720"><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" hidden data-poster="../assets/ai/style-draw/publish.webp?v=de71270066" data-src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video><noscript><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" poster="../assets/ai/style-draw/publish.webp?v=de71270066" src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video></noscript></div><figcaption>31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="点击放大"><img hidden decoding="async" alt="规则预览 · 图 1"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="规则预览 · 图 1"></noscript></a></div><figcaption>同屏核对活动规则、修改前后的次数和用户看到的手机页面。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="点击放大"><img hidden decoding="async" alt="版本对照 · 图 1"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="版本对照 · 图 1"></noscript></a></div><figcaption>运营查看两版配置的具体差异，再决定是否发布。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 1"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="手机体验 · 图 1"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 2"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="手机体验 · 图 2"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 3"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="手机体验 · 图 3"></noscript></a></div><figcaption>从活动首页到个人风格卡，再到完整风格档案。</figcaption></figure><figure class="ai-frame" id="frame-5"><div class="ai-clip" style="--ratio:750/1624"><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video><noscript><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video></noscript></div><figcaption>玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
         <h2>把一次机会改成两次。</h2>
-        <p>先看玩家端的预览，再确认修改。</p>
+        <p>先用掉一次，再加一次。已经用过的次数会保留。</p>
         <fieldset><legend>每人可抽奖次数</legend>
           <label><input type="radio" name="limit" value="1" checked>1 次</label>
           <label><input type="radio" name="limit" value="2">2 次</label>
+          <label><input type="radio" name="limit" value="3">3 次</label>
         </fieldset>
         <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>重置</button></div>
       </div>
       <div class="rule-mobile">
         <div class="kicker">玩家端 · <span data-state>当前规则</span></div>
-        <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i></div>
+        <img class="sd-parcel" src="../assets/ai/style-draw/parcel-cut.webp?v=83f8ffe9e6" loading="lazy" alt="" width="700" height="366">
+        <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i><i hidden>03</i></div>
         <p data-count role="status" aria-atomic="true">还可抽奖 1 次</p>
         <button type="button" data-draw>模拟使用一次</button>
       </div>
-    </div><figcaption>已用次数会保留，修改只在本地生效。<a class="try-odds" href="#frame-7">再试试校验中奖率 →</a></figcaption></figure>
+    </div><figcaption>次数与下一节共用，仅在本地模拟。<a class="try-odds" href="#frame-7">试试双端发布 →</a></figcaption></figure>
 <figure class="ai-frame" id="frame-7">
-  <form class="odds" aria-label="中奖率校验试玩" novalidate autocomplete="off" hidden>
+  <form class="odds" aria-label="运营端与玩家端联动，校验并模拟发布" novalidate autocomplete="off" hidden>
     <div class="odds-editor">
       <div class="odds-meta"><span>STYLE DRAW <i>/</i> 运营端</span><button type="button" data-restore>重置</button></div>
       <h2>这份草稿，能发布吗？</h2>
@@ -161,29 +148,43 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
         </div>
       </div>
       </div>
+      <div class="sd-times" role="group" aria-label="每人可抽奖次数">
+        <span>每人可抽</span>
+        <div><button type="button" data-cap="1">1 次</button><button type="button" data-cap="2">2 次</button><button type="button" data-cap="3">3 次</button></div>
+      </div>
       <div class="odds-status" id="odds-tip" role="status" aria-atomic="true"></div>
       <div class="odds-actions">
         <button type="submit" data-submit>模拟发布</button>
         <button type="button" data-fix>头奖改为 5%</button>
+        <button type="button" data-revert hidden>撤回发布</button>
       </div>
     </div>
     <div class="odds-player">
-      <div class="odds-slip">
-        <div class="odds-meta"><span>玩家端</span><span data-phase></span></div>
-        <div class="odds-label">STYLE <em>DRAW</em></div>
-        <div class="odds-stitch"></div>
-        <div class="odds-result"></div>
-        <div class="odds-stitch"></div>
-        <p data-detail></p>
+      <div class="sd-tabs" role="group" aria-label="对照玩家端与草稿">
+        <button type="button" data-look="live" aria-pressed="true">玩家端</button>
+        <button type="button" data-look="draft" aria-pressed="false" disabled>草稿预览</button>
       </div>
+      <div class="odds-slip">
+        <div class="sd-brand">
+          <img src="../assets/ai/style-draw/commute.webp?v=ea40cb8255" alt="" width="480" height="640" loading="lazy">
+          <div><div class="odds-label">Style <em>Draw</em></div><p>衣橱风格局 · 盲盒</p></div>
+          <span data-phase>原规则</span>
+        </div>
+        <div class="odds-result"></div>
+        <div class="sd-wallet">
+          <div><b data-balance></b><span data-used></span></div>
+          <button type="button" data-consume>试用一次</button>
+        </div>
+      </div>
+      <p data-detail></p>
     </div>
   </form>
   <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
-  <figcaption>源自测试 X01 · 仅在本地模拟发布。<br class="odds-break"><a href="#frame-6">再试试修改抽奖次数 →</a></figcaption>
+  <figcaption>测试 X01 · 仅在本地模拟，不发奖。<br class="odds-break"><a href="#frame-6">再试试修改抽奖次数 →</a></figcaption>
 </figure>
 </div>
     </div>
-    <div class="ai-copy" id="story"><h2>我用代码把两端连了起来</h2><p>运营改一次规则，手机上哪一行会跟着变？我用 Claude Code 搭建后台和手机端，先把规则改动交给运营预览，确认后才更新玩家端。穿搭图用 Figma AI 试画，我再排成拍立得风格卡。</p><h2>一句话生成，也要能拒绝</h2><p>我用 14 条需求测试生成流程。12 条生成配置，1 条缺少活动站点，需要追问。还有 1 条的中奖率合计 110%。我让草稿标出错误，并在服务端再做一次检查。</p><a class="try-odds" href="#frame-7">改一改这份草稿 →</a><details class="test-excerpt"><summary>查看测试原文 · X01</summary><blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote><p>生成结果为 blocked。三档合计超过 100%，需要运营确认后再改。这里仅演示概率校验。</p></details><h2>已经抽过一次，还能再抽吗？</h2><p>我把每人的抽奖上限和已用次数分开保存。先用掉一次，再把上限从 1 次改为 2 次，玩家还能抽 1 次。</p><a class="try-odds" href="#frame-6">去改抽奖次数 →</a><div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI</div></div>
+    <div class="ai-copy" id="story"><h2>我用代码把两端连了起来</h2><p>运营改一次规则，手机上哪一行会跟着变？我用 Claude Code 搭建后台和手机端。编辑时可以在「草稿预览」和「玩家端」之间切换。只有通过校验并确认发布，玩家端才会更新。穿搭图用 Figma AI 试画，我再排成拍立得风格卡。</p><h2>生成规则前，先判断能不能做</h2><p>我用 14 条运营需求做测试。12 条生成了配置，1 条漏填站点，系统会追问。最后 1 条的中奖率加起来有 110%。我在编辑时标出错误，发布时让服务端再检查一次。</p><a class="try-odds" href="#frame-7">改一改这份草稿 →</a><details class="test-excerpt"><summary>查看测试原文 · X01</summary><blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote><p>这条请求被系统拦截，返回「blocked」。演示沿用 X01 的三档中奖率。玩家端从项目默认规则开始，每人 1 次，方便对照修改前后还剩几次。</p></details><h2>已经抽过一次，还能再抽吗？</h2><p>我把每人的抽奖上限和已用次数分开保存。先用掉一次，再把上限从 1 次改为 2 次，玩家还能抽 1 次。</p><a class="try-odds" href="#frame-6">去改抽奖次数 →</a><div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI</div></div>
   </div>
   <div class="pn">
     <a data-return href="../ai.html"><span>← 返回</span><b>AI 专栏</b></a>

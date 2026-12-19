@@ -52,7 +52,7 @@
       const next = document.createElement("a");
       next.href = "#playable";
       next.className = "play-now";
-      next.innerHTML = t("在本页试玩","この場で体験") + ' <span aria-hidden="true">↓</span>';
+      next.innerHTML = (slug==="speechplay" && overview.querySelector("#try-teacher") ? "拼搭轨道" : t("在本页试玩","この場で体験")) + ' <span aria-hidden="true">↓</span>';
       const link=overview.querySelector(".case-link");
       link.before(next);
       if (slug === "ar-pressure-quest") {
@@ -312,12 +312,13 @@
   function addMarkerTest(t) {
     const end = document.querySelector("#game-log .log-end");
     if(!end) return;
+    const practice=end.querySelector("#log-details");
     const lead=end.querySelector("p");
     lead.textContent=t("队友想和你会合。地图上哪一个标记是「来这里」？","仲間が合流を呼びかけています。「ここに来て」の合図はどちらでしょう？");
     const point = `<svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="20" fill="currentColor" stroke="#fff" stroke-width="2"/>
        <g stroke="white" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"><circle r="4" fill="white"/>
        <path class="signal-in" d="m-14-5 5 5-5 5"/><path class="signal-in" d="m14-5-5 5 5 5"/></g><circle class="signal-ring" r="26" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-    const stop = `<svg viewBox="-34 -34 68 68" aria-hidden="true"><g class="signal-halt"><path d="M-9-21H9L21-9V9L9 21H-9L-21 9V-9Z" stroke="#fff" stroke-width="2" fill="currentColor"/>
+    const stop = practice ? `<svg viewBox="-34 -34 68 68" aria-hidden="true"><g class="signal-halt" stroke="white" stroke-width="2" fill="currentColor" stroke-linejoin="round"><path d="M0-24 25 20H-25Z"/><path d="M0-9v12m0 7v.5" stroke-width="4" stroke-linecap="round"/></g></svg>` : `<svg viewBox="-34 -34 68 68" aria-hidden="true"><g class="signal-halt"><path d="M-9-21H9L21-9V9L9 21H-9L-21 9V-9Z" stroke="#fff" stroke-width="2" fill="currentColor"/>
        <path d="M-7-7 7 7m0-14L-7 7" stroke="white" stroke-width="4" stroke-linecap="round"/></g></svg>`;
     const game=document.createElement("div");
     game.className="signals";
@@ -340,6 +341,7 @@
       </svg><button type="button"></button><button type="button"></button>
       </div><div class="signal-caption"><p aria-live="polite"></p><button type="button">${t("再来一次","もう一度")}</button></div>`;
     end.append(game);
+    if(practice)end.append(practice);
     const buttons=[...game.querySelectorAll(".signal-map button")], feedback=game.querySelector("p"), retry=game.querySelector(".signal-caption button");
     let correct=0;
     function setup(){
@@ -349,7 +351,7 @@
       buttons.forEach((b,i)=>{
         const join=i===correct;
         b.className=join ? "join" : "halt";
-        b.setAttribute("aria-label",(i?"B · ":"A · ")+(join?t("向内收拢的圆形","中心に集まる丸印"):t("短促闪动的八角形","短く点滅する八角形")));
+        b.setAttribute("aria-label",(i?"B · ":"A · ")+(join?t("向内收拢的圆形","中心に集まる丸印"):t("向外扩开的三角形","短く点滅する八角形")));
         b.innerHTML=(join?point:stop)+`<span>${i?"B":"A"}</span>`;
         b.onclick=()=>{
           game.classList.add("solved");
@@ -358,7 +360,7 @@
             pin.querySelector("span").textContent=note;
             pin.setAttribute("aria-label",note);
           });
-          feedback.textContent=(join?t("猜对了。","正解。"):t("这个是提醒你停下。","こちらは「止まって」の合図。"))+t("圆环向内收，引导集合。八角形配上短促闪动的叉，提醒停下。遮住颜色也能分辨。","丸印は内側へ動いて集合を促し、八角形と短く点滅するバツは停止を促します。色がなくても見分けられます。");
+          feedback.textContent=(join?t("猜对了。","正解。"):t("这个是提醒你停下。","こちらは「止まって」の合図。"))+t("圆环向内收，表示集合。三角向外扩，提醒队友避开这里。","丸印は内側へ動いて集合を促し、八角形と短く点滅するバツは停止を促します。色がなくても見分けられます。");
           retry.hidden=false;
         };
       });

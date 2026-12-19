@@ -9,7 +9,8 @@
   window.portfolio = {
     mount(setup) {
       initializers.push(setup);
-      setup(page.signal);
+      // A newly requested script registers first, then mounts on the incoming DOM.
+      if (!document.currentScript?.hasAttribute("data-preparing")) setup(page.signal);
     },
     go, remember, progress, languageState
   };
@@ -72,8 +73,9 @@
   const snapshot = () => Object.keys(demos).length ? {portfolioDemos:demos} : {};
   let initialized = false;
   document.addEventListener("DOMContentLoaded", () => { initialized = true; }, {once:true});
-  function progress() {
-    const id = location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
+  function progress(widget = "") {
+    const pathKey = location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
+    const id = (pathKey === "index.html" ? "" : pathKey) + (widget ? "#" + widget : "");
     const owner = page.signal;
     return {
       saved:demos[id],
@@ -181,16 +183,20 @@
   // cut with a soft fade instead of scrolling every intervening page into view.
   function jumpFar(url, requested = false) {
     const target = byId(url.hash.slice(1));
-    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#overview,#playable,#role,#iteration,#decisions,#making,#process,.case-book [data-lb]")) return false;
+    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#details,#overview,#playable,#teacher-desk,#role,#iteration,#decisions,#making,#process,.case-book [data-lb]")) return false;
     const inset = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
     const details = target.closest("details");
     const hidden = details && !details.open;
     const far = hidden || Math.abs(target.getBoundingClientRect().top - inset) >= innerHeight * 1.25;
-    if (!requested && !far) return false;
+    // Re-clicking the current fragment can trigger popstate with the old
+    // scroll offset. It is a jump within this entry, not a Back operation.
+    const same = location.href === url.href;
+    if (!requested && !far && !same) return false;
     const move = () => {
       const state = {...history.state};
       delete state.portfolioPosition;
-      if (location.href !== url.href) history.pushState(state,"",url.href);
+      if (same) history.replaceState(state,"",url.href);
+      else history.pushState(state,"",url.href);
       if (details) details.open = true;
       const behavior = far || prefersStill.matches ? "instant" : "auto";
       if (target.id === "top") scrollTo({top:0,behavior});
@@ -292,8 +298,68 @@
     place.append(notice);
   }
 
-  // Both languages use standalone HTML pages. Pull only the next page's
-  // markup into an inert template. No fetched scripts run and audio never detaches.
+  // Entries ship only their own assets. A visit reuses the music player and
+  // shared modules. Parallel clicks share in-flight downloads, never DOM state.
+  const localFiles = new Map();
+  for (const node of document.querySelectorAll("head script[src],head link[rel=stylesheet]")) {
+    localFiles.set(new URL(node.src || node.href).pathname, Promise.resolve(node));
+  }
+  const allowed = new Set(["studio","after","reel","notes","case","playables","compare","reader","desk","ai","signals"]);
+  function prepareView(content, destination, section) {
+    const tasks = [];
+    const styles = [...content.querySelectorAll("link[rel=stylesheet]")];
+    const here = url => new URL(url, destination);
+    const sheets = [...document.head.querySelectorAll("link[rel=stylesheet]")];
+    function insert(key, node, before) {
+      const task = new Promise((resolve,reject) => {
+        const timeout = setTimeout(() => fail("Timed out"),10000);
+        const clean = () => { clearTimeout(timeout); node.onerror = node.onload = null; };
+        function fail(reason) {
+          clean();
+          node.remove();
+          localFiles.delete(key);
+          reject(new Error(reason + " " + key));
+        }
+        node.onerror = () => fail("Failed to load");
+        node.onload = () => { clean(); resolve(node); };
+        document.head.insertBefore(node,before || null);
+      });
+      localFiles.set(key,task);
+      return task;
+    }
+    styles.forEach((link,index) => {
+      if (link.dataset.section && link.dataset.section !== section) return;
+      const file = here(link.getAttribute("href"));
+      if (file.origin !== root.origin || !file.pathname.startsWith(root.pathname+"assets/css/")) return;
+      const key = file.pathname;
+      if (localFiles.has(key)) return tasks.push(localFiles.get(key));
+      const next = styles.slice(index+1).map(item=>here(item.getAttribute("href")).pathname);
+      const before = sheets.find(s=>next.includes(new URL(s.href).pathname));
+      const clone = document.createElement("link");
+      clone.rel="stylesheet";
+      clone.href=file.href;
+      if (link.dataset.section) {
+        clone.dataset.section = section;
+        clone.media = "not all";
+      }
+      tasks.push(insert(key,clone,before));
+    });
+    for (const item of content.querySelectorAll("script[defer][src]")) {
+      const file = here(item.getAttribute("src"));
+      const key = file.pathname;
+      const module = key.split("/").pop().replace(/\.js$/,"");
+      if (file.origin!==root.origin || !allowed.has(module) || key!==root.pathname+"assets/js/"+module+".js") continue;
+      if (localFiles.has(key)) { tasks.push(localFiles.get(key)); continue; }
+      // Import only locally authored modules. Never execute inline page scripts.
+      const script=document.createElement("script");
+      script.async=false;
+      script.src=file.href;
+      script.dataset.preparing="";
+      tasks.push(insert(key,script));
+    }
+    return Promise.all(tasks);
+  }
+  // Both languages remain usable as standalone HTML pages.
   async function go(href, state = {}, traversing = false) {
     cancelVisit();
     const url = new URL(href,location.href);
@@ -323,6 +389,8 @@
       const section = content.querySelector('link[data-section][media="all"]')?.dataset.section;
       const nav = content.querySelector("nav.nav");
       if (!section || !nav || !content.querySelector("main")) throw new Error("Not a portfolio page");
+      await prepareView(content,url.href,section);
+      if (request.signal.aborted) return;
       const styles = [...document.querySelectorAll("link[data-section]")];
       // A fast tap can beat the browser's low-priority stylesheet downloads.
       // Keep the current view usable until the destination can be measured.

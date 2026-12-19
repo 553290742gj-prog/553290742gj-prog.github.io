@@ -157,20 +157,22 @@
     }
     function fillBrief(){
       const projects=[
-        ["BREAD CAFE","projects/bread-cafe.html#overview",text("我把访谈里提到的等待压力，做成了能暂停、打字、只改冷热的点单流程。试试改一杯咖啡。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
-        ["SPEECHPLAY","projects/speechplay.html#playable",text("我用纸板试跑，再做出能拆换的木质轨道。孩子卡在哪个弯道，老师就能换掉哪一段。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
-        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("我用 Claude Code 独立设计开发了运营后台和手机端。试试修正一份中奖率合计 110% 的草稿。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
+        ["BREAD CAFE","projects/bread-cafe.html#overview",text("冰咖啡被听成了热的。我根据访谈设计了点单便签，点一下就能改温度。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
+        ["SPEECHPLAY",text("projects/speechplay.html#teacher-desk","projects/speechplay.html#playable"),text("我做了可拆换的木质轨道和配套界面。试着回放小球轨迹，给下一轮换个弯道。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
+        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("我用 Claude Code 独立开发了运营后台和手机端。试着修正合计 110% 的中奖率，看看玩家端怎么变。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
+      const strengths = ["用户研究与交互","软硬件协同","界面设计与开发"];
       const cv = menu.querySelector(".cv-link");
+      const downloadIcon = ja ? arrow : '<svg aria-hidden="true" class="arrow brief-down" viewBox="0 0 24 24"><path d="M12 2v15m-7-7 7 7 7-7M3 21h18"/></svg>';
       const portfolio = menu.querySelector(".documents .download:not(.cv-link)");
       brief.innerHTML=`<div class="book-paper"><div class="sheet-bar"><span>GUO JUN &nbsp; / &nbsp; 60 SEC.</span>${closeHTML}</div>
       <header><h2 id="quick-cv-title">${text("你好，我是郭骏","はじめまして、郭 駿です")}<i>。</i></h2></header>
-      <p>${text("东京造形大学媒体设计硕士在读，正在寻找国内 UI/UX 与交互设计实习。我从工业设计走到交互设计，会做实物，也会写代码。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
-      <div class="brief-list">${projects.map(([title,url,copy],i)=>`<a id="brief-project-${i}" data-route="project" data-origin="${text("个人介绍","自己紹介")}" href="${ref(url)}"><b>${title}</b><span>${copy}</span>${arrow}</a>`).join("")}</div>
+      <p>${text("东京造形大学媒体设计硕士在读，正在寻找国内 UI/UX 与交互设计实习。下面三个项目都可以直接试。","東京造形大学大学院の修士課程でメディアデザインを学んでいます。Figma、Unity、コードを使い、調査で得た気づきを形にしています。UI/UX・インタラクションデザインのインターンを希望しています。")}</p>
+      <div class="brief-list">${projects.map(([title,url,copy],i)=>`<a id="brief-project-${i}" data-route="project" data-origin="${text("个人介绍","自己紹介")}" href="${ref(url)}"><b>${title}${ja?"":'<small>'+strengths[i]+'</small>'}</b><span>${copy}</span>${arrow}</a>`).join("")}</div>
       <p class="brief-honors">${text("2023 中国用户体验大赛 · 全国总决赛一等奖<br>2025 蓝桥杯交互设计（UI）· 省赛一等奖、国赛三等奖","2023 中国ユーザーエクスペリエンスコンテスト 全国決勝一等賞<br>2025 藍橋杯 UI デザイン部門 省大会一等賞・全国大会三等賞")}</p>
       <div class="brief-links">
-        <a class="download" href="${cv.href}" download aria-label="${text("下载一页简历 PDF","略歴 PDF をダウンロード")}">${text("一页简历","略歴")}<span> PDF</span> ${arrow}</a>
-        <a class="download" href="${portfolio.href}" download aria-label="${text("下载 16 页作品集 PDF","作品集 PDF をダウンロード、16ページ")}">作品集<span> PDF</span> ${arrow}</a>
+        <a class="download" href="${cv.href}" download aria-label="${text("下载一页简历 PDF","略歴 PDF をダウンロード")}">${text("一页简历","略歴")}<span> PDF</span> ${downloadIcon}</a>
+        <a class="download" href="${portfolio.href}" download aria-label="${text("下载 16 页作品集 PDF","作品集 PDF をダウンロード、16ページ")}">作品集<span> PDF</span> ${downloadIcon}</a>
         <a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com ${arrow}</a>
       </div></div>`;
     }

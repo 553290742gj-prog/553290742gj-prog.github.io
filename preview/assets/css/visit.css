@@ -113,3 +113,16 @@
   }
   @keyframes unfold{from{opacity:0;translate:0 9px;scale:.985}}
 }
+
+html:lang(zh) .brief-list b small{display:block;margin-top:5px;font:550 12px/1.4 var(--font);letter-spacing:.01em;color:var(--accent)}
+html:lang(zh) .brief-list a:active{color:var(--accent)}
+.brief-links .download .brief-down{transform:none}
+@media(hover:hover){.brief-links .download:hover .brief-down{transform:translateY(2px)}}
+@media(max-width:740px){
+ html:lang(zh) .brief-list b{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
+ html:lang(zh) .brief-list b small{display:inline;margin:0;font-size:12px}
+}
+@media(max-width:355px){
+ html:lang(zh) .brief-list b{font-size:16px;column-gap:9px}
+ html:lang(zh) .brief-list b small{font-size:11px}
+}

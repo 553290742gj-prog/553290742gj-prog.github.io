@@ -9,7 +9,7 @@ window.portfolio.mount(signal => {
   const menu = document.querySelector("#menu");
   const openMenu = document.querySelector(".menu-open");
   const modes = document.querySelector(".modes");
-  const switches = [...document.querySelectorAll("[data-mode]")];
+  const switches = [...document.querySelectorAll(".modes [data-mode]")];
   (theme || modes).hidden = openMenu.hidden = false;
   function syncTheme() {
     const dark = html.dataset.theme === "dark";
@@ -50,7 +50,7 @@ window.portfolio.mount(signal => {
       const page = near(".case-book .pages a");
       if (page) return page.id;
     }
-    const targets = "#playable, #overview, #making[open], #iteration, #decisions, #role, #process, .ai-frame:not([hidden]), .ai-copy, .card, .bio > div";
+    const targets = "#playable, #teacher-desk, #details, #overview, #making[open], #iteration, #decisions, #role, #process, .ai-frame:not([hidden]), .ai-copy, .card, .bio > div";
     const detail = near(targets) || near(targets,line - 32) || near(targets,line + 32);
     if (detail) return detail.id;
     const section = near("main > section");
@@ -60,6 +60,8 @@ window.portfolio.mount(signal => {
   function translatedAnchor() {
     const selected = document.getElementById(location.hash.slice(1));
     const anchor = readingAnchor() || (selected?.matches(".ai-frame:not([hidden])") ? selected.id : "");
+    if (!ja && anchor === "teacher-desk") return "playable";
+    if (!ja && anchor === "details") return "work";
     return !ja && anchor === "frame-7" && document.querySelector("#frame-7 .odds") ? "frame-6" : anchor;
   }
   const direct = document.querySelector(".nav-lang");
@@ -238,7 +240,7 @@ window.portfolio.mount(signal => {
   function shareSection() {
     if (!book?.open || document.querySelector("dialog[open]") || signal.aborted) return;
     const target = location.hash === "#process" ? book.querySelector("summary") : document.getElementById(location.hash.slice(1));
-    if (target?.matches(".pages a, #video, #playable, #minute, #stamps, #iteration, #role, #making, #decisions, summary") && target.getBoundingClientRect().bottom > 0 &&
+    if (target?.matches(".pages a, #video, #playable, #teacher-desk, #minute, #stamps, #iteration, #role, #making, #decisions, summary") && target.getBoundingClientRect().bottom > 0 &&
         target.getBoundingClientRect().top < innerHeight) return;
     const inArticle = sections[0].getBoundingClientRect().top <= Math.max(160,innerHeight*.35);
     const hash = inArticle ? links[active]?.hash : "#top";

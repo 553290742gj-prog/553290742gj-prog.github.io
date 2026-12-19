@@ -31,8 +31,8 @@
     // The native range is the pointer, touch and keyboard target. Its track
     // spans the entire image, and the two captions reveal each full frame.
     board.innerHTML = `<div class="cmp-frame">
-      <div class="cmp-pane cmp-b"><img alt="${last}" loading="lazy" decoding="async" src="${after}"></div>
-      <div class="cmp-pane cmp-a"><img alt="${first}" loading="lazy" decoding="async" src="${before}"></div>
+      <div class="cmp-pane cmp-b"><img alt="${last}" decoding="async" data-compare-src="${after}"></div>
+      <div class="cmp-pane cmp-a"><img alt="${first}" decoding="async" data-compare-src="${before}"></div>
       <div class="cmp-line" aria-hidden="true"></div>
       <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></i>
       <input type="range" min="0" max="100" value="50" step="1" aria-label="${t("左右拖动对比","左右にドラッグして比較")} · ${first} / ${last}">
@@ -66,10 +66,27 @@
       refs.remove();
       delete proof.dataset.pair;
     };
-    board.querySelectorAll("img").forEach(img=>{
-      img.onerror=fallback;
-      if(img.complete && !img.naturalWidth) fallback();
-    });
+    // The browser's lazy threshold can span several phone screens. These two
+    // high-resolution images are useful only when the slider is approaching.
+    let started=false, observer;
+    const loadPair=()=>{
+      if (started || signal.aborted) return;
+      started=true;
+      observer?.disconnect();
+      board.querySelectorAll("img").forEach(img=>{
+        img.onerror=fallback;
+        img.src=img.dataset.compareSrc;
+      });
+    };
+    if ("IntersectionObserver" in window && !ja) {
+      observer=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting))loadPair();
+      },{rootMargin:"180px 0px"});
+      observer.observe(board);
+      board.addEventListener("focusin",loadPair,{once:true,signal});
+      board.addEventListener("pointerdown",loadPair,{once:true,passive:true,signal});
+      signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
+    } else loadPair();
     addKey(signal, name, t, ja);
   });
 
