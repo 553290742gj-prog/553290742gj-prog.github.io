@@ -1,19 +1,18 @@
-import {Room,clip} from './viewer.js?v=46c93f32f7';
-import {icon,find,message} from './ui.js?v=46c93f32f7';
-import {Guide} from './explore.js?v=46c93f32f7';
-import {Quest} from './quest.js?v=46c93f32f7';
+import {Room,clip} from './viewer.js?v=c175405c8e';
+import {icon,find,message} from './ui.js?v=c175405c8e';
+import {pocket} from './pocket.js?v=c175405c8e';
 const url=new URL(location.href);
 const quest=url.searchParams.get('play')==='quest';
 const embedded=window.parent!==window;
 const host=document.getElementById('stage'),app=document.getElementById('app');
 const exit=find('#exit'),name=quest?'AR PRESSURE QUEST':'AR-SOUL TREASURE';
+const pass=pocket(quest,embedded,exit,url);
 const room=new Room();
 document.body.className=(quest?'quest':'guide')+(embedded?' embed':'');
 document.title=name+' · 郭骏';
 app.setAttribute('aria-label',quest?'压力闯关':'AR-SOUL 寻宝');
 if(quest){
   document.querySelector('meta[name=theme-color]').content='#fffcf6';
-  exit.href='../projects/ar-pressure-quest.html#playable';
 }
 exit.innerHTML=icon('back')+'<span>返回作品</span>';
 if(embedded)exit.remove();
@@ -63,30 +62,38 @@ new ResizeObserver(fit).observe(document.documentElement);
 new ResizeObserver(()=>room.resize()).observe(host);
 let cleanup=null;
 const context={
-  app,room,embedded,
+  app,room,embedded,initial:url.searchParams.get('scene'),selectScene:pass.select,earned:pass.award,
   async openAR(pose='',resume=false){
+    if(quest)this.selectScene(this.item.file);
+    else if(pose)this.selectScene(pose);
     const snapshot=app.firstElementChild;
     try{
-      const {Reality}=await import('./reality.js?v=46c93f32f7');
+      const {Reality}=await import('./reality.js?v=c175405c8e');
       if(app.firstElementChild!==snapshot||room.disposed)return;
       new Reality(game,quest,pose,resume).start();
     }catch{
-      if(!app.firstElementChild)game.home();
+      if(!app.firstElementChild){
+        if(quest&&game.lineup?.length)game.preview();
+        else game.frame(pose);
+      }
       message('实景模式加载失败，普通模式仍可试玩。');
     }
   },
-  earned(){if(embedded)window.parent.postMessage({source:'guojun-ar',key:'earned',stamp:quest?'medal':'photo'},location.origin)},
   render(where,content,after){
     cleanup?.();room.detach();message('');
     app.dataset.page=where;
     if(document.body.classList.contains('short-keyboard'))fit();
     app.innerHTML='<div class="view '+where+'">'+content+'</div>';
+    if(document.getElementById('entry')){
+      window.dispatchEvent(new Event('ar:mounted'));
+      if(embedded)window.parent.postMessage({source:'guojun-ar',key:'ready'},location.origin);
+    }
     app.focus({preventScroll:true});
     const control=new AbortController();
     cleanup=()=>control.abort();after?.(control.signal);
   }
 };
-const game=quest?new Quest(context):new Guide(context);
+const game=quest?new (await import('./quest.js?v=c175405c8e')).Quest(context):new (await import('./explore.js?v=c175405c8e')).Guide(context);
 app.addEventListener('click',e=>{
   const button=e.target.closest('[data-action]');
   if(button&&!button.disabled)game.action(button.dataset.action,e);
@@ -108,4 +115,3 @@ addEventListener('message',e=>{
   if(e.data.key==='close'){game.hide?.();room.destroy()}
 });
 game.start(url.searchParams.get('start'));
-if(embedded)window.parent.postMessage({source:'guojun-ar',key:'ready'},location.origin);

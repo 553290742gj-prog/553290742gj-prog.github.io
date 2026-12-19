@@ -7,7 +7,7 @@ const {sin,cos,min,max}=Math;
 const LUT=Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,i/255,i/255),T.SRGBColorSpace).r);
 const cache=new Map();
 const base=new URL('./media/',import.meta.url);
-export function asset(name){return new URL(name,base).href+"?v=46c93f32f7"}
+export function asset(name){return new URL(name,base).href+"?v=c175405c8e"}
 // Portable soft studio for a handheld toy. Coordinates are in view space so
 // the broad windows move across the lacquer when a visitor turns Pato.
 // No environment downloads, shadow maps, post effects or baked dark creases.
@@ -222,9 +222,48 @@ function renderCourse(state,t,run){
 const poseArt={camera:'pose-CameraProp',wave:'pose-Wave',letter:'pose-Letter',found:'pose-Found'};
 const noop=()=>{};
 const faces=['forest','city','sea'];
+// Keep the uncompressed scene as a fallback for engines without native gzip streams.
+const binarySizes={"pato2":[848222,387316],"gestures":[48690,22685],"memento":[195632,83969],"city":[411392,114065],"forest":[473552,151700],"sea":[367316,101800]};
+const pending=new Map();
+async function receive(name){
+  const packed=typeof DecompressionStream==='function'&&typeof ReadableStream==='function';
+  const scope=new AbortController();
+  let timer=0;
+  const wait=()=>{clearTimeout(timer);timer=setTimeout(()=>scope.abort(),14000)};
+  wait();
+  try{
+    let compressed=packed;
+    let response=await fetch(asset(name+(compressed?'.pack':'.bytes')),{signal:scope.signal});
+    if(compressed&&response.status===404){
+      compressed=false;
+      response=await fetch(asset(name+'.bytes'),{signal:scope.signal});
+    }
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const total=Number(response.headers.get('content-length'))||binarySizes[name][+compressed];
+    const reader=response.body?.getReader?.();
+    let body;
+    if(reader){
+      const chunks=[];
+      let got=0;
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done)break;
+        wait();chunks.push(value);got+=value.byteLength;
+        pending.set(name,Math.min(.99,got/total));
+        if(got>binarySizes[name][0]+4096){scope.abort();throw Error('Invalid model length')}
+      }
+      body=new Blob(chunks);
+    }else body=await response.blob();
+    const bytes=compressed?await new Response(body.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():await body.arrayBuffer();
+    if(bytes.byteLength!==binarySizes[name][0])throw Error('Incomplete model');
+    pending.set(name,1);
+    return bytes;
+  }finally{clearTimeout(timer)}
+}
 function fetchOnce(name){
   if(!cache.has(name)){
-    const p=fetch(asset(name+'.bytes')).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});
+    pending.set(name,0);
+    const p=receive(name);
     cache.set(name,p);p.catch(()=>cache.delete(name));
   }
   return cache.get(name);
@@ -270,7 +309,7 @@ export class Room {
     this.observer.observe(this.host);
     this.bind();
     this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.drop()});
-    try{this.setup()}catch(e){this.fallback=true}
+    try{this.setup()}catch(e){this.fallback=true;this.fault='graphics'}
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){this.onPause();this.stop()}
       else if(this.host.isConnected)this.animate();
@@ -345,6 +384,12 @@ export class Room {
     h.addEventListener('dblclick',()=>{if(this.controls)this.reset()});
   }
   reset(angle=0){this.angle=angle;this.elevation=0;this.zoom=1;if(this.current&&this.media.matches)this.render()}
+  get fraction(){
+    if(!this.tag)return 0;
+    const files=this.tag==='pato2'?['pato2','gestures']:[this.tag];
+    const size=n=>binarySizes[n]?.[0]||1;
+    return files.reduce((t,n)=>t+(pending.get(n)||0)*size(n),0)/files.reduce((t,n)=>t+size(n),0);
+  }
   async put(slot,tag,{pose='wave',controls=false,run=null,update=noop,pause=noop,angle=0,side=0}={}){
     this.stop();
     const id=++this.serial;
@@ -375,9 +420,17 @@ export class Room {
         this.current=state;
         this.scene.add(state.group);
         this.resize();
-      }catch(err){this.onError(err);this.fallback=true}
+       }catch(err){
+        if(id!==this.serial)return;
+        this.onError(err);this.fallback=true;this.fault='transfer';
+        cache.delete(tag);pending.delete(tag);
+        if(tag==='pato2'){cache.delete('gestures');pending.delete('gestures')}
+      }
     }
-    if(this.fallback)await this.asStill();
+    if(this.fallback){
+      const still=this.asStill();
+      if(this.fault!=='transfer')await still;
+    }
     if(id!==this.serial)return;
     if(this.fallback||this.fitted!==id)this.render();
     this.host.dataset.state=this.fallback?'still':'ready';
@@ -390,7 +443,7 @@ export class Room {
     await loadFallback(this.host,this.tag,this.pose);
   }
   async drop(){
-    this.fallback=true;this.onPause();await this.asStill();this.host.dataset.state='still';
+    this.fallback=true;this.fault='graphics';this.onPause();await this.asStill();this.host.dataset.state='still';
   }
   async changePose(pose){
     this.pose=pose;this.t=this.media.matches?1.45:0;this.sway=this.media.matches?0:.93;

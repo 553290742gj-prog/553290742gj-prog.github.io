@@ -5,11 +5,20 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="canonical" href="https://553290742gj-prog.github.io/projects/bread-cafe.html">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@view-transition {navigation:auto}</style>
+<style>
+@view-transition {navigation:auto}
+/* Keep the guided solution off screen until a shared task opens. */
+html[data-direct-trial] body>main,html[data-direct-trial] body>footer{visibility:hidden}
+html[data-direct-trial] body::before{content:"正在打开点单任务…";position:fixed;inset:0;display:grid;place-items:center;background:var(--paper,#f5f5f3);color:var(--ink,#171717);font-size:15px;z-index:101}
+</style>
 <title>预览 · BREAD CAFE · 郭骏作品集</title>
 <meta name="description" content="BREAD CAFE · 面向成人口吃者的分级 VR 交流练习空间。从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。">
 <meta name="theme-color" content="#f5f5f3">
 <script>
+if(location.hash==="#try" && window.HTMLDialogElement){
+  document.documentElement.setAttribute("data-direct-trial","");
+  document.addEventListener("DOMContentLoaded",()=>document.documentElement.removeAttribute("data-direct-trial"),{once:true});
+}
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
 </script>
 <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
@@ -29,23 +38,23 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-bread-cafe-counter.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-bread-cafe-counter.jpg">
-<link rel="stylesheet" href="../assets/css/style.css?v=d755d31a80">
-<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=b37c6f9d79" media="all">
+<link rel="stylesheet" href="../assets/css/style.css?v=baa483e091">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=b2376f7485" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="../assets/css/visit.css?v=6eb6b685de">
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
-<link rel="stylesheet" href="../assets/css/compare.css?v=4de30c57f9" data-section="project" media="all">
-<script src="../assets/js/navigation.js?v=465bc2292a" defer></script>
+<link rel="stylesheet" href="../assets/css/compare.css?v=9606de84fc" data-section="project" media="all">
+<script src="../assets/js/navigation.js?v=feb1bdeee6" defer></script>
 <script src="../assets/js/music.js?v=e838bdd6fe" defer></script>
 <script src="../assets/js/extras.js?v=763594491d" defer></script>
 <script src="../assets/js/site.js?v=dd70c71338" defer></script>
-<script src="../assets/js/visit.js?v=a8260af1e6" defer></script>
+<script src="../assets/js/visit.js?v=269f3715f8" defer></script>
 <script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
-<script src="../assets/js/case.js?v=f1e18fcc77" defer></script>
+<script src="../assets/js/case.js?v=ca514cf99d" defer></script>
 <script src="../assets/js/interactions.js?v=dc414ae607" defer></script>
-<script src="../assets/js/playables.js?v=a7dd31f407" defer></script>
-<script src="../assets/js/compare.js?v=af2695ee7c" defer></script>
+<script src="../assets/js/playables.js?v=b807f770a8" defer></script>
+<script src="../assets/js/compare.js?v=34db7f78fd" defer></script>
 <script src="../assets/js/reader.js?v=bb0ffc45f6" defer></script>
 </head>
 <body id="top" data-section="project">
@@ -80,8 +89,8 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <a href="../index.html#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
-  <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv.pdf?v=fe71113a68" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=7c2304dff5" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv.pdf?v=245ba45b06" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=3950bc924d" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <div class="progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
@@ -156,14 +165,48 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <div><b>工具</b>Figma · Unity URP · Blender</div>
     <div><b>我负责</b>从访谈中梳理交流压力，设计点单流程与界面，在 Unity 中搭建场景和桌面原型。</div>
   </div>
-  <a class="case-evidence" href="#making"><b>原型进度</b><span>我用 15 个模拟角色预演了点单流程。下一步，请练习者亲手改一次订单。</span><strong>看试用方案 <span aria-hidden="true">↓</span></strong></a>
+  <a class="case-evidence" href="#making"><b>原型进度</b><span>我用 15 个模拟角色预演了对话。真人试用前，先把「能否自己核对订单」做成一个可试的任务。</span><strong>看实机与试用 <span aria-hidden="true">↓</span></strong></a>
   <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 访谈洞察</div><h3>沉默的时候，也会有压力</h3><p>有人担心让店员等太久，有人担心对方没听懂。我把这两种顾虑分别落实到等待和确认环节。</p><a class="decision-ref" id="note-7" href="#p7" aria-label="查看访谈洞察原图，第 7 页">查看原图 · P07<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:45ms"><div class="k">02 / 点单便签</div><h3>只改听错的那一项</h3><p>我把店员听到的饮品和冷热写在便签上。即使温度听错了，点一下就能改好，已经说清楚的部分会保留。</p><a class="decision-ref" id="note-15" href="#p15" aria-label="查看点单便签原图，第 15 页">查看原图 · P15<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:90ms"><div class="k">03 / 暂停与继续</div><h3>让练习者决定何时继续</h3><p>点「等一下」后，店员会回应「好，准备好再继续」。没有倒计时，想换成文字也可以接着点单。</p><a class="decision-ref" id="note-16" href="#p16" aria-label="查看暂停与继续原图，第 16 页">查看原图 · P16<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
   <details class="field-note" id="making">
-    <summary><span>开发与验证</span><strong>只改冷热，原来的饮品还在吗？</strong><i aria-hidden="true"></i></summary>
+    <summary><span>开发与验证</span><strong>店员听错时，能不能只改一个字？</strong><i aria-hidden="true"></i></summary>
     <div class="note-body">
-      <ol><li><h3><span>01</span>改动前</h3><p>Unity 初版让练习者重新点单。一次听错，连已经说清楚的部分也要再说一遍。</p></li><li><h3><span>02</span>拆开两个选项</h3><p>我在 Unity 里把饮品和冷热分开存。点「冰」只更新温度，店员再按整张便签复述。</p></li><li><h3><span>03</span>下一步试用</h3><p>我用 15 个模拟角色核对过对话步骤和记录项。真人试用还没开始。计划每次用 5 到 8 分钟，观察练习者能否独立发现错误、修改并核对出餐。</p></li></ol>
+      <ol><li><h3><span>01</span>改动前</h3><p>Unity 初版让练习者重新点单。一次听错，连已经说清楚的部分也要再说一遍。</p></li><li><h3><span>02</span>拆开两个选项</h3><p>我在 Unity 里把饮品和冷热分开存。点「冰」只更新温度，店员再按整张便签复述。</p></li><li><h3><span>03</span>真人试用待开展</h3><p>预演核对的是步骤和记录项。下一步我会观察，第一次用的人能否发现错单、自己改好，再核对出餐。</p></li></ol>
+      <div class="field-replay" data-field-replay>
+        <div class="field-shots">
+          <a href="../assets/field/counter-02-sound.webp?v=d9bdd5e509" target="_blank" rel="noopener" aria-label="在新标签页看逐字练习原图">
+            <img src="../assets/field/counter-02-sound.webp?v=d9bdd5e509" loading="lazy" decoding="async" width="1600" height="900" alt="Unity 柜台左侧显示口型示范，例句里正在练的字加了下划线">
+          </a>
+          <a hidden href="../assets/field/counter-03-hidden.webp?v=5cf5d1b48d" target="_blank" rel="noopener" aria-label="在新标签页看隐藏匹配度原图">
+            <img loading="lazy" decoding="async" width="1600" height="900" alt="Unity 试说面板仍显示转写内容，匹配度一行已经收起">
+          </a>
+          <a hidden href="../assets/field/counter-06-reflection.webp?v=50dd967b83" target="_blank" rel="noopener" aria-label="在新标签页看点单回顾原图">
+            <img loading="lazy" decoding="async" width="1600" height="900" alt="Unity 练习完成后的回顾页，可回看订单或继续练习">
+          </a>
+        </div>
+        <div class="field-scenes">
+          <div class="kicker">Unity 实机 · 柜台练习</div>
+          <h3>先自己试说，再交给店员。</h3>
+          <div class="field-choices" role="group" aria-label="切换实机画面">
+            <button type="button" aria-pressed="true">练一个字</button><button type="button" aria-pressed="false">隐藏数值</button><button type="button" aria-pressed="false">点单回顾</button>
+          </div>
+          <div class="field-caption" aria-live="polite">
+            <p>转写和例句相差一个字时，可以点开这个字的口型示范，自己再试一次。这次试说不会发给店员。</p>
+            <p hidden>识别也会出错。数值只表示两段文字有多接近，不能评价发音。我把它做成可以随时收起的一行。</p>
+            <p hidden>喝完饮品后再回顾，练习者可以核对刚才的订单，或者继续练习。回顾不会自动结束体验。</p>
+          </div>
+          <small>实机演示使用预设的转写结果，数值只用于展示操作过程。</small>
+        </div>
+      </div>
+      <div class="trial-invite" hidden>
+        <div><h3>替自己核对一张点单便签</h3><p>把操作提示收起来，试一次网页任务。结束后可查看自己的操作记录。</p></div>
+        <div class="trial-actions">
+          <button type="button" id="try-order" aria-haspopup="dialog">试做任务 <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+          <button type="button" id="copy-task" aria-live="polite">复制任务链接</button>
+          <input type="url" readonly aria-label="独立任务链接" hidden>
+        </div>
+      </div>
       <a class="decision-ref" id="making-source" href="#p19"><span>查看原稿</span><b>试用方案</b> P19 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     </div>
   </details>

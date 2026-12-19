@@ -1,8 +1,8 @@
 // Projection and local camera sampling for both prototypes. Keep the WebGL
 // canvas and the same animated scene used by the regular game on iOS.
 import * as T from './three.module.min.js';
-import {clip} from './viewer.js?v=46c93f32f7';
-import {Surface} from './surface.js?v=46c93f32f7';
+import {clip} from './viewer.js?v=c175405c8e';
+import {Surface} from './surface.js?v=c175405c8e';
 
 export function cover(ctx,video,w,h,mirror){
   const vw=video.videoWidth,vh=video.videoHeight;

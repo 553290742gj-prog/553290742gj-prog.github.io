@@ -115,7 +115,13 @@
     const closeHTML=`<button class="sheet-x" type="button" aria-label="${text("关闭","閉じる")}" autofocus>×</button>`;
     const sheet=makeDialog("studio-book"),brief=makeDialog("quick-cv");
     function restoreCount(){
-      document.querySelectorAll(".earned-count").forEach(label=>label.textContent=saved.size+" / 6");
+      document.querySelectorAll(".earned-count").forEach(label=>{
+        const was=label.textContent;
+        label.textContent=saved.size+" / 6";
+        if(was && was!==label.textContent && label.getClientRects().length && !matchMedia("(prefers-reduced-motion:reduce)").matches){
+          label.animate?.([{scale:"1"},{scale:"1.11",offset:.4},{scale:"1"}],{duration:290,easing:"ease-out"});
+        }
+      });
     }
     function fillBook(){
       const all=saved.size===ids.length;
@@ -207,19 +213,41 @@
     on(window,"hashchange",()=>launch(location.hash));
     if(location.hash==="#minute"||location.hash==="#stamps")requestAnimationFrame(()=>{if(!signal.aborted)launch(location.hash)});
     restoreCount();
+    on(window,"pageshow",()=>{read();restoreCount()});
     on(window,"storage",e=>{if(e.key===key){read();restoreCount();if(sheet.open)fillBook()}});
     let timer;
+    function dismissFlash(btn){
+      if(!btn?.isConnected || btn.classList.contains("leaving"))return;
+      clearTimeout(timer);
+      btn.classList.add("leaving");
+      if(!btn.animate||matchMedia("(prefers-reduced-motion:reduce)").matches){btn.remove();return}
+      const fade=btn.animate([{opacity:1,translate:"0 0"},{opacity:0,translate:"0 8px"}],{duration:150,easing:"ease-in",fill:"forwards"});
+      fade.finished.then(()=>btn.remove(),()=>btn.remove());
+    }
+    on(document,"keydown",e=>{
+      if(e.key!=="Escape"||e.defaultPrevented||get("dialog[open]"))return;
+      const btn=get("#stamp-flash");
+      if(!btn)return;
+      if(document.activeElement===btn)(get("#see-stamps")||get("#open-menu"))?.focus({preventScroll:true});
+      dismissFlash(btn);
+    });
     function flash(id){
       const btn=document.createElement("button");
-      btn.id="stamp-flash";
+      btn.id="stamp-flash";btn.setAttribute("aria-live","polite");
+      btn.setAttribute("aria-haspopup","dialog");
       get("#stamp-flash")?.remove();
       btn.type="button";
       btn.innerHTML=icon(id)+`<span>${saved.size===6?text("集齐了，打开明信片","6枚達成！手帳を開く"):text("收到贴纸 · ","シール獲得 ・ ")+info[id][0]}</span><small class="earned-count">${saved.size} / 6</small>`;
       btn.onclick=()=>openSheet(sheet,menuAlbum);
       document.body.append(btn);
-      clearTimeout(timer);
-      timer=setTimeout(()=>{if(!btn.matches(":focus,:hover"))btn.remove()},4200);
-      btn.onblur=btn.onmouseleave=()=>{if(!btn.matches(":hover,:focus"))btn.remove()};
+      const arm=delay=>{
+        clearTimeout(timer);
+        timer=setTimeout(()=>{
+          if(document.activeElement!==btn&&(!matchMedia("(hover:hover)").matches||!btn.matches(":hover")))dismissFlash(btn);
+        },delay);
+      };
+      btn.onblur=btn.onmouseleave=()=>arm(900);
+      arm(4500);
     }
     function note(id){
       const anchor=get(id==="cafe"?".counter-caption":"#playable");
@@ -231,9 +259,12 @@
       box.querySelector("button").onclick=e=>openSheet(sheet,e.currentTarget);
     }
     on(document,"gj:earned",e=>{
-      const id=e.detail;
+      // A full-page AR capture may have already safely recorded this sticker.
+      const arrival=e.detail?.arrival===true;
+      const id=arrival?e.detail.id:e.detail;
       if(!ids.includes(id))return;
       const added=stamp(id);
+      if(arrival)fresh.add(id);
       restoreCount();
       if(info[id][3])note(id);
       if(id==="rhythm"){
@@ -246,9 +277,9 @@
           dialog.append(unlock);
         }
         unlock.innerHTML=icon(id)+text("查看收藏册","手帳を見る")+" "+saved.size+" / 6 "+arrow;
-      }else if(added)flash(id);
+      }else if(added||arrival)flash(id);
     });
-    signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
+    signal.addEventListener("abort",()=>{clearTimeout(timer);get("#stamp-flash")?.remove()},{once:true});
   }
   window.portfolio.mount(mount);
 })();

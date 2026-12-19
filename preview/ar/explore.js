@@ -1,5 +1,5 @@
-import {asset,clip} from './viewer.js?v=46c93f32f7';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=46c93f32f7';
+import {asset,clip} from './viewer.js?v=c175405c8e';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=c175405c8e';
 const chapters=[
   {place:'林间小径',subject:'合影',event:'和向导合影',why:'和 Pato 一起，把树影拍进照片。',card:'舒适区',icon:'lens',phrase:'把出发的这一刻留在照片里。',invite:'试着转一转我，找好角度就按快门。也可以换成你眼前的风景。'},
   {place:'湖畔公园',subject:'涂鸦',event:'为公园添一笔',why:'画一画湖面上的倒影。',card:'成长领域',icon:'paint',phrase:'这片湖，多了一笔你的颜色。',invite:'在水面上画点什么吧。可以用手指画，也可以盖一朵花。'},
@@ -36,9 +36,9 @@ function compose(ctx,img,w,h,cover=true){
 }
 export class Guide {
   constructor(ctx){Object.assign(this,ctx);this.flags=Number(safe(()=>localStorage.getItem(storage)))&7;
-    this.index=this.flags===7?0:this.next(2);this.saved=new Map();this.stream=null;this.pending=0;this.ink=[];this.pose=0;
+    this.index=this.flags===7?0:this.next(2);this.saved=new Map();this.stream=null;this.pending=0;this.ink=[];this.pose=Math.max(0,attitudes.indexOf(ctx.initial));
     this.reply='';this.panel=null;this.zoom=1;this.liveUrl='';this.moving=false;
-    this.img=chapters.map((e,j)=>{const i=new Image();i.src=walk(j);return i});
+    this.campusPose='camera';
   }
   get page(){return this.app.dataset.page}
   get chapter(){return chapters[this.index]}
@@ -126,6 +126,7 @@ export class Guide {
   }
   pick(i){this.index=(i+3)%3;this.showPlaces();this.room.sway=.89}
   studio(){
+    this.selectScene(attitudes[this.pose]);
     this.scene('studio',uiHead('<span class="chip frost"><span id="pose-no">0'+(this.pose+1)+'</span> / 04</span>')+
       `<header class="host-name"><h2>Pato</h2><span>寻宝向导</span></header>
         <div class="island">
@@ -164,7 +165,8 @@ export class Guide {
     if(this.index===2)this.mail();
     else this.frame();
   }
-  frame(){
+  frame(pose='camera'){
+    this.campusPose=attitudes.includes(pose)?pose:'camera';
     this.arPhoto=false;
     const draw=this.index===1;
     this.ink=[];this.pen=0;this.zoom=1;this.framePhoto=null;this.snapPending=false;
@@ -186,7 +188,7 @@ export class Guide {
           ${draw?b('clear','清空','chip dim'):b('reset',icon('loop'),'round dim','重置向导')}
         </div>
       </div>`,signal=>{
-      this.loaded=this.model('.take-pato',draw?'wave':'camera',{controls:!draw,angle:draw?.21:-.19});
+      this.loaded=this.model('.take-pato',draw?'wave':this.campusPose,{controls:!draw,angle:draw?.21:-.19});
       if(draw)this.enablePen(signal);
       if(!draw&&this.room.fallback)find('.draw-label').textContent='校园实景照片 · 点快门和向导合影';
     });
@@ -432,7 +434,7 @@ export class Guide {
       case 'home':this.home();break;
       case 'back':this.back();break;
       case 'studio':this.studio();break;
-      case 'pose':this.pose=i;find('#pose-no').textContent='0'+(i+1);this.room.changePose(attitudes[i]);all('.gestures button').forEach((node,n)=>node.setAttribute('aria-pressed',String(i===n)));break;
+      case 'pose':this.pose=i;this.selectScene(attitudes[i]);find('#pose-no').textContent='0'+(i+1);this.room.changePose(attitudes[i]);all('.gestures button').forEach((node,n)=>node.setAttribute('aria-pressed',String(i===n)));break;
       case 'map':this.map();break;
       case 'go':this.route();break;
       case 'zone':this.pick(i);break;
@@ -449,8 +451,8 @@ export class Guide {
       case 'clear':this.ink.length=0;this.redraw();break;
       case 'zoom':this.zoom=this.zoom===1?1.35:1;find('[data-action=zoom]').textContent=this.zoom===1?'1×':'1.35×';find('.take-pato').style.transform='scale('+this.zoom+')';break;
       case 'reset':this.zoom=1;this.room.reset(-.19);find('.take-pato').style.transform='';find('[data-action=zoom]').textContent='1×';break;
-      case 'reality':this.openAR();break;
-      case 'again':if(this.arPhoto)this.openAR(this.arPhoto);else this.frame();break;
+      case 'reality':this.openAR(attitudes[this.pose]);break;
+      case 'again':if(this.arPhoto)this.openAR(this.arPhoto);else this.frame(this.campusPose);break;
       case 'save':this.save();break;
       case 'device':this.camera();break;
       case 'earn':this.earn();break;

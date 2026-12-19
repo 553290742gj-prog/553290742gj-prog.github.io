@@ -372,3 +372,32 @@ dialog .route-error{max-width:calc(100% - 24px)}
 #volume-panel input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:currentColor}
 @media(max-width:465px){#volume-panel{--overhang:46px}}
 @media(forced-colors:active){#volume-panel input{appearance:auto}}
+
+/* Keep the surface under a finger still. Quiet press feedback takes place
+   inside the hit area and follows the visitor's motion settings. */
+:where(.pass-instead,.lane-next,.sample-jumps,.trial-main,.field-choices,.ar-shortcuts){font-variant-emoji:text}
+:where(.lane-steps,.lane-lab,.odds,.sample-log,.trial-shell,.ar-parts,.field-choices,.pass-inside) button,.ar-quick,.ar-launch a{touch-action:manipulation}
+:where(.sample-log,.evolution):focus:not(:focus-visible){outline:none}
+#stamp-flash.leaving{pointer-events:none}
+.earned-count{display:inline-block;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .card .thumb.sharing,.card .thumb.sharing img{transition:none;transform:none;scale:1}
+  .sharing :is(.go,.count,.cover-line,.ar-shortcuts,.cafe-trailer){visibility:hidden}
+  .thumb.sharing video{transition:none;opacity:0}
+  .lane-state{transition:color .18s}
+  .lane-lab.enabled .lane-state::before{animation:signal-arrive .38s var(--ease)}
+  @keyframes signal-arrive{from{scale:.8;box-shadow:0 0 0 0 #14593d4d}to{scale:1;box-shadow:0 0 0 7px #14593d00}}
+  :where(.sample-log button,.trial-shell button,.book-entry,.field-choices button,
+    .ar-shortcuts a,.pass-copy,.pass-instead,.pass-replay,.pass-close,.pass-options button,
+    .lane-steps button,.lane-lab button,.ar-launch a,.ar-parts button,.reason-note button){
+    transition:scale .2s var(--ease),background-color .2s,color .18s,border-color .18s
+  }
+  :is(.sample-log button,.trial-shell button,.book-entry,.field-choices button,.ar-shortcuts a,.pass-copy,
+    .pass-instead,.pass-replay,.pass-close,.pass-options button,.lane-steps button,.lane-lab button,
+    .ar-launch a,.ar-parts button,.reason-note button):not(:disabled):active{scale:.975;transition-duration:.07s}
+}
+@media(forced-colors:active){
+  :is(.lane-steps,.lane-lab,.sample-menu,.trial-rating,.ar-parts,.field-choices,.pass-options) button[aria-pressed=true]{
+    outline:2px solid Highlight;outline-offset:-2px
+  }
+}

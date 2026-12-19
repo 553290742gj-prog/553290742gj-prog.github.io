@@ -75,3 +75,7 @@ body.short-keyboard #reply-text{font-size:max(16px,calc(16px / var(--factor)))}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -7px}}
 @keyframes tick{0%{opacity:.38}50%{opacity:1}100%{opacity:.38}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:no-preference){
+  .scene-viewport[data-state=ready]{animation:scene-arrival .31s var(--ease) both}
+  @keyframes scene-arrival{from{opacity:0}to{opacity:1}}
+}

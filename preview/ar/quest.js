@@ -1,6 +1,6 @@
-import {asset,clip} from './viewer.js?v=46c93f32f7';
-import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=46c93f32f7';
-import {Course} from './course.js?v=46c93f32f7';
+import {asset,clip} from './viewer.js?v=c175405c8e';
+import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=c175405c8e';
+import {Course} from './course.js?v=c175405c8e';
 const levels=[
  {file:'forest',name:'森林越栏',kind:'唇力',what:'苹果',how:'翻过三道横杆',tips:'按住推进，苹果会自动跃过横杆。松开就会停下，可以分几次通过。',medal:'小猫'},
  {file:'city',name:'城市开路',kind:'舌力',what:'小车',how:'推开三处路障',tips:'小车停在路障前时继续按住，两侧的挡板会沿轨道慢慢打开。',medal:'小狗'},
@@ -23,7 +23,7 @@ const topography=i=>`<div class="q-field" aria-hidden="true">${image('track',i)}
 export class Quest {
   constructor(ctx){
     Object.assign(this,ctx);
-    this.lineup=[0,1,2];this.i=0;this.cover=0;this.threshold=300;this.sensitivity=954;
+    this.lineup=[0,1,2];this.i=0;this.cover=Math.max(0,levels.findIndex(c=>c.file===ctx.initial));this.threshold=300;this.sensitivity=954;
     this.assist=false;this.toggle=false;this.coast=false;
     this.times=[];this.race=null;this.previous=null;this.ready=false;
     this.gamepad=new Set();this.steer=0;this.pointer=0;this.keyPower=0;this.power=0;
@@ -140,6 +140,7 @@ export class Quest {
     this.race=new Course(this.level);this.preview();
   }
   preview(){
+    this.selectScene(this.item.file);
     const c=this.item;this.app.dataset.board=c.file;
     this.render('alignment',`${topography(this.level)}<div class="q-row">${back()}<span class="theme dim">${this.stage}　${c.kind}关卡</span>${liveEntry()}</div>
       <div class="board-preview"></div>
@@ -151,6 +152,7 @@ export class Quest {
       </section>`,()=>this.room.put(find('.board-preview'),c.file,{controls:true,run:this.race,angle:.245,side:-.105}));
   }
   play(resume=false,live=null){
+    this.selectScene(this.item.file);
     this.inReality=!!live;
     if(!resume)this.race=new Course(this.level);
     this.ready=false;this.resetKeys();

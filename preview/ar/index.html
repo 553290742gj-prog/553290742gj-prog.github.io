@@ -8,17 +8,89 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="same-origin">
   <title>AR-SOUL TREASURE · 郭骏</title>
-  <link rel="icon" href="./mark.svg?v=46c93f32f7" type="image/svg+xml">
-  <link rel="stylesheet" href="./ui.css?v=46c93f32f7">
-  <link rel="stylesheet" href="./guide.css?v=46c93f32f7">
-  <link rel="stylesheet" href="./quest.css?v=46c93f32f7">
-  <link rel="stylesheet" href="./reality.css?v=46c93f32f7">
-  <script type="module" src="./main.js?v=46c93f32f7"></script>
+  <link rel="icon" href="./mark.svg?v=c175405c8e" type="image/svg+xml">
+  <style>
+    #entry{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:14px;background:#fff8de;color:#233028;font:15px/1.6 Arial,"Microsoft YaHei",sans-serif;text-align:center;padding:22px}
+    #entry .arrival{width:min(43vw,27vh,180px);height:min(43vw,27vh,180px);object-fit:contain;opacity:0;transition:opacity .24s}
+    #entry .arrival.loaded{opacity:1}
+    #entry small{font-weight:700;letter-spacing:.12em;font-size:11px}
+    #entry .rail{border-radius:8px;background:#2a241716;width:140px;overflow:hidden}
+    #entry .rail:after{content:"";display:block;height:3px;border-radius:8px;background:#bc6117;width:45%;animation:reading 1.5s ease-in-out alternate infinite}
+    #entry[data-error] .rail{display:none}
+    #entry a{color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px}#entry [hidden]{display:none}
+    @keyframes reading{to{transform:translateX(122%)}}
+    @media(prefers-reduced-motion:reduce){#entry .rail:after{animation:none}#entry .arrival{transition:none}}
+  </style>
+  <link rel="modulepreload" href="./main.js?v=c175405c8e">
+  <link rel="modulepreload" href="./viewer.js?v=c175405c8e">
+  <link rel="modulepreload" href="./three.module.min.js">
+  <link rel="modulepreload" href="./three.core.min.js">
+  <script>
+    // Start only the requested experience. A live handoff should not wait for a
+    // chain of dynamic module round trips before presenting the selected pose.
+    (()=>{
+      const q=new URL(location.href).searchParams;
+      const quest=q.get('play')==='quest',start=q.get('start')||'';
+      const link=(rel,href)=>{
+        const el=document.createElement('link');
+        el.rel=rel;el.href=href;document.head.append(el);
+      };
+      link('stylesheet','./ui.css?v=c175405c8e');
+      link('stylesheet',quest?'./quest.css?v=c175405c8e':'./guide.css?v=c175405c8e');
+      link('modulepreload',quest?'./quest.js?v=c175405c8e':'./explore.js?v=c175405c8e');
+      if(quest)link('modulepreload','./course.js?v=c175405c8e');
+      if(!/^ar(?:-|$)/.test(start))return;
+      for(const file of ['./reality.js?v=c175405c8e','./lens.js?v=c175405c8e','./surface.js?v=c175405c8e'])link('modulepreload',file);
+      const key=start.slice(3);
+      const board=['forest','city','sea'].includes(key)?key:'forest';
+      const pose=['wave','letter','camera','found'].includes(key)?key:'wave';
+      const poster=quest?board:pose;
+      const revision=new URL(document.querySelector('link[rel=modulepreload]').href).search;
+      const preview=new Image();
+      preview.alt='';preview.className='arrival';preview.decoding='async';
+      preview.addEventListener('load',()=>preview.classList.add('loaded'),{once:true});
+      preview.addEventListener('error',()=>preview.remove(),{once:true});
+      preview.fetchPriority='high';
+      preview.src='../assets/ar/first-'+poster+'.webp'+revision;
+      document.addEventListener('DOMContentLoaded',()=>{
+        const entry=document.getElementById('entry');
+        if(entry&&(!preview.complete||preview.naturalWidth))entry.prepend(preview);
+      },{once:true});
+    })();
+  </script>
+  <link rel="stylesheet" href="./reality.css?v=c175405c8e">
+
 </head>
 <body>
   <a id="exit" href="../projects/ar-soul.html#playable" aria-label="返回作品页"></a>
   <div id="stage"><main id="app" tabindex="-1" aria-label="AR-SOUL 寻宝"></main></div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <noscript>请启用 JavaScript 后再打开这个互动原型。</noscript>
+  <div id="entry" role="status">
+    <small>GUO JUN　/　AR</small>
+    <div class="rail"></div>
+    <span>正在准备互动原型…</span>
+    <div><a href="" hidden>重新加载</a><a href="../projects/ar-soul.html#video" target="_top">看 12 秒演示</a></div>
+    <noscript>请启用 JavaScript 后再打开这个互动原型。</noscript>
+  </div>
+  <script type="module">
+    const loading=document.getElementById('entry'),quest=new URL(location.href).searchParams.get('play')==='quest';
+    loading.querySelector('small').textContent=quest?'AR PRESSURE QUEST':'AR-SOUL TREASURE';
+    if(quest){loading.style.background='#eef5ed';loading.querySelector('[target]').href='../projects/ar-pressure-quest.html#video'}
+    const info=loading.querySelector('span'),again=loading.querySelector('a');
+    again.href=location.href;
+    const slow=setTimeout(()=>{info.textContent='网络有点慢，还在加载。也可以先看演示。';again.hidden=false},7000);
+    import('./main.js?v=c175405c8e').catch(()=>{
+      clearTimeout(slow);loading.dataset.error='';again.hidden=false;
+      info.textContent=navigator.onLine?'互动原型没有载入，请重试或先看演示。':'网络已断开，恢复连接后可以重试。';
+      if(parent!==window)parent.postMessage({source:'guojun-ar',key:'entry-error'},location.origin);
+    });
+    addEventListener('ar:mounted',()=>{
+      clearTimeout(slow);
+      const art=loading.querySelector('.arrival');
+      const view=document.querySelector('#app>.view');
+      if(art&&view&&view.querySelector('.live-model,.board-game'))view.append(art);
+      loading.remove();
+    },{once:true});
+  </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import {clip} from './viewer.js?v=46c93f32f7';
-import {icon,message} from './ui.js?v=46c93f32f7';
-import {Lens,cover} from './lens.js?v=46c93f32f7';
+import {clip} from './viewer.js?v=c175405c8e';
+import {icon,message} from './ui.js?v=c175405c8e';
+import {Lens,cover} from './lens.js?v=c175405c8e';
 const poses=['wave','camera','letter','found'],labels=['招手','拍照','送信','庆祝'];
 const call=(id,text,cls='',aria='')=>`<button type="button" data-live="${id}" class="${cls}" ${aria?'aria-label="'+aria+'"':''}>${text}</button>`;
 const targetIcon=icon('focus');
@@ -19,6 +19,10 @@ function interfaceFor(board,title){
     <p class="live-explain" role="status">${board?'对准桌面，轻点放下赛道。照常按住推进，松手停下。':'对准桌面，轻点放下 Pato。可以转动它、换动作，也可以切到前置镜头。'}</p>
     <button class="live-link" type="button" data-live="copy" hidden>复制实景链接</button>
     <input class="live-url" aria-label="实景链接" type="url" readonly hidden>
+    <div class="live-recovery" hidden>
+      ${call('retry','重新加载模型','live-again')}
+      <a target="_top" href="../projects/${board?'ar-pressure-quest':'ar-soul'}.html#video">看 12 秒演示 ↗</a>
+    </div>
     <p class="live-privacy">${icon('lock')} 只使用相机，画面不上传</p>
     ${call('enable',icon('lens')+'<span>打开相机</span>','live-go')}
     ${call('normal',board?'直接试玩，不用相机':'用校园照片合影','live-plain')}
@@ -43,11 +47,12 @@ export class Reality{
   constructor(game,board,pose,resume){
     this.game=game;this.room=game.room;this.board=board;this.resume=resume;
     this.epoch=0;this.mode='welcome';this.pose=Math.max(0,poses.indexOf(pose));
-    this.front=false;this.pointers=new Map();
+    this.front=!board&&!!game.preferFront;this.pointers=new Map();
   }
   start(){
     const g=this.game;
     if(this.board){g.play(this.resume,this);return}
+    g.pose=this.pose;g.selectScene(poses[this.pose]);
     g.index=0;g.arPhoto=false;
     g.scene('live-pato','<div class="live-model"></div>',async signal=>{
       this.mount(signal);
@@ -67,6 +72,20 @@ export class Reality{
     this.video.muted=true;this.video.defaultMuted=true;this.video.playsInline=true;
     this.enable=root.querySelector('[data-live=enable]');
     this.enable.disabled=true;
+    this.recover=root.querySelector('.live-recovery');
+    this.stageNote=this.enable.querySelector('span');
+    this.enable.classList.add('is-preparing');
+    const loading=this.board?'载入赛道':'载入 Pato';
+    const progress=()=>{
+      const ratio=Math.floor((this.room.fraction||0)*100);
+      this.enable.style.setProperty('--loaded',ratio+'%');
+      this.stageNote.textContent=ratio===100?'准备画面…':loading+(ratio?' · '+ratio+'%':'…');
+    };
+    progress();this.pulse=setInterval(progress,120);
+    this.wait=setTimeout(()=>{
+      this.desc.textContent='模型还在加载。也可以先试普通模式，或看下方演示。';
+      this.recover.hidden=false;
+    },6500);
     this.desc=root.querySelector('.live-explain');
     this.defaultDesc=this.desc.textContent;
     this.placeHint=root.querySelector('.live-place p');
@@ -83,6 +102,8 @@ export class Reality{
     // Context loss can happen while the permission prompt is still open.
     // Revoke this request, including its late stream, before showing the fallback.
     on(this.room.canvas,'webglcontextlost',()=>{
+      this.doneLoading();this.recover.hidden=false;
+      this.recover.querySelector('button').textContent='重新加载';
       this.welcome('实时 3D 已中断，相机已关闭。可先用普通模式，或重新加载本页。',true);
       this.enable.hidden=true;
     });
@@ -104,14 +125,27 @@ export class Reality{
     });
     this.wide=root.clientWidth>root.clientHeight*1.14;obs.observe(root);
     signal.addEventListener('abort',()=>{
-      obs.disconnect();this.release();this.lens?.release();this.lens=null;
+      this.doneLoading();obs.disconnect();this.release();this.lens?.release();this.lens=null;
       if(g.live===this)g.live=null;
     },{once:true});
   }
+  doneLoading(){
+    clearInterval(this.pulse);clearTimeout(this.wait);
+    this.root.querySelector('.arrival')?.remove();
+    this.enable.classList.remove('is-preparing');
+    this.stageNote.textContent='打开相机';
+  }
   ready(){
+    this.doneLoading();
+    this.desc.textContent=this.defaultDesc;this.recover.hidden=true;
     if(this.room.fallback||!this.room.scene){
-      this.desc.textContent='这个浏览器无法显示实时 3D。可在 Safari 中打开，或先用普通模式。';
-      this.enable.hidden=true;this.copy.hidden=false;return;
+      const transfer=this.room.fault==='transfer';
+      this.desc.textContent=transfer?(navigator.onLine?'模型没有载入。可以重试，或先体验普通模式。':'网络已断开。连接后重试，或先用已载入的画面。'):
+        '这个浏览器暂时无法显示实时 3D。可用 Safari 或 Chrome 打开，也可以试普通模式。';
+      this.enable.hidden=true;this.copy.hidden=transfer;
+      this.recover.hidden=false;
+      this.recover.querySelector('button').textContent=transfer?'重试加载模型':'重新加载';
+      return;
     }
     this.lens=new Lens(this.room,this.video,this.board);
     this.room.render();this.enable.disabled=false;
@@ -139,9 +173,21 @@ export class Reality{
   }
   command(name){
     const g=this.game;
+    if(name==='retry'){
+      if(this.room.fault==='transfer'){
+        this.room.fallback=false;this.room.fault='';
+        g.app.classList.remove('fallback');
+        g.openAR(this.board?'':poses[this.pose],this.board);
+      }else location.reload();
+      return;
+    }
     if(name==='copy'){this.copyURL();return}
     if(name==='normal'){
-      if(this.board)g.play(true);else g.frame();
+      if(this.enable.disabled&&!this.room.fallback){
+        // Don't make the quick alternative wait for the same network request.
+        this.room.fallback=true;this.room.fault='transfer';
+      }
+      if(this.board)g.play(true);else g.frame(poses[this.pose]);
     }else if(name==='exit'){
       if(this.board&&this.started)g.pause();else if(this.board)g.preview();else g.home();
     }else if(name==='enable'){
@@ -214,6 +260,7 @@ export class Reality{
       const direction=track.getSettings?.().facingMode;
       if(direction&&this.front!==(direction==='user'))message('当前设备只有这个镜头可用');
       if(direction)this.front=direction==='user';
+      if(!this.board)this.game.preferFront=this.front;
       this.lens.mirror=this.front;
       this.root.classList.toggle('mirrored',this.front);
       const v=this.video;
@@ -236,7 +283,7 @@ export class Reality{
       const why=err.name==='NotAllowedError'?'没有获得相机权限。可以在浏览器的网站设置里允许相机，或先用普通模式。':
         err.name==='NotFoundError'?'没有检测到可用的摄像头。可以直接用普通模式试玩。':
         '相机未能启动。请关闭占用相机的应用，或在 Safari、Chrome 中打开。';
-      this.front=false;this.welcome(why,true);
+      this.front=!!this.game.preferFront;this.welcome(why,true);
     }
   }
   align(note=''){
@@ -274,6 +321,7 @@ export class Reality{
   }
   choose(index){
     this.pose=index;
+    this.game.pose=index;this.game.selectScene(poses[index]);
     const buttons=this.root.querySelectorAll('.live-poses button');
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     this.room.changePose(poses[index]);
