@@ -37,6 +37,11 @@ img,svg{display:block;max-width:100%;height:auto}
 /* Navigation */
 body{transition:color .32s,background-color .42s}
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* Keep text behind the toolbar faint even when backdrop blur is unavailable. */
+:where(html:lang(zh)) .nav{background-color:var(--paper);background-color:color-mix(in srgb,var(--paper) 96%,transparent)}
+@media (prefers-reduced-transparency:reduce){
+  :where(html:lang(zh)) .nav{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 .nav .wide,.links,.logo,.connect,.menu-open,.menu-close,.menu-top,footer .wide{display:flex;align-items:center}
 .nav .wide,footer .wide,.menu-top{justify-content:space-between}
 .nav .wide{height:var(--nav-h)}

@@ -38,7 +38,7 @@ CAT = """<svg class="log-cat" viewBox="0 0 55 28" shape-rendering="crispEdges" a
   </svg>"""
 
 
-def game_log():
+def game_log(*, ja_source=False):
     peak = max(hours for _, _, hours, _ in PLAYTIME)
     bars, badges = [], []
     for i, (name, genre, hours, plus) in enumerate(PLAYTIME):
@@ -51,6 +51,8 @@ def game_log():
               <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[icon]}"/></svg>{escape(name)}</dt>
               <dd>{escape(note)}</dd>
             </div>''')
+    marker_note = ('<p>队友在地图上标了一个点。只靠图形和动效，怎样让人一眼分清「来这里」和「别过去」？我在自学 Unity 游戏开发和 UI 原型设计，喜欢琢磨这样的小问题。</p>' if ja_source else
+                   '<p>队友在地图上标了一个点，怎么分清是叫我过去，还是提醒我绕开？我画了两种信号，把它们放在同一张港口地图上。<a href="#details" id="log-details">去潮汐港试着发信号 <span aria-hidden="true">↗</span></a></p>')
     return f'''    <dialog id="game-log" aria-labelledby="game-log-title">
       <div class="log-paper">
         <header class="log-head">
@@ -76,7 +78,7 @@ def game_log():
         <p class="log-genres"><b>还玩过</b><span>策略、模拟、卡牌、休闲、非对称对抗和互动叙事游戏</span></p>
         <div class="log-end">
           <h4>一个标记，两种意思<i>.</i></h4>
-          <p>队友在地图上标了一个点。只靠图形和动效，怎样让人一眼分清「来这里」和「别过去」？我在自学 Unity 游戏开发和 UI 原型设计，喜欢琢磨这样的小问题。</p>
+          {marker_note}
         </div>
       </div>
     </dialog>'''

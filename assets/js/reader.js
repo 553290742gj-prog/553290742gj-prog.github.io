@@ -20,10 +20,11 @@ window.portfolio.mount(() => {
   list.className = "gj-sheet";
   list.setAttribute("aria-labelledby","contents-title");
   const slides = [...book.querySelectorAll("[data-lb]")];
-  const topics = [...document.querySelectorAll("#overview, #playable, #role, #iteration, #decisions, #making, #process")];
+  const topics = [...document.querySelectorAll("#overview, #playable, #teacher-desk, #role, #iteration, #decisions, #making, #process")];
   const label = {
     overview:document.querySelector(".counter") ? t("试着把热咖啡改成冰的","飲み物の温度を変更する") : t("项目概览","概要"),
     playable:t("交互试玩","ブラウザで体験"),
+    "teacher-desk":"老师端 · 记录与调关卡",
     role:t("我的工作与工具","担当と使用ツール"),
     iteration:t("前后对比","試作の比較"),
     decisions:t("三个设计决策","三つの設計判断"),
@@ -53,7 +54,7 @@ window.portfolio.mount(() => {
     works.setAttribute("aria-label","切换作品");
     const cases = [
       ["bread-cafe","BREAD CAFE","改单练习"],
-      ["speechplay","SPEECHPLAY UNIVERSE","实物轨道"],
+      ["speechplay","SPEECHPLAY UNIVERSE","轨道与应用"],
       ["ar-soul","AR-SOUL TREASURE","户外寻宝"],
       ["ar-pressure-quest","AR PRESSURE QUEST","压力赛道"]
     ];

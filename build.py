@@ -47,8 +47,9 @@ PROJECTS = [
     {
         "slug": "speechplay", "no": "02", "accent": "#3B7A61",
         "cover": ("PRODUCT / UX DESIGN", "小球卡住了，", "换个弯道试试。"),
-        "contribution": ("产品设计与试制", "实物试用"),
-        "summary": ("我把儿童口肌练习做成可拼搭的木质轨道。", "老师能根据试跑情况，现场换挡板调难度。"),
+        "contribution": ("产品与界面设计", "实物试用"),
+        "summary": ("我设计了可拼搭的木质轨道和老师端应用。", "回看小球停在哪一段，就能针对那一段换轨。"),
+        "zh_sub": "一套可拼搭的儿童口肌训练轨道，配合老师端应用。",
         "evidence": ("试用观察", "孩子调整口型后吹动了小球。老师能看见球停在哪一段，再把那段换掉。", "看试用记录"),
         "try": "拼出一条能滚通的路线",
         "trailer": ("实物演示", "工作坊实录 · 木质轨道与可拆挡板", "小球总卡住，老师能换条路吗？"),
@@ -145,7 +146,61 @@ ARROW = '<svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 1
 LOGO = '<svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg>'
 
 
-def head(title, root, desc=DESC, path=""):
+def page_assets(root, section, *, ja_source=False, teacher=False):
+    """The player and common shell persist. Navigation loads missing modules on demand."""
+    def sheet(name, group="", *, suffix=False):
+        link = f'<link rel="stylesheet"'
+        if group and not suffix:
+            link += f' data-section="{group}"'
+        link += f' href="{root}assets/css/{name}.css"'
+        if group:
+            if suffix:
+                link += f' data-section="{group}"'
+            link += f' media="{"all" if section == group else "not all"}"'
+        return link + ">"
+
+    # Keep the original Japanese source layout for the translation catalog.
+    home = ja_source or section == "home"
+    project = ja_source or section == "project"
+    ai = ja_source or section == "ai"
+    styles = [sheet("style")]
+    modules = ["navigation", "music", "extras", "site", "visit"]
+    if home:
+        styles.extend([sheet("home", "home"), sheet("studio", "home")])
+    if project:
+        styles.append(sheet("project", "project"))
+    if ai:
+        styles.append(sheet("ai", "ai"))
+    if project:
+        styles.append(sheet("playables", "project", suffix=True))
+    styles.append(sheet("extras"))
+    if ja_source:
+        styles.append(sheet("ja"))
+    styles.append(sheet("visit"))
+    if project:
+        styles.extend([sheet("notes"), sheet("compare", "project", suffix=True)])
+        modules.extend(["notes", "case"])
+    if home:
+        modules.extend(["studio", "after"])
+    if ai:
+        modules.append("ai")
+    modules.append("interactions")
+    if project:
+        modules.extend(["playables", "compare", "reader"])
+    if home:
+        modules.append("reel")
+    if not ja_source:
+        if home:
+            styles.append(sheet("signals", "home"))
+            modules.append("signals")
+        if teacher:
+            styles.append(sheet("desk", "project"))
+            modules.append("desk")
+    scripts = [f'<script src="{root}assets/js/{name}.js" defer></script>' for name in modules]
+    return "\n".join(styles + scripts)
+
+
+def head(title, root, desc=DESC, path="", *, ja_source=False):
     og = (path or "index.html").removesuffix(".html").replace("/", "-") + ".jpg"
     if og == "projects-bread-cafe.jpg":
         og = "projects-bread-cafe-counter.jpg"
@@ -161,13 +216,7 @@ def head(title, root, desc=DESC, path=""):
       <button type="button" class="mode" data-mode="dark" aria-pressed="false" aria-label="Play 夜间玩乐模式" title="夜间玩乐模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/></svg>Play</button>
     </div>
 '''
-    # Load page styles in the background so transitions never need a second player.
     section = "home" if not path else "ai" if path.startswith("ai") else "project"
-    styles = "\n".join(
-        f'<link rel="stylesheet" data-section="{group}" href="{root}assets/css/{name}.css" '
-        f'media="{"all" if section == group else "not all"}">'
-        for group, name in (("home","home"), ("home","studio"), ("project","project"), ("ai","ai"))
-    )
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -197,29 +246,7 @@ try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.d
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/assets/share/zh/{og}">
 <meta itemprop="image" content="{SITE}/assets/share/zh/{og}">
-<link rel="stylesheet" href="{root}assets/css/style.css">
-{styles}
-<link rel="stylesheet" href="{root}assets/css/playables.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
-<link rel="stylesheet" href="{root}assets/css/extras.css">
-<link rel="stylesheet" href="{root}assets/css/ja.css">
-<link rel="stylesheet" href="{root}assets/css/visit.css">
-<link rel="stylesheet" href="{root}assets/css/notes.css">
-<link rel="stylesheet" href="{root}assets/css/compare.css" data-section="project" media="{'all' if section == 'project' else 'not all'}">
-<script src="{root}assets/js/navigation.js" defer></script>
-<script src="{root}assets/js/music.js" defer></script>
-<script src="{root}assets/js/extras.js" defer></script>
-<script src="{root}assets/js/site.js" defer></script>
-<script src="{root}assets/js/visit.js" defer></script>
-<script src="{root}assets/js/notes.js" defer></script>
-<script src="{root}assets/js/case.js" defer></script>
-<script src="{root}assets/js/studio.js" defer></script>
-<script src="{root}assets/js/after.js" defer></script>
-<script src="{root}assets/js/ai.js" defer></script>
-<script src="{root}assets/js/interactions.js" defer></script>
-<script src="{root}assets/js/playables.js" defer></script>
-<script src="{root}assets/js/compare.js" defer></script>
-<script src="{root}assets/js/reader.js" defer></script>
-<script src="{root}assets/js/reel.js" defer></script>
+{page_assets(root, section, ja_source=ja_source, teacher=path == 'projects/speechplay.html')}
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -298,8 +325,16 @@ def card(p, root="", *, ja_source=False):
     slug = p["slug"]
     art = root + "assets/img/" + slug
     if slug == "bread-cafe":
-        still, w, h = ("previews/bread-cafe.webp", 1440, 810) if ja_source else ("ai/cafe/hall-live.webp", 1600, 900)
-        cover = f'<img src="{root}assets/{still}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">'
+        if ja_source:
+            cover = (f'<img src="{root}assets/previews/bread-cafe.webp" alt="" width="1440" '
+                     'height="810" loading="lazy" decoding="async">')
+        else:
+            shot = root + "assets/ai/cafe/hall-live"
+            sources = f"{shot}-768.webp 768w, {shot}-1120.webp 1120w"
+            cover = (f'<picture><source media="(max-width:480px)" srcset="{sources}" sizes="90vw">'
+                     f'<img src="{shot}.webp" srcset="{sources}, {shot}.webp 1600w" '
+                     'sizes="(max-width:760px) 90vw, (min-width:1680px) 840px, 50vw" '
+                     'alt="" width="1600" height="900" loading="lazy" decoding="async"></picture>')
     else:
         attrs = 'loading="lazy"'
         if ja_source or slug != "speechplay":
@@ -366,22 +401,26 @@ def ai_title(p):
     return title
 
 
-def rule_demo():
+def rule_demo(*, ja_source=False):
     """Local illustration of a change to the draw limit."""
-    return """<div class="rule-demo">
+    hint = "先看玩家端的预览，再确认修改。" if ja_source else "先用掉一次，再加一次。已经用过的次数会保留。"
+    extra = '' if ja_source else '\n          <label><input type="radio" name="limit" value="3">3 次</label>'
+    parcel = '' if ja_source else '\n        <img class="sd-parcel" src="../assets/ai/style-draw/parcel-cut.webp" loading="lazy" alt="" width="700" height="366">'
+    ticket = '' if ja_source else '<i hidden>03</i>'
+    return f"""<div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
         <h2>把一次机会改成两次。</h2>
-        <p>先看玩家端的预览，再确认修改。</p>
+        <p>{hint}</p>
         <fieldset><legend>每人可抽奖次数</legend>
           <label><input type="radio" name="limit" value="1" checked>1 次</label>
-          <label><input type="radio" name="limit" value="2">2 次</label>
+          <label><input type="radio" name="limit" value="2">2 次</label>{extra}
         </fieldset>
         <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>重置</button></div>
       </div>
       <div class="rule-mobile">
-        <div class="kicker">玩家端 · <span data-state>当前规则</span></div>
-        <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i></div>
+        <div class="kicker">玩家端 · <span data-state>当前规则</span></div>{parcel}
+        <div class="rule-tickets" aria-hidden="true"><i>01</i><i hidden>02</i>{ticket}</div>
         <p data-count role="status" aria-atomic="true">还可抽奖 1 次</p>
         <button type="button" data-draw>模拟使用一次</button>
       </div>
@@ -402,7 +441,7 @@ def odds_demo(target, limit):
         for i, (name, rate) in enumerate((("头奖", 60), ("二等奖", 30), ("三等奖", 20)))
     )
     return f"""<figure class="ai-frame" id="{target}">
-  <form class="odds" aria-label="中奖率校验试玩" novalidate autocomplete="off" hidden>
+  <form class="odds" aria-label="运营端与玩家端联动，校验并模拟发布" novalidate autocomplete="off" hidden>
     <div class="odds-editor">
       <div class="odds-meta"><span>STYLE DRAW <i>/</i> 运营端</span><button type="button" data-restore>重置</button></div>
       <h2>这份草稿，能发布吗？</h2>
@@ -411,25 +450,39 @@ def odds_demo(target, limit):
       <div class="odds-fields">
 {rows}
       </div>
+      <div class="sd-times" role="group" aria-label="每人可抽奖次数">
+        <span>每人可抽</span>
+        <div><button type="button" data-cap="1">1 次</button><button type="button" data-cap="2">2 次</button><button type="button" data-cap="3">3 次</button></div>
+      </div>
       <div class="odds-status" id="odds-tip" role="status" aria-atomic="true"></div>
       <div class="odds-actions">
         <button type="submit" data-submit>模拟发布</button>
         <button type="button" data-fix>头奖改为 5%</button>
+        <button type="button" data-revert hidden>撤回发布</button>
       </div>
     </div>
     <div class="odds-player">
-      <div class="odds-slip">
-        <div class="odds-meta"><span>玩家端</span><span data-phase></span></div>
-        <div class="odds-label">STYLE <em>DRAW</em></div>
-        <div class="odds-stitch"></div>
-        <div class="odds-result"></div>
-        <div class="odds-stitch"></div>
-        <p data-detail></p>
+      <div class="sd-tabs" role="group" aria-label="对照玩家端与草稿">
+        <button type="button" data-look="live" aria-pressed="true">玩家端</button>
+        <button type="button" data-look="draft" aria-pressed="false" disabled>草稿预览</button>
       </div>
+      <div class="odds-slip">
+        <div class="sd-brand">
+          <img src="../assets/ai/style-draw/commute.webp" alt="" width="480" height="640" loading="lazy">
+          <div><div class="odds-label">Style <em>Draw</em></div><p>衣橱风格局 · 盲盒</p></div>
+          <span data-phase>原规则</span>
+        </div>
+        <div class="odds-result"></div>
+        <div class="sd-wallet">
+          <div><b data-balance></b><span data-used></span></div>
+          <button type="button" data-consume>试用一次</button>
+        </div>
+      </div>
+      <p data-detail></p>
     </div>
   </form>
   <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
-  <figcaption>源自测试 X01 · 仅在本地模拟发布。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
+  <figcaption>测试 X01 · 仅在本地模拟，不发奖。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
 </figure>"""
 
 
@@ -456,17 +509,17 @@ def build_ai(i, p, *, ja_source=False):
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
       </button>
       <button type="button" aria-controls="{target if ja_source else odds}">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{"亲手改一次规则" if ja_source else "试着修正 110%"}
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{"亲手改一次规则" if ja_source else "试试双端发布"}
       </button>
     </div>"""
         label = "规则试玩" if ja_source else "改次数"
         controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">{label}</button>')
         caption = ("这里可以模拟修改抽奖次数，不会发布真实活动。" if ja_source else
-                   f'已用次数会保留，修改只在本地生效。<a class="try-odds" href="#{odds}">再试试校验中奖率 →</a>')
-        frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo()}'
+                   f'次数与下一节共用，仅在本地模拟。<a class="try-odds" href="#{odds}">试试双端发布 →</a>')
+        frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo(ja_source=ja_source)}'
                       f'<figcaption>{caption}</figcaption></figure>')
         if not ja_source:
-            controls.append(f'<button type="button" aria-controls="{odds}" aria-pressed="false">校验概率</button>')
+            controls.append(f'<button type="button" aria-controls="{odds}" aria-pressed="false">双端发布</button>')
             frames.append("\n" + odds_demo(odds, target) + "\n")
     sections = [f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"]]
     if p["slug"] == "style-draw" and not ja_source:
@@ -474,7 +527,7 @@ def build_ai(i, p, *, ja_source=False):
             f'<a class="try-odds" href="#{odds}">改一改这份草稿 →</a>'
             '<details class="test-excerpt"><summary>查看测试原文 · X01</summary>'
             '<blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote>'
-            '<p>生成结果为 blocked。三档合计超过 100%，需要运营确认后再改。这里仅演示概率校验。</p></details>'
+            '<p>这条请求被系统拦截，返回「blocked」。演示沿用 X01 的三档中奖率。玩家端从项目默认规则开始，每人 1 次，方便对照修改前后还剩几次。</p></details>'
         )
         sections[2] += f'<a class="try-odds" href="#{target}">去改抽奖次数 →</a>'
     text = "".join(sections)
@@ -491,7 +544,7 @@ def build_ai(i, p, *, ja_source=False):
     else:
         next_link = '<a class="next" href="../ai.html"><span>浏览全部 →</span><b>Creative Lab</b></a>'
     path = f"ai/{p['slug']}.html"
-    out = head(p["name"] + " · 郭骏 AI 作品", "../", desc=p["intro"], path=path) + f"""
+    out = head(p["name"] + " · 郭骏 AI 作品", "../", desc=p["intro"], path=path, ja_source=ja_source) + f"""
 <main class="wrap ai-case" id="main" tabindex="-1">
   <a class="back" href="../ai.html">← AI 专栏</a>
   <header>
@@ -528,7 +581,7 @@ def build_ai_index(*, ja_source=False):
       <div class="sub">{e(p['intro'])}</div>
       <div class="tags"><span>{e(p['tools'])}</span></div>
     </a>""")
-    out = head("AI 创作专栏 · 郭骏", "", desc="衣橱风格局、双语面谈室与 BREAD CAFE 雨夜点单。", path="ai.html") + f"""
+    out = head("AI 创作专栏 · 郭骏", "", desc="衣橱风格局、双语面谈室与 BREAD CAFE 雨夜点单。", path="ai.html", ja_source=ja_source) + f"""
 <main class="lab" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="index.html#ai">← 返回作品集</a>
   <div class="sec-title"><h1 lang="en">Creative Lab<sup>({len(cards):02d})</sup></h1><span>AI 创作专栏</span></div>
@@ -547,7 +600,69 @@ TRACKS = [
 ]
 
 
-def after_hours():
+def harbor_demo():
+    """Interactive marker study shown after the four main projects."""
+    return """    <section id="details" class="harbor" aria-labelledby="harbor-title" tabindex="-1" hidden>
+      <div class="harbor-copy">
+        <p class="kicker">交互细节 &nbsp;/&nbsp; Design Details</p>
+        <h3 id="harbor-title">集合，还是避开<i>？</i></h3>
+        <p>玩团队游戏时，我希望一眼看懂队友的标记。集合用向内收的圆环，危险用向外扩的三角。试试关掉颜色，还能分清吗？</p>
+      </div>
+      <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
+        <div class="harbor-art">
+          <img width="1586" height="992" alt="海湾里的仓库、木桥与灯塔" decoding="async" data-src="assets/playables/harbor-wide.webp" data-srcset="assets/playables/harbor-small.webp 768w, assets/playables/harbor-wide.webp 1586w" sizes="(max-width:800px) 91vw, (min-width:1680px) 910px, 54vw">
+        </div>
+        <div class="harbor-top">
+          <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 15 3-3 3 3 3-3 3 3 3-3 3 3M3 20l3-3 3 3 3-3 3 3 3-3 3 3M6 9a6 6 0 0 1 12 0"/></svg>潮汐港 <span>/ &nbsp; TIDEPORT</span></div>
+          <button type="button" class="sig-gray" aria-pressed="false" aria-label="切换黑白预览"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor"/></svg><span>黑白预览</span></button>
+        </div>
+        <div class="sig-pins" role="group" aria-label="标记位置">
+          <button type="button" data-landmark="0" aria-pressed="false" aria-label="西侧仓库" style="left:20%;top:42%"></button>
+          <button type="button" data-landmark="1" aria-pressed="true" aria-label="中央栈桥" style="left:50%;top:45%"></button>
+          <button type="button" data-landmark="2" aria-pressed="false" aria-label="东岸灯塔" style="left:84.5%;top:33%"></button>
+        </div>
+        <div class="sig-ping" aria-hidden="true">
+          <svg class="sig-rally" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+            <circle class="sig-wave" cx="50" cy="50" r="34" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="17" stroke-width="3.4" fill="#102d31" fill-opacity=".86"/>
+            <circle cx="50" cy="50" r="7" fill="currentColor"/>
+            <path d="m45 21 5 5 5-5M45 79l5-5 5 5M21 45l5 5-5 5M79 45l-5 5 5 5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="sig-alarm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round">
+            <path class="sig-wave" d="M50 12 89 79H11Z" stroke-width="2.5"/>
+            <path d="M50 24 76 69H24Z" stroke-width="4" fill="#4d231b" fill-opacity=".94"/>
+            <path d="M50 41v10m0 8v.5" stroke="white" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="sig-tag">来这里</span>
+        </div>
+        <div class="sig-deck">
+          <div class="sig-location" aria-hidden="true"></div>
+          <div class="sig-arrows">
+            <button type="button" data-shift="-1" aria-label="上一个地点"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+            <button type="button" data-shift="1" aria-label="下一个地点"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="sig-controls">
+        <div class="sig-select" role="group" aria-label="信号类型">
+          <button type="button" data-sig="rally" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>来这里
+          </button>
+          <button type="button" data-sig="alarm" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1Z"/><path d="M12 9v4m0 3.5v.25"/></svg>别过去
+          </button>
+        </div>
+        <div class="sig-actions">
+          <button type="button" class="sig-send"><span>发送集合信号</span><i aria-hidden="true"></i></button>
+          <button type="button" class="sig-offline" role="switch" aria-checked="false" aria-describedby="sig-feedback"><i aria-hidden="true"></i>模拟断线</button>
+        </div>
+        <p class="sig-feedback" id="sig-feedback" role="status" aria-atomic="true">网页模拟 · 选择地图上的点，或左右切换地点。</p>
+      </div>
+    </section>
+"""
+
+
+def after_hours(*, ja_source=False):
     covers, notes = [], []
     for i, (key, name, subtitle, note) in enumerate(TRACKS):
         covers.append(f'<img data-cover="{key}" src="assets/sleeves/{key}.svg" alt="" loading="lazy" width="600" height="600">')
@@ -573,7 +688,7 @@ def after_hours():
         <button class="try-beat" id="open-rhythm" type="button" hidden>跟着节拍，试试一个八拍 {ARROW}</button>
       </div>
     </div>
-{game_log()}
+{game_log(ja_source=ja_source)}
     <dialog id="rhythm" aria-labelledby="rhythm-title">
       <button class="beat-close" type="button" aria-label="关闭节拍挑战">×</button>
       <span class="kicker">Guo Jun / 120 BPM</span>
@@ -699,7 +814,7 @@ def build_index(*, ja_source=False):
         target("pad", "手柄 · 游戏存档", (874, 372, 105, 72), "#game-log", "night")
     ]
 
-    out = head("郭骏 · 交互设计作品集", "") + f"""
+    out = head("郭骏 · 交互设计作品集", "", ja_source=ja_source) + f"""
 <main>
   <header class="hero">
     <div class="wide">
@@ -748,7 +863,7 @@ def build_index(*, ja_source=False):
     </div>
     <div class="grid">
 {''.join(card(p, ja_source=ja_source) for p in PROJECTS)}    </div>
-    <div id="ai">
+{"" if ja_source else harbor_demo()}    <div id="ai">
       <a id="lab-link" data-origin="作品集" href="ai.html"><span class="kicker">Creative Lab</span> AI 创作专栏 <span class="total">({len(AI_WORKS):02d})</span> {ARROW}</a>
     </div>
   </section>
@@ -770,7 +885,7 @@ def build_index(*, ja_source=False):
       <div data-reveal id="awards"><h3>荣誉经历</h3><div class="rows">{rows(ABOUT['awards'])}</div></div>
     </div>
   </section>
-{after_hours()}
+{after_hours(ja_source=ja_source)}
   <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="wide">
       <div class="index-label">05 / 联系我</div>
@@ -869,6 +984,66 @@ def project_trailer(p):
             f'data-poster="{clip}.webp" data-zh="{clip}.zh.vtt">{PLAY_ICON}{e(label)} <span>00:12</span></a>\n    ')
 
 
+def teacher_desk():
+    """Replay sample rolls and adjust the next route for the Chinese case study."""
+    return """
+  <section class="sp-design" id="teacher-desk" aria-labelledby="sp-title" tabindex="-1">
+    <div class="sp-intro">
+      <div><div class="kicker">界面重构 &nbsp; / &nbsp; 老师端</div><h2 id="sp-title">小球停在哪一段？</h2></div>
+      <p>我让练习记录和关卡设置共用一张轨道图。选一条记录，回放小球的路线，再给下一轮换个弯道。</p>
+    </div>
+    <div class="sp-app" hidden>
+      <div class="sp-toolbar">
+        <div class="sp-brand">
+          <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect height="32" width="32" rx="10" fill="#185946"/><path d="M8 24h11a5 5 0 0 0 0-10h-6a3 3 0 0 1 0-6h4" fill="none" stroke="#dbf7bf" stroke-width="3.4" stroke-linecap="round"/><circle cx="23.5" cy="8" r="3" fill="#ffad65"/></svg><span>Speechplay</span>
+        </div>
+        <div class="sp-modes" role="group" aria-label="老师端视图">
+          <button type="button" data-tab="history" aria-pressed="true">练习记录</button>
+          <button type="button" data-tab="edit" aria-pressed="false">下轮设置</button>
+        </div>
+        <span class="sp-badge">演示数据</span>
+      </div>
+      <div class="sp-body">
+        <div class="sp-main">
+          <div class="sp-maphead"><div><small>吹气练习 &nbsp; / &nbsp; 轨道 01</small><h3 id="sp-status">第 3 次 · 停在第二个弯道</h3></div>
+            <button type="button" class="sp-replay" aria-describedby="sp-status">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6q0-1.3 1.3-.6l8.1 5.2q1.3.8 0 1.6L5.3 14q-1.3.7-1.3-.6z"/></svg>
+              <span>回放</span>
+            </button>
+          </div>
+          <div class="sp-map" role="img" aria-labelledby="sp-status" aria-describedby="sp-maptext"></div>
+          <p id="sp-maptext">本组 5 次尝试中，有 2 次停在第二个弯道。</p>
+        </div>
+        <div class="sp-panel">
+          <div class="sp-review">
+            <div class="sp-stats"><h3>本组记录</h3><span>到达终点 <strong data-finished></strong></span></div>
+            <div class="sp-rounds" role="group" aria-label="选择一次回放"></div>
+            <button type="button" class="sp-action" data-next>调整下一轮 <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="sp-settings" hidden>
+            <div class="sp-stats"><h3>选择路线</h3><span data-saved>已选双弯</span></div>
+            <div class="sp-plans" role="group" aria-label="下轮路线"></div>
+            <button type="button" class="sp-action" data-save>保存到下一轮</button>
+          </div>
+          <div class="sp-saved" hidden>
+            <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle fill="#d4f0c6" cx="23" cy="23" r="23"/><path stroke="#155642" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" d="m13 24 6 6 14-14"/></svg>
+            <h3></h3><p>本组记录已保留。可以预跑新路线，或继续修改。</p>
+            <div><button type="button" class="sp-action" data-edit>继续调整</button><button type="button" data-undo>撤销</button></div>
+          </div>
+          <span class="sr-only" role="status" aria-atomic="true" data-say></span>
+        </div>
+      </div>
+    </div>
+    <div class="sp-evolution">
+      <div><b>设计过程</b>
+        <a class="decision-ref" id="sp-wire" href="#p23">线框图 <small>P23</small> ↗</a>
+        <a class="decision-ref" id="sp-ui" href="#p22">初版界面 <small>P22</small> ↗</a>
+      </div>
+      <span>回放和换轨均为网页模拟，记录为示例。</span>
+    </div>
+  </section>"""
+
+
 def case_feature(p, *, ja_source=False):
     slug = p["slug"]
     base = "../assets/img/" + slug
@@ -890,7 +1065,13 @@ def case_feature(p, *, ja_source=False):
     <a class="case-link" id="unity-order" data-origin="点单便签" href="../ai/cafe.html#frame-0">查看雨夜点单流程 {ARROW}</a>
   </div>"""
     kind, title, body, page, alt = p["feature"]
-    if p["video"]:
+    overline = f'<div class="kicker">{e(kind)}</div>'
+    if slug == "speechplay" and not ja_source:
+        overline = (f'<div class="sp-overline">{overline}<a id="full-video" href="{e(p["video"])}" '
+                    f'target="_blank" rel="noopener">B 站完整版 {ARROW}</a></div>')
+        body = "纸板路线一旦固定，老师就很难临时调难度。我把木质轨道的挡板做成可拆的，又设计了能回看每次尝试的老师端界面。"
+        link = '<a class="case-link" id="try-teacher" href="#teacher-desk">试用老师端 <span aria-hidden="true">↓</span></a>'
+    elif p["video"]:
         link = video_block(p["video"], ja_source=ja_source)
     else:
         link = '<a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>'
@@ -899,7 +1080,7 @@ def case_feature(p, *, ja_source=False):
     return f"""<section class="case-feature {slug}" id="overview" aria-label="{e(kind)}">
     <div class="p-cover">{picture}{"" if ja_source else project_trailer(p)}</div>
     <div class="feature-copy">
-      <div class="kicker">{e(kind)}</div>
+      {overline}
       <h2>{e(title)}</h2>
       <p>{e(body)}</p>
       {link}
@@ -968,14 +1149,15 @@ def build_project(i, p, *, ja_source=False):
         evidence = (f'\n  <a class="case-evidence" href="#making"><b>{e(title)}</b><span>{e(status)}</span>'
                     f'<strong>{e(more)} <span aria-hidden="true">↓</span></strong></a>')
     intro = p["sub"] if ja_source else p.get("description", p["sub"])
-    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {intro}。{p['role']}", path=f"projects/{p['slug']}.html") + f"""
+    subtitle = p["sub"] if ja_source else p.get("zh_sub", p["sub"])
+    out = head(f"{p['name']} · 郭骏作品集", "../", desc=f"{p['name']} · {intro}。{p['role']}", path=f"projects/{p['slug']}.html", ja_source=ja_source) + f"""
 <div class="progress"{progress}><span></span></div>
 <main class="p-hero" id="main" tabindex="-1"><div class="wrap">
   <a class="back" href="../index.html#work">← 全部作品</a>
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
-  <div class="sub" data-reveal style="--d:40ms">{e(p['sub'])}</div>
-  {case_feature(p, ja_source=ja_source)}
+  <div class="sub" data-reveal style="--d:40ms">{e(subtitle)}</div>
+  {case_feature(p, ja_source=ja_source)}{teacher_desk() if p['slug'] == 'speechplay' and not ja_source else ''}
   <div class="facts" id="role" data-reveal style="--d:80ms">
     <div><b>周期</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
@@ -1017,7 +1199,8 @@ VERSIONED = re.compile(
     r'(?<![\w./-])(?:\.\./)*(?P<path>assets/(?:[\w./-]+\.(?:css|js|pdf|mp4|vtt)|'
     r'studio/(?:night-)?(?:preview|furniture-\d+)\.webp|sleeves/life\.svg|reel/poster\.webp|'
     r'previews/(?:bread-cafe|[\w-]+-story)\.webp|ai/style-draw/(?:portfolio|publish)\.webp|'
-    r'ai/teacher/writing\.webp))(?=["\s,])'
+    r'playables/harbor-(?:small|wide)\.webp|ai/cafe/hall-live-(?:768|1120)\.webp|'
+    r'ai/style-draw/(?:parcel-cut|commute)\.webp|ai/teacher/writing\.webp))(?=["\s,])'
 )
 
 

@@ -318,103 +318,179 @@ window.portfolio.mount(signal => {
       pauseVideos();
     },{once:true});
   });
-  // Local sandbox for the Style Draw rule change. No network or real prizes.
-      // Replay X01 with the same total-probability ceiling as the draw server.
-    // The public sandbox never touches a live activity or sends input anywhere.
-    (function initOdds(odds) {
-      if (!odds) return;
-      const get = selector => odds.querySelector(selector);
-      const inputs = [...odds.querySelectorAll("input")];
-      const original = ["60","30","20"];
-      const submit = get("[data-submit]"), repair = get("[data-fix]");
-      const result = get(".odds-result");
-      let live = progress.odds?.live || null;
-      const labels = ["头奖","二等奖","三等奖","未中奖"];
+  // The two Chinese demos share a single local activity, including used draws.
+  // The opening percentages are the rejected X01 input. The live example starts
+  // with the project's default 1 / 5 / 20 percent distribution.
+  const studio = document.querySelector(".odds [data-consume]")?.closest(".odds");
+  if (studio) {
+    mountPublisher(studio,document.querySelector(".rule-demo"));
+    return;
+  }
 
-      // Hundredths of a percent keep decimal drafts such as 33.33 + 33.33 + 33.34 exact.
-      function toPoints(str) {
-        const s = str.normalize("NFKC").trim().replace(/%$/,"");
-        if (!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null;
-        const points = Math.round(Number(s)*100);
-        return points <= 10000 ? points : null;
+  function mountPublisher(form,demo) {
+    const get = s=>form.querySelector(s);
+    const all = s=>[...form.querySelectorAll(s)];
+    const fields = all(".odds-line input");
+    const submit = get("[data-submit]"), fix=get("[data-fix]"), undo=get("[data-revert]");
+    const consume = get("[data-consume]");
+    const caps = [...demo.querySelectorAll('input[name="limit"]')];
+    const apply = demo.querySelector("[data-apply]");
+    const draw = demo.querySelector("[data-draw]");
+    const pct = n=>n/100+"%";
+    const initial = () => ({draft:["60","30","20"], cap:1, used:0,
+      live:{values:[100,500,2000,7400], cap:1, version:1}, prior:null, view:"live"});
+    let state = progress.publisher || initial();
+    const result = get(".odds-result");
+    const table = document.createElement("dl");
+    for (const title of ["头奖","二等奖","三等奖","未中奖"]) {
+      const name = document.createElement("dt");
+      name.textContent=title;
+      table.append(name,document.createElement("dd"));
+    }
+    result.append(table);
+    function asPoints(raw) {
+      const value=raw.normalize("NFKC").trim().replace(/%$/,"");
+      if(!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(value))return null;
+      const n=Math.round(Number(value)*100);
+      return n<=10000 ? n : null;
+    }
+    function fill(draft){fields.forEach((input,i)=>{input.value=draft[i];});}
+    function render(action="edit") {
+      const raw=fields.map(input=>input.value);
+      const values=raw.map(asPoints);
+      const invalid=values.includes(null);
+      const sum=values.reduce((s,v)=>s+(v||0),0);
+      const valid=!invalid && sum<=10000;
+      const candidate=values.concat(10000-sum);
+      const same=valid && state.cap===state.live.cap && values.every((v,i)=>v===state.live.values[i]);
+      const blocked=action==="send" && !valid;
+      state.draft=raw;
+      if(action==="send" && valid && !same) {
+        state.prior=state.live;
+        state.live={values:candidate,cap:state.cap,version:state.live.version+1};
       }
-      const pct = n => n/100 + "%";
-      function display(values) {
-        if (!values) {
-          if (result.querySelector("h3")) return;
-          result.innerHTML = '<div class="odds-empty"><svg width="55" height="43" viewBox="0 0 55 43" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><g transform="rotate(-10 27 22)"><path d="M5 7h45v9a5.5 5.5 0 0 0 0 11v9H5v-9a5.5 5.5 0 0 0 0-11z"/><path d="M36 7v29" stroke-dasharray="3 3"/><path d="m21 14 2 5 5 .5-4 3.5 1 5-4-2.5-5 2.5 1-5-4-3.5 5-.5Z"/></g></svg><h3>尚未发布</h3></div>';
-          return;
-        }
-        if (!result.querySelector("dl")) {
-          const dl = document.createElement("dl");
-          for (const name of labels) {
-            const dt = document.createElement("dt");
-            dt.textContent = name;
-            dl.append(dt,document.createElement("dd"));
+      const live=state.live;
+      const saved=same||valid && action==="send";
+      if(!valid||saved)state.view="live";
+      else if(action==="edit")state.view="draft";
+      const preview=state.view==="draft";
+      const shown=preview ? candidate : live.values;
+      const allowed=preview?state.cap:live.cap;
+      const left=Math.max(0,allowed-state.used);
+      const totalText=get("[data-sum]");
+      form.dataset.state=!valid?"error":saved?"saved":"draft";
+      form.dataset.view=state.view;
+      totalText.textContent=invalid?"—":pct(sum);
+      get(".odds-bar").classList.toggle("over",!invalid && sum>10000);
+      fields.forEach((input,i)=>{
+        const n=values[i];
+        input.setAttribute("aria-invalid",String(n===null));
+        const steps=input.closest(".odds-line").querySelectorAll("button");
+        steps[0].disabled=n===0;
+        steps[1].disabled=n===10000;
+        get(".odds-bar").children[i].style.width=(invalid?0:n*100/Math.max(10000,sum))+"%";
+      });
+      const issue=invalid?"请填 0 至 100 的数字，最多两位小数。":"超过上限 "+(sum-10000)/100+" 个百分点。";
+      get("#odds-tip").textContent=!valid?(blocked?"已拦截 · ":"")+issue:
+        saved?(action==="undo"?"已撤回，已用次数保留。":action==="send"?"模拟发布成功，玩家端已更新。":"当前配置已生效。"):
+        "校验通过 · 未中奖概率 "+pct(10000-sum);
+      submit.textContent=saved?"已模拟发布 ✓":valid?"确认模拟发布":blocked?"已拦截发布":"尝试发布";
+      submit.disabled=!!saved;
+      fix.hidden=valid;
+      fix.textContent=values.join(",")==="6000,3000,2000"?"头奖改为 5%":"改为 5 / 30 / 20";
+      undo.hidden=!(saved && state.prior);
+      all("[data-cap]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.cap)===state.cap)));
+      all("[data-look]").forEach(b=>{
+        b.setAttribute("aria-pressed",String(b.dataset.look===state.view));
+        b.disabled=b.dataset.look==="draft"&&(!valid||saved);
+      });
+      get("[data-phase]").textContent=saved?"已发布":preview?"待发布":"原规则";
+      table.querySelectorAll("dd").forEach((dd,i)=>{
+        const v=pct(shown[i]);
+        if(dd.textContent!==v){
+          dd.textContent=v;
+          if(action!=="init" && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+            dd.animate?.([{transform:"translateY(3px)",opacity:.45},{transform:"translateY(0)",opacity:1}],{duration:210});
           }
-          result.replaceChildren(dl);
         }
-        result.querySelectorAll("dd").forEach((el,i) => el.textContent = pct(values[i]));
-      }
-      function renderDraft(action = "edit") {
-        const draft = inputs.map(el => el.value);
-        const values = draft.map(toPoints);
-        const invalid = values.includes(null);
-        const total = values.reduce((s,n) => s+(n||0),0);
-        const ok = !invalid && total <= 10000;
-        const full = values.concat(10000-total);
-        const unchanged = ok && live && values.every((n,i) => n === live[i]);
-        const rejected = action === "send" && !ok;
-        if (action === "send" && ok) live = full;
-        const current = unchanged || (ok && action === "send");
-        const state = !ok ? "error" : current ? "saved" : "draft";
-        odds.dataset.state = state;
-        get("[data-sum]").textContent = invalid ? "—" : pct(total);
-        get(".odds-bar").classList.toggle("over", !invalid && total>10000);
-        inputs.forEach((el,i) => {
-          const val = values[i];
-          el.setAttribute("aria-invalid",String(val===null));
-          const steps = el.closest(".odds-line").querySelectorAll("button");
-          steps[0].disabled = val===0;
-          steps[1].disabled = val===10000;
-          get(".odds-bar").children[i].style.width = (invalid ? 0 : val / Math.max(total,10000) * 100) + "%";
-        });
-        const reason = invalid ? "请填 0 至 100 的数字，最多两位小数。" :
-          "超出上限 " + (total-10000)/100 + " 个百分点，请调低。";
-        get(".odds-status").textContent = !ok ? (rejected ? "已拦截 · " : "") + reason :
-          current ? "模拟发布成功，玩家端已更新。" :
-          "校验通过 · 未中奖概率 " + pct(10000-total) + "。";
-        submit.textContent = current ? "已模拟发布 ✓" : ok ? "确认模拟发布" : rejected ? "发布已拦截" : "尝试发布";
-        submit.disabled = !!current;
-        repair.hidden = ok;
-        const initial = !invalid && values[0]===6000 && values[1]===3000 && values[2]===2000;
-        repair.textContent = initial ? "头奖改为 5%" : "试用 5 / 30 / 20";
-        get("[data-phase]").textContent = current ? "已发布" : ok ? "草稿预览" : live ? "原规则" : "待校验";
-        display(ok ? full : live);
-        get("[data-detail]").textContent = current ? "新规则已生效，仅限本次模拟。" :
-          ok ? (live ? "确认发布后才会替换原规则。" : "这是预览，玩家还看不到。") :
-          live ? "草稿未通过，玩家仍使用原规则。" : "校验通过后，这里会显示中奖率。";
-        if (action !== "init") remember({odds:{draft,live}});
-      }
-      function fill(draft, action) {
-        inputs.forEach((el,i) => { el.value=draft[i]; });
-        renderDraft(action);
-      }
-      odds.addEventListener("input", () => renderDraft(), {signal});
-      odds.addEventListener("click", event => {
-        const button = event.target.closest("button[data-step]");
-        if (!button) return;
-        const input = button.parentElement.querySelector("input");
-        const next = (toPoints(input.value) || 0) + Number(button.dataset.step)*100;
-        input.value = String(Math.max(0,Math.min(10000,next))/100);
-        renderDraft();
-      }, {signal});
-      get("[data-restore]").onclick = () => { live=null; fill(original); };
-      repair.onclick = () => { fill(["5","30","20"]); submit.focus({preventScroll:true}); };
-      odds.addEventListener("submit", event => { event.preventDefault(); renderDraft("send"); },{signal});
-      fill(progress.odds?.draft || original,"init");
-      odds.hidden = false;
-    })(document.querySelector(".odds"));
+        dd.classList.toggle("is-diff",preview && shown[i]!==live.values[i]);
+      });
+      get("[data-balance]").textContent="还可抽 "+left+" 次";
+      get("[data-used]").textContent="每人 "+allowed+" 次 · 已用 "+state.used+" 次";
+      consume.disabled=preview||left===0;
+      consume.textContent=preview?"预览中":left?"用掉一次":"已用完";
+      get("[data-detail]").textContent=preview?"草稿仅供预览，确认后才会生效。":
+        !valid?"草稿未通过，玩家端沿用原规则。":
+        saved?"第 "+live.version+" 版 · 已同步到玩家端。":"第 "+live.version+" 版 · 切回草稿查看修改。";
+
+      // Chapter 7 edits the cap only. Never publish a probability draft there.
+      const pending=state.cap!==live.cap;
+      const pendingLeft=Math.max(0,state.cap-state.used);
+      caps.forEach(el=>{el.checked=Number(el.value)===state.cap;});
+      apply.disabled=!pending;
+      draw.disabled=pending||!pendingLeft;
+      draw.textContent=pending?"待确认":pendingLeft?"模拟使用一次":"次数用完了";
+      demo.querySelector("[data-state]").textContent=pending?"修改预览":"当前规则";
+      demo.querySelector("[data-count]").textContent=(pending?"确认后":"")+"还可抽奖 "+pendingLeft+" 次";
+      demo.querySelectorAll(".rule-tickets i").forEach((t,i)=>{
+        t.hidden=i>=state.cap;
+        t.classList.toggle("spent",i<state.used);
+      });
+      if(action!=="init")remember({publisher:state});
+    }
+    function use() {
+      if(state.used>=state.live.cap)return;
+      state.used++;
+      render("use");
+    }
+    function setLimit(n){state.cap=n;render();}
+    form.addEventListener("input",()=>render(),{signal});
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      render("send");
+      if(submit.disabled) (consume.disabled ? get('[data-look="live"]') : consume).focus({preventScroll:true});
+    },{signal});
+    form.addEventListener("click",e=>{
+      const b=e.target.closest("button");
+      if(!b||b.disabled||b===submit)return;
+      const data=b.dataset;
+      if("step" in data){
+        const input=b.parentElement.querySelector("input");
+        const n=(asPoints(input.value)||0)+Number(data.step)*100;
+        input.value=String(Math.max(0,Math.min(10000,n))/100);
+        render();
+      } else if(b===fix){
+        fill(["5","30","20"]);render();submit.focus({preventScroll:true});
+      } else if(b===undo && state.prior){
+        state.live=state.prior;
+        state.prior=null;
+        state.cap=state.live.cap;
+        fill(state.live.values.slice(0,3).map(n=>String(n/100)));
+        render("undo");
+        get('[data-look="live"]').focus({preventScroll:true});
+      } else if("look" in data){
+        state.view=data.look;render("view");
+      } else if("cap" in data)setLimit(Number(data.cap));
+      else if("restore" in data){
+        state=initial();fill(state.draft);render("reset");
+      } else if(b===consume) use();
+    },{signal});
+    caps.forEach(el=>el.addEventListener("change",()=>setLimit(+el.value),{signal}));
+    apply.addEventListener("click",()=>{
+      state.live={...state.live,cap:state.cap,version:state.live.version+1};
+      state.prior=null;
+      render("apply");
+    },{signal});
+    draw.addEventListener("click",use,{signal});
+    demo.querySelector("[data-reset]").addEventListener("click",()=>{
+      state.live={...state.live,cap:1};state.cap=1;state.used=0;state.prior=null;
+      render("reset");
+    },{signal});
+    fill(state.draft);
+    render("init");
+    form.hidden=false;
+  }
+  // Original Japanese single-rule interaction.
   const demo = document.querySelector(".rule-demo");
   if (!demo) return;
   const options = demo.querySelectorAll('input[name="limit"]');
