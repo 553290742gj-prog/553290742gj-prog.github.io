@@ -328,7 +328,15 @@ function setupOrderTrial(slip,bind,signal){
   for(const id of ["leave","close"])on(lab(id),"click",()=>layers.close(modal));
   on(modal,"layer:closed",clear);
   on(modal,"close",()=>{if(!modal.open)clear()});
-  on(trigger,"click",()=>{if(!modal.open){clear();layers.open(modal,trigger,"#try")}});
+  function startTask(e){
+    if(!modal.open){clear();layers.open(modal,e.currentTarget,"#try")}
+  }
+  on(trigger,"click",startTask);
+  const shortcut=document.getElementById("trial-shortcut");
+  if(shortcut){
+    shortcut.hidden=false;
+    on(shortcut,"click",startTask);
+  }
   const shared=()=>{
     if(location.hash!=="#try"||signal.aborted||document.querySelector("dialog[open]"))return;
     host.open=true;

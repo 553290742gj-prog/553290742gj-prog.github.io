@@ -777,3 +777,41 @@ html:lang(zh-CN) .field-note[open] summary i::after{rotate:45deg}
   #copy-task{font-size:13px}
   #try-order{padding-inline:14px}
 }
+
+/* The observation stays beside its prototype. The reader can jump to the
+   supporting record, or work through that decision in the UI gallery. */
+.case-finding{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;padding:20px 0;margin-top:9px;border-bottom:1px solid var(--line)}
+.case-finding[data-note=bread-cafe]{margin-top:11px;border-top:1px solid var(--line);border-bottom:none;padding-bottom:0}
+.evidence-heading,.evidence-actions,.evidence-actions>a,.evidence-actions>button{display:flex;align-items:center}
+.evidence-heading{gap:12px;font-size:15px}
+.evidence-heading b{white-space:nowrap;font-weight:600}
+.evidence-heading svg{color:#5d371e;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[data-note=ar-pressure-quest] .evidence-heading svg{stroke:#246047}
+[data-theme=dark] [data-note=ar-pressure-quest] .evidence-heading svg{stroke:#8ee0bc}
+[data-theme=dark] [data-note=bread-cafe] .evidence-heading svg{stroke:#cea580}
+.case-finding p{margin:0;max-width:54em;color:var(--body);font-size:clamp(14px,1.08vw,16px);line-height:1.8;text-wrap:pretty}
+.evidence-actions{gap:19px;flex-wrap:wrap}
+.evidence-actions>a,.evidence-actions>button{gap:6px;min-height:44px;min-width:max-content;margin:0;border:none;padding:0;color:var(--ink);font-weight:550;font-size:14px;line-height:1.35}
+.evidence-actions .evidence-ui{color:var(--accent)}
+.evidence-actions span{font:500 19px/1 Arial;transition:transform .24s var(--ease)}
+.evidence-actions :is(a,button):hover{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.evidence-ui:hover span{transform:translate(2px,-2px)}
+.evidence-actions .case-evidence:hover span{transform:translateY(3px)}
+@media(max-width:1100px){
+ .case-finding{grid-template-columns:auto 1fr;gap:0 22px}
+ .evidence-heading{align-self:start}
+ .evidence-actions{grid-column:2}
+}
+@media(max-width:670px){
+ .case-finding{display:block;margin-top:4px;padding:14px 0 9px}
+ .evidence-heading{gap:9px;font-size:15px}
+ .evidence-heading svg{width:33px;height:33px}
+ .case-finding p{font-size:14px;margin:6px 0 2px}
+ .evidence-actions{gap:0 17px}
+ .evidence-actions>a,.evidence-actions>button{font-size:13px;gap:5px}
+}
+@media(max-width:355px){
+ .evidence-actions{gap:0 9px;justify-content:space-between}
+ .evidence-actions>a,.evidence-actions>button{font-size:12px;gap:3px}
+ .evidence-actions span{font-size:15px}
+}

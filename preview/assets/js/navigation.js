@@ -6,7 +6,30 @@
   let page = new AbortController();
   let current = location.href.split("#")[0];
   let pending, source;
+  // A manual choice overrides the browser hint. Keep all explicit actions,
+  // including high-res boards and videos, available in either mode.
+  const connection = navigator.connection;
+  let chosen = null;
+  try { chosen = localStorage.getItem("gj-preview-lite"); } catch {}
+  const lite = () => chosen === null
+    ? !!(connection?.saveData || /^(?:slow-)?2g$/.test(connection?.effectiveType))
+    : chosen === "1";
+  function announceMode() {
+    html.classList.toggle("light-data", lite());
+    document.dispatchEvent(new Event("gj:data"));
+  }
+  function setLite(on) {
+    chosen = on ? "1" : "0";
+    try { localStorage.setItem("gj-preview-lite",chosen); } catch {}
+    announceMode();
+  }
+  connection?.addEventListener?.("change",()=>{ if (chosen === null) announceMode(); });
+  addEventListener("storage",e=>{
+    if (e.key === "gj-preview-lite") { chosen=e.newValue; announceMode(); }
+  });
+  announceMode();
   window.portfolio = {
+    lite, setLite,
     mount(setup) {
       initializers.push(setup);
       // A newly requested script registers first, then mounts on the incoming DOM.
@@ -36,6 +59,10 @@
   const pagePath = href => new URL(href,root).pathname.replace(/\/index\.html$/, "/");
   const entry = () => window.navigation?.currentEntry;
   const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
+  // Some WebKit builds terminate the page while snapshotting the restored
+  // SVG desk. Use an in-place entrance for studio visits on that engine.
+  const webkit = /AppleWebKit\//.test(navigator.userAgent) &&
+    (!/(?:Chrome|Chromium)\//.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.userAgent));
   // Keep native anchor easing for clicks, never animate reload or history restoration.
   addEventListener("pageshow", () => requestAnimationFrame(() => html.classList.add("smooth")));
   addEventListener("pagehide", () => {
@@ -66,7 +93,7 @@
   // Fetch the one selected cover in parallel with its page's stylesheet.
   // Fragment visits go directly to the demo, and need no extra image.
   function warmCover(content,url) {
-    if (url.hash || navigator.connection?.saveData) return;
+    if (url.hash || lite()) return;
     const dest = content.querySelector(".p-cover img");
     if (!dest || !dest.getAttribute("src") || dest.closest("picture")) return;
     const image = new Image();
@@ -119,7 +146,7 @@
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     // Mobile browser chrome, late-loading images and a case with saved progress
     // can shift the entire document. Keep the selected work under the same eye line.
-    if (el?.id && el.matches(".card,.prototype,#lab-link,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+    if (el?.id && el.matches(".card,.prototype,#lab-link,#ui-more,#ui-full,#ui-direct,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
       const box = el.getBoundingClientRect();
       if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
     }
@@ -210,7 +237,7 @@
   // cut with a soft fade instead of scrolling every intervening page into view.
   function jumpFar(url, requested = false) {
     const target = byId(url.hash.slice(1));
-    if (!target || !target.matches("#top,#work,#about,#after-hours,#contact,#details,#overview,#playable,#teacher-desk,#role,#iteration,#decisions,#making,#process,.case-book [data-lb]")) return false;
+    if (!target || !target.matches("#top,#work,#ui,#about,#after-hours,#contact,#details,#overview,#playable,#teacher-desk,#role,#iteration,#decisions,#making,#process,.case-book [data-lb]")) return false;
     const inset = parseFloat(getComputedStyle(html).scrollPaddingTop) || 0;
     const details = target.closest("details");
     const hidden = details && !details.open;
@@ -296,7 +323,7 @@
   function internal(url) {
     if (!/^https?:$/.test(url.protocol) || url.origin !== root.origin ||
         !url.pathname.startsWith(root.pathname)) return false;
-    return /^(?:ja\/)?(?:(?:index|ai|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
+    return /^(?:ja\/)?(?:(?:index|ai|ui|(?:projects|ai)\/[\w-]+)\.html)?$/.test(url.pathname.slice(root.pathname.length));
   }
 
   // A slow response must not replace a menu or a different destination chosen later.
@@ -342,7 +369,7 @@
   for (const node of document.querySelectorAll("head script[src],head link[rel=stylesheet]")) {
     localFiles.set(new URL(node.src || node.href).pathname, Promise.resolve(node));
   }
-  const allowed = new Set(["studio","after","reel","notes","case","playables","compare","reader","desk","ai","signals"]);
+  const allowed = new Set(["studio","after","reel","notes","case","playables","compare","reader","desk","ai","signals","interface","workshop"]);
   function prepareView(content, destination, section) {
     const tasks = [];
     const styles = [...content.querySelectorAll("link[rel=stylesheet]")];
@@ -409,6 +436,7 @@
     }
     const request = pending = new AbortController();
     const before = current;
+    const returning = !!source && pagePath(source.url) === pagePath(url.href) && (traversing || !!state.portfolioPosition);
     const delay = setTimeout(() => {
       if (pending === request) routingMessage();
     },200);
@@ -507,13 +535,19 @@
       // WebKit can lose the page during a view-transition snapshot of a
       // modal backdrop. Sheets already animate their entrance and exit.
       const crossingSheet = state?.portfolioLayer || document.querySelector("dialog[open]");
-      if (!document.startViewTransition || prefersStill.matches || crossingSheet) {
+      const studioVisit = webkit && (section === "workshop" || document.body.dataset.section === "workshop");
+      if (!document.startViewTransition || prefersStill.matches || crossingSheet || studioVisit) {
         replace();
-        if (crossingSheet && !state?.portfolioLayer && !prefersStill.matches) {
-          document.querySelector("main")?.animate?.([{opacity:.7},{opacity:1}],{duration:165,easing:"ease-out"});
+        if ((crossingSheet || studioVisit) && !state?.portfolioLayer && !prefersStill.matches) {
+          const node = document.querySelector("main");
+          node?.animate?.([{opacity:.67,translate:(returning?"-6px":"6px")+" 0"},{opacity:1,translate:"0 0"}],
+            {duration:185,easing:"ease-out"});
         }
       } else {
+        // A short directional transition keeps keyboard focus and scroll positions
+        // stable. Only the full-resolution thumbnail travels between list and case.
         const oldCover = !url.hash || state.portfolioPosition ? shareCover(url.href) : null;
+        html.dataset.travel = returning ? "back" : "forward";
         let newCover;
         const transition = document.startViewTransition(async () => {
           replace();
@@ -526,7 +560,14 @@
           }
         });
         transition.ready.catch(() => {});
-        const cleanup = () => { oldCover?.release(); newCover?.release(); };
+        html._view = transition;
+        const cleanup = () => {
+          oldCover?.release(); newCover?.release();
+          if (html._view === transition) {
+            delete html.dataset.travel;
+            delete html._view;
+          }
+        };
         transition.finished.then(cleanup,cleanup);
         await transition.updateCallbackDone;
       }
@@ -534,6 +575,7 @@
       // A failed fetch leaves the visitor's work intact. If history has
       // already moved or the page format changed, let the browser load it.
       if (request.signal.aborted && (!timedOut || pending !== request)) return;
+      delete html.dataset.travel;
       clearNotice();
       if (traversing || current === path(url.href)) location.reload();
       else if (received) location.assign(url.href);

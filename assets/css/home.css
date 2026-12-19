@@ -188,15 +188,15 @@
 }
 /* Use the illustration panel from each existing project cover. */
 #work .thumb img{position:absolute;width:210%;max-width:none;height:auto;top:var(--image-y,50%);right:0;transform:translateY(-50%);transform-origin:76% 50%;object-fit:initial}
-#work .bread-cafe .thumb img{width:100%;height:100%;object-fit:cover;transform-origin:25% 50%}
-#work .bread-cafe .thumb :is(img,video){object-position:12% 50%}
-#work .bread-cafe .previewing :is(.count,.go){opacity:0}
-#work .bread-cafe + .clip-toggle{left:10px;right:auto}
+html:lang(zh-CN) #work .bread-cafe .thumb img{width:100%;height:100%;object-fit:cover;transform-origin:25% 50%}
+html:lang(zh-CN) #work .bread-cafe .thumb :is(img,video){object-position:12% 50%}
+html:lang(zh-CN) #work .bread-cafe .previewing :is(.count,.go){opacity:0}
+html:lang(zh-CN) #work .bread-cafe + .clip-toggle{left:10px;right:auto}
 @media(max-width:760px){
-  #work .bread-cafe .thumb{aspect-ratio:16/9}
+  html:lang(zh-CN) #work .bread-cafe .thumb{aspect-ratio:16/9}
 }
 @media(min-width:981px) and (min-aspect-ratio:2/1){
-  #work .bread-cafe .thumb video{object-fit:contain;object-position:center;background:#221810}
+  html:lang(zh-CN) #work .bread-cafe .thumb video{object-fit:contain;object-position:center;background:#221810}
 }
 #work .speechplay .thumb img{width:202%;--image-y:32%}
 #work .ar-soul .thumb img{width:205%;--image-y:52%}
@@ -622,3 +622,6 @@ html:lang(zh-CN) #work .ar-pressure-quest .thumb{background:#945541}
  html:lang(zh-CN) #work .heading h2{font-size:clamp(34px,5.4vw,54px)}
  html:lang(zh-CN) #work .thumb{max-height:max(174px,54svh)}
 }
+
+html.js #work picture:has(source[data-small]) img{filter:blur(4px)}
+@media(prefers-reduced-motion:no-preference){#work .thumb picture img{transition:scale .4s var(--ease),filter .18s ease-out}}

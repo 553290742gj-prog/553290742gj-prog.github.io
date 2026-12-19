@@ -60,7 +60,7 @@ window.portfolio.mount(signal => {
       video?.pause();
     }
     function preview() {
-      if (document.hidden || !card.matches(":hover") || navigator.connection?.saveData) return;
+      if (document.hidden || !card.matches(":hover") || window.portfolio.lite()) return;
       if (!video) {
         video = document.createElement("video");
         video.muted = true;
@@ -78,6 +78,7 @@ window.portfolio.mount(signal => {
       video.play().catch(() => cover.classList.remove("previewing"));
     }
     if (cover.dataset.preview) {
+      document.addEventListener("gj:data",()=>{if(window.portfolio.lite()) stop()},{signal});
       card.addEventListener("pointerenter",e => {
         if (e.pointerType === "mouse") timer = setTimeout(preview,450);
       },{signal});

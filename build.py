@@ -15,6 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 import ar_studies
 from ai_works import AI_WORKS, STYLE_DRAW_TESTS
+import ui_works
 from game_log import game_log
 from project_notes import render_note
 from board_captions import BOARDS
@@ -30,7 +31,7 @@ PROJECTS = [
         "cover": ("VR / UX RESEARCH", "听错了冷热，", "还要重说一遍吗？"),
         "contribution": ("访谈与交互设计", "Unity 实机"),
         "summary": ("我为有口吃困扰的成年人设计 VR 点单练习。", "把饮品和温度分开，听错了只需改一项。"),
-        "evidence": ("原型进度", "我用 15 个模拟角色预演了对话。真人试用前，先把「能否自己核对订单」做成一个可试的任务。", "看实机与试用"),
+        "evidence": ("原型进度", "访谈中，有人担心沉默让店员等太久。我给等待加了一句回应，便签也会保留。真人试用尚未开展。", "看原型记录"),
         "try": "试着把热咖啡改成冰的",
         "name": "BREAD CAFE", "sub": "面向成人口吃者的分级 VR 交流练习空间",
         "kind": "VR / UX RESEARCH", "tags": "用户研究 · 交互设计 · Unity",
@@ -51,7 +52,7 @@ PROJECTS = [
         "contribution": ("产品与界面设计", "实物试用"),
         "summary": ("我设计了可拼搭的木质轨道和老师端应用。", "回看小球停在哪一段，就能针对那一段换轨。"),
         "zh_sub": "一套可拼搭的儿童口肌训练轨道，配合老师端应用。",
-        "evidence": ("试用观察", "孩子调整口型后吹动了小球。老师能看见球停在哪一段，再把那段换掉。", "看试用记录"),
+        "evidence": ("试用观察", "试用时，孩子调整口型后吹动了小球。我把每次停点留下来，方便老师决定下一轮换掉哪一段。", "看试用记录"),
         "try": "拼出一条能滚通的路线",
         "trailer": ("实物演示", "工作坊实录 · 木质轨道与可拆挡板", "小球总卡住，老师能换条路吗？"),
         "name": "SPEECHPLAY UNIVERSE", "sub": "让老师现场调整难度的儿童口肌训练轨道",
@@ -73,7 +74,7 @@ PROJECTS = [
         "cover": ("MOBILE AR", "一个人出门，", "也能拍合影。"),
         "contribution": ("AR 体验与角色设计", "实拍与 3D 试玩"),
         "summary": ("我把掌机做成了会拍照的向导 Pato。", "跟它找路、画画，或给路过的人回信。"),
-        "evidence": ("试拍反馈", "有人想多拍些风景，也有人担心任务太难。我把第一步缩短为一张合影。", "看街头试拍"),
+        "evidence": ("试拍反馈", "有人想多拍风景，也有人担心任务太难。我把合影设为完整的一步，拍完就可以结束。", "看街头试拍"),
         "try": "跟向导出发，留一张纪念卡",
         "trailer": ("看寻宝过程", "街头试拍 · 新版界面与角色动作", "先和虚拟向导出去拍一张照。"),
         "name": "AR-SOUL TREASURE", "sub": "助力隐蔽青年重返社会的 AR 心灵寻宝 App",
@@ -104,7 +105,7 @@ PROJECTS = [
         "cover": ("AR / SENSOR", "一块木板，", "三种玩法。"),
         "contribution": ("关卡设计与 Unity 开发", "传感器原型"),
         "summary": ("我把木质关卡和压力传感器接进 Unity。", "让苹果越栏、小车开路、小船绕开浮标。"),
-        "evidence": ("联调记录", "我用 300 作为原型的力度门槛。相差 1 个单位，小球的反应会有什么不同？", "调一次读数"),
+        "evidence": ("联调记录", "原型里，力度 299 时停在原地，300 时开始移动。我把这个差值放进了提示，孩子可以看着角色再试。", "看联调过程"),
         "try": "让苹果越栏，给小车开路",
         "trailer": ("看三条赛道", "Unity 选关 · 网页录屏，模拟压力输入", "从木质关卡到三条立体赛道。"),
         "zh_sub": "把口型练习变成闯关的 AR 交互原型",
@@ -191,6 +192,9 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
         styles.append(sheet("ai", "ai"))
     if project:
         styles.append(sheet("playables", "project", suffix=True))
+    if section == "workshop":
+        styles.append(sheet("workshop", "workshop"))
+        modules.append("workshop")
     styles.append(sheet("extras"))
     if ja_source:
         styles.append(sheet("ja"))
@@ -211,6 +215,8 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
         if home:
             styles.append(sheet("signals", "home"))
             modules.append("signals")
+            styles.append(sheet("interface", "home"))
+            modules.append("interface")
         if teacher:
             styles.append(sheet("desk", "project"))
             modules.append("desk")
@@ -223,6 +229,10 @@ def head(title, root, desc=DESC, path="", *, ja_source=False, share_desc=None):
     if og == "projects-bread-cafe.jpg":
         og = "projects-bread-cafe-counter.jpg"
     social_image = f"{SITE}/assets/share/zh/{og}"
+    if not ja_source and path in {"", "ai/style-draw.html", "ui.html"}:
+        name = {"": "works", "ai/style-draw.html": "style-draw", "ui.html": "ui"}[path]
+        share = f"assets/share/zh/{name}.jpg"
+        social_image = f"{SITE}/{share}?v={asset_version(share)}"
     player = not ja_source and path in {f"projects/{slug}.html" for slug in ar_studies.PLAYERS}
     if player:
         share = f"assets/ar/{Path(path).stem}.jpg"
@@ -233,7 +243,9 @@ def head(title, root, desc=DESC, path="", *, ja_source=False, share_desc=None):
     home = root + "index.html" if path else ""
     skip = ('<a class="skip-studio" href="#main">跳到正文 ↓</a>' if path else
             '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>')
-    alternate = f'href="{root}ja/{path or "index.html"}" lang="ja" hreflang="ja"'
+    translated = "index.html" if path == "ui.html" else path
+    ui_menu = "" if ja_source else f'\n    <a href="{root}ui.html">UI Works <small>界面设计</small>{ARROW}</a>'
+    alternate = f'href="{root}ja/{translated or "index.html"}" lang="ja" hreflang="ja"'
     theme_control = '''    <button class="theme" type="button" hidden aria-label="深色模式" aria-pressed="false" title="切换明暗主题">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor"/></svg>
     </button>
@@ -256,7 +268,8 @@ html[data-direct-trial] body::before{content:"正在打开点单任务…";posit
   document.addEventListener("DOMContentLoaded",()=>document.documentElement.removeAttribute("data-direct-trial"),{once:true});
 }
 '''
-    section = "home" if not path else "ai" if path.startswith("ai") else "project"
+    section = ("home" if not path else "workshop" if path == "ui.html" else
+               "ai" if path.startswith("ai") else "project")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -275,7 +288,7 @@ html[data-direct-trial] body::before{content:"正在打开点单任务…";posit
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <link rel="alternate" hreflang="zh-CN" href="{SITE}/{path}">
-<link rel="alternate" hreflang="ja" href="{SITE}/ja/{path}">
+<link rel="alternate" hreflang="ja" href="{SITE}/ja/{translated}">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(share_desc or desc)}">
@@ -312,7 +325,7 @@ html[data-direct-trial] body::before{content:"正在打开点单任务…";posit
   <div class="menu-top"><span class="kicker">Guo Jun · 作品集</span><a class="language-link" {alternate}>日本語</a><button type="button" class="menu-close" aria-label="关闭菜单">Close <i></i></button></div>
   <nav aria-label="页面目录">
     <a href="{home}#top">Home <small>首页</small>{ARROW}</a>
-    <a href="{home}#work">Selected work <small>精选作品</small>{ARROW}</a>
+    <a href="{home}#work">Selected work <small>精选作品</small>{ARROW}</a>{ui_menu}
     <a href="{home}#about">About <small>关于我</small>{ARROW}</a>
     <a href="{home}#after-hours">After hours <small>生活</small>{ARROW}</a>
     <a href="{home}#contact">Contact <small>联系</small>{ARROW}</a>
@@ -353,6 +366,8 @@ def preview(p, root="", *, ja_source=False):
             slug += "-story"
         elif slug == "cafe":
             slug = "bread-cafe-serve-story"
+        elif slug == "style-draw":
+            slug = "dual"
     path = f"assets/previews/{slug}.mp4"
     if not os.path.isfile(os.path.join(HERE, path)):
         return ""
@@ -369,6 +384,8 @@ def card(p, root="", *, ja_source=False):
     player = None if ja_source else ar_studies.PLAYERS.get(slug)
     if player:
         cover = ar_studies.cover(player, root)
+        cover = (f'<picture><source media="(max-width:960px)" srcset="{root}assets/ar/{player}-home-small.webp 820w" '
+                 f'sizes="(max-width:760px) 92vw, 45vw">{cover}</picture>')
     elif slug == "bread-cafe":
         if ja_source:
             cover = (f'<img src="{root}assets/previews/bread-cafe.webp" alt="" width="1440" '
@@ -387,6 +404,11 @@ def card(p, root="", *, ja_source=False):
         board = img(art, "p01", "", "(max-width:1600px) 95vw, 1500px", attrs)
         cover = (f'<picture><source media="(max-width:760px)" srcset="{art}/p01-800.webp 800w, '
                  f'{art}/p01-1400.webp 1400w" sizes="180vw">{board}</picture>')
+    if not ja_source and slug != "bread-cafe":
+        # Give the preload scanner an immediate low-bandwidth choice. With
+        # scripting disabled the regular responsive sources still apply.
+        small = f'<source data-small media="(scripting: enabled)" srcset="{root}assets/samples/pre-{slug}.webp">'
+        cover = cover.replace("<picture>", "<picture>" + small, 1)
     if ja_source:
         caption = f'<span class="count">{p["no"]} / {len(PROJECTS):02d}</span>'
         role, summary = e(p["kind"]), e(p["sub"])
@@ -613,7 +635,10 @@ def build_ai(i, p, *, ja_source=False):
     sections = [f'<h2>{e(title)}</h2><p>{e(body)}</p>' for title, body in p["process"]]
     tools = e(p['tools'])
     samples = ""
+    work_link = ""
     if p["slug"] == "style-draw" and not ja_source:
+        work_link = '<a id="to-draw-studio" data-origin="Style Draw" href="../ui.html#draw">体验双端工作台 <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>'
+        sections[0] += '<a class="try-odds" id="sd-gallery" data-origin="Style Draw" href="../ui.html#draw">体验双端工作台 →</a>'
         sections[1] += f'<a class="try-odds" href="#test-log">翻看 {len(STYLE_DRAW_TESTS)} 条测试记录 ↓</a>'
         sections[2] += f'<a class="try-odds" href="#{target}">去改抽奖次数 →</a>'
         sections.append(
@@ -641,7 +666,7 @@ def build_ai(i, p, *, ja_source=False):
 <main class="wrap ai-case" id="main" tabindex="-1">
   <a class="back" href="../ai.html">← AI 专栏</a>
   <header>
-    <div class="kicker">{e(p["kind"])}{(" · " + e(p["role"])) if p.get("role") else ""}</div>
+    <div class="kicker{' sd-owner' if work_link else ''}">{e(p["kind"])}{(" · " + e(p["role"])) if p.get("role") else ""}{work_link}</div>
     <h1>{ai_title(p)}</h1>
     <p>{e(p["intro"])}</p>{shortcuts}
   </header>
@@ -666,12 +691,13 @@ def build_ai_index(*, ja_source=False):
     for i, p in enumerate(AI_WORKS, 1):
         slides = p["slides"] if ja_source else p.get("zh", {}).get("slides", p["slides"])
         kind = p.get("role", p["kind"]) if not ja_source else p["kind"]
+        intro = p["intro"] if ja_source else p.get("zh", {}).get("summary", p["intro"])
         art = f"assets/ai/{p['slug']}/{slides[0][2]}"
         cards.append(f"""    <a class="card" id="lab-{p['slug']}" data-origin="AI 专栏" href="ai/{p['slug']}.html" data-reveal>
       <div class="thumb"{preview(p, ja_source=ja_source)}><img src="{art}" alt="" width="1600" height="900"><span class="go">查看项目 {ARROW}</span></div>
       <div class="no">{i:02d} · {e(kind)}</div>
       <h2><span>{ai_title(p)}</span><span class="circle">{ARROW}</span></h2>
-      <div class="sub">{e(p['intro'])}</div>
+      <div class="sub">{e(intro)}</div>
       <div class="tags"><span>{e(p['tools'])}</span></div>
     </a>""")
     out = head("AI 创作专栏 · 郭骏", "", desc="衣橱风格局、双语面谈室与 BREAD CAFE 雨夜点单。", path="ai.html", ja_source=ja_source) + f"""
@@ -801,7 +827,7 @@ def build_index(*, ja_source=False):
         contact = '我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span>'
         coding_frame, coding_label = 1, "看一次 Vibe Coding 实践"
     else:
-        work_intro = '我用木板、传感器和代码做交互原型。<br>这四个项目，都能在网页里动手试试。'
+        work_intro = '我用木板、传感器和代码做交互原型。<br>四个项目都能试玩。<a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html">进入 UI 专栏 <span aria-hidden="true">↗</span></a>'
         why = '我的第一条赛道是拿纸板粘的。后来我拆掉胶带，换成能移动的木挡板，又把压力传感器接进 Unity。现在，拿起手机就能把这条赛道放到自己的桌上。'
         skills = [(name, '用 Claude Code 把运营后台和手机端接起来，再用 14 条需求核对发布规则。' if name == "Vibe Coding" else text)
                   for name, text in skills]
@@ -966,7 +992,7 @@ def build_index(*, ja_source=False):
     </div>
     <div class="grid">
 {''.join(card(p, ja_source=ja_source) for p in PROJECTS)}    </div>
-{"" if ja_source else harbor_demo()}    <div id="ai">
+{"" if ja_source else ui_works.HOME + harbor_demo()}    <div id="ai">
       <a id="lab-link" data-origin="作品集" href="ai.html"><span class="kicker">Creative Lab</span> AI 创作专栏 <span class="total">({len(AI_WORKS):02d})</span> {ARROW}</a>
     </div>
   </section>
@@ -1263,8 +1289,7 @@ def build_project(i, p, *, ja_source=False):
         progress = (' role="progressbar" aria-label="阅读进度" aria-valuemin="0"'
                     ' aria-valuemax="100" aria-valuenow="0"')
         title, status, more = p["evidence"]
-        evidence = (f'\n  <a class="case-evidence" href="#making"><b>{e(title)}</b><span>{e(status)}</span>'
-                    f'<strong>{e(more)} <span aria-hidden="true">↓</span></strong></a>')
+        evidence = ui_works.observation(p["slug"], e(title), e(status), e(more))
     playable = "\n  " + ar_studies.playable(player) if player else ""
     out = head(f"{p['name']} · 郭骏作品集", "../", desc=desc, path=f"projects/{p['slug']}.html",
                ja_source=ja_source, share_desc=share_desc) + f"""
@@ -1274,13 +1299,13 @@ def build_project(i, p, *, ja_source=False):
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
   <div class="sub" data-reveal style="--d:40ms">{e(subtitle)}</div>
-  {case_feature(p, ja_source=ja_source)}{teacher_desk() if p['slug'] == 'speechplay' and not ja_source else ''}{playable}
+  {case_feature(p, ja_source=ja_source)}{evidence}{teacher_desk() if p['slug'] == 'speechplay' and not ja_source else ''}{playable}
   <div class="facts" id="role" data-reveal style="--d:80ms">
     <div><b>{'原作周期' if player else '周期'}</b>{e(p['period'])}</div>
     <div><b>性质</b>{e(p['nature'])}</div>
     <div><b>工具</b>{e(p['tools'])}</div>
     <div><b>我负责</b>{e(p['role'])}</div>
-  </div>{evidence}
+  </div>
   <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2>{decisions}</section>
   {render_note(p["slug"], anchor, ARROW, ja_source=ja_source)}
   <details class="case-book" id="process">
@@ -1308,6 +1333,9 @@ def render_pages(*, ja_source=False):
         pages[f'ai/{p["slug"]}.html'] = build_ai(i, p, ja_source=ja_source)
     for i, p in enumerate(PROJECTS):
         pages[f'projects/{p["slug"]}.html'] = build_project(i, p, ja_source=ja_source)
+    if not ja_source:
+        pages["ui.html"] = head("UI Works · 郭骏的界面设计", "", path="ui.html",
+                                desc="体验三套界面。校验一次活动、回放一次练习，或用模拟力度完成一次闯关。") + ui_works.PAGE + FOOT
     return pages
 
 
@@ -1315,8 +1343,8 @@ def render_pages(*, ja_source=False):
 VERSIONED = re.compile(
     r'(?<![\w./-])(?:\.\./)*(?P<path>assets/(?:[\w./-]+\.(?:css|js|pdf|mp4|vtt)|'
     r'studio/(?:night-)?(?:preview(?:-840)?|furniture-\d+|(?:swivel|room|empty)-(?:840|1008))\.webp|'
-    r'field/[\w-]+\.webp|sleeves/life\.svg|reel/poster\.webp|'
-    r'previews/(?:bread-cafe|[\w-]+-story)\.webp|ai/style-draw/(?:portfolio|publish)\.webp|'
+    r'samples/pre-[\w-]+\.webp|field/[\w-]+\.webp|sleeves/life\.svg|reel/poster\.webp|'
+    r'previews/(?:bread-cafe|[\w-]+-story)\.webp|ai/style-draw/(?:portfolio|publish|double)\.webp|'
     r'ar/[\w-]+\.webp|playables/harbor-(?:small|wide)\.webp|ai/cafe/hall-live-(?:768|1120)\.webp|'
     r'ai/style-draw/(?:parcel-cut|commute)\.webp|ai/teacher/writing\.webp))(?=["\s,])'
 )

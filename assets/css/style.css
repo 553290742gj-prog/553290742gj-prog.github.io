@@ -46,6 +46,7 @@ body{transition:color .32s,background-color .42s}
 .nav .wide,footer .wide,.menu-top{justify-content:space-between}
 .nav .wide{height:var(--nav-h)}
 .skip-studio{position:absolute;top:10px;left:var(--side);padding:10px 16px;color:var(--paper);background:var(--ink);border-radius:26px;z-index:1;transform:translateY(-160%)}
+.skip-studio:not(:focus){clip-path:inset(100%)}
 .skip-studio:focus{transform:none}
 @media(min-width:761px) and (max-height:800px){
   :root{--nav-h:clamp(64px,10svh,78px)}
@@ -401,3 +402,25 @@ dialog .route-error{max-width:calc(100% - 24px)}
     outline:2px solid Highlight;outline-offset:-2px
   }
 }
+
+/* Keep the shell pinned, move the content by a few pixels along the route. */
+@media(prefers-reduced-motion:no-preference){
+ html[data-travel]{--route-offset:14px}
+ html[data-travel=back]{--route-offset:-14px}
+ html[data-travel]::view-transition-old(root){animation:leave-view .17s ease-in both}
+ html[data-travel]::view-transition-new(root){animation:enter-view .28s var(--ease) both}
+ @keyframes leave-view{to{opacity:0;transform:translateX(calc(-1 * var(--route-offset)))}}
+ @keyframes enter-view{from{opacity:0;transform:translateX(var(--route-offset))}}
+ @media(max-width:700px){
+  html[data-travel]::view-transition-new(root){animation-duration:.23s}
+  html[data-travel]::view-transition-old(root){animation-duration:.14s}
+ }
+ .evidence-actions :is(a,button),.data-choice,#ui-full,#ui-mark,#ui-more,.sd-owner a{transition:scale .18s var(--ease),color .2s,background .2s}
+ :is(.evidence-actions a,.evidence-actions button,.data-choice,#ui-full,#ui-mark,#ui-more,.sd-owner a):active{scale:.975}
+}
+@media(hover:none){
+ .evidence-actions :is(a,button),.sd-owner a,#ui-full,#ui-more,button[data-show],.ui-tabs button,.data-choice{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+}
+.thumb.has-media-error img{visibility:hidden}
+.thumb.has-media-error::before{content:"封面暂未载入　·　可打开项目";position:absolute;inset:0;display:grid;place-items:center;color:var(--body);background:var(--wash);font-size:14px}
+html:lang(ja) .thumb.has-media-error::before{content:"プロジェクトを見る"}

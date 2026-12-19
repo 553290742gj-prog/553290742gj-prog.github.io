@@ -50,7 +50,7 @@ window.portfolio.mount(signal => {
       const page = near(".case-book .pages a");
       if (page) return page.id;
     }
-    const targets = "#playable, #teacher-desk, #details, #overview, #making[open], #iteration, #decisions, #role, #process, .ai-frame:not([hidden]), .ai-copy, .card, .bio > div";
+    const targets = "#playable, #teacher-desk, #details, #ui, #overview, #making[open], #iteration, #decisions, #role, #process, .ai-frame:not([hidden]), .ai-copy, .card, .bio > div";
     const detail = near(targets) || near(targets,line - 32) || near(targets,line + 32);
     if (detail) return detail.id;
     const section = near("main > section");
@@ -58,10 +58,11 @@ window.portfolio.mount(signal => {
     return section?.id || near("main [id]:target, #contact",innerHeight * .65)?.id || "";
   }
   function translatedAnchor() {
+    if (document.querySelector("main.workshop")) return "work";
     const selected = document.getElementById(location.hash.slice(1));
     const anchor = readingAnchor() || (selected?.matches(".ai-frame:not([hidden])") ? selected.id : "");
     if (!ja && anchor === "teacher-desk") return "playable";
-    if (!ja && anchor === "details") return "work";
+    if (!ja && ["details","ui","ui-full","ui-more","ui-direct"].includes(anchor)) return "work";
     return !ja && anchor === "frame-7" && document.querySelector("#frame-7 .odds") ? "frame-6" : anchor;
   }
   const direct = document.querySelector(".nav-lang");
@@ -75,7 +76,10 @@ window.portfolio.mount(signal => {
     const current = sections.reverse().find(el=>el.getBoundingClientRect().top <= innerHeight * .48);
     const hash = sections.length ? "#" + (current?.id || "top") : "";
     for (const link of menu.querySelectorAll("nav a")) {
-      if (link.hash === hash) link.setAttribute("aria-current","location");
+      const studio = /\/ui\.html$/.test(link.pathname);
+      const inUI = !!document.querySelector("main.workshop") || hash === "#ui";
+      const here = inUI ? studio : !!hash && (hash === "#details" ? link.hash === "#work" : link.hash === hash);
+      if (here) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
     }
     openMenu.setAttribute("aria-expanded","true");
@@ -116,31 +120,60 @@ window.portfolio.mount(signal => {
   // A small screen can fit a dozen sheets within native lazy-loading's
   // lookahead. Keep their dimensions but fetch only adjacent boards.
   const deferred = new Map();
-  const covers = document.querySelectorAll("#work picture source");
-  if ((book || covers.length) && matchMedia("(max-width:960px)").matches && "IntersectionObserver" in window) {
+  const covers = document.querySelectorAll("#work picture source[data-small]");
+  if (!("IntersectionObserver" in window)) covers.forEach(placeholder=>placeholder.remove());
+  // If a resized cover fails, try the source once. Keep the project title
+  // and the link usable even when neither file can be reached.
+  for (const img of document.querySelectorAll(".card .thumb img")) {
+    const frame = img.closest(".thumb");
+    let tried = false;
+    const retry = () => {
+      const picture = img.closest("picture");
+      if(picture?.querySelector("[data-small]")){
+        picture.querySelector("[data-small]").remove();deferred.delete(img);return;
+      }
+      if (!tried && (img.srcset || picture?.querySelector("source[srcset]"))) {
+        tried = true;
+        deferred.delete(img);
+        picture?.querySelectorAll("source").forEach(node=>node.removeAttribute("srcset"));
+        img.removeAttribute("srcset");
+        img.src = img.src;
+      } else frame.classList.add("has-media-error");
+    };
+    img.addEventListener("load",()=>frame.classList.remove("has-media-error"),{signal});
+    img.addEventListener("error",retry,{signal});
+    if (img.complete && img.currentSrc && !img.naturalWidth) retry();
+    window.addEventListener("online",()=>{
+      if (frame.classList.contains("has-media-error")) img.src = img.src;
+    },{signal});
+  }
+  if ((covers.length || (book && matchMedia("(max-width:960px)").matches)) && "IntersectionObserver" in window) {
     const pending = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='9'/%3E 1x";
     // During Back/Forward the address can change while the previous page
     // is still mounted. Ignore its observer until the destination takes over.
     const owner = location.pathname;
     const load = image => {
       if (signal.aborted || location.pathname !== owner || !deferred.has(image)) return;
-      const source = image.closest("picture")?.querySelector("source") || image;
-      source.srcset = deferred.get(image);
+      const spacer = image.closest("picture")?.querySelector("source[data-small]");
+      if (spacer) spacer.remove();
+      else image.srcset = deferred.get(image);
       deferred.delete(image);
       observer.unobserve(image);
     };
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) load(entry.target);
     }, {rootMargin:"220px 0px"});
-    // Keep the first project ready. At phone widths later cards would all
-    // download before the visitor has finished exploring the room.
-    for (const source of [...covers].slice(1)) {
-      if (!matchMedia(source.media).matches) continue;
+    // Preserve the original source selection across rotation and resizing.
+    // A temporary first source delays only offscreen images. Without JS the
+    // browser still has real image URLs and native lazy loading.
+    for (const source of covers) {
       const image = source.parentElement.querySelector("img");
-      if (image.naturalWidth) continue;
-      deferred.set(image, source.srcset);
-      source.srcset = pending;
+      deferred.set(image,image.srcset);
       observer.observe(image);
+      const card=image.closest(".card");
+      for(const name of ["focus","pointerenter"]){
+        card?.addEventListener(name,()=>load(image),{signal,once:true});
+      }
     }
     for (const shot of shots) {
       const image = shot.querySelector("img");

@@ -17,7 +17,9 @@
     record = tracks.find(track => track.id === id) || record;
     if (sound.src !== record.src) sound.src = record.src;
   } catch {}
-  let interruptedBy = null;
+  let interruptedBy = null, ducked = false, switching = false;
+  const duckVolume = .14;
+  const listeningLevel = () => ducked ? duckVolume : 1;
   let blocked = false, running = false, loading = false, delay;
 
   // Some browsers reserve volume control for the hardware buttons. Probe the
@@ -142,11 +144,13 @@
   });
   function pauseMusic() {
     nearEnd = false;
+    switching = false;
     sound.pause();
   }
   async function play() {
     blocked = false;
     try {
+      if (!adjustable && !bus) prepareFade();
       if (audio && audio.state !== "running") audio.resume().catch(()=>{});
       if (sound.src !== record.src) {
         running = false;
@@ -175,15 +179,20 @@
       return;
     }
     interruptedBy = null;
-    for (const video of document.querySelectorAll("video")) {
-      if (!video.muted && video.volume) video.pause();
-    }
+    switching = false;
+    // The listener may start or switch the soundtrack while a movie is open.
+    // Preserve the movie's playhead and leave its volume alone.
+    if (!adjustable && !bus) prepareFade();
+    ducked = !!audibleVideo() && (adjustable || !!bus);
+    if (sound.paused) applyGain(listeningLevel());
     if (changing && running && !sound.paused && prepareFade()) {
       sync();
       // A second selection supersedes the first. Re-selecting the audible
       // song before the swap simply restores its level without restarting it.
-      if (sound.src === record.src) return fadeTo(1,230);
+      if (sound.src === record.src) return fadeTo(listeningLevel(),230);
+      switching = true;
       fadeTo(0,210,() => {
+        switching = false;
         if (!sound.paused && !interruptedBy) play();
       });
     } else {
@@ -203,7 +212,7 @@
         play();
         return;
       }
-      if (event === "playing" && gain < 1 && sound.src === record.src) fadeTo(1,340);
+      if (event === "playing" && gain !== listeningLevel() && sound.src === record.src) fadeTo(listeningLevel(),340);
       if (sound.paused || event === "error") resetFade();
       running = event === "playing";
       sync();
@@ -218,28 +227,42 @@
   addEventListener("pageshow",sync);
   addEventListener("pagehide",() => {
     interruptedBy = null;
+    ducked = false;
     pauseMusic();
   });
 
-  // Only a video that interrupted the song may restart it. A manual pause sticks.
-  function restoreMusic() {
-    if (!interruptedBy) return;
+  // Muted hovers and silent demos must never dip the soundtrack. A change in
+  // program gain never changes, or persists over, the listener's chosen level.
+  function audibleVideo(){
+    return [...document.querySelectorAll("video")].find(video=>
+      !video.paused && !video.ended && !video.muted && video.volume>0 && !video.error &&
+      !video.closest("[hidden],dialog:not([open])") && !video.closest(".thumb"));
+  }
+  function balance(video) {
+    if (video && !adjustable && !bus) {
+      // Hardware-only devices without Web Audio still give speech priority.
+      if (!sound.paused || interruptedBy) {
+        interruptedBy = video;
+        pauseMusic();
+      }
+      return;
+    }
+    const resume = interruptedBy;
     interruptedBy = null;
-    play();
+    if (ducked !== !!video) {
+      ducked = !!video;
+      if (!switching && !sound.paused) fadeTo(listeningLevel(),ducked?170:420);
+    }
+    if (resume && !document.hidden && sound.paused) play();
   }
   function videoChanged(event) {
-    const video = event.target;
-    if (!(video instanceof HTMLVideoElement)) return;
-    if (video.paused || video.ended || video.muted || !video.volume || video.error) {
-      if (interruptedBy === video) restoreMusic();
-    } else if (!sound.paused || interruptedBy) {
-      interruptedBy = video;
-      pauseMusic();
-    }
+    if (event.target instanceof HTMLVideoElement) balance(audibleVideo());
   }
-  for (const name of ["play","pause","ended","volumechange","error"]) {
+  for (const name of ["play","playing","pause","ended","volumechange","error","emptied","abort"]) {
     document.addEventListener(name,videoChanged,true);
   }
+  document.addEventListener("close",()=>balance(audibleVideo()),true);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)balance(audibleVideo())});
 
   function mountVolume(signal) {
     const ja = document.documentElement.lang === "ja";
@@ -437,6 +460,6 @@
       } else status.classList.add("in-view");
     }
     sync();
-    signal.addEventListener("abort",restoreMusic);
+    signal.addEventListener("abort",()=>balance(null),{once:true});
   });
 })();

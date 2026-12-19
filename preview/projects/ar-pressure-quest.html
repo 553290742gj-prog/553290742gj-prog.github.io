@@ -29,21 +29,21 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/ar/ar-pressure-quest.jpg?v=57b9e64128">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/ar/ar-pressure-quest.jpg?v=57b9e64128">
-<link rel="stylesheet" href="../assets/css/style.css?v=baa483e091">
-<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=b2376f7485" media="all">
+<link rel="stylesheet" href="../assets/css/style.css?v=4bbe90fe73">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=0e2fdd268e" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
-<link rel="stylesheet" href="../assets/css/visit.css?v=6eb6b685de">
+<link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
 <link rel="stylesheet" href="../assets/css/compare.css?v=9606de84fc" data-section="project" media="all">
-<script src="../assets/js/navigation.js?v=af275339d8" defer></script>
-<script src="../assets/js/music.js?v=e838bdd6fe" defer></script>
+<script src="../assets/js/navigation.js?v=854cf77644" defer></script>
+<script src="../assets/js/music.js?v=3dd644364a" defer></script>
 <script src="../assets/js/extras.js?v=763594491d" defer></script>
-<script src="../assets/js/site.js?v=dd70c71338" defer></script>
-<script src="../assets/js/visit.js?v=269f3715f8" defer></script>
+<script src="../assets/js/site.js?v=c8219baaea" defer></script>
+<script src="../assets/js/visit.js?v=db72f4e7cc" defer></script>
 <script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
-<script src="../assets/js/case.js?v=ca514cf99d" defer></script>
-<script src="../assets/js/interactions.js?v=dc414ae607" defer></script>
+<script src="../assets/js/case.js?v=d183d26e21" defer></script>
+<script src="../assets/js/interactions.js?v=0f48bd47f1" defer></script>
 <script src="../assets/js/playables.js?v=b807f770a8" defer></script>
 <script src="../assets/js/compare.js?v=34db7f78fd" defer></script>
 <script src="../assets/js/reader.js?v=bb0ffc45f6" defer></script>
@@ -77,6 +77,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <nav aria-label="页面目录">
     <a href="../index.html#top">Home <small>首页</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#work">Selected work <small>精选作品</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a href="../ui.html">UI Works <small>界面设计</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#about">About <small>关于我</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#after-hours">After hours <small>生活</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
@@ -103,6 +104,11 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>
     </div>
   </section>
+  <aside class="case-finding" data-note="ar-pressure-quest" aria-label="联调记录">
+    <div class="evidence-heading"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M6 32a18 18 0 1 1 36 0M12 30a13 13 0 0 1 24 0M24 11v4M9 19l3 2m27-2-3 2"/><path stroke-width="4" stroke="#df662e" d="M24 30l9-13"/><circle cx="24" cy="30" r="3" fill="#e9a13a"/><path d="M15 39h18"/></svg><b>联调记录</b></div>
+    <p>原型里，力度 299 时停在原地，300 时开始移动。我把这个差值放进了提示，孩子可以看着角色再试。</p>
+    <div class="evidence-actions"><a class="case-evidence" href="#making">看联调过程 <span aria-hidden="true">↓</span></a><a class="evidence-ui" href="../ui.html#quest" data-origin="联调记录" id="to-quest-studio">试试力度反馈 <span aria-hidden="true">↗</span></a></div>
+  </aside>
   <section id="playable" class="ar-project" data-prototype="quest" aria-labelledby="ar-title">
   <div class="ar-about">
     <div class="kicker">网页试玩 &nbsp; / &nbsp; 关卡设计</div>
@@ -130,7 +136,6 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <div><b>工具</b>Unity · Vuforia · Arduino · 薄膜压力传感器 · Blender</div>
     <div><b>我负责</b>设计与建模、Unity 开发、电脑端传感器联调。这次沿用原工程，重做了三关反馈和顺序编排。</div>
   </div>
-  <a class="case-evidence" href="#making"><b>联调记录</b><span>我用 300 作为原型的力度门槛。相差 1 个单位，小球的反应会有什么不同？</span><strong>调一次读数 <span aria-hidden="true">↓</span></strong></a>
   <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 关卡编排</div><h3>由康复师决定先玩哪一关</h3><p>三张关卡卡片可以重新排序。康复师按孩子当次的练习需求组合任务，再把手机交给孩子。</p><a class="decision-ref" id="note-12" href="#p12" aria-label="查看关卡编排原图，第 12 页">查看原图 · P12<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:45ms"><div class="k">02 / 即时反馈</div><h3>卡住了，下一步怎么做？</h3><p>我把口型示范和压力提示放在闯关画面里。角色停下时，孩子可以先看力度，再对照示范调整动作。</p><a class="decision-ref" id="note-13" href="#p13" aria-label="查看即时反馈原图，第 13 页">查看原图 · P13<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
 <div data-reveal style="--d:90ms"><div class="k">03 / 从实体到屏幕</div><h3>扫一下，木板变成赛道</h3><p>用手机对准木质关卡，屏幕上就会出现对应的 AR 场景。过关后，孩子可以收下一枚动物奖章，再玩下一关。</p><a class="decision-ref" id="note-14" href="#p14" aria-label="查看从实体到屏幕原图，第 14 页">查看原图 · P14<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>

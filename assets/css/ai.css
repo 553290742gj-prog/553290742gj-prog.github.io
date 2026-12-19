@@ -443,3 +443,9 @@ html:not(.js) #frame-7 noscript{display:block;padding:16px;background:var(--wash
  .sample-about h2{font-size:21px}
  .sample-jumps a{font-size:13px}
 }
+
+.sd-owner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 11px}
+.sd-owner a{min-height:44px;display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-weight:600;letter-spacing:0;font-size:15px}
+.sd-owner a svg{transition:transform .22s var(--ease)}
+.sd-owner a:is(:hover,:focus-visible) svg{transform:translateX(4px)}
+@media(max-width:490px){.sd-owner{font-size:12px;letter-spacing:0}.sd-owner a{font-size:13px;gap:4px}}

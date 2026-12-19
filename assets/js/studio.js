@@ -399,7 +399,7 @@ window.portfolio.mount(signal => {
     }
   },{signal});
   document.querySelectorAll("[data-mode]").forEach(el => {
-    const prepare = () => assemble(groups[el.dataset.mode === "dark" ? 1 : 0]);
+    const prepare = () => {if (!window.portfolio.lite()) assemble(groups[el.dataset.mode === "dark" ? 1 : 0]);};
     el.addEventListener("pointerenter",prepare,{signal});
     el.addEventListener("focus",prepare,{signal});
     el.addEventListener("click",syncMode,{signal});
@@ -595,7 +595,16 @@ window.portfolio.mount(signal => {
       cat.append(segment);
     }
   }
-  const loading = new Set();
+  const loading = new Set(), requested = new Set();
+  function offer(group,retry=false) {
+    if (group !== currentRoom() || group.classList.contains("ready")) return;
+    toggle.hidden = false;
+    toggle.dataset.load = retry ? "retry" : "more";
+    toggle.disabled = false;
+    toggle.removeAttribute("aria-busy");
+    toggle.removeAttribute("aria-pressed");
+    toggle.querySelector("span").textContent = retry ? label("重载动效","再読込") : label("加载动效","読込む");
+  }
   // Deep links into a case list should not fetch hidden room textures.
   const anchor = location.hash.slice(1);
   let hold = "IntersectionObserver" in window && (
@@ -612,7 +621,16 @@ window.portfolio.mount(signal => {
       if(poster.dataset.srcset)poster.srcset=poster.dataset.srcset;
       poster.src = poster.dataset.poster;
     }
+    if (window.portfolio.lite() && !requested.has(group)) {
+      offer(group);
+      return;
+    }
     loading.add(group);
+    if (group === currentRoom() && toggle.dataset.load) {
+      toggle.disabled = true;
+      toggle.setAttribute("aria-busy","true");
+      toggle.querySelector("span").textContent = label("加载中…","読込中…");
+    }
     const imgs = [...group.querySelectorAll(".layer img,img.layer")];
     for (const img of imgs) {
       if (!img.dataset.src || img.hasAttribute("src")) continue;
@@ -636,7 +654,10 @@ window.portfolio.mount(signal => {
         }
       }));
     } catch {
-      if (!imgs.every(img => img.complete && img.naturalWidth)) return;
+      if (!imgs.every(img => img.complete && img.naturalWidth)) {
+        if (!signal.aborted) offer(group,true);
+        return;
+      }
     } finally {
       loading.delete(group);
     }
@@ -645,6 +666,10 @@ window.portfolio.mount(signal => {
     group.classList.add("ready");
     if (currentRoom() === group) {
       toggle.hidden = false;
+      delete toggle.dataset.load;
+      toggle.disabled = false;
+      toggle.removeAttribute("aria-busy");
+      setManual(false);
       beat();
     }
   }
@@ -656,6 +681,12 @@ window.portfolio.mount(signal => {
     const room = currentRoom();
     toggle.hidden = !room.classList.contains("ready");
     if (toggle.hidden && manual) setManual(false);
+    if (!toggle.hidden && toggle.dataset.load) {
+      delete toggle.dataset.load;
+      toggle.disabled = false;
+      toggle.removeAttribute("aria-busy");
+      setManual(false);
+    }
     if (!hold) return assemble(room);
   }
   groups.forEach(group => {
@@ -678,7 +709,16 @@ window.portfolio.mount(signal => {
     toggle.querySelector("span").textContent = manual ? label("还原场景","元に戻す") : label("拆分场景","分解して見る");
     request();
   }
-  toggle.addEventListener("click", () => setManual(!manual),{signal});
+  toggle.addEventListener("click", () => {
+    const room = currentRoom();
+    if (room.classList.contains("ready")) {setManual(!manual);return}
+    requested.add(room);
+    for(const img of room.querySelectorAll("img[src]"))if(img.complete&&!img.naturalWidth)img.src=img.src;
+    assemble(room);
+  },{signal});
+  document.addEventListener("gj:data",()=>{
+    if(!window.portfolio.lite()&&!hold)assemble(currentRoom());
+  },{signal});
   document.addEventListener("click", e => {
     if (manual && e.target.closest('a[href="#top"]') &&
         !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setManual(false);
