@@ -508,3 +508,132 @@
     else render(clamp(progress.saved?.p ?? 0,0,1));
   }
 })();
+
+/* Load the interactive view only on request. The return message contains
+   just the sticker id, never a photo, text or simulated sensor data. */
+(() => {
+  window.portfolio.mount(signal => {
+    const area=document.querySelector("#playable[data-prototype]");
+    if(!area)return;
+    const guide=area.dataset.prototype==="guide";
+    const on=(n,evt,fn,opt={})=>n?.addEventListener(evt,fn,{...opt,signal});
+    const progress=window.portfolio.progress("rebuilt");
+    const stamp=guide?"photo":"medal";
+    const original=window.portfolio.progress().saved;
+    const trigger=area.querySelector("[data-ar-main]");
+    const turn=area.querySelector("[data-ar-model]");
+    const examples=Array.from(area.querySelectorAll("[data-angle]"));
+    const rail=area.querySelector(".ar-parts");
+    const art=area.querySelector(".ar-study img");
+    const counter=area.querySelector(".ar-counter");
+    const caption=area.querySelector(".ar-explanation");
+    const path=new URL(turn.href);
+    let active=0,visit=0,awarded=!!progress.saved?.earned || !!(guide?original?.captured:original?.p===1);
+    if(awarded)progress.earned(stamp);
+    function remember(){progress.save({view:active,earned:awarded})}
+    function select(i){
+      const choice=examples[i];
+      if(!choice)return;
+      active=i;
+      area.dataset.active=String(i);
+      const rev=++visit;
+      const pic=new Image();
+      pic.src=choice.dataset.image;
+      pic.alt=choice.dataset.description;
+      examples.forEach((e,n)=>e.setAttribute("aria-pressed",String(i===n)));
+      caption.textContent=choice.dataset.note;
+      counter.textContent="0"+(i+1)+" / 0"+examples.length;
+      path.searchParams.set("start",choice.dataset.angle);
+      turn.href=path.href;
+      turn.setAttribute("aria-label",guide?"转动模型，"+choice.textContent:"进入"+choice.textContent+"关卡");
+      if(art.src===pic.src){art.alt=pic.alt;return}
+      pic.decode().then(()=>{
+        if(rev!==visit||signal.aborted)return;
+        art.src=pic.src;art.alt=pic.alt;
+        if(!matchMedia("(prefers-reduced-motion: reduce)").matches)art.animate?.([
+          {opacity:.45,translate:"0 5px"},{opacity:1,translate:"0 0"}
+        ],{duration:280,easing:"cubic-bezier(.18,.7,.25,1)"});
+      }).catch(()=>{});
+    }
+    examples.forEach((node,i)=>on(node,"click",()=>{select(i);remember()}));
+    on(rail,"keydown",ev=>{
+      const shift={ArrowRight:1,ArrowLeft:-1,Home:-active,End:examples.length-active-1}[ev.key];
+      if(shift==null)return;
+      ev.preventDefault();select((active+shift+examples.length)%examples.length);remember();examples[active].focus();
+    });
+    if(progress.saved?.view)select(progress.saved.view);
+    const layers=window.portfolioDialog;
+    if(!layers||!window.HTMLDialogElement)return;
+    const label=guide?"AR-SOUL TREASURE":"AR PRESSURE QUEST";
+    const modal=document.createElement("dialog");
+    modal.id="ar-prototype";
+    modal.setAttribute("aria-labelledby","ar-live-title");
+    modal.dataset.prototype=area.dataset.prototype;
+    modal.innerHTML=`<div class="ar-window">
+       <div class="ar-toolbar"><h2 id="ar-live-title">${label}</h2>
+         <span class="ar-device">网页模拟</span>
+         <span class="ar-feedback" role="status"></span>
+         <button type="button" class="ar-close" aria-label="关闭体验，返回作品页" autofocus><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M4 14L14 4"/></svg></button>
+       </div>
+       <div class="ar-play"><div class="ar-wait" role="status"><span>正在打开原型…</span><a href="" target="_blank" rel="noopener">单独打开</a></div></div>
+    </div>`;
+    document.body.append(modal);
+    const holder=modal.querySelector(".ar-play"),wait=modal.querySelector(".ar-wait");
+    const feedback=modal.querySelector(".ar-feedback");
+    const view=window.visualViewport;
+    const close=()=>layers.close(modal);
+    let frame=null,timer=0,eligible=false;
+    function size(){
+      if(!modal.open||!view)return;
+      modal.style.setProperty("--visible-h",Math.floor(view.height)+"px");
+      modal.style.setProperty("--visible-y",Math.round(view.offsetTop)+"px");
+    }
+    function empty(){
+      clearTimeout(timer);
+      if(frame){
+        frame.contentWindow?.postMessage({source:"guojun-site",key:"close"},location.origin);
+        frame.remove();frame=null;
+      }
+      if(eligible&&!signal.aborted){progress.earned(stamp);remember()}
+      eligible=false;
+    }
+    function open(link){
+      if(modal.open||document.querySelector("dialog[open]"))return;
+      wait.hidden=false;
+      wait.querySelector("span").textContent="正在打开原型…";
+      wait.querySelector("a").href=link.href;
+      feedback.textContent="";
+      frame=document.createElement("iframe");
+      frame.setAttribute("allow",guide?"camera 'self'; microphone 'none'":"camera 'none'; microphone 'none'");
+      frame.setAttribute("referrerpolicy","same-origin");
+      frame.title=guide?"AR 寻宝互动原型":"压力闯关互动原型";
+      frame.src=link.href;
+      layers.open(modal,link,"#playable");
+      if(!modal.open){empty();return}
+      size();holder.append(frame);
+      timer=setTimeout(()=>{wait.querySelector("span").textContent="载入时间较长，可以尝试单独打开。"},11000);
+    }
+    on(window,"message",ev=>{
+      if(!frame||ev.origin!==location.origin||ev.source!==frame.contentWindow||ev.data?.source!=="guojun-ar")return;
+      switch(ev.data.key){
+        case "ready":clearTimeout(timer);wait.hidden=true;frame.focus({preventScroll:true});break;
+        case "close":close();break;
+        case "earned":
+          if(ev.data.stamp!==stamp)return;
+          eligible=true;awarded=true;remember();
+          feedback.textContent=guide?"已收下合影贴纸":"已收下奖章贴纸";
+          break;
+      }
+    });
+    [trigger,turn].forEach(link=>on(link,"click",event=>{
+      if(event.button||event.ctrlKey||event.altKey||event.shiftKey||event.metaKey)return;
+      event.preventDefault();open(link);
+    }));
+    on(modal.querySelector(".ar-close"),"click",close);
+    on(modal,"click",e=>{if(e.target===modal)close()});
+    on(modal,"layer:closed",empty);
+    on(modal,"close",()=>{if(!modal.open)empty()});
+    on(view,"resize",size);on(view,"scroll",size);
+    on(signal,"abort",()=>{empty();modal.remove()},{once:true});
+  });
+})();

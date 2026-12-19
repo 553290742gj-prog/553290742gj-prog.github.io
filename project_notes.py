@@ -61,6 +61,7 @@ def render_note(slug, anchor, arrow, *, ja_source=False):
     if slug not in NOTES:
         return ""
     title, steps, page, caption = NOTES[slug]
+    heading = title[0]
     columns = "".join(
         f'<li><h3><span>0{n}</span>{escape(zh)}</h3><p>{escape(body)}</p></li>'
         for n, (zh, _, body, _) in enumerate(steps, 1)
@@ -70,6 +71,7 @@ def render_note(slug, anchor, arrow, *, ja_source=False):
         hint = "拖动滑块，看看换算后的力度是否达到 300。这是原型代码里的示例值。"
         examples = ""
         if not ja_source:
+            heading = "原版联调，" + heading
             hint = "原始读数越小，换算出的力度越大。试着切换下面两组数值，看看力度刚好达到 300 时会发生什么。"
             examples = """
         <div class="pressure-steps" role="group" aria-label="对比门槛两侧的力度">
@@ -85,7 +87,7 @@ def render_note(slug, anchor, arrow, *, ja_source=False):
         <small id="pressure-hint">{hint}</small>{examples}
       </div>"""
     return f"""<details class="field-note" id="making">
-    <summary><span>开发与验证</span><strong>{escape(title[0])}</strong><i aria-hidden="true"></i></summary>
+    <summary><span>开发与验证</span><strong>{escape(heading)}</strong><i aria-hidden="true"></i></summary>
     <div class="note-body">
       <ol>{columns}</ol>{pressure}
       <a class="decision-ref" id="making-source" href="#{anchor(page)}"><span>查看原稿</span><b>{escape(caption[0])}</b> P{page:02d} {arrow}</a>

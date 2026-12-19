@@ -19,14 +19,14 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <link rel="alternate" hreflang="ja" href="https://553290742gj-prog.github.io/ja/projects/ar-soul.html">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="AR-SOUL TREASURE · 郭骏作品集">
-<meta property="og:description" content="AR-SOUL TREASURE · 给不习惯社交的年轻人设计一次独自完成的 AR 寻宝。梳理从独处到外出的用户旅程，设计虚拟向导、任务和界面，制作 AR 原型。">
+<meta property="og:description" content="AR-SOUL TREASURE · 为不习惯社交的年轻人设计的 AR 寻宝体验。梳理从独处到外出的用户旅程，设计虚拟向导、任务和界面，制作 AR 原型。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/projects/ar-soul.html">
-<meta property="og:image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-ar-soul.jpg">
+<meta property="og:image" content="https://553290742gj-prog.github.io/assets/ar/ar-soul.jpg?v=10a5fe5938">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-ar-soul.jpg">
-<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-ar-soul.jpg">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/ar/ar-soul.jpg?v=10a5fe5938">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/ar/ar-soul.jpg?v=10a5fe5938">
 <link rel="stylesheet" href="../assets/css/style.css?v=d755d31a80">
 <link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=8eca12accc" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
@@ -38,13 +38,14 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <script src="../assets/js/music.js?v=8f19335a3b" defer></script>
 <script src="../assets/js/extras.js?v=c19c69d5b9" defer></script>
 <script src="../assets/js/site.js?v=184411aa03" defer></script>
-<script src="../assets/js/visit.js?v=9fd9c7af28" defer></script>
+<script src="../assets/js/visit.js?v=cdeb780685" defer></script>
 <script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
 <script src="../assets/js/case.js?v=f1e18fcc77" defer></script>
 <script src="../assets/js/interactions.js?v=dc414ae607" defer></script>
-<script src="../assets/js/playables.js?v=28f362ff87" defer></script>
+<script src="../assets/js/playables.js?v=d91fc935f8" defer></script>
 <script src="../assets/js/compare.js?v=688964086f" defer></script>
 <script src="../assets/js/reader.js?v=bb0ffc45f6" defer></script>
+<link rel="stylesheet" href="../assets/css/ar.css?v=50372cf560">
 </head>
 <body id="top" data-section="project">
 <audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -79,7 +80,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv.pdf?v=cb68b33af3" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=012398bb83" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=454c8eddba" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <div class="progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
@@ -87,23 +88,41 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
   <a class="back" href="../index.html#work">← 全部作品</a>
   <div class="kicker" data-reveal>03 · APP / AR UX DESIGN</div>
   <h1 data-reveal>AR-SOUL TREASURE</h1>
-  <div class="sub" data-reveal style="--d:40ms">助力隐蔽青年重返社会的 AR 心灵寻宝 App</div>
+  <div class="sub" data-reveal style="--d:40ms">为不习惯社交的年轻人设计的 AR 寻宝体验</div>
   <section class="case-feature ar-soul" id="overview" aria-label="AR 交互原型">
-    <div class="p-cover"><img src="../assets/img/ar-soul/p01-1400.webp" srcset="../assets/img/ar-soul/p01-800.webp 800w, ../assets/img/ar-soul/p01-1400.webp 1400w, ../assets/img/ar-soul/p01-2000.webp 2000w" sizes="(max-width:790px) 185vw, 1120px" alt="AR 寻宝界面与黄色掌机造型的虚拟向导" width="2000" height="1125" decoding="async" fetchpriority="high">
-    <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="AR-SOUL TREASURE" data-clip-note="户外实拍 · 手机界面同步展示" data-clip-alt="先和虚拟向导出去拍一张照。" href="../assets/previews/ar-soul-story.mp4?v=5840996d12" data-poster="../assets/previews/ar-soul-story.webp?v=c7c6972175" data-zh="../assets/previews/ar-soul-story.zh.vtt?v=37c27d376b"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>户外演示 <span>00:12</span></a>
+    <div class="p-cover ar-plate"><img src="../assets/ar/guide-case.webp?v=bb961d6787" srcset="../assets/ar/guide-case-small.webp?v=3e298b2393 752w, ../assets/ar/guide-case.webp?v=bb961d6787 1280w" sizes="(max-width:790px) 92vw, 590px" alt="Pato 举起相机，旁边是实景寻宝的手机界面和湖畔照片" width="1280" height="870" decoding="async" fetchpriority="high">
+    <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="AR-SOUL TREASURE" data-clip-note="街头试拍 · 新版界面与角色动作" data-clip-alt="先和虚拟向导出去拍一张照。" href="../assets/previews/ar-soul-story.mp4?v=8b34cb58bf" data-poster="../assets/previews/ar-soul-story.webp?v=f496911ce5" data-zh="../assets/previews/ar-soul-story.zh.vtt?v=a161bfd3e6"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>看寻宝过程 <span>00:12</span></a>
     </div>
     <div class="feature-copy">
       <div class="kicker">AR 交互原型</div>
-      <h2>先和向导出去拍张照。</h2>
-      <p>对不习惯面对面交流的人，出门和认识新朋友可以分开来。我把路上的一次合影设计成寻宝任务，让用户带着熟悉的向导探索附近的街道。</p>
-      <a class="case-link" id="full-video" href="https://youtu.be/Ur3ApRHRtFk" target="_blank" rel="noopener">完整演示 · YouTube <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      <h2>先和 Pato 出去拍张照。</h2>
+      <p>出门散步，不一定要和陌生人打招呼。我把第一项任务设计成和向导合影。拍完就可以回家，也可以继续往前走。</p>
+      <a class="case-link" id="full-video" href="https://youtu.be/Ur3ApRHRtFk" target="_blank" rel="noopener">原版试拍 · YouTube <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
     </div>
   </section>
+  <section id="playable" class="ar-project" data-prototype="guide" aria-labelledby="ar-title">
+  <div class="ar-about">
+    <div class="kicker">网页试玩 &nbsp; / &nbsp; 角色设计</div>
+    <h2 id="ar-title">Pato 抬起手，是想做什么？</h2>
+    <p>我保留了原稿里的黄色机身和表情屏，重新做了外壳、可弯折的手臂和四组动作。</p>
+    <div class="ar-parts" role="group" aria-label="选择动作"><button type="button" aria-pressed="true" data-angle="wave" data-image="../assets/ar/wave.webp?v=f2ab7bb228" data-description="Pato 举起圆手套，屏幕上的眉毛轻轻抬起" data-note="掌机缩到屏幕一角时，手指细节很难辨认。我把招手的幅度放大，让人先看见它在叫自己。">招手</button><button type="button" aria-pressed="false" data-angle="camera" data-image="../assets/ar/camera.webp?v=8d276b8148" data-description="Pato 双手托起相机，朝镜头眨眼" data-note="到了合影地点，Pato 会举起相机、眨一只眼。动作先告诉人下一步能做什么，文字留在画面边上。">拍照</button><button type="button" aria-pressed="false" data-angle="letter" data-image="../assets/ar/letter.webp?v=114bdae732" data-description="Pato 用两只手抱住一封信" data-note="信封放在脸的下方，留出眼睛和嘴。路过的人可以先读一读，再决定要不要回信。">送信</button><button type="button" aria-pressed="false" data-angle="found" data-image="../assets/ar/found.webp?v=dc34979b4b" data-description="Pato 眯起眼睛，举起双手庆祝" data-note="合影、涂鸦和回信都能各自结束。完成一次，Pato 就会开心地举起手，手记里也多一张卡片。">庆祝</button></div>
+    <p class="ar-explanation" aria-live="polite">掌机缩到屏幕一角时，手指细节很难辨认。我把招手的幅度放大，让人先看见它在叫自己。</p>
+    <div class="ar-launch"><a data-ar-main id="ar-start" href="../ar/?play=guide&amp;v=e0de89101c" aria-haspopup="dialog">开始寻宝 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><small>照片可下载到本机，回信不发送。</small></div>
+  </div>
+  <figure class="ar-motion">
+    <a data-ar-model id="ar-focus" class="ar-study" aria-label="转动模型，招手" href="../ar/?play=guide&amp;v=e0de89101c&amp;start=wave" aria-haspopup="dialog">
+      <span class="ar-counter">01 / 04</span>
+      <img src="../assets/ar/wave.webp?v=f2ab7bb228" alt="Pato 举起圆手套，屏幕上的眉毛轻轻抬起" width="856" height="702" decoding="async" loading="lazy">
+      <strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 7c7 1.5 6 7-4 7S-2 9 6 7M7 3h6v6H7zM13 11l-3 3 3 3"/></svg>转动模型</strong>
+    </a>
+    <figcaption class="ar-record"><span>实景合成</span>校园实景来自原型试拍。网页模拟路线，合影可以选用自己的相机。</figcaption>
+  </figure>
+</section>
   <div class="facts" id="role" data-reveal style="--d:80ms">
-    <div><b>周期</b>2025.02 — 2025.07</div>
+    <div><b>原作周期</b>2025.02 — 2025.07</div>
     <div><b>性质</b>个人项目</div>
-    <div><b>工具</b>Unity · Vuforia AR · Rhino · 3D 打印 · Figma</div>
-    <div><b>我负责</b>梳理从独处到外出的用户旅程，设计虚拟向导、任务和界面，制作 AR 原型。</div>
+    <div><b>工具</b>Figma · Blender · Unity · AR Foundation · Vuforia</div>
+    <div><b>我负责</b>用户旅程、角色建模、界面交互和街头试拍。这次从原稿重建了 Unity 原型和网页体验。</div>
   </div>
   <a class="case-evidence" href="#making"><b>试拍反馈</b><span>有人想多拍些风景，也有人担心任务太难。我把第一步缩短为一张合影。</span><strong>看街头试拍 <span aria-hidden="true">↓</span></strong></a>
   <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 角色设计</div><h3>把掌机变成同行的伙伴</h3><p>我把掌机屏幕做成向导的脸。它既会在界面里提示任务，也会出现在手机镜头里的真实街景中。</p><a class="decision-ref" id="note-13" href="#p13" aria-label="查看角色设计原图，第 13 页">查看原图 · P13<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
@@ -142,7 +161,7 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
     </div>
   </div>
   </details>
-  <nav class="pn project-pair" data-reveal aria-label="切换作品"><a href="speechplay.html"><span>← 上一个项目</span><b>SPEECHPLAY UNIVERSE</b><small>拼出一条能滚通的路线</small></a><a class="next" href="ar-pressure-quest.html"><span>下一个项目 →</span><b>AR PRESSURE QUEST</b><small>按住蓄力，看小球越过障碍</small></a></nav>
+  <nav class="pn project-pair" data-reveal aria-label="切换作品"><a href="speechplay.html"><span>← 上一个项目</span><b>SPEECHPLAY UNIVERSE</b><small>拼出一条能滚通的路线</small></a><a class="next" href="ar-pressure-quest.html"><span>下一个项目 →</span><b>AR PRESSURE QUEST</b><small>让苹果越栏，给小车开路</small></a></nav>
 </div></main>
 <footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
 </body>
