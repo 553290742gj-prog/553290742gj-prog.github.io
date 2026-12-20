@@ -1,5 +1,15 @@
 """Chinese UI portfolio sections. The standalone page and home samples use separate JS bundles."""
 
+PRELOAD = """
+// Start this screen's artwork alongside its CSS on a direct visit.
+if (!history.state?.portfolioDemos && location.hash!=="#track") {
+  const picture=document.createElement("link");
+  picture.rel="preload";
+  picture.as="image";
+  picture.href="assets/samples/"+(location.hash==="#quest"?"forest-ui":"sd-cover")+".webp";
+  document.head.append(picture);
+}"""
+
 HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tabindex="-1" hidden>
       <div class="ui-head">
         <h3 id="ui-heading">UI Works<i>.</i> <span>界面设计</span></h3>
@@ -33,7 +43,7 @@ PAGE = """
 <main class="wide workshop" id="main" tabindex="-1">
   <header class="ws-mast">
     <div>
-      <a class="back" href="index.html#ui">← 全部作品</a>
+      <a class="back" href="index.html#ui">← 首页界面选集</a>
       <h1>UI Works<i>.</i> <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
@@ -41,17 +51,14 @@ PAGE = """
       <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 练习记录</button>
       <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>03</span> 游戏反馈</button>
     </div>
+    <div class="ws-tools">
+          <button type="button" data-notes aria-pressed="false" aria-controls="ws-comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg><span>设计标注</span></button>
+          <button type="button" data-start-over aria-label="重置当前界面" title="重置当前界面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 9a8 8 0 1 1-.2 6"/></svg><span>重置</span></button>
+          <button type="button" data-copy-link aria-label="复制当前界面链接" title="复制当前界面链接"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M9 7l2-2a5.66 5.66 0 0 1 8 8l-2 2m-2 2-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg></button>
+        </div>
   </header>
   <div id="ws-article" role="tabpanel" aria-labelledby="ws-draw" hidden>
     <div class="ws-board">
-      <div class="ws-top">
-        <div class="ws-name"><b></b><span></span></div>
-        <div class="ws-tools">
-          <button type="button" data-notes aria-pressed="false" aria-controls="ws-comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg><span>设计标注</span></button>
-          <button type="button" data-start-over><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 9a8 8 0 1 1-.2 6"/></svg><span>重置</span></button>
-          <button type="button" data-copy-link aria-label="复制当前界面链接" title="复制当前界面链接"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M9 7l2-2a5.66 5.66 0 0 1 8 8l-2 2m-2 2-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg></button>
-        </div>
-      </div>
       <div class="ws-announce" role="status"></div>
       <div id="ws-comments" hidden>
         <div class="ws-dots" role="group" aria-label="查看设计标注"></div>
@@ -61,7 +68,7 @@ PAGE = """
       <div id="ws-frame"></div>
     </div>
     <div class="ws-reflection">
-      <article><p class="kicker">Design notes</p><h2></h2><p class="ws-intent"></p>
+      <article><p class="ws-name kicker"><b></b><span></span></p><h2></h2><p class="ws-intent"></p>
         <a id="ws-project" data-origin="UI 专栏" href="ai/style-draw.html"></a>
       </article>
       <section class="ws-samples" aria-label="组件与规范">

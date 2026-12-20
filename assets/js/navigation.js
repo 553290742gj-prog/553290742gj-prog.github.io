@@ -12,7 +12,9 @@
   let chosen = null;
   try { chosen = localStorage.getItem("gj-lite"); } catch {}
   const lite = () => chosen === null
-    ? !!(connection?.saveData || /^(?:slow-)?2g$/.test(connection?.effectiveType))
+    ? !!(connection?.saveData || /^(?:slow-)?2g$/.test(connection?.effectiveType) ||
+          (connection?.effectiveType==="3g" && connection.rtt>=300) ||
+          (connection?.downlink>0 && connection.downlink<=2 && connection.rtt>=150))
     : chosen === "1";
   function announceMode() {
     html.classList.toggle("light-data", lite());
@@ -30,12 +32,19 @@
   announceMode();
   window.portfolio = {
     lite, setLite,
+    // WebKit can reuse a failed image response. Give only explicit retries a
+    // fresh URL and allow sprites from a single atlas to share one request.
+    retryAsset(src, stamp = Date.now()) {
+      const url = new URL(src,document.baseURI);
+      url.searchParams.set("retry",stamp);
+      return url.href;
+    },
     mount(setup) {
       initializers.push(setup);
       // A newly requested script registers first, then mounts on the incoming DOM.
       if (!document.currentScript?.hasAttribute("data-preparing")) setup(page.signal);
     },
-    go, remember, progress, languageState
+    go, remember, progress, languageState, takeTrial
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
@@ -93,7 +102,18 @@
   // Fetch the one selected cover in parallel with its page's stylesheet.
   // Fragment visits go directly to the demo, and need no extra image.
   function warmCover(content,url) {
-    if (url.hash || lite()) return;
+    if (lite()) return;
+    // The UI workshop has no single cover. Warm only the selected artwork.
+    if (url.pathname===root.pathname+"ui.html") {
+      const photo=url.hash==="#track" ? "" : url.hash==="#quest" ? "forest-ui" : "sd-cover";
+      if (photo) {
+        const img=new Image();
+        img.decoding="async";
+        img.src=new URL("assets/samples/"+photo+".webp",root).href;
+      }
+      return;
+    }
+    if (url.hash) return;
     const dest = content.querySelector(".p-cover img");
     if (!dest || !dest.getAttribute("src") || dest.closest("picture")) return;
     const image = new Image();
@@ -114,6 +134,13 @@
   const snapshot = () => Object.keys(demos).length ? {portfolioDemos:demos} : {};
   let initialized = false;
   document.addEventListener("DOMContentLoaded", () => { initialized = true; }, {once:true});
+  // A one-use entry is separate from each screen's editable, persistent checkpoint.
+  // Returning via Back, a reload, or switching tabs must not reapply the original sample.
+  function takeTrial() {
+    const trial = history.state?.portfolioTrial;
+    if (trial) patch({portfolioTrial:null});
+    return trial;
+  }
   function progress(widget = "") {
     const pathKey = location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
     const id = (pathKey === "index.html" ? "" : pathKey) + (widget ? "#" + widget : "");
@@ -146,7 +173,7 @@
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     // Mobile browser chrome, late-loading images and a case with saved progress
     // can shift the entire document. Keep the selected work under the same eye line.
-    if (el?.id && el.matches(".card,.prototype,#lab-link,#ui-more,#ui-full,#ui-direct,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+    if (el?.id && el.matches(".card,.prototype,#lab-link,#ui-more,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
       const box = el.getBoundingClientRect();
       if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
     }
@@ -307,6 +334,11 @@
       else back();
       return;
     }
+    // Carry the selected sample only on the explicit handoff from the home demo.
+    // A pasted URL, the studio monitor and the general gallery link stay independent.
+    if (a.id === "ui-full" && !a.dataset.record && demos["#ui"]) state.portfolioTrial = {...demos["#ui"]};
+    if (a.dataset.record && a.hash === "#test-log") state.portfolioTrial = {record:a.dataset.record};
+    if (a.id === "sample-action" && a.dataset.record) state.portfolioTrial = {tab:0,record:a.dataset.record};
     if (a.dataset.origin) {
       state.portfolioSource = {url:location.href, pos, label:a.dataset.origin,
         key:entry()?.key, parent:source};

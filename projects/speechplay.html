@@ -28,23 +28,23 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-speechplay.jpg">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/projects-speechplay.jpg">
 <link rel="stylesheet" href="../assets/css/style.css?v=4bbe90fe73">
-<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=0e2fdd268e" media="all">
+<link rel="stylesheet" data-section="project" href="../assets/css/project.css?v=a3428b37a3" media="all">
 <link rel="stylesheet" href="../assets/css/playables.css?v=7b263751c8" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
-<link rel="stylesheet" href="../assets/css/compare.css?v=9606de84fc" data-section="project" media="all">
+<link rel="stylesheet" href="../assets/css/compare.css?v=e06e0ef6a0" data-section="project" media="all">
 <link rel="stylesheet" data-section="project" href="../assets/css/desk.css?v=61a842341a" media="all">
-<script src="../assets/js/navigation.js?v=054ea42ede" defer></script>
-<script src="../assets/js/music.js?v=3cc5a368d4" defer></script>
-<script src="../assets/js/extras.js?v=c19c69d5b9" defer></script>
-<script src="../assets/js/site.js?v=df7c47157c" defer></script>
+<script src="../assets/js/navigation.js?v=e2f4707d4e" defer></script>
+<script src="../assets/js/music.js?v=9272efb121" defer></script>
+<script src="../assets/js/extras.js?v=56c4741f79" defer></script>
+<script src="../assets/js/site.js?v=e2f4021638" defer></script>
 <script src="../assets/js/visit.js?v=eaae4b0dd8" defer></script>
 <script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
 <script src="../assets/js/case.js?v=d183d26e21" defer></script>
 <script src="../assets/js/interactions.js?v=0f48bd47f1" defer></script>
 <script src="../assets/js/playables.js?v=b807f770a8" defer></script>
-<script src="../assets/js/compare.js?v=34db7f78fd" defer></script>
+<script src="../assets/js/compare.js?v=087003cde4" defer></script>
 <script src="../assets/js/reader.js?v=bb0ffc45f6" defer></script>
 <script src="../assets/js/desk.js?v=a26057b001" defer></script>
 </head>
@@ -87,12 +87,18 @@ try { if (localStorage.getItem("gj-theme")==="dark") document.documentElement.da
 
 <div class="progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 <main class="p-hero" id="main" tabindex="-1"><div class="wrap">
-  <a class="back" href="../index.html#work">← 全部作品</a>
+  <div class="case-path">
+    <div><a class="back" href="../index.html#work">← 全部作品</a></div>
+    <nav aria-label="快速查看项目">
+      <a href="#role">我的工作</a>
+      <a href="#decisions" data-compare-entry="对照轨道"><span>设计决策</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-5-5 5 5 5-5"/></svg></a>
+    </nav>
+  </div>
   <div class="kicker" data-reveal>02 · PRODUCT / UX DESIGN</div>
   <h1 data-reveal>SPEECHPLAY UNIVERSE</h1>
   <div class="sub" data-reveal style="--d:40ms">一套可拼搭的儿童口肌训练轨道，配合老师端应用。</div>
   <section class="case-feature speechplay" id="overview" aria-label="实物原型与试用">
-    <div class="p-cover"><img src="../assets/img/speechplay/p25-1400.webp" srcset="../assets/img/speechplay/p25-800.webp 800w, ../assets/img/speechplay/p25-1400.webp 1400w, ../assets/img/speechplay/p25-2000.webp 2000w" sizes="(max-width:790px) 335vw, 170vw" alt="试用现场，一双手正把橙色障碍装到木质轨道上" width="2000" height="1125" decoding="async" fetchpriority="high">
+    <div class="p-cover"><img class="workshop-photo" src="../assets/previews/speechplay-story.webp?v=347db672c6" alt="工作坊实录，孩子在木质轨道上移动障碍，橙色小球停在起点" width="1280" height="720" decoding="async" fetchpriority="high">
     <a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="SPEECHPLAY UNIVERSE" data-clip-note="工作坊实录 · 木质轨道与可拆挡板" data-clip-alt="小球总卡住，老师能换条路吗？" href="../assets/previews/speechplay-story.mp4?v=7ba9fead4d" data-poster="../assets/previews/speechplay-story.webp?v=347db672c6" data-zh="../assets/previews/speechplay-story.zh.vtt?v=6a4de6774d"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>实物演示 <span>00:12</span></a>
     </div>
     <div class="feature-copy">

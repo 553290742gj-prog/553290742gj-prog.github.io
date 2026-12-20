@@ -280,7 +280,7 @@ html[data-direct-trial] body::before{content:"正在打开点单任务…";posit
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#f5f5f3">
 <script>
-{before_theme}try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; }} catch {{}}
+{before_theme}try {{ if (localStorage.getItem("gj-theme")==="dark") document.documentElement.dataset.theme="dark"; }} catch {{}}{ui_works.PRELOAD if section == "workshop" else ""}
 </script>
 <link rel="icon" href="{root}assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{root}assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -580,9 +580,13 @@ def sample_log(odds, limit):
     <div class="sample-about">
       <div class="kicker">STYLE DRAW　/　测试记录</div>
       <h2 id="test-title">哪些请求应该先停下来？</h2>
-      <p>我用 {total} 条需求测试后台。除了生成活动，还要看它能否保留旧规则、发现冲突，并把需要决定的事交还给运营。</p>
+      <p>我用 {total} 条需求检查后台。比如，概率合计 110% 可以直接拦截，而一个活动填了两个站点，得先问清运营想发布到哪里。</p>
       <div class="sample-menu" role="group" aria-label="按处理结果查看需求" hidden>{menu}</div>
-      <div class="sample-jumps"><a href="#{odds}">试着修复 110% <span aria-hidden="true">↑</span></a><a href="#{limit}">试着改次数 <span aria-hidden="true">↑</span></a></div>
+      <div class="sample-jumps">
+        <a id="sample-action" href="../ui.html#draw" data-origin="测试记录" hidden><b></b><svg viewBox="0 0 24 24" aria-hidden="true" class="arrow"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <a href="#{odds}">本页模拟发布 <span aria-hidden="true">↑</span></a>
+        <a href="#{limit}">本页改次数 <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
     <div class="sample-records">
       <div class="sample-page" aria-live="polite" aria-atomic="true">
@@ -620,13 +624,13 @@ def build_ai(i, p, *, ja_source=False):
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
       </button>
       <button type="button" aria-controls="{target if ja_source else odds}">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{"亲手改一次规则" if ja_source else "试试双端发布"}
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>{"亲手改一次规则" if ja_source else "本页模拟发布"}
       </button>
     </div>"""
         label = "规则试玩" if ja_source else "改次数"
         controls.append(f'<button type="button" aria-controls="{target}" aria-pressed="false">{label}</button>')
         caption = ("这里可以模拟修改抽奖次数，不会发布真实活动。" if ja_source else
-                   f'次数与下一节共用，仅在本地模拟。<a class="try-odds" href="#{odds}">试试双端发布 →</a>')
+                   f'次数与下一节共用，仅在本地模拟。<a class="try-odds" href="#{odds}">本页模拟发布 →</a>')
         frames.append(f'<figure class="ai-frame" id="{target}">{rule_demo(ja_source=ja_source)}'
                       f'<figcaption>{caption}</figcaption></figure>')
         if not ja_source:
@@ -637,7 +641,7 @@ def build_ai(i, p, *, ja_source=False):
     samples = ""
     work_link = ""
     if p["slug"] == "style-draw" and not ja_source:
-        work_link = '<a id="to-draw-studio" data-origin="Style Draw" href="../ui.html#draw">体验双端工作台 <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>'
+        work_link = '<a id="to-draw-studio" data-origin="Style Draw" href="../ui.html#draw">打开完整工作台 <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>'
         sections[0] += '<a class="try-odds" id="sd-gallery" data-origin="Style Draw" href="../ui.html#draw">体验双端工作台 →</a>'
         sections[1] += f'<a class="try-odds" href="#test-log">翻看 {len(STYLE_DRAW_TESTS)} 条测试记录 ↓</a>'
         sections[2] += f'<a class="try-odds" href="#{target}">去改抽奖次数 →</a>'
@@ -825,14 +829,18 @@ def build_index(*, ja_source=False):
         work_intro = '让每个人，都能按自己的节奏表达。<br>我用实体产品、AR 和 VR，探索交流与康复中的设计。'
         why = '比如，在虚拟咖啡店里，想说话的人可以开口，还没准备好的人也能让店员再等一会儿。'
         contact = '我在东京，正在寻找 UI/UX 与交互设计实习。<span class="internship-info">到岗时间、实习周期和工作语言，欢迎来信沟通。</span>'
-        coding_frame, coding_label = 1, "看一次 Vibe Coding 实践"
+        coding_target, coding_label = "frame-1", "看一次 Vibe Coding 实践"
+        monitor = ("电脑 · 试玩交互原型", "ai/style-draw.html#frame-6")
+        ui_link = ""
     else:
-        work_intro = '我用木板、传感器和代码做交互原型。<br>四个项目都能试玩。<a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html">进入 UI 专栏 <span aria-hidden="true">↗</span></a>'
+        work_intro = '我用木板、传感器和代码做交互原型。<br>从访谈到实机，四个项目都能试玩。'
+        monitor = ("电脑 · 试试 3 个界面", "ui.html")
+        ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试试 3 个界面<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
         why = '我的第一条赛道是拿纸板粘的。后来我拆掉胶带，换成能移动的木挡板，又把压力传感器接进 Unity。现在，拿起手机就能把这条赛道放到自己的桌上。'
         skills = [(name, '用 Claude Code 把运营后台和手机端接起来，再用 14 条需求核对发布规则。' if name == "Vibe Coding" else text)
                   for name, text in skills]
         contact = '我在寻找国内的 UI/UX 与交互设计实习。<span class="internship-info">如果你也喜欢把想法做成能玩的原型，欢迎找我聊聊。</span>'
-        coding_frame, coding_label = 7, "Vibe Coding 实践 · 试着修正 110% 的中奖率"
+        coding_target, coding_label = "test-log", "Vibe Coding 实践 · 看我怎么测试 14 条需求"
 
     def rows(items):
         return "\n".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in items)
@@ -934,7 +942,7 @@ def build_index(*, ja_source=False):
         target("board", "摇一摇灵感板", (604, 76, 162, 115)),
         target("lamp", "点亮台灯", (583, 192, 85, 105)),
         target("bell", "摇一摇桌上的铃铛", (630, 275, 44, 48)),
-        target("monitor", "电脑 · 试玩交互原型", (670, 192, 155, 98), "ai/style-draw.html#frame-6", "day"),
+        target("monitor", monitor[0], (670, 192, 155, 98), monitor[1], "day"),
         target("seat", "转动工作椅", (622, 336, 120, 134)),
         target("vinyl", "黑胶 · 我的音乐", (790, 73, 108, 108), "#track-music", "night"),
         target("poster", "海报 · 跳舞", (916, 77, 136, 108), "#track-dance", "night"),
@@ -984,7 +992,7 @@ def build_index(*, ja_source=False):
           <a id="open-reel" href="assets/reel/work-zh.mp4" data-poster="assets/reel/poster.webp">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 7.7v8.6l6.5-4.3z"/></svg>
             作品短片 <span>00:48</span>
-          </a>
+          </a>{ui_link}
         </div>
         <h2 id="work-title">Selected work<sup>({len(PROJECTS):02d})</sup></h2>
       </div>
@@ -1003,7 +1011,7 @@ def build_index(*, ja_source=False):
       <h3>郭骏 <span>Guo Jun</span></h3>
       <p>从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。</p>
       <p>{why}</p>
-      <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#frame-{coding_frame}">{coding_label} {ARROW}</a>
+      <a class="prototype" id="prototype" data-origin="关于我" href="ai/style-draw.html#{coding_target}">{coding_label} {ARROW}</a>
       <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>
       <a class="download" href="{PDF}" download>下载作品集 PDF {ARROW}</a></div>
     </div>
@@ -1209,8 +1217,15 @@ def case_feature(p, *, ja_source=False):
         link = video_block(p["video"], ja_source=ja_source, field_test=player == "guide")
     else:
         link = '<a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>'
-    sizes = "(max-width:790px) 335vw, 170vw" if slug == "speechplay" else "(max-width:790px) 185vw, 1120px"
-    picture = ar_studies.plate(player, alt) if player else img(base, f"p{page:02d}", alt, sizes, 'fetchpriority="high"')
+    if player:
+        picture = ar_studies.plate(player, alt)
+    elif slug == "speechplay" and not ja_source:
+        picture = ('<img class="workshop-photo" src="../assets/previews/speechplay-story.webp" '
+                   'alt="工作坊实录，孩子在木质轨道上移动障碍，橙色小球停在起点" '
+                   'width="1280" height="720" decoding="async" fetchpriority="high">')
+    else:
+        sizes = "(max-width:790px) 335vw, 170vw" if slug == "speechplay" else "(max-width:790px) 185vw, 1120px"
+        picture = img(base, f"p{page:02d}", alt, sizes, 'fetchpriority="high"')
     return f"""<section class="case-feature {slug}" id="overview" aria-label="{e(kind)}">
     <div class="p-cover{' ar-plate' if player else ''}">{picture}{"" if ja_source else project_trailer(p)}</div>
     <div class="feature-copy">
@@ -1276,7 +1291,9 @@ def build_project(i, p, *, ja_source=False):
     gallery = "\n".join(plate(n, frame) for n, frame in enumerate(imgs, 1))
     toc = '<a href="#overview"><i>00</i>项目概览</a>'
     toc += "".join(f'<a href="#ch{n}"><i>{k:02d}</i>{e(name)}</a>' for k, (n, name) in enumerate(p.get("chapters", []), 1))
+    back = '<a class="back" href="../index.html#work">← 全部作品</a>'
     if ja_source:
+        case_path = back
         prev_p = PROJECTS[i - 1] if i > 0 else None
         next_p = PROJECTS[i + 1] if i < len(PROJECTS) - 1 else None
         pn = ""
@@ -1285,6 +1302,17 @@ def build_project(i, p, *, ja_source=False):
         pair = f'<div class="pn" data-reveal>{pn}</div>'
         progress = evidence = ''
     else:
+        compare_label = {
+            "bread-cafe": "对照冷热", "speechplay": "对照轨道",
+            "ar-soul": "对照手稿", "ar-pressure-quest": "对照关卡",
+        }[p["slug"]]
+        case_path = f'''<div class="case-path">
+    <div>{back}</div>
+    <nav aria-label="快速查看项目">
+      <a href="#role">我的工作</a>
+      <a href="#decisions" data-compare-entry="{compare_label}"><span>设计决策</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-5-5 5 5 5-5"/></svg></a>
+    </nav>
+  </div>'''
         pair = project_pair(i)
         progress = (' role="progressbar" aria-label="阅读进度" aria-valuemin="0"'
                     ' aria-valuemax="100" aria-valuenow="0"')
@@ -1295,7 +1323,7 @@ def build_project(i, p, *, ja_source=False):
                ja_source=ja_source, share_desc=share_desc) + f"""
 <div class="progress"{progress}><span></span></div>
 <main class="p-hero" id="main" tabindex="-1"><div class="wrap">
-  <a class="back" href="../index.html#work">← 全部作品</a>
+  {case_path}
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
   <div class="sub" data-reveal style="--d:40ms">{e(subtitle)}</div>

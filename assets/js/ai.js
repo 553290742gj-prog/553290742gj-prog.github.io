@@ -549,11 +549,20 @@ window.portfolio.mount(signal=>{
   const samples=[...root.querySelectorAll("[data-sample]")];
   const menu=root.querySelector(".sample-menu"),controls=root.querySelector(".sample-controls");
   const groups=[...menu.querySelectorAll("button")];
+  const action=root.querySelector("#sample-action");
+  const actions={X01:"在工作台修正概率",X02:"在工作台选择站点",M02:"在工作台改次数"};
   const on=(node,key,fn)=>node.addEventListener(key,fn,{signal});
   let n=0;
   function show(next,init=false){
     n=(next+samples.length)%samples.length;
     const item=samples[n];
+    if(action){
+      const id=item.dataset.sample;
+      action.hidden=!actions[id];
+      action.dataset.record=id;
+      action.dataset.origin="测试记录 "+id;
+      action.querySelector("b").textContent=actions[id]||"";
+    }
     samples.forEach(s=>s.hidden=s!==item);
     groups.forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.group===item.dataset.outcome)));
     controls.querySelector("span").textContent=String(n+1).padStart(2,"0")+" / "+samples.length;
@@ -582,5 +591,8 @@ window.portfolio.mount(signal=>{
     e.preventDefault();show(n+(e.key==="ArrowLeft"?-1:1));
   });
   menu.hidden=controls.hidden=false;
-  show(Math.max(0,samples.findIndex(x=>x.dataset.sample===check.saved?.item)),true);
+  const handed=window.portfolio.takeTrial()?.record;
+  const requested=handed||check.saved?.item;
+  show(Math.max(0,samples.findIndex(x=>x.dataset.sample===requested)),true);
+  if(handed)check.save({item:samples[n].dataset.sample});
 })

@@ -19,6 +19,9 @@ html:lang(zh-CN) [data-pair=bread-cafe] .cmp-frame i{top:12%;width:clamp(28px,8v
 .cmp-line{position:absolute;inset-block:0;left:var(--portion);translate:-50% 0;width:2px;background:white;box-shadow:0 0 8px #0004}
 .cmp-frame i{position:absolute;top:50%;left:clamp(23px,var(--portion),100% - 23px);translate:-50% -50%;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#26221d;background:white;box-shadow:0 2px 12px #0003;transition:scale .2s, color .2s}
 .cmp-frame svg{width:22px}
+.cmp-status:not([hidden]){position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:14px;background:var(--wash);font-size:14px;color:var(--muted)}
+.cmp-status button{border-radius:22px;padding:0 16px;min-height:44px;background:var(--ink);color:var(--paper);font-weight:600}
+.cmp-status button[aria-disabled=true]{opacity:.6}
 .cmp-frame input{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;cursor:ew-resize;margin:0}
 .cmp-frame:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:4px}
 .cmp-frame:active i{scale:.9;color:var(--accent)}

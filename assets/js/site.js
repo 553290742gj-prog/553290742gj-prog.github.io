@@ -72,7 +72,7 @@ window.portfolio.mount(signal => {
   openMenu.onclick = () => {
     const translation = menu.querySelector(".language-link");
     translation.hash = translatedAnchor();
-    const sections = [...document.querySelectorAll("main > section")];
+    const sections = [...document.querySelectorAll("main > section, #work > #ui, #work > #details")].filter(el=>el.getClientRects().length);
     const current = sections.reverse().find(el=>el.getBoundingClientRect().top <= innerHeight * .48);
     const hash = sections.length ? "#" + (current?.id || "top") : "";
     for (const link of menu.querySelectorAll("nav a")) {
@@ -144,7 +144,7 @@ window.portfolio.mount(signal => {
     img.addEventListener("error",retry,{signal});
     if (img.complete && img.currentSrc && !img.naturalWidth) retry();
     window.addEventListener("online",()=>{
-      if (frame.classList.contains("has-media-error")) img.src = img.src;
+      if (frame.classList.contains("has-media-error")) img.src = window.portfolio.retryAsset(img.src);
     },{signal});
   }
   if ((covers.length || (book && matchMedia("(max-width:960px)").matches)) && "IntersectionObserver" in window) {
