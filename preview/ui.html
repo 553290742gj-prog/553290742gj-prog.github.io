@@ -11,6 +11,14 @@
 <meta name="theme-color" content="#f5f5f3">
 <script>
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
+// Start this screen's artwork alongside its CSS on a direct visit.
+if (!history.state?.portfolioDemos && location.hash!=="#track") {
+  const picture=document.createElement("link");
+  picture.rel="preload";
+  picture.as="image";
+  picture.href="assets/samples/"+(location.hash==="#quest"?"forest-ui":"sd-cover")+".webp";
+  document.head.append(picture);
+}
 </script>
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -23,22 +31,22 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta property="og:title" content="预览 · UI Works · 郭骏的界面设计">
 <meta property="og:description" content="体验三套界面。校验一次活动、回放一次练习，或用模拟力度完成一次闯关。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/preview/ui.html">
-<meta property="og:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=0fcb036be8">
+<meta property="og:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=0fcb036be8">
-<meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=0fcb036be8">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
 <link rel="stylesheet" href="assets/css/style.css?v=4bbe90fe73">
-<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=a9e17a52bb" media="all">
+<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=f0e764e355" media="all">
 <link rel="stylesheet" href="assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="assets/css/visit.css?v=d58f6ff02a">
-<script src="assets/js/navigation.js?v=854cf77644" defer></script>
-<script src="assets/js/music.js?v=3dd644364a" defer></script>
-<script src="assets/js/extras.js?v=763594491d" defer></script>
-<script src="assets/js/site.js?v=c8219baaea" defer></script>
+<script src="assets/js/navigation.js?v=1b091ac19e" defer></script>
+<script src="assets/js/music.js?v=9ba857bffa" defer></script>
+<script src="assets/js/extras.js?v=0b225cea8e" defer></script>
+<script src="assets/js/site.js?v=bfc4403766" defer></script>
 <script src="assets/js/visit.js?v=db72f4e7cc" defer></script>
-<script src="assets/js/workshop.js?v=80fe526065" defer></script>
+<script src="assets/js/workshop.js?v=3263047291" defer></script>
 <script src="assets/js/interactions.js?v=0f48bd47f1" defer></script>
 </head>
 <body id="top" data-section="workshop">
@@ -81,7 +89,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <main class="wide workshop" id="main" tabindex="-1">
   <header class="ws-mast">
     <div>
-      <a class="back" href="index.html#ui">← 全部作品</a>
+      <a class="back" href="index.html#ui">← 首页界面选集</a>
       <h1>UI Works<i>.</i> <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
@@ -89,17 +97,14 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 练习记录</button>
       <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>03</span> 游戏反馈</button>
     </div>
+    <div class="ws-tools">
+          <button type="button" data-notes aria-pressed="false" aria-controls="ws-comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg><span>设计标注</span></button>
+          <button type="button" data-start-over aria-label="重置当前界面" title="重置当前界面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 9a8 8 0 1 1-.2 6"/></svg><span>重置</span></button>
+          <button type="button" data-copy-link aria-label="复制当前界面链接" title="复制当前界面链接"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M9 7l2-2a5.66 5.66 0 0 1 8 8l-2 2m-2 2-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg></button>
+        </div>
   </header>
   <div id="ws-article" role="tabpanel" aria-labelledby="ws-draw" hidden>
     <div class="ws-board">
-      <div class="ws-top">
-        <div class="ws-name"><b></b><span></span></div>
-        <div class="ws-tools">
-          <button type="button" data-notes aria-pressed="false" aria-controls="ws-comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg><span>设计标注</span></button>
-          <button type="button" data-start-over><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 9a8 8 0 1 1-.2 6"/></svg><span>重置</span></button>
-          <button type="button" data-copy-link aria-label="复制当前界面链接" title="复制当前界面链接"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M9 7l2-2a5.66 5.66 0 0 1 8 8l-2 2m-2 2-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg></button>
-        </div>
-      </div>
       <div class="ws-announce" role="status"></div>
       <div id="ws-comments" hidden>
         <div class="ws-dots" role="group" aria-label="查看设计标注"></div>
@@ -109,7 +114,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <div id="ws-frame"></div>
     </div>
     <div class="ws-reflection">
-      <article><p class="kicker">Design notes</p><h2></h2><p class="ws-intent"></p>
+      <article><p class="ws-name kicker"><b></b><span></span></p><h2></h2><p class="ws-intent"></p>
         <a id="ws-project" data-origin="UI 专栏" href="ai/style-draw.html"></a>
       </article>
       <section class="ws-samples" aria-label="组件与规范">

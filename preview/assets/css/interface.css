@@ -1,8 +1,26 @@
 /* Working interfaces on the project index. Keep the three sample products
    in their own palettes when the surrounding portfolio changes mode. */
-.ui-jump{color:var(--accent);display:inline-flex;align-items:center;gap:.23em;font-weight:600}
-.ui-jump span{display:inline-block;transition:transform .18s}
-.ui-jump:hover span{transform:translateY(3px)}
+.work-label .ui-jump{display:inline-flex;align-items:center;gap:7px;font-size:clamp(13px,.91vw,15px);font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;min-height:44px;margin-block:-9px}
+.ui-jump::before{content:"";height:13px;border-left:1px solid var(--line);margin-right:9px}
+.ui-jump svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.ui-jump svg.arrow{width:14px;height:14px;stroke:currentColor;transition:transform .22s var(--ease)}
+.ui-jump:is(:hover,:focus-visible){color:var(--accent)}
+.ui-jump:is(:hover,:focus-visible) svg.arrow{transform:translate(2px,-2px)}
+@media(max-width:530px){
+  .index-label.work-label{column-gap:9px}
+  .work-label .ui-jump{gap:5px;margin-left:auto}
+  .work-label .ui-jump::before{margin-right:5px}
+  .work-label .ui-jump svg.arrow{display:none}
+}
+@media(max-width:400px){
+  .index-label.work-label:before{display:none}
+  .index-label.work-label{column-gap:6px;justify-content:space-between}
+  .work-label #open-reel:before,.work-label .ui-jump:before{margin-right:4px}
+}
+@media(max-width:359px){
+  .work-label #open-reel span{display:none}
+  .work-label .ui-jump,.work-label #open-reel{font-size:12px;gap:4px}
+}
 .ui-notes{margin-top:clamp(58px,7vw,122px);padding-top:clamp(26px,3vw,50px);border-top:1px solid var(--line);scroll-margin-top:-15px}
 .ui-notes:focus{outline:none}
 .ui-head,.ui-tabs,.ui-tabs button,.ui-notes-tools,.ui-notes-tools>*,
@@ -213,7 +231,6 @@
 #ui-full{color:var(--paper);background:var(--ink);padding:0 18px;border-radius:26px;white-space:nowrap}
 #ui-more{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;min-height:40px}
 @media(hover:hover){#ui-full:hover{background:var(--accent)}#ui-full:hover svg{transform:translate(2px,-2px)}}
-.ui-jump{margin-inline-start:.5em}
 .ui-notes #ui-heading{letter-spacing:-.055em;font-size:clamp(38px,4vw,65px)}
 @media(max-width:400px){.ui-notes #ui-heading{font-size:35px}.ui-notes-tools>*{font-size:13px}}
 
@@ -237,3 +254,38 @@
  .u-categories button svg{transition:translate .21s var(--ease)}
  .u-categories button.u-hover svg{translate:2px}
 }
+
+/* Match the preview labels and feedback to the full-size interface. */
+.ui-notes[data-design=phone]{--demo-accent:#6356bc}
+.ui-notes[data-design=level]{--demo-accent:#175e48}
+[data-theme=dark] .ui-notes[data-design=phone]{--demo-accent:#b6acff}
+[data-theme=dark] .ui-notes[data-design=level]{--demo-accent:#91d8b7}
+.ui-tabs button:after{background:var(--demo-accent,var(--orange))}
+.ui-tabs button:before{font:500 11px/1 Arial;color:var(--muted);margin-right:7px;letter-spacing:.03em}
+.ui-tabs button:first-child:before{content:"01"}
+.ui-tabs button:nth-child(2):before{content:"02"}
+.ui-tabs button:nth-child(3):before{content:"03"}
+.ui-tabs [aria-selected=true]:before{color:var(--demo-accent,var(--accent))}
+.ui-notes #ui-series{color:var(--demo-accent,var(--accent))}
+.u-console .u-app-title strong{font-family:Georgia,"Times New Roman",serif;font-size:20px}
+.u-console .u-wheel>div{max-width:100%;line-height:1.32}
+.u-console .u-wheel span{font-size:clamp(11px,1vw,13px)}
+.u-position{margin-left:auto;white-space:nowrap;flex-shrink:0;color:var(--u-sub);font-size:12px;font-weight:500}
+.u-position:not([hidden])+.u-next{margin-left:0}
+.u-item .u-next svg{display:block}
+.u-meter input{appearance:none;background:linear-gradient(90deg,#175e48 var(--level),#e0e7db var(--level) 75%,#91d8b7 75%) center/100% 7px no-repeat;touch-action:pan-y}
+.u-meter input::-webkit-slider-thumb{appearance:none;width:23px;height:23px;background:#ffce66;border-radius:50%;border:3px solid #184d3d;box-shadow:0 2px 5px #14281224}
+.u-meter input::-moz-range-thumb{width:18px;height:18px;background:#ffce66;border-radius:50%;border:3px solid #184d3d}
+.u-meter>div i{left:calc(75% - 6px);top:3px;height:7px}
+.u-bubble{position:absolute;bottom:20%;left:57%;font-size:12px;line-height:1.3;white-space:nowrap;background:#ffe18f;color:#543715;border:1.5px solid white;
+  padding:4px 9px;border-radius:14px 14px 14px 3px;font-weight:600;box-shadow:0 3px 9px #2732191c;transition:bottom .48s var(--ease);pointer-events:none}
+.u-clear .u-bubble{bottom:44%;color:white;background:#175e48}
+@media(max-width:420px){.u-position{font-size:11px}.u-item .u-next{min-width:36px}}
+@media(max-width:360px){
+ .ui-tabs button:before{margin-right:4px;font-size:10px}
+ .u-console .u-wheel span{font-size:10px}
+ .u-console .u-app-title strong{font-size:17px}
+ .u-position{display:none}
+ .u-position:not([hidden])+.u-next{margin-left:auto}
+}
+@media(forced-colors:active){.u-meter input{appearance:auto}}

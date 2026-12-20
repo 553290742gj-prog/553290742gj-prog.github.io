@@ -713,7 +713,12 @@ window.portfolio.mount(signal => {
     const room = currentRoom();
     if (room.classList.contains("ready")) {setManual(!manual);return}
     requested.add(room);
-    for(const img of room.querySelectorAll("img[src]"))if(img.complete&&!img.naturalWidth)img.src=img.src;
+    const attempt=Date.now();
+    for(const img of room.querySelectorAll("img[src]")) {
+      if(!img.complete || img.naturalWidth) continue;
+      img.removeAttribute("srcset");
+      img.src=window.portfolio.retryAsset(img.src,attempt);
+    }
     assemble(room);
   },{signal});
   document.addEventListener("gj:data",()=>{

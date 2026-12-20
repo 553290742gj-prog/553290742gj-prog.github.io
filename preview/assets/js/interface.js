@@ -16,7 +16,7 @@ window.portfolio.mount(signal=>{
     ["02 / Speechplay","小球总停在同一个弯？","我把五次尝试画在同一条轨道上。选第 3 次和第 4 次，两个停点靠得很近。老师可以只换掉这一段。","试试给下轮换轨","projects/speechplay.html#teacher-desk",
       [["轨迹","同一张底图保留上一次的停点，便于比较两次尝试。"],["回放","底部五个按钮都能单手点击。减少动态效果时直接显示终点。"]]],
     ["03 / AR Pressure Quest","差 1，能越过去吗？","我把 Unity 原型的门槛设为 300。拖动力度条，或把 299 加到 300，看看苹果和提示如何一起变化。","试完整关卡","projects/ar-pressure-quest.html#playable",
-      [["门槛","轨道上的刻线固定在 300。数值变化时，提示始终在同一个位置。"],["反馈","越过门槛后，苹果跨过第一道横杆。文字同步更新，静音时也能看懂。"]]]
+      [["门槛","轨道上的刻线固定在 300。力度和进度分开，差值跟着苹果走。"],["反馈","越过门槛后，苹果跨过第一道横杆。文字同步更新，静音也能看懂。"]]]
   ];
   const sheets=[[["G07","穿搭测试的第一版"],["G01","四档奖品的年末转盘"],["G02","连续签到七天"],["G03","每天两次刮刮卡"],["G04","三人拼团开奖"],["G05","一场活动抽五次"],["G06","先集齐三位好友"],["G08","每天一个盲盒"]],[["M02","活动进行中，把一次改成两次"],["M01","只追加头奖库存"]],[["M03","同一转盘，换一个站点"],["M04","从澳大利亚到爱尔兰"]],[["X02","一个活动同时指定了两个站点"]],[["X01","中奖率加起来有 110%"]]];
   const names=["新建","修改","复用","追问","拦截"];
@@ -52,7 +52,12 @@ window.portfolio.mount(signal=>{
     find("#ui-intent").textContent=item[2];
     link.querySelector("span").textContent=item[3];
     link.href=item[4];
-    find("#ui-full").href="ui.html#"+["draw","track","quest"][n];
+    delete link.dataset.record;
+    const full=find("#ui-full");
+    delete full.dataset.record;
+    full.href="ui.html#"+["draw","track","quest"][n];
+    full.dataset.origin=link.dataset.origin="首页 · "+tabs[n].textContent;
+    full.querySelector("span").textContent=["打开双端工作台","继续回放与换轨","进入完整赛道"][n];
     rules.innerHTML=item[5].map(([title,desc],i)=>`<div><dt><i>${i+1}</i>${title}</dt><dd>${desc}</dd></div>`).join("");
     [consoleUI,teacherUI,levelUI][n]();
     annotate();
@@ -74,7 +79,7 @@ window.portfolio.mount(signal=>{
         </div>
       </div>
       <div class="u-item">${pin(2)}<div role="status"><b></b><span></span></div>
-        <button type="button" class="u-next" aria-label="下一条记录">${icon("M4 12h15m-6-6 6 6-6 6")}</button>
+        <small class="u-position"></small><button type="button" class="u-next" aria-label="下一条记录">${icon("M4 12h15m-6-6 6 6-6 6")}</button>
       </div>
       <div class="u-state"><span>组件状态</span><div role="group" aria-label="模拟加载结果"><button type="button">正常</button><button type="button">空状态</button><button type="button">断网</button></div></div>
     </div>`;
@@ -87,23 +92,40 @@ window.portfolio.mount(signal=>{
       states.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
       const list=sheets[model.group];
       const [id,title]=list[model.index];
+      model.record=id;
+      const full=find("#ui-full");
+      const label=({X01:"修正中奖率",X02:"处理站点冲突",M02:"调整抽奖次数"})[id];
+      // Only three of the requests have a dedicated interactive example.
+      // For all other entries, lead with the matching original test.
+      const action=label?full:link,source=label?link:full;
+      source.href="ai/style-draw.html#test-log";
+      source.dataset.record=id;
+      source.querySelector("span").textContent="查看 "+id+" 原文";
+      delete action.dataset.record;
+      action.href="ui.html#draw";
+      action.querySelector("span").textContent=label||"打开双端工作台";
       const loading=!!busy;
       record.querySelector("b").textContent=loading?"···":mode===1?"0 条":mode===2?"离线":id;
       record.querySelector("span").textContent=loading?"正在恢复记录…":mode===1?"没有匹配的记录":mode===2?"加载失败，已保留筛选":title;
       record.dataset.state=loading?"loading":mode===1?"empty":mode===2?"error":"ok";
+      const count=record.querySelector(".u-position");
+      count.hidden=!!mode||list.length===1;
+      count.textContent=(model.index+1)+" / "+list.length;
       next.hidden=!mode && list.length===1;
       next.disabled=loading;
       next.innerHTML=mode?(mode===1?"重选":"重试"):icon("M4 12h15m-6-6 6 6-6 6");
       next.setAttribute("aria-label",mode?(mode===1?"重新选择记录":"重试加载"):"下一条"+names[model.group]+"记录");
       find(".u-wheel").dataset.group=String(model.group);
+      pointAt(null);
     };
     // The legend is the accessible control. Each arc is an additional hit
     // area for that same action, including touch and high-precision pointers.
     const sectors=[...board.querySelectorAll(".u-wheel circle")];
     const center=find(".u-wheel>div");
     function pointAt(i){
-      center.querySelector("b").textContent=i==null?"14":sheets[i].length;
-      center.querySelector("span").textContent=i==null?"条需求":names[i];
+      const n=i??model.group;
+      center.querySelector("b").textContent=sheets[n].length;
+      center.querySelector("span").textContent=names[n]+" / 共 14 条";
       filters.forEach((b,n)=>b.classList.toggle("u-hover",i===n));
       sectors.forEach((node,n)=>node.classList.toggle("u-hover",i===n));
     }
@@ -198,7 +220,7 @@ window.portfolio.mount(signal=>{
   function levelUI(){
     board.innerHTML=`<div class="u-game">
       <div class="u-field"><div class="u-field-head"><strong>01　森林越栏</strong><span>模拟读数</span></div>
-        <div class="u-course">${pin(2)}<img alt="森林越栏的第一道横杆" width="360" height="278" src="assets/ar/first-forest.webp?v=4622b3d205" decoding="async"><i class="u-shadow"></i><i class="u-apple"></i></div>
+        <div class="u-course">${pin(2)}<img alt="森林越栏的第一道横杆" width="360" height="278" src="assets/ar/first-forest.webp?v=4622b3d205" decoding="async"><i class="u-shadow"></i><i class="u-apple"></i><span class="u-bubble" aria-hidden="true"></span></div>
       </div>
       <div class="u-gauge">
         <p><label for="u-input">力度</label><output for="u-input"></output><strong role="status"></strong></p>
@@ -218,7 +240,8 @@ window.portfolio.mount(signal=>{
       input.value=String(model.level);
       input.style.setProperty("--level",model.level/4+"%");
       const status=ok?"已越过第一道杆":"还差 "+(300-model.level);
-      find(".u-gauge strong").textContent=status;
+      find(".u-gauge strong").textContent=ok?status:"门槛 300";
+      find(".u-bubble").textContent=ok?"达标！":status;
       input.setAttribute("aria-valuetext",model.level+"，"+status);
       find("output").value=model.level;
       plus.disabled=model.level===400;minus.disabled=model.level===0;
@@ -264,6 +287,7 @@ window.portfolio.mount(signal=>{
   };
   signal.addEventListener("abort",()=>stop(),{once:true});
   select(model.tab);
+  save();
   host.hidden=false;
   if(location.hash==="#ui" && !history.state?.portfolioPosition)host.scrollIntoView({behavior:"instant"});
 });

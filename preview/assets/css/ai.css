@@ -449,3 +449,7 @@ html:not(.js) #frame-7 noscript{display:block;padding:16px;background:var(--wash
 .sd-owner a svg{transition:transform .22s var(--ease)}
 .sd-owner a:is(:hover,:focus-visible) svg{transform:translateX(4px)}
 @media(max-width:490px){.sd-owner{font-size:12px;letter-spacing:0}.sd-owner a{font-size:13px;gap:4px}}
+#sample-action{color:var(--accent);width:100%;gap:8px}
+#sample-action svg{width:16px;height:16px;transition:transform .25s var(--ease)}
+#sample-action:hover svg{transform:translate(2px,-2px)}
+.sample-jumps:has(#sample-action:not([hidden])) a[href^="#frame"]{font-weight:500;color:var(--muted)}

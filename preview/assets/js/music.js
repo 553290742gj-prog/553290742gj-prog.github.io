@@ -297,8 +297,12 @@
       sound.addEventListener("volumechange",update,{signal});
     }
 
-    let hold, hide, start, held = false;
+    let hold, hide, hoverIntent, start, held = false;
+    // A closing menu may uncover the sound icon below the pointer. Never
+    // interpret that as a request for the slider on a touch-only screen.
+    const hoverCapable = matchMedia("(any-hover:hover) and (any-pointer:fine)");
     function show() {
+      clearTimeout(hoverIntent);
       clearTimeout(hide);
       panel.hidden = false;
       button.setAttribute("aria-expanded","true");
@@ -309,12 +313,18 @@
     }
     function close() {
       release();
+      clearTimeout(hoverIntent);
       clearTimeout(hide);
       panel.hidden = true;
       button.setAttribute("aria-expanded","false");
     }
-    control.onpointerenter = e => { if (e.pointerType === "mouse") show(); };
+    control.onpointerenter = e => {
+      if (e.pointerType !== "mouse" || !hoverCapable.matches) return;
+      clearTimeout(hide);
+      if (panel.hidden) hoverIntent = setTimeout(show,145);
+    };
     control.onpointerleave = e => {
+      clearTimeout(hoverIntent);
       if (e.pointerType === "mouse" && !control.querySelector(":focus-visible")) hide = setTimeout(close,200);
     };
     control.addEventListener("focusin",e => { if (e.target.matches(":focus-visible")) show(); });

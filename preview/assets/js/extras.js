@@ -30,11 +30,12 @@
     const pics = [...document.querySelectorAll(".pages a[data-lb]")];
     // Coordinates identify details on the original 800 × 450 boards. Full-size
     // images stay in the shared, keyboard-accessible viewer.
+    const waitForProof = !ja && "IntersectionObserver" in window;
     function crop([number,x,y,width,label]) {
       const ref = pics[number-1];
       const src = ref.getAttribute("href").replace("-2000.webp","-800.webp");
       return `<a class="decision-ref proof-pic" id="proof-${number}" href="#${ref.id}">
-        <span><img width="800" height="450" alt="" loading="lazy" decoding="async" src="${src}"
+        <span><img width="800" height="450" alt="" loading="lazy" decoding="async" ${waitForProof?"data-proof-src":"src"}="${src}"
         style="--cx:${(x+width/2)/8}%;--cy:${(y+width/3.2)/4.5}%;width:${80000/width}%;left:${-100*x/width}%;top:${-160*y/width}%"></span>
         <strong>${label}<small>P${String(number).padStart(2,"0")} ${arrow}</small></strong>
       </a>`;
@@ -45,6 +46,30 @@
     section.id = "iteration";
     section.innerHTML = `<div><div class="kicker">${t("原型记录","制作の記録")} &nbsp;/&nbsp; IN PRACTICE</div><h2>${title}</h2><p>${copy}</p></div>${crop(before)}${crop(after)}`;
     document.querySelector(".pis").before(section);
+    // These thumbnails belong to the comparison, not the opening screen.
+    // Native image lazy-loading alone can fetch them several screens too early.
+    if (waitForProof) {
+      const images = [...section.querySelectorAll("img[data-proof-src]")];
+      const near = new IntersectionObserver(items=>{
+        if(items.some(item=>item.isIntersecting))showThumbnails();
+      },{rootMargin:"380px 0px"});
+      const showThumbnails = ()=>{
+        near.disconnect();
+        if(signal.aborted)return;
+        images.forEach(image=>{
+          if(!image.hasAttribute("src"))image.src=image.dataset.proofSrc;
+        });
+      };
+      near.observe(section);
+      section.addEventListener("focusin",showThumbnails,{once:true,signal});
+      addEventListener("beforeprint",showThumbnails,{once:true,signal});
+      signal.addEventListener("abort",()=>near.disconnect(),{once:true});
+    }
+    const comparison = document.querySelector("[data-compare-entry]");
+    if (comparison) {
+      comparison.href = "#iteration";
+      comparison.querySelector("span").textContent = comparison.dataset.compareEntry;
+    }
     addProjectTrailer(t,signal);
     if (slug === "bread-cafe") {
       addCafeFilm(t,signal);

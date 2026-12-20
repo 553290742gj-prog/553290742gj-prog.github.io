@@ -7,9 +7,10 @@
     const name = location.pathname.split("/").pop().split(".")[0];
     const ja = document.documentElement.lang === "ja";
     const t = (zh,jp) => ja ? jp : zh;
+    const original = proof.querySelector(".proof-pic img");
     const rows = {
       "bread-cafe": ja ? [asset("cafe-early"),asset(ja ? "cafe-ja" : "cafe-zh"),t("早期界面","初期版"),t("单项修改","個別に修正")] : [asset("coffee-hot-zh"),asset("coffee-iced-zh"),"热咖啡","冰咖啡"],
-      "speechplay":[proof.querySelector(".proof-pic img").src.replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
+      "speechplay":[(original.dataset.proofSrc || original.src).replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
       "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("角色定稿","完成版")],
       "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("AR 实录","AR 実機映像")]
     };
@@ -42,6 +43,14 @@
       <button type="button" data-cut="50">${t("拖动对比","左右で比較")}</button>
       <button type="button" data-cut="0">${last}<span>B</span></button>
     </div>`;
+    const frame=board.querySelector(".cmp-frame");
+    const status=document.createElement("div");
+    status.className="cmp-status";
+    status.setAttribute("role","status");
+    const retry=document.createElement("button");
+    retry.type="button";
+    retry.textContent=t("重新加载","再読み込み");
+    frame.append(status);
     proof.append(board);
     const range = board.querySelector("input");
     function update(n) {
@@ -60,29 +69,53 @@
     range.onchange = remember;
     board.querySelectorAll("button").forEach(b=>b.onclick=()=>{update(+b.dataset.cut===50 ? midpoint : +b.dataset.cut);remember();});
     update(history.state?.proofPosition ?? midpoint);
-    const fallback = () => {
-      if (!board.isConnected) return;
-      board.replaceWith(...refs.children);
-      refs.remove();
-      delete proof.dataset.pair;
-    };
-    // The browser's lazy threshold can span several phone screens. These two
-    // high-resolution images are useful only when the slider is approaching.
+    // Start on an explicit jump, even if layout or an intensive 3D scene
+    // delays the next intersection callback. Never show a half-loaded pair.
+    const pair=[...frame.querySelectorAll("img")];
+    const loading=t("正在加载对比图…","比較画像を読み込み中…");
+    status.textContent=loading;
     let started=false, observer;
+    const check=()=>{
+      if (signal.aborted || !pair.every(img=>img.hasAttribute("src") && img.complete)) return;
+      const ready=pair.every(img=>img.naturalWidth);
+      frame.removeAttribute("aria-busy");
+      if (ready) {
+        if (retry===document.activeElement) range.focus({preventScroll:true});
+        status.hidden=true;
+      } else {
+        retry.removeAttribute("aria-disabled");
+        status.replaceChildren(t("对比图加载失败","画像を読み込めませんでした"), retry);
+      }
+    };
     const loadPair=()=>{
-      if (started || signal.aborted) return;
+      if (started || signal.aborted || board.hidden) return;
       started=true;
       observer?.disconnect();
-      board.querySelectorAll("img").forEach(img=>{
-        img.onerror=fallback;
-        img.src=img.dataset.compareSrc;
+      frame.setAttribute("aria-busy","true");
+      if(retry.isConnected){
+        retry.setAttribute("aria-disabled","true");
+        status.firstChild.textContent=loading;
+      }
+      pair.forEach(img=>{
+        if(img.naturalWidth) return;
+        img.onerror=img.onload=check;
+        const src=img.dataset.compareSrc;
+        img.src=retry.isConnected ? window.portfolio.retryAsset(src) : src;
       });
+    };
+    retry.onclick=()=>{
+      if (retry.hasAttribute("aria-disabled")) return;
+      started=false;
+      loadPair();
     };
     if ("IntersectionObserver" in window && !ja) {
       observer=new IntersectionObserver(entries=>{
         if(entries.some(entry=>entry.isIntersecting))loadPair();
       },{rootMargin:"180px 0px"});
       observer.observe(board);
+      const entry=document.querySelector("[data-compare-entry]");
+      entry?.addEventListener("click",loadPair,{capture:true,signal});
+      addEventListener("beforeprint",loadPair,{signal});
       board.addEventListener("focusin",loadPair,{once:true,signal});
       board.addEventListener("pointerdown",loadPair,{once:true,passive:true,signal});
       signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
