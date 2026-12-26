@@ -14,11 +14,11 @@
     if (!overview) return;
     const slug = location.pathname.split("/").pop().split(".")[0];
     const projects = {
-      "bread-cafe":[t("从热咖啡改成冰咖啡","ホットからアイスへ"),t("拖动分隔线，看看便签上的「冷热」一栏。点温度旁的铅笔，改选冰饮，饮品一栏仍然是咖啡。","仕切りを動かして、注文メモの「温度」を見比べてみてください。鉛筆を押してアイスに変えても、飲み物はコーヒーのままです。"),
+      "bread-cafe":[t("Unity 里的两张便签","ホットからアイスへ"),t("拖动分隔线，右边的冷热选项会变，左边那杯咖啡一直留在单上。","仕切りを動かして、注文メモの「温度」を見比べてみてください。鉛筆を押してアイスに変えても、飲み物はコーヒーのままです。"),
         [15,413,128,308,t("核对订单","注文の確認")],[16,46,128,308,t("口型练习","口の練習")]],
       speechplay:[t("从纸板到木质轨道","紙の模型から木製コースへ"),t("纸板试跑暴露出固定路线的局限。换成木质底板和可拆障碍后，老师可以边观察小球，边调整下一轮的路线。","紙の模型では難易度がほぼ固定でした。木製の台と取り外せる障害物なら、ボールの動きを見ながら次のコースを組み直せます。"),
         [13,48,164,237,t("纸板试跑","紙の試作")],[25,44,92,212,t("实物试用","実物での試行")]],
-      "ar-soul":[t("从一张草图到送信的向导","スケッチから手紙を届けるガイドへ"),t("草图里，掌机的屏幕就是一张脸。定稿时我保留了举手和信封的动作提示，给机身加上明黄色，让人更容易在街景中找到它。","携帯ゲーム機の画面を顔に見立てたスケッチです。手を挙げるしぐさと封筒の吹き出しを残し、街並みの中でも見つけやすい黄色に仕上げました。"),
+      "ar-soul":[t("Pato 的表情稿","スケッチから手紙を届けるガイドへ"),t("铅笔稿里，Pato 的眉毛比眼睛大得多。上色时我保留了这个比例，换成黑底屏幕和浅蓝色的眉眼。","携帯ゲーム機の画面を顔に見立てたスケッチです。手を挙げるしぐさと封筒の吹き出しを残し、街並みの中でも見つけやすい黄色に仕上げました。"),
         [13,0,65,204,t("向导设计","ガイドのデザイン")],[15,17,189,314,t("街头合影","街で撮影")]],
       "ar-pressure-quest":[t("从木质关卡到 AR 赛道","木のコースを AR のステージに"),t("我把木质关卡上的挡板换成了赛道上的树桩。压力传感器接入 Unity 后，小球越过哪一道障碍，成了看得见的反馈。","木のコースにある仕切りを、AR の画面では丸太に置き換えました。圧力センサーを Unity に接続し、ボールがどこまで進んだかで力の変化を示します。"),
         [13,83,155,302,t("关卡反馈","プレイ中の表示")],[14,298,162,187,t("实物识别","ボードの認識")]]
@@ -43,7 +43,7 @@
     section.className = "project-proof";
     section.id = "iteration";
     section.innerHTML = `<div><div class="kicker">${t("原型记录","制作の記録")} &nbsp;/&nbsp; IN PRACTICE</div><h2>${title}</h2><p>${copy}</p></div>${crop(before)}${crop(after)}`;
-    document.querySelector(".pis").before(section);
+    document.querySelector("[data-proof-slot], .pis").before(section);
     // These thumbnails belong to the comparison, not the opening screen.
     // Native image lazy-loading alone can fetch them several screens too early.
     if (waitForProof) {
@@ -78,7 +78,11 @@
       next.innerHTML = (slug==="speechplay" && overview.querySelector("#try-teacher") ? "拼搭轨道" : t("在本页试玩","この場で体験")) + ' <span aria-hidden="true">↓</span>';
       const link=overview.querySelector(".case-link");
       link.before(next);
-      if (slug === "ar-pressure-quest") {
+      if (slug === "ar-soul" && overview.querySelector(".field-trip")) {
+        next.innerHTML = '试试新版 Pato <span aria-hidden="true">↓</span>';
+      } else if (link.id === "to-quest-studio") {
+        next.innerHTML = '试玩新版关卡 <span aria-hidden="true">↓</span>';
+      } else if (slug === "ar-pressure-quest") {
         link.id = "inspect-levels";
         link.classList.add("decision-ref");
         link.href = "#p12";
@@ -267,9 +271,32 @@
   }
 
   function addPreviews(signal,t) {
+    // Both tap and pointer previews create their video lazily. Use the existing
+    // credit line, so a version cue never covers the shot or its stop button.
+    const work = document.getElementById("work");
+    for (const [slug, cuts] of [
+      ["ar-soul", [[0,"新版 Pato"],[70 / 30,"早期街头试拍"],[5,"新版合影"],[9,"新版回信界面"]]],
+      ["ar-pressure-quest", [[0,"优化版关卡"],[2,"新版 Unity 选关"],[4,"优化版关卡 · 网页模拟"]]]
+    ]) {
+      const thumb = work.querySelector("#work-" + slug + " .ar-cover");
+      const credit = thumb?.parentElement.querySelector(".work-proof");
+      if (!credit) continue;
+      const initial = credit.textContent;
+      const cue = ({target}) => {
+        if (target.tagName !== "VIDEO") return;
+        let label = initial;
+        if (!target.paused && !target.ended) {
+          for (const [time,text] of cuts) if (target.currentTime >= time) label = text;
+        }
+        if (label !== credit.textContent) credit.textContent = label;
+      };
+      for (const event of ["playing","timeupdate","seeked","pause","ended","error"]) {
+        thumb.addEventListener(event, cue, {capture:true,signal});
+      }
+    }
     // WebKit can pause at frame zero when a native loop wraps. An explicit
     // stop, leaving the card or hiding the page clears the previewing state.
-    document.getElementById("work").addEventListener("seeked",event => {
+    work.addEventListener("seeked",event => {
       const clip = event.target;
       if (clip.loop && clip.paused && clip.currentTime < .1 && !document.hidden &&
           clip.matches(".thumb.previewing[data-loop] video")) clip.play().catch(()=>{});

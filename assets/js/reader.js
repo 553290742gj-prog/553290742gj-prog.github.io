@@ -26,9 +26,9 @@ window.portfolio.mount(() => {
     playable:t("交互试玩","ブラウザで体験"),
     "teacher-desk":"老师端 · 记录与调关卡",
     role:t("我的工作与工具","担当と使用ツール"),
-    iteration:t("前后对比","試作の比較"),
-    decisions:t("三个设计决策","三つの設計判断"),
-    making:t("开发与验证","開発と検証"),
+    iteration:document.querySelector("[data-compare-entry]")?.dataset.compareEntry||t("前后对比","試作の比較"),
+    decisions:document.querySelector("#decisions")?.dataset.topic||t("设计记录","三つの設計判断"),
+    making:document.querySelector("#making")?.dataset.topic||document.querySelector("#making summary span")?.textContent||t("开发与验证","開発と検証"),
     process:t("完整设计过程","制作プロセス")
   };
   list.innerHTML = `<div class="contents-head">

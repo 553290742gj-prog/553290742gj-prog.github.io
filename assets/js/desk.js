@@ -17,12 +17,13 @@ window.portfolio.mount(signal => {
     {name:"直道", text:"换成直线轨道", path:"M52 153H548",icon:"M3 12H45"}
   ];
   const prev=progress.saved || {};
-  let selected = runs[prev.selected] ? prev.selected : 2;
+  let selected = runs[prev.selected] ? prev.selected : 0;
+  let last = runs[prev.last] ? prev.last : null;
   let plan = routes[prev.plan] ? prev.plan : 0;
   let draft = routes[prev.draft] ? prev.draft : 0;
   let undo = routes[prev.undo] ? prev.undo : null;
   let mode = prev.mode === "edit" || (prev.mode === "saved" && undo!==null) ? prev.mode : "history";
-  const save = () => progress.save({selected,plan,draft,undo,mode});
+  const save = () => progress.save({selected,last,plan,draft,undo,mode});
   const announce = msg => {find("[data-say]").textContent = msg;};
   const finished=runs.filter(row=>row.part===1).length;
   find("[data-finished]").textContent=finished+" / "+runs.length;
@@ -134,10 +135,10 @@ window.portfolio.mount(signal => {
     find("[data-save]").textContent=draft===plan?"与当前方案相同":"保存到下一轮";
     find("[data-next]").innerHTML=plan ? "查看下轮方案 <span aria-hidden='true'>→</span>" : "调整下一轮 <span aria-hidden='true'>→</span>";
     find(".sp-replay span").textContent=reviewing?"回放":"预跑";
-    find("#sp-maptext").textContent=reviewing ? "5 次里有 2 次停在第二弯。试试把它换成缓弯。" : [
-      "双弯保留原来的路线。可以选一条新路线看看区别。",
-      "第一弯不动，第二弯向外展开。点「预跑」看路线。",
-      "移除两个弯道，起点和终点不变。点「预跑」看路线。"
+    find("#sp-maptext").textContent=reviewing ? "橙色小球表示这次的停点。" : [
+      "双弯是本组练习的路线。",
+      "保留第一弯，第二弯向外展开。",
+      "移除两个弯道，起点和终点不变。"
     ][draft];
     desk.querySelectorAll("[data-take]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.take===selected)));
     desk.querySelectorAll("[data-plan]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.plan===draft)));
@@ -153,6 +154,7 @@ window.portfolio.mount(signal => {
     if(b===playButton)return replay();
     let focus="",note="",play=false;
     if("take" in a){
+      if(selected!==+a.take)last=selected;
       selected=+a.take;
       play=true;
     } else if("plan" in a) {

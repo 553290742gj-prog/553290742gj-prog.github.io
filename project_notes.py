@@ -1,5 +1,6 @@
 """Portfolio field notes. Page numbers refer to each project's original boards."""
 from html import escape
+from case_stories import research
 
 # Source files and page numbers stay here for future reviews. The published
 # summaries distinguish a test plan, a hands-on session, and a code example.
@@ -57,16 +58,6 @@ for title, steps, page, caption in NOTES.values():
         LABELS[zh], LABELS[body] = ja, jp
 
 
-# Chinese evidence notes. Keep the translation source and its page numbers stable.
-PROTOTYPE_NOTES = {
-    "bread-cafe": {
-        2: ("真人试用待开展", "预演核对的是步骤和记录项。下一步我会观察，第一次用的人能否发现错单、自己改好，再核对出餐。"),
-    },
-    "ar-soul": {
-        0: ("制作向导", "我把掌机做成实体模型，带到街上试拍。重做 3D 模型时，我让圆手套摆到机身轮廓外，缩小到手机画面里也能看清招手。"),
-    },
-}
-
 CAFE_REPLAY = """
       <div class="field-replay" data-field-replay>
         <div class="field-shots">
@@ -82,20 +73,20 @@ CAFE_REPLAY = """
         </div>
         <div class="field-scenes">
           <div class="kicker">Unity 实机 · 柜台练习</div>
-          <h3>先自己试说，再交给店员。</h3>
+          <h3>店员听不到试说</h3>
           <div class="field-choices" role="group" aria-label="切换实机画面">
             <button type="button" aria-pressed="true">练一个字</button><button type="button" aria-pressed="false">隐藏数值</button><button type="button" aria-pressed="false">点单回顾</button>
           </div>
           <div class="field-caption" aria-live="polite">
-            <p>转写和例句相差一个字时，可以点开这个字的口型示范，自己再试一次。这次试说不会发给店员。</p>
-            <p hidden>识别也会出错。数值只表示两段文字有多接近，不能评价发音。我把它做成可以随时收起的一行。</p>
-            <p hidden>喝完饮品后再回顾，练习者可以核对刚才的订单，或者继续练习。回顾不会自动结束体验。</p>
+            <p>转写和例句差一个字时，点这个字，跟着口型再试一次。</p>
+            <p hidden>匹配度只比较两段文字，不能评价发音。点一下就能收起数值。</p>
+            <p hidden>取杯后可以核对订单，自己决定是否继续练习。</p>
           </div>
           <small>实机演示使用预设的转写结果，数值只用于展示操作过程。</small>
         </div>
       </div>
       <div class="trial-invite" hidden>
-        <div><h3>替自己核对一张点单便签</h3><p>把操作提示收起来，试一次网页任务。结束后可查看自己的操作记录。</p></div>
+        <div><h3>自己试一次</h3><p>隐藏操作提示，结束后查看本次记录。</p></div>
         <div class="trial-actions">
           <button type="button" id="try-order" aria-haspopup="dialog">试做任务 <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
           <button type="button" id="copy-task" aria-live="polite">复制任务链接</button>
@@ -108,41 +99,31 @@ def render_note(slug, anchor, arrow, *, ja_source=False):
     if slug not in NOTES:
         return ""
     title, steps, page, caption = NOTES[slug]
-    heading = title[0]
-    updates = {} if ja_source else PROTOTYPE_NOTES.get(slug, {})
-    replay = ""
-    if slug == "bread-cafe" and not ja_source:
-        heading = "店员听错时，能不能只改一个字？"
-        replay = CAFE_REPLAY
-    columns = []
-    for i, (label, _, body, _) in enumerate(steps):
-        label, body = updates.get(i, (label, body))
-        columns.append(f'<li><h3><span>{i+1:02d}</span>{escape(label)}</h3><p>{escape(body)}</p></li>')
-    columns = "".join(columns)
+    section, heading, replay = "开发与验证", title[0], ""
+    if ja_source:
+        columns = "".join(
+            f'<li><h3><span>{i+1:02d}</span>{escape(label)}</h3><p>{escape(body)}</p></li>'
+            for i, (label, _, body, _) in enumerate(steps))
+        content = f"<ol>{columns}</ol>"
+    else:
+        section, heading, content = research(slug)
+        content = content.strip()
+        if slug == "bread-cafe":
+            replay = CAFE_REPLAY
     pressure = ""
-    if slug == "ar-pressure-quest":
+    if ja_source and slug == "ar-pressure-quest":
         hint = "拖动滑块，看看换算后的力度是否达到 300。这是原型代码里的示例值。"
-        examples = ""
-        if not ja_source:
-            heading = "原版联调，" + heading
-            hint = "原始读数越小，换算出的力度越大。试着切换下面两组数值，看看力度刚好达到 300 时会发生什么。"
-            examples = """
-        <div class="pressure-steps" role="group" aria-label="对比门槛两侧的力度">
-          <button type="button" data-force="299" aria-pressed="false">力度 299</button>
-          <button type="button" data-force="300" aria-pressed="true">力度 300</button>
-          <span aria-hidden="true"><i></i></span>
-        </div>"""
         pressure = f"""
       <div class="pressure-sample" hidden>
         <label for="raw-pressure">模拟传感器读数</label>
         <input type="range" min="0" max="1023" value="723" id="raw-pressure" aria-describedby="pressure-hint">
         <div class="reading"><output for="raw-pressure">1023 − 723 = 300</output><strong>允许移动</strong></div>
-        <small id="pressure-hint">{hint}</small>{examples}
+        <small id="pressure-hint">{hint}</small>
       </div>"""
     return f"""<details class="field-note" id="making">
-    <summary><span>开发与验证</span><strong>{escape(heading)}</strong><i aria-hidden="true"></i></summary>
+    <summary><span>{escape(section)}</span><strong>{escape(heading)}</strong><i aria-hidden="true"></i></summary>
     <div class="note-body">
-      <ol>{columns}</ol>{pressure}{replay}
+      {content}{pressure}{replay}
       <a class="decision-ref" id="making-source" href="#{anchor(page)}"><span>查看原稿</span><b>{escape(caption[0])}</b> P{page:02d} {arrow}</a>
     </div>
   </details>"""

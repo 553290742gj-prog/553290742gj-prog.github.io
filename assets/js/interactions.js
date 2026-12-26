@@ -1,12 +1,13 @@
 // Desktop enhancements share the existing page lifecycle and never replace the system cursor.
 window.portfolio.mount(signal => {
   const fine = matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+  const decorative = document.documentElement.lang === "ja";
   let effects;
   function refresh() {
     effects?.abort();
     if (!fine.matches) return;
     effects = new AbortController();
-    followPointer(effects.signal);
+    if (decorative) followPointer(effects.signal);
     document.querySelectorAll(".card").forEach(card => enhanceCard(card, effects.signal));
   }
   fine.addEventListener("change",refresh,{signal});
@@ -49,6 +50,7 @@ window.portfolio.mount(signal => {
 
   function enhanceCard(card, signal) {
     const cover = card.querySelector(".thumb");
+    if (!cover || (!decorative && (!cover.dataset.preview || card.closest(".touch-card")))) return;
     let timer, video, frame = 0;
     function stop() {
       clearTimeout(timer);
@@ -60,7 +62,8 @@ window.portfolio.mount(signal => {
       video?.pause();
     }
     function preview() {
-      if (document.hidden || !card.matches(":hover") || window.portfolio.lite()) return;
+      if (document.hidden || !card.matches(":hover") || window.portfolio.lite() ||
+          (!decorative && (card.closest(".touch-card") || document.querySelector("dialog[open]")))) return;
       if (!video) {
         video = document.createElement("video");
         video.muted = true;
@@ -85,7 +88,7 @@ window.portfolio.mount(signal => {
       document.addEventListener("visibilitychange",stop,{signal});
       addEventListener("blur",stop,{signal});
     }
-    card.addEventListener("pointermove",e => {
+    if (decorative) card.addEventListener("pointermove",e => {
       if (frame || e.pointerType !== "mouse") return;
       frame = requestAnimationFrame(() => {
         frame = 0;

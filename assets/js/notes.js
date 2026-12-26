@@ -19,20 +19,23 @@ window.portfolio.mount(signal => {
     raw.setAttribute("aria-valuetext",ja ? "読み取り値 " + raw.value + "、変換後 " + value + "、" + state :
       "原始读数 " + raw.value + "，换算后 " + value + "，" + state);
   }
+  const foldable = note.matches("details");
   const saved = history.state?.makingNote;
-  if (location.hash === "#making" || saved?.open || history.state?.portfolioLayer?.trigger === "making-source") note.open = true;
+  let adjusted = !!saved?.adjusted;
+  if (foldable && (location.hash === "#making" || saved?.open || history.state?.portfolioLayer?.trigger === "making-source")) note.open = true;
   function remember() {
     if(signal.aborted) return;
     try {
-      const makingNote = {open:note.open, value:raw?.value};
+      const makingNote = {open:note.open, value:raw?.value, adjusted};
       history.replaceState({...history.state,makingNote},"");
     } catch {}
   }
   if(raw){
     if (saved?.value != null) raw.value=saved.value;
-    raw.addEventListener("input",()=>{refreshReading();remember()},{signal});
+    raw.addEventListener("input",()=>{adjusted=true;refreshReading();remember()},{signal});
     sample.querySelectorAll("[data-force]").forEach(button => {
       button.addEventListener("click", () => {
+        adjusted=true;
         raw.value = 1023 - Number(button.dataset.force);
         refreshReading(); remember();
       }, {signal});
@@ -41,6 +44,7 @@ window.portfolio.mount(signal => {
     sample.hidden=false;
     refreshReading();
   }
+  if (!foldable) return;
   note.addEventListener("toggle", remember, {signal});
   window.addEventListener("hashchange", () => {
     if(location.hash === "#making") note.open=true;

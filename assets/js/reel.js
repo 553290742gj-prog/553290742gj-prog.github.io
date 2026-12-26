@@ -9,8 +9,8 @@
     const chapters = [
       [2,"BREAD CAFE","projects/bread-cafe.html#overview",t("先练一句，再点一杯咖啡","ひと言練習して、コーヒーを注文")],
       [12,"SPEECHPLAY","projects/speechplay.html#playable",t("拼两段弯道，让球滚到终点","カーブをつないでゴールへ")],
-      [20,"AR-SOUL TREASURE","projects/ar-soul.html#playable",t("跟着 Pato 散步，拍一张合影","ガイドと散歩して記念の一枚を撮る")],
-      [28,"AR PRESSURE QUEST","projects/ar-pressure-quest.html#playable",t("按住推进，越过三道横杆","長押しで力をためて柵を越える")],
+      [20,"AR-SOUL TREASURE","projects/ar-soul.html#playable",t("早期街头试拍与新版合影","ガイドと散歩して記念の一枚を撮る")],
+      [28,"AR PRESSURE QUEST","projects/ar-pressure-quest.html#playable",t("早期实机与优化后的森林关","長押しで力をためて柵を越える")],
       [36,"Style Draw","ai/style-draw.html#frame-6",t("修改抽奖次数，先看用户会看到什么","抽選回数を変えたら、参加者の画面を確認")]
     ];
     const clock = n => "00:" + String(n).padStart(2,"0");

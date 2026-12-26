@@ -20,7 +20,7 @@ HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tab
         </div>
       </div>
       <div id="ui-panel" class="ui-panel" role="tabpanel" aria-labelledby="ui-tab-0">
-        <div class="ui-board" id="ui-board"></div>
+        <div class="ui-board" id="ui-board" data-examples="__TEST_SUMMARIES__"></div>
         <div class="ui-caption">
           <p class="kicker" id="ui-series"></p>
           <h4 id="ui-question"></h4>
@@ -47,8 +47,8 @@ PAGE = """
       <h1>UI Works<i>.</i> <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
-      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article"><span>01</span> 双端运营</button>
-      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 练习记录</button>
+      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article"><span>01</span> 运营后台</button>
+      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 老师端</button>
       <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>03</span> 游戏反馈</button>
     </div>
     <div class="ws-tools">
@@ -71,16 +71,12 @@ PAGE = """
       <article><p class="ws-name kicker"><b></b><span></span></p><h2></h2><p class="ws-intent"></p>
         <a id="ws-project" data-origin="UI 专栏" href="ai/style-draw.html"></a>
       </article>
-      <section class="ws-samples" aria-label="组件与规范">
-        <div class="ws-tokens"><h3>组件与状态</h3><span></span></div>
-        <div class="ws-palette"></div>
-        <div class="ws-component"></div>
-      </section>
+      <div class="ws-evidence"></div>
     </div>
     <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><button type="button" id="ws-go"></button></div>
   </div>
   <div class="ws-fallback">
-    <p>三个可以直接上手的界面，分别来自这些作品。</p>
+    <p>界面原型需要 JavaScript，也可以直接查看项目记录。</p>
     <a href="ai/style-draw.html">01　衣橱风格局 · 运营与玩家端 ↗</a>
     <a href="projects/speechplay.html">02　SPEECHPLAY · 老师端 ↗</a>
     <a href="projects/ar-pressure-quest.html">03　AR 闯关 · 游戏反馈 ↗</a>
@@ -97,8 +93,7 @@ ICONS = {
 
 ACTIONS = {
     "bread-cafe": '<button class="evidence-ui" id="trial-shortcut" type="button" aria-haspopup="dialog" hidden>试一次无提示任务 <span aria-hidden="true">↗</span></button>',
-    "speechplay": '<a class="evidence-ui" href="../ui.html#track" data-origin="试用观察" id="to-track-studio">对比两次停点 <span aria-hidden="true">↗</span></a>',
-    "ar-pressure-quest": '<a class="evidence-ui" href="../ui.html#quest" data-origin="联调记录" id="to-quest-studio">试试力度反馈 <span aria-hidden="true">↗</span></a>',
+    "ar-pressure-quest": '<a class="case-link" href="../ui.html#quest" data-origin="联调记录" id="to-quest-studio">试试力度反馈 <span aria-hidden="true">↗</span></a>',
 }
 
 

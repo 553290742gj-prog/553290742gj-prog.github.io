@@ -11,8 +11,8 @@
     const rows = {
       "bread-cafe": ja ? [asset("cafe-early"),asset(ja ? "cafe-ja" : "cafe-zh"),t("早期界面","初期版"),t("单项修改","個別に修正")] : [asset("coffee-hot-zh"),asset("coffee-iced-zh"),"热咖啡","冰咖啡"],
       "speechplay":[(original.dataset.proofSrc || original.src).replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
-      "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("角色定稿","完成版")],
-      "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("AR 实录","AR 実機映像")]
+      "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("上色稿","完成版")],
+      "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("早期实机","AR 実機映像")]
     };
     const data = rows[name];
     if (!data) return;
@@ -136,19 +136,22 @@
     const source=new URL("../field/",media);
     const frame=(name,alt,cls="")=>`<img class="${cls}" data-file="${name}" alt="${alt}" width="960" height="540" decoding="async">`;
     const parts=[
-      ["纸板","小球到底卡在哪儿？","我先用纸板、吸管和小球试做关卡。路线一旦粘住，想让孩子少过一道弯，就得把做好的部分拆开。","纸板原型 · 试跑记录",
+      ["纸板","纸板上的试跑","我用纸板、吸管和小球试了三种动作。球会卡在转角，挡板的角度也得反复调。","纸板原型 · 试跑记录",
        `<div class="lane-paper">${frame("wm1-collage","纸板关卡的转动挡板、模块连接和小球位置")}${frame("wm1-process","试跑时小球停在挡板前","paper-a")}${frame("wm1-process","吹气穿过纸板轨道","paper-b")}</div>`],
-      ["木质轨道","换一段路，保留其他部分。","我把挡板做成可拆的。老师看到小球在同一个位置停下，可以先拿掉一块障碍，让孩子接着试。","木质关卡 · 设计渲染",
+      ["木质轨道","转轴和可拆挡板","拖动分隔线，看看纸板上的转轴在实物里做成了什么样。","木质关卡 · 设计渲染",
        frame("device","三块木质关卡嵌在同一块长底板上，旁边放着可替换的配件")],
-      ["传感器","力度只差 1，会发生什么？","我让 Arduino 把压力读数送进 Unity。联调时，原始读数 724 对应力度 299，换成 723 就达到移动门槛。这个门槛只用于原型。","探头结构 · 联调逻辑模拟",
+      ["传感器","探头与读数","原始值 724 对应力度 299，723 对应 300。这里模拟原工程的判定逻辑。","探头结构 · 联调逻辑模拟",
        `<div class="lane-sensor">${frame("t1-diagram","探头由吹气筒、挡板、底盖和可替换插头组成")}
        <div class="lane-lab"><div role="group" aria-label="模拟联调力度"><button type="button" data-signal="299" aria-pressed="true">299</button><button type="button" data-signal="300" aria-pressed="false">300</button></div>
        <output aria-live="polite">1023 − 724 = 299</output><span class="lane-state">未达门槛</span></div></div>`],
-      ["Unity AR","木板上的挡板，变成了赛道。","原版用 Vuforia 识别木板。我把压力值接进 Unity，力度达标后，方向键才能让小球前进。玩家可以边看口型示范，边观察小球的反应。","Unity 原型 · 关卡实录",
+      ["Unity AR","木板与森林关卡","早期实机用 Vuforia 识别木板，挡板上叠着树桩。重做森林关时，我把树桩换成了三道横杆。","早期 Unity 实机录屏",
        frame("pressure-stage","Unity 的 AR 原型中，木板上叠着森林关卡和力度显示")],
-      ["手机实景","没有探头，也能试一次。","我把赛道和口型示范带到手机上。轻点放置，按住推进，松手停下。网页用触摸模拟输入，不读取真实压力。","网页试玩 · 浏览器模拟取景",
+      ["手机实景","在桌面上放置赛道","优化后的赛道可以直接放在桌面上。网页版用长按模拟压力，松手就停。","新版网页 · 模拟取景",
        `<div class="lane-live">${frame("forest","森林赛道和三道横杆的模型渲染图")}${frame("live-forest","手机网页实景中的森林赛道、口型示范和模拟压力条")}</div>`]
     ];
+    // The AR case has its own adjustable raw-input test in the development notes.
+    if(!physical)parts[2]=["传感器","吹气筒里的挡板","橙色挡板装在吹气筒内。筒身两端分别是可替换的插头和封闭的底盖。","探头零件 · 结构示意",
+      frame("t1-diagram","吹气筒、挡板、底盖和可替换插头的装配关系","lane-exploded")];
     const text=title.parentNode;
     root.classList.add("evolution");
     text.classList.add("lane-intro");
@@ -207,7 +210,7 @@
           img.onerror=()=>{if(img.isConnected){figure.classList.add("lane-error");figure.querySelector("figcaption").firstChild.nodeValue="图片暂时未载入，文字与下方原稿仍可阅读。"}};
         });
         figure.classList.remove("lane-error");
-        if(i===2)simulate(raw);
+        if(i===2&&physical)simulate(raw);
       }
       if(!init){
         point.save({step:i,raw});
