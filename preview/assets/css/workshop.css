@@ -506,6 +506,7 @@
 .q-barrier i:first-child{right:49.93%;transform:translateX(calc(-1 * var(--split)))}
 .q-barrier i:last-child{left:49.93%;transform:translateX(var(--split))}
 .q-barrier i:not(.ready)::before{content:"";inset:0;border-radius:8%;background:repeating-linear-gradient(116deg,#e96741 0 15%,#fff7de 15% 30%);box-shadow:inset 0 -3px #7e361844}
+.q-barrier i:not(.ready) img{visibility:hidden}
 .q-barrier img{width:225%;height:auto;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%)}
 .q-sky[data-stage="1"] .q-pawn{width:8.2%}
 /* Put the message by the passenger door, clear of the moving right barrier. */
@@ -668,8 +669,9 @@
 }
 .q-dial button{border-radius:6px;background:#e8eee6}
 .q-buttons button{border-radius:7px;box-shadow:none}
-.q-buttons button:not(:disabled){transition:background-color .14s,transform .14s,box-shadow .14s}
-.q-buttons button:disabled{opacity:1;color:#597267;background:#e6ede7;box-shadow:none;border:1px solid transparent}
+/* Keep type and background together when disabled and active colours swap. */
+.q-buttons button{transition:transform .14s,box-shadow .14s}
+.q-buttons button:disabled{opacity:1;color:#546d62;background:#e6ede7;box-shadow:none;border:1px solid transparent}
 .q-buttons button:disabled svg{color:currentColor}
 .quest-pad .q-help{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);padding:0}
 .quest-pad.is-running [data-drive] svg{animation:none}
@@ -837,10 +839,10 @@
   background:var(--sun);transform-origin:left;transform:scaleX(var(--q-run,0))
 }
 @media(prefers-reduced-motion:no-preference){
-  .q-buttons [data-drive]{transition:translate .12s ease,background-color .14s}
+  .q-buttons [data-drive]{transition:translate .12s ease}
   .quest-pad[data-motion=hold] [data-drive] svg{animation:drive-push .66s ease-in-out infinite alternate}
   .q-input output{transition:color .18s}
-  .q-feedback,.q-signal{transition:background-color .16s,color .16s}
+  .q-feedback{transition:color .16s}
 }
 @keyframes drive-push{from{translate:0 2px}to{translate:0 -2px}}
 @media(max-width:359px){
