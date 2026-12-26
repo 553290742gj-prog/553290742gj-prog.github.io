@@ -24,7 +24,7 @@ window.portfolio.mount(signal => {
     charm.dataset.object = "charm-"+side;
     charm.setAttribute("aria-label",side === "left" ?
       label("摇摇左边的挂坠","左のチャームを揺らす") : label("摇摇右边的挂坠","右のチャームを揺らす"));
-    charm.style.cssText = loft ? "left:90.13%;top:83.17%;width:2.35%;height:7.2%" :
+    charm.style.cssText = loft ? "left:89.73%;top:83.25%;width:2.92%;height:7.8%" :
       "left:88.78%;top:82%;width:2.4%;height:6.5%";
     spots.append(charm);
   }
@@ -780,12 +780,14 @@ window.portfolio.mount(signal => {
       for (const side of ["left","right"]) {
         const slice = currentRoom().querySelector(".p-charm-"+side+" .slice");
         const hit = name === "charm-"+side;
-        const amplitude = (hit ? 17 : 8) * (name === "charm-left" ? 1 : -1);
+        const amplitude = (hit ? 14 : 6) * (name === "charm-left" ? 1 : -1);
         const start = getComputedStyle(slice).transform;
         slice.getAnimations().forEach(a=>a.cancel());
-        slice.animate([{transform:start},...[1,-.54,.3,-.14,.06,0].map(angle=>({
-          transform:"rotate("+(angle * amplitude)+"deg)"
-        }))],{duration:hit ? 1050 : 900,delay:hit ? 0 : 95,easing:"ease-out",fill:"backwards"});
+        // Leave enough time for the first arc, then damp about the fixed ring.
+        const offsets = [0,.225,.456,.64,.8,.918,1];
+        const frames = [start,...[1,-.37,.19,-.09,.038,0].map(angle=>"rotate("+(angle * amplitude)+"deg)")];
+        slice.animate(frames.map((transform,i)=>({transform,offset:offsets[i],easing:"cubic-bezier(.36,0,.64,1)"})),
+          {duration:hit ? 1050 : 900,delay:hit ? 0 : 95,fill:"backwards"});
       }
       return;
     }
@@ -1097,7 +1099,9 @@ window.portfolio.mount(signal => {
   // individual objects. Only the nearest sprite receives the soft highlight.
   const toastShift = parseFloat(getComputedStyle(scene).getPropertyValue("--toast-shift")) || 0;
   const areas = controls.map(({style,dataset}) => ({
-    x:parseFloat(style.left), y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
+    // Each charm button starts at the split, rather than its visual centre.
+    x:parseFloat(style.left)+(dataset.object==="charm-left"?-1:dataset.object==="charm-right"?1:0)*parseFloat(style.width)/2,
+    y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
     w:parseFloat(style.width)/2, h:parseFloat(style.height)/2,
     selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk",track:".track-run",sensor:".probe-lamp"})[dataset.object] || ".p-"+dataset.object+" .slice"
   }));

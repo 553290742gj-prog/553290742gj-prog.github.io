@@ -109,9 +109,11 @@
 .loft .p-cat .face{clip-path:polygon(0 43%,10% 37%,21% 24%,34% 16%,63% 15%,82% 24%,94% 35%,100% 41%,100% 100%,0 100%)}
 .loft .p-cat .left-ear{clip-path:polygon(0 0,36% 0,36% 29%,12% 41%,0 48%)}
 .loft .p-cat .right-ear{clip-path:polygon(63% 0,100% 0,100% 45%,80% 38%,63% 27%)}
-.loft .p-charm-left .slice{transform-origin:30% 7%}
-.loft .p-charm-right .slice{transform-origin:14% 9%}
-.loft .p-charm-left .slice,.loft .p-charm-right .slice{filter:drop-shadow(1px 2px 1.5px #3a220b59)}
+/* Rivet coordinates in the separate 56 × 84 camera cells. */
+.loft .p-charm-left .slice{transform-origin:51.785714% 9.52381%}
+.loft .p-charm-right .slice{transform-origin:44.642857% 9.52381%}
+.loft :is(.p-charm-left,.p-charm-right) .slice{filter:drop-shadow(.8px 1.5px 1px #3a220b61)}
+.loft :is(.p-charm-left,.p-charm-right) .slice.near{filter:drop-shadow(.8px 1.5px 1px #3a220b66) brightness(1.075)}
 .loft .p-pad::before{
   inset:62% -1% -1%;
   background:radial-gradient(ellipse 12% 20% at 21% 61%,#421205c9,transparent),

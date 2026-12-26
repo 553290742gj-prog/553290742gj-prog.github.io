@@ -57,7 +57,7 @@ window.portfolio.mount(signal=>{
    summary:"早期实机里，口型示范和压力值分在屏幕两角。我把提示挪到角色旁边。力度从 299 调到 300，原先的「还差 1」就会变成「达标」。",
    notes:[
     [2,"读数","滑杆模拟压力传感器。力度达到 300 就能前进，赛道下方的百分比单独记录路程。"],
-    [3,"推进","按住连续移动，松手即停。也可以按路段前进。"]
+    [3,"推进","松手就停。城市关里，车头碰到路障时路程会停住，继续按住才能推开挡板。点「走一段」也要经过这一步。"]
    ]}
  ];
  const header=(el,s)=>el.textContent=s;
@@ -989,7 +989,7 @@ window.portfolio.mount(signal=>{
    }
    const targets=["forest","city","sea"];
    const scenes=["森林越栏","城市开路","海湾航行"];
-   const desc=["苹果遇到横杆时会自动跃起。","小车穿过三个路口。","小船会沿着浮标间的水道转弯。"];
+   const desc=["苹果遇到横杆时会自动跃起。","撞到路障后，继续按住把它推开。","小船会沿着浮标间的水道转弯。"];
    const characters=[
     `<svg viewBox="0 0 64 64"><defs><radialGradient id="q-fruit" cx=".25" cy=".23" r=".78"><stop stop-color="#ff9276"/><stop offset=".45" stop-color="#ff4827"/><stop offset="1" stop-color="#ae190e"/></radialGradient></defs>
        <path fill="url(#q-fruit)" d="M6 35C5 19 16 12 26 16Q32 18 37 15C51 11 60 20 58 36Q54 63 35 59L28 59C16 63 7 45 6 35Z"/>
@@ -1012,7 +1012,7 @@ window.portfolio.mount(signal=>{
      <div class="q-sky" data-stage="0">
        <div class="q-header"><div><b></b><span></span></div><button type="button" data-pause></button></div>
        <div class="q-field" role="group" aria-label="关卡预览">
-         <div class="q-plate"><img width="860" height="688" alt=""><div class="q-shade"></div><div class="q-pawn" aria-hidden="true"></div><span class="q-signal" aria-hidden="true"></span></div>
+         <div class="q-plate"><img width="860" height="688" alt=""><div class="q-shade"></div><div class="q-gates" aria-hidden="true" hidden></div><div class="q-pawn" aria-hidden="true"></div><span class="q-signal" aria-hidden="true"></span></div>
          <div class="q-finished" hidden><span></span><strong></strong><button type="button" data-next-stage></button></div>
        </div>
        <div class="q-route">
@@ -1046,10 +1046,50 @@ window.portfolio.mount(signal=>{
    const pause=get("[data-pause]"),win=get(".q-finished"),advance=get("[data-next-stage]");
    const sprite=get(".q-pawn"),shade=get(".q-shade"),photo=get(".q-plate>img"),bar=get(".q-distance b");
    const meter=get(".q-route strong"),help=get(".q-help"),hint=get(".q-signal");
-   const stops=[[.36,.63,.9,1],[.28,.54,.8,1],[.287,.517,.75,1]];
+   // Same three sliding pairs and projection as ar/course.js and ar/viewer.js.
+   // Centre the bumper on the near face, not on the centre of the barrier.
+   const rows=[.88,-.095,-.98].map(z=>.5+(z*.78935-.119*.61394)/5.12);
+   const bumper=.082*1.25*31/64,halfGate=.0248;
+   const contacts=rows.map(y=>(.79-y-halfGate-bumper)/.59);
+   const gateLayer=get(".q-gates");
+   const stops=[[.36,.63,.9,1],[.39,.63,.87,1],[.287,.517,.75,1]];
+   // Keep the precise split if a visitor lets go, leaves the page or changes tabs.
+   // The earlier version stored distance without a collision history.
+   if(!Array.isArray(s.gates)||s.gates.length!==contacts.length){
+     s.gates=[0,0,0];
+     s.points[1]=0;
+   }
+   function mountGates(){
+     if(gateLayer.childElementCount)return;
+     for(const y of rows){
+       const row=document.createElement("div");
+       row.className="q-barrier";
+       row.style.top=y*100+"%";
+       for(const half of ["L","R"]){
+         const leaf=document.createElement("i"),art=new Image();
+         art.alt="";
+         art.onload=()=>leaf.classList.add("ready");
+         art.src="ar/media/gate-"+half+".webp";
+         leaf.append(art);
+         row.append(leaf);
+       }
+       gateLayer.append(row);
+     }
+   }
+   function drawGate(i){
+     const row=gateLayer.children[i],v=s.gates[i];
+     const eased=reduced.matches?Number(v>=1):v*v*(3-2*v);
+     row.style.setProperty("--split",eased*85.5+"%");
+     row.dataset.state=v===1?"open":v>0?"opening":"closed";
+   }
+   const nextGate=()=>s.index===1?s.gates.findIndex(v=>v<1):-1;
+   function blockedBy(){
+     const i=nextGate();
+     return i>=0&&progress>=contacts[i]?i:-1;
+   }
    const limit=get("[data-limit]"),readout=get(".q-input output"),feedback=get(".q-feedback");
    const ticks=all(".q-distance i"),route=get(".q-distance");
-   const checkpoints=["道横杆","个路口","排浮标"];
+   const checkpoints=["道横杆","道路障","排浮标"];
    const panes=all("[data-level]");
    const sideLabel=get("[data-once] span"),holdLabel=get("[data-drive] b");
    let clock=0,progress=0,paused=false,playing=false,destination=1,hold=false,pointer=null,startTime=0;
@@ -1060,7 +1100,7 @@ window.portfolio.mount(signal=>{
        const phase=Math.min(...[.247,.52,.79].map(c=>Math.abs(c-t)))/.104;
        return {x:50,y,lift:Math.max(0,1-phase*phase),turn:Math.sin(t*Math.PI*5)*9};
      }
-     if(s.index===1)return {x:50+1.8*Math.sin(t*Math.PI*4),y,lift:0,turn:10*Math.cos(Math.PI*4*t)};
+     if(s.index===1)return {x:50,y,lift:0,turn:0};
      // Ease through the centers of the open lanes on alternating sides of the buoys.
      const keys=[.0,.287,.517,.75,1],xs=[50,37,62,37,50];
      const i=Math.min(3,keys.filter(u=>u<=t).length-1);
@@ -1103,6 +1143,8 @@ window.portfolio.mount(signal=>{
 
    function sync(){
      const ok=s.level>=300,done=progress>=1;
+     const which=blockedBy(),blocked=which!==-1;
+     pad.classList.toggle("at-gate",blocked);
      const n=stops[s.index].filter(v=>v<=progress).length;
      const atStop=n>0&&n<4&&Math.abs(stops[s.index][n-1]-progress)<.001;
      const landmark=checkpoints[s.index];
@@ -1112,14 +1154,14 @@ window.portfolio.mount(signal=>{
      if(!playing)pad.style.removeProperty("--q-run");
      pad.dataset.press=ok?"ok":"low";
      hint.hidden=done;
-     hint.textContent=paused?"已暂停":!ok?"还差 "+(300-s.level):playing?"前进中":result;
+     hint.textContent=paused?"已暂停":!ok?"还差 "+(300-s.level):blocked?(playing?"推开中":"继续推"):playing?"前进中":result;
      all("[data-nudge]").forEach(el=>el.disabled=el.dataset.nudge==="1"?s.level===450:s.level===0);
      pad.classList.toggle("is-running",playing);
      pad.classList.toggle("is-paused",paused);
      const crossed=readout.textContent!==""&&(+readout.textContent>=300)!==ok;
      readout.textContent=s.level;
      feedback.textContent=done?"已到终点":paused?"已暂停":!ok?"启动值 300":
-       playing?(hold?"松开即停":"按段前进"):atStop?"已过 "+n+" "+landmark:"可以前进";
+       blocked?(playing?"第 "+(which+1)+" 道路障":"路障未开"):playing?(hold?"松开即停":"按段前进"):atStop?"已过 "+n+" "+landmark:"可以前进";
      limit.textContent=ok?"回到 299":"调到 300";
      limit.setAttribute("aria-label",ok?"回到 299，对比启动前的提示":"调到启动值 300");
      if(crossed&&!done&&!paused){
@@ -1141,11 +1183,11 @@ window.portfolio.mount(signal=>{
      }
      step.disabled=done||playing||paused||!ok;
      drive.disabled=done||paused||!ok||(playing&&!hold);
-     holdLabel.textContent=playing&&hold?"松手即停":"按住推进";
-     sideLabel.textContent=playing&&!hold?"前进中":n===3?"到终点":"走一段";
-     step.setAttribute("aria-label",n<3?"走一段，经过第 "+(n+1)+" "+landmark:"走完最后一段");
-     drive.setAttribute("aria-label",playing&&hold?"松手即停":"按住推进，松手即停");
-     help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):playing?hold?"松开停止":"按路段前进":atStop?"已通过 "+n+" "+landmark+"，路程 "+meter.textContent:"可以前进";
+     holdLabel.textContent=playing&&hold?"松手即停":blocked?"按住推开":"按住推进";
+     sideLabel.textContent=playing&&!hold?(blocked?"推开中":"前进中"):blocked?"推开路障":n===3?"到终点":"走一段";
+     step.setAttribute("aria-label",blocked?"推开第 "+(which+1)+" 道路障并通过":n<3?"走一段，经过第 "+(n+1)+" "+landmark:"走完最后一段");
+     drive.setAttribute("aria-label",playing&&hold?"松手即停":blocked?"按住推开路障，松手即停":"按住推进，松手即停");
+     help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):blocked?"第 "+(which+1)+" 道路障"+(playing?"正在打开，车已停下":"未打开，按住推开或点推开路障"):playing?hold?"松开停止":"按路段前进":atStop?"已通过 "+n+" "+landmark+"，路程 "+meter.textContent:"可以前进";
      panes.forEach((el,i)=>{
        el.setAttribute("aria-pressed",String(i===s.index));
        el.classList.toggle("is-done",s.points[i]>=1);
@@ -1162,8 +1204,29 @@ window.portfolio.mount(signal=>{
    function run(now){
      if(!playing)return;
      if(!startTime)startTime=now;
-     const distance=Math.min(now-startTime,54)*(1+.003*(s.level-300))/5800;
-     startTime=now;locate(Math.min(progress+distance,destination));
+     const dt=Math.min(Math.max(0,now-startTime),54);
+     startTime=now;
+     const gate=nextGate();
+     const discrete=reduced.matches&&!hold;
+     const distance=dt*(1+.003*(s.level-300))/5800;
+     const next=discrete?destination:Math.min(progress+distance,destination);
+     // A hard stop on contact for both input paths, even if a frame spans the line.
+     // Only an active push can part the two halves. Never spend a frame on both
+     // car travel and barrier travel or let a high force buy a shortcut.
+     if(gate>=0&&next>=contacts[gate]){
+       if(progress<contacts[gate]){
+         locate(contacts[gate]);
+         sync();
+       }else{
+         const rate=1+.44*(s.level-300)/723;
+         s.gates[gate]=Math.min(1,s.gates[gate]+dt*rate/(discrete?340:880));
+         drawGate(gate);
+         if(s.gates[gate]===1)sync();
+       }
+       clock=requestAnimationFrame(run);
+       return;
+     }
+     locate(next);
      if(progress>=destination){
        stop();
        if(progress>=1){motion(win);announce(scenes[s.index]+"已到达终点")}
@@ -1174,19 +1237,25 @@ window.portfolio.mount(signal=>{
      if(s.level<300||progress>=1||paused||playing)return;
      stepStart=progress;
      pad.style.setProperty("--q-run",String(oneStep?0:progress));
-     destination=oneStep?stops[s.index].find(x=>x>progress+.002)||1:1;
-     if(oneStep&&reduced.matches){locate(destination);stop();if(progress===1)announce(scenes[s.index]+"已到达终点");if(progress===1)advance.focus({preventScroll:true});return}
+     destination=oneStep?stops[s.index].find(x=>x>progress)||1:1;
+     if(oneStep&&reduced.matches&&nextGate()===-1){locate(destination);stop();if(progress===1)announce(scenes[s.index]+"已到达终点");if(progress===1)advance.focus({preventScroll:true});return}
      playing=true;hold=!oneStep;sync();
      clock=requestAnimationFrame(run);
    }
    function level(i){
      cancelAnimationFrame(clock);
      s.index=i;sky.dataset.stage=i;pad.dataset.stage=i;
+     gateLayer.hidden=i!==1;
+     if(i===1){
+       if(!s.points[1])s.gates.fill(0);
+       mountGates();
+       rows.forEach((_,index)=>drawGate(index));
+     }
      hint.classList.remove("on-left");
      route.setAttribute("aria-label",scenes[i]+"的路程");
      ticks.forEach((dot,j)=>dot.style.left=stops[i][j]*100+"%");
      photo.src=`assets/samples/${targets[i]}-ui.webp`;
-     photo.alt=scenes[i]+"的赛道";
+     photo.alt=i===1?"城市开路，三道路障需要用车头逐一推开":scenes[i]+"的赛道";
      sprite.innerHTML=characters[i];
      locate(s.points[i]);stop();motion(get(".q-plate"));
    }
