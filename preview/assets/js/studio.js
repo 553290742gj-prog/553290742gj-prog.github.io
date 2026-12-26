@@ -15,7 +15,7 @@ window.portfolio.mount(signal => {
   info.className = "sr-only";
   info.setAttribute("role","status");
   scene.append(info);
-  // Both keepsakes share one key ring. Split the hit area at the ring,
+  // Split input at the midpoint between the two keepsakes,
   // including when touch targets are wider than their artwork.
   for (const side of ["left","right"]) {
     const charm = document.createElement("button");
@@ -24,7 +24,7 @@ window.portfolio.mount(signal => {
     charm.dataset.object = "charm-"+side;
     charm.setAttribute("aria-label",side === "left" ?
       label("摇摇左边的挂坠","左のチャームを揺らす") : label("摇摇右边的挂坠","右のチャームを揺らす"));
-    charm.style.cssText = loft ? "left:92.44%;top:82.85%;width:2.3%;height:7%" :
+    charm.style.cssText = loft ? "left:90.13%;top:83.17%;width:2.35%;height:7.2%" :
       "left:88.78%;top:82%;width:2.4%;height:6.5%";
     spots.append(charm);
   }
@@ -276,7 +276,8 @@ window.portfolio.mount(signal => {
     impulse = null;
   },{signal});
   function placeLabel(el, roomTop, height) {
-    if (!compact.matches && el !== touched) {
+    // Desk controls change the monitor directly above them, including on narrow screens.
+    if (el !== touched && (!compact.matches || el.classList.contains("detail-pin"))) {
       // Keep the whole clickable label below the sticky navigation.
       const top = roomTop + el.offsetTop - el.offsetHeight/2;
       el.classList.toggle("caption-below",el.classList.contains("detail-pin") || top < el.firstElementChild.offsetHeight + 34);
@@ -357,8 +358,8 @@ window.portfolio.mount(signal => {
     let open = 55, drag;
     function move(value) {
       open = clamp(Math.round(value),0,100);
-      scene.style.setProperty("--drop",(29.35 - open * .25).toFixed(2)+"%");
-      scene.style.setProperty("--pull",(6 + open * .086).toFixed(2)+"%");
+      scene.style.setProperty("--drop",(29.95 - open * .25).toFixed(2)+"%");
+      scene.style.setProperty("--pull",(4.6 + open * .075).toFixed(2)+"%");
       scene.style.setProperty("--leak",(open/175).toFixed(3));
       grip.setAttribute("aria-valuenow",open);
       grip.setAttribute("aria-valuetext",open === 100 ? "已收起" : open === 0 ? "已放下" : "打开 " + open + "%");
@@ -776,9 +777,10 @@ window.portfolio.mount(signal => {
     });
     const lights = group.querySelector(".tower-lights");
     lights.setAttribute("viewBox","0 0 1774 887");
-    lights.firstElementChild.setAttribute("d","M504 130V245M496 205H512M496 251H512M497 249Q489 319 458 366M510 249Q518 322 548 366M489 275H518M476 334H531");
+    const tip = group.classList.contains("night") ? 104 : 130;
+    lights.firstElementChild.setAttribute("d","M522 "+tip+"V247M515 186H529M502 251H543M509 266Q504 319 467 367M535 266Q544 325 578 369M500 294H545M484 338H558M489 327Q521 298 558 327");
+    if (tip !== 130) group.querySelector(".tower-glint").setAttribute("transform","translate(0 -26)");
     const monitor = group.querySelector(".editor");
-    monitor.insertAdjacentHTML("afterend",'<div class="monitor-probe"></div>');
     if (!group.classList.contains("night")) return;
     // The tiny cat belongs to the night screen and follows the site's own loop.
     const bars = [7,12,9,16,10,21,15,6,9,17,8,12,9,6];
@@ -1017,7 +1019,7 @@ window.portfolio.mount(signal => {
   const areas = controls.map(({style,dataset}) => ({
     x:parseFloat(style.left), y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
     w:parseFloat(style.width)/2, h:parseFloat(style.height)/2,
-    selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk"})[dataset.object] || ".p-"+dataset.object+" .slice"
+    selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk",track:".track-run",sensor:".probe-lamp"})[dataset.object] || ".p-"+dataset.object+" .slice"
   }));
   function highlight(part) {
     if (part === nearby) return;
