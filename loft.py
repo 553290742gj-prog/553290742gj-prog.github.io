@@ -32,10 +32,12 @@ def room(prefix, editor, steam, vinyl, monogram):
         # must not move a small object into the neighboring cell.
         uv = (f"left:{-100*u/w:.5f}%;top:{-100*v/h:.5f}%;"
               f"width:{100*atlas_w/w:.5f}%;height:{100*atlas_h/h:.5f}%")
-        return image("furniture", uv)
+        return image("linen", uv)
 
     def piece(key, effect=""):
         x, y, w, h = layout["tiles"][key][:4]
+        # The plush pair sits together on the reupholstered sofa, in both modes.
+        x, y = {"toast": (483, 444), "cat": (594, 435)}.get(key, (x, y))
         sprite = tile(key)
         if key == "seat":
             sprite += image("swivel", cls="seat-frames")
@@ -49,7 +51,8 @@ def room(prefix, editor, steam, vinyl, monogram):
     def plane(key, content):
         return f'<div class="layer {key}">{content}</div>'
 
-    sky = """<svg class="sky-fx" viewBox="0 0 1774 887">
+    sky = """<canvas class="window-view" aria-hidden="true"></canvas>
+    <svg class="sky-fx" viewBox="0 0 1774 887">
       <path class="tower-glint" d="M522 114Q524 128 536 130Q524 132 522 147Q521 132 508 130Q521 128 522 114"/>
       <path class="comet" d="M-76 10L0 0-10 4Z"/><circle class="halo" cx="522" cy="252" r="70"/>
     </svg>"""
@@ -113,7 +116,7 @@ def room(prefix, editor, steam, vinyl, monogram):
       </svg>
     </div>"""
     prefix_src, prefix_set = ("data-poster", "data-srcset") if prefix else ("src", "srcset")
-    cover = mode + "preview"
+    cover = mode + "window"
     still = (f'<img class="scene-poster" {prefix_src}="{cover}-1200.webp" '
              f'{prefix_set}="{cover}-840.webp 840w, {cover}-1200.webp 1200w" '
              f'sizes="{SIZES}" alt="" width="{W}" height="{H}" fetchpriority="high" draggable="false">')
@@ -133,13 +136,13 @@ def room(prefix, editor, steam, vinyl, monogram):
 def controls(target, monitor):
     return [
         '<div tabindex="0" role="slider" class="blind-grip" aria-label="百叶窗，下拉展开，轻点收放" '
-        'aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" '
-        'aria-valuetext="打开 55%"></div>',
+        'aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="73" '
+        'aria-valuetext="打开 73%"></div>',
         target("window", "点亮东京塔，切换天气", (465, 215, 315, 157)),
         target("lantern", "摇一摇落地灯", (364, 287, 115, 121)),
-        target("toast", "摸摸小面包抱枕", (451, 437, 129, 124)),
+        target("toast", "摸摸小面包抱枕", (479, 438, 117, 124)),
         target("pastry", "面包 · BREAD CAFE", (351, 590, 177, 78), "projects/bread-cafe.html", "day"),
-        target("cat", "橘猫 · 生活", (621, 429, 161, 139), "#track-life", "night"),
+        target("cat", "橘猫 · 生活", (598, 431, 141, 130), "#track-life", "night"),
         target("board", "翻看灵感板上的手稿和实拍", (970, 128, 259, 186)),
         target("lamp", "点亮台灯", (934, 314, 136, 93)),
         target("bell", "摇一摇桌上的铃铛", (1011, 425, 74, 66)),

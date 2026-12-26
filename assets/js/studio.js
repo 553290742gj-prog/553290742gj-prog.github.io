@@ -50,13 +50,13 @@ window.portfolio.mount(signal => {
     <path d="M5 17Q0 4 21 3Q21 22 7 19M3 21l12-12M10 14h5"/>
   </svg><select aria-label="${label("切换窗外的季节","窓の外の季節を選ぶ")}"></select>`;
   const season = calendar.querySelector("select");
-  const names = [label("跟随东京","東京に合わせる"),label("冬 · 飘雪","冬・雪"),label("春 · 樱花","春・桜"),label("夏 · 晴空","夏・晴天"),label("秋 · 落叶","秋・紅葉")];
+  const names = [label("跟随东京","東京に合わせる"),label("冬 · 飘雪","冬・雪"),label("春 · 樱花","春・桜"),label("夏 · 晴空与花火","夏・晴天"),label("秋 · 红叶","秋・紅葉")];
   ["auto",...seasons].forEach((id,i) => season.add(new Option(names[i],id)));
   try { season.value = sessionStorage.getItem("gj-season") || "auto"; } catch {}
   if (!season.value) season.value = "auto";
   function setSeason() {
     const index = season.value === "auto" ? Math.floor((Number(month.format(new Date()))%12)/3) : seasons.indexOf(season.value);
-    scene.dataset.season = seasons[index];
+    if (scene.dataset.season !== seasons[index]) scene.dataset.season = seasons[index];
     calendar.querySelectorAll("path").forEach((path,i) => path.style.display = i === index ? "" : "none");
     season.title = names[index+1] + (season.value === "auto" ? " · "+names[0] : "");
   }
@@ -355,7 +355,7 @@ window.portfolio.mount(signal => {
   }
   function wireBlind(){
     const grip = spots.querySelector(".blind-grip");
-    let open = 55, drag;
+    let open = Number(grip.getAttribute("aria-valuenow")), drag;
     function move(value) {
       open = clamp(Math.round(value),0,100);
       scene.style.setProperty("--drop",(29.95 - open * .25).toFixed(2)+"%");
@@ -519,7 +519,7 @@ window.portfolio.mount(signal => {
     finger = e.pointerType === "touch" ? e.target.closest("[data-object]") : null;
   },{signal,passive:true,capture:true});
   spots.addEventListener("pointercancel",()=>{finger=null},{signal,passive:true});
-  [...controls,...headlines].forEach(el => {
+  [...controls,...previews.keys()].forEach(el => {
     el.addEventListener("pointerenter", e => {
       if (e.pointerType === "touch" || (compact.matches && previews.has(el))) return;
       pointer = el;
@@ -819,6 +819,7 @@ window.portfolio.mount(signal => {
       <svg class="tower-lights" viewBox="0 0 1120 560" fill="none" stroke-linejoin="round">
         <path d="M325 98V128M322 129Q320 169 290 218M328 129Q332 173 365 232M318 130H332M312 162H338"/>
       </svg>`);
+    if (loft) group.querySelector(".sky").prepend(group.querySelector(".window-view"));
     group.querySelector(".desk .editor").insertAdjacentHTML("beforeend",`
       <svg class="mockup draft" viewBox="0 0 140 76">
         <path fill="#e6e3df" d="M0 0H140V76H0Z"/>
@@ -889,6 +890,24 @@ window.portfolio.mount(signal => {
   let hold = "IntersectionObserver" in window && (
     (anchor && !["top","stamps","minute","reel","rhythm"].includes(anchor) && !!document.getElementById(anchor)) ||
     history.state?.portfolioPosition?.y > innerHeight);
+  // Do not expose an undecoded plane. If a response is late, only the
+  // visitor's current selection may become visible. Matching CSS uses a
+  // single fade over an opaque lower scene, including on rapid reversals.
+  let lastSwap = -Infinity;
+  function present(group) {
+    if (!loft || signal.aborted || group !== currentRoom()) return;
+    const poster = group.querySelector(".scene-poster");
+    if (group.classList.contains("ready") || (poster.complete && poster.naturalWidth)) {
+      const view = group === groups[1] ? "night" : "day";
+      if (scene.dataset.view === view) return;
+      // A reversed transition can leave WebKit painting a completed layer for
+      // another frame. Cut to the requested scene if the first fade is in flight.
+      const now = clock();
+      scene.toggleAttribute("data-immediate", now - lastSwap < 430);
+      lastSwap = now;
+      scene.dataset.view = view;
+    }
+  }
   function retryPoster(group){
     const poster = group.querySelector(".scene-poster");
     if (poster.srcset && poster.complete && !poster.naturalWidth) poster.removeAttribute("srcset");
@@ -917,7 +936,9 @@ window.portfolio.mount(signal => {
       if (img.dataset.srcset) img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
     }
-    const sources = new Map(imgs.map(img => [img.src,img]));
+    // Each sprite has its own <img> element. Sharing one URL does not imply
+    // that every element has finished decoding on Safari.
+    const sources = loft ? imgs : new Map(imgs.map(img => [img.src,img]));
     try {
       await Promise.all([...sources.values()].map(async img => {
         try { await img.decode(); }
@@ -943,6 +964,7 @@ window.portfolio.mount(signal => {
     if (signal.aborted) return;
     details(group);
     group.classList.add("ready");
+    present(group);
     if (currentRoom() === group) {
       staticRoom(false);
       if (loft && scene.dataset.active === "seat") prepareTurn(group);
@@ -958,10 +980,13 @@ window.portfolio.mount(signal => {
     settleBlind?.();
     resetProbe?.();
     clearInteraction();
+    highlight(null);
+    stopReleases();
     wake();
     beat();
     if (root.dataset.theme !== "dark" || !scene.classList.contains("late-session")) lateSession(false);
     const room = currentRoom();
+    present(room);
     toggle.hidden = !room.classList.contains("ready");
     staticRoom(toggle.hidden && window.portfolio.lite());
     if (toggle.hidden && manual) setManual(false);
@@ -978,13 +1003,21 @@ window.portfolio.mount(signal => {
       if(e.target.matches?.(".scene-poster"))retryPoster(group);
     },{signal,capture:true});
     retryPoster(group);
-    group.addEventListener("load", () => {
+    group.addEventListener("load", e => {
+      if (e.target.matches?.(".scene-poster")) present(group);
       if (group === currentRoom() && !loading.has(group) && !group.classList.contains("ready") &&
           [...group.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) assemble(group);
     },{signal,capture:true});
   });
-  // The other room already has a poster. Its interactive layers start loading
-  // on hover, focus or selection of the mode switch, never on a timer.
+  // Keep the first frame on screen if the stored Play preference needs assets.
+  if (loft) {
+    scene.dataset.view = "day";
+    const observer = new MutationObserver(() => {
+      if (!signal.aborted && scene.dataset.view !== (currentRoom() === groups[1] ? "night" : "day")) syncMode();
+    });
+    observer.observe(root,{attributes:true,attributeFilter:["data-theme"]});
+    signal.addEventListener("abort",() => observer.disconnect(),{once:true});
+  }
   syncMode();
   function setManual(split) {
     manual = split;
@@ -1105,4 +1138,209 @@ window.portfolio.mount(signal => {
     clearTimeout(idle);
     stopReleases();
   },{once:true});
+});
+
+// Outside the studio, in the 1774 × 887 camera coordinate system. A pane
+// is drawn once per change. The existing CSS weather runs in front of it.
+window.portfolio.mount(signal => {
+  const studio = document.querySelector(".studio.loft");
+  if (!studio) return;
+  const prints = studio.querySelectorAll(".window-view");
+  const arc = Math.PI*2;
+  function paint(canvas, season, night) {
+    if (canvas.dataset.print === season) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    // Devices with a small viewport only need a camera-sized backing surface.
+    const scale = innerWidth < 700 ? 1 : 1.5;
+    canvas.width = 744*scale;
+    canvas.height = 340*scale;
+    ctx.setTransform(scale,0,0,scale,-184*scale,-52*scale);
+    const rect = (x,y,w,h,color) => {
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,w,h);
+    };
+    const oval = (x,y,rx,ry,color,r=0) => {
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      ctx.ellipse(x,y,rx,ry,r,0,arc);
+      ctx.fill();
+    };
+    const line = (points,color,weight) => {
+      ctx.lineCap="round";
+      ctx.lineJoin="round";
+      ctx.lineWidth=weight;
+      ctx.strokeStyle=color;
+      ctx.stroke(new Path2D(points));
+    };
+    const glow = (x,y,r,color) => {
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,color);
+      g.addColorStop(1,color.slice(0,7)+"00");
+      rect(x-r,y-r,r*2,r*2,g);
+    };
+    // Deterministic silhouettes line up in both modes, including after Back.
+    let seed = 811;
+    const rand = () => (seed = seed*16807%2147483647)/2147483647;
+    const pick = a => a[Math.floor(rand()*a.length)];
+    ctx.save();
+    const panes = new Path2D("M193 58L419 65V364L241 358V145L193 144Z M443 66L671 74V373L443 366Z M695 75L920 84V383L877 381 883 360 907 340 902 328 914 320 897 304 911 289 891 272 887 253 844 250 839 277 815 274 809 301 818 311 804 325 815 342 842 361 838 380 695 376Z");
+    ctx.clip(panes);
+    const palettes={
+      spring:night?["#643e9880","#ee83a530","#ce617738"]:["#debbdc80","#ffe2dbb8","#edbdc828"],
+      summer:night?["#03194b78","#00548018","#10255212"]:["#048deaff","#29baff55","#7ce0ea20"],
+      autumn:night?["#3520576e","#96365e47","#ff803429"]:["#ed8a3f9c","#ffc370ac","#ed835d42"],
+      winter:night?["#364f968f","#6fa1d332","#92b7e734"]:["#93b7e083","#daf4ff3b","#e6f7ff4f"]
+    };
+    const sky = ctx.createLinearGradient(0,52,0,377);
+    const colors = palettes[season];
+    [0,.62,1].forEach((p,i)=>sky.addColorStop(p,colors[i]));
+    rect(184,52,744,340,sky);
+    if (night) {
+      for(let n=0;n<72;n++){
+        const x=198+rand()*720, y=80+rand()*205, s=.37+rand()*1;
+        oval(x,y,s,s,"#ecf1ffab");
+      }
+      glow(522,253,78,"#ff730f35");
+    }
+    function leaf(x,y,size,color,angle) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.scale(size,size);
+      ctx.fillStyle=color;
+      ctx.fill(new Path2D("M0 0Q-7 -1 -11 -7L-6 -6 -10 -13 -4 -10 -5 -16 -2 -14 0 -25 3 -13 7 -18 6 -10 13 -14 8 -7 12 -6Q7 -1 0 0"));
+      ctx.restore();
+    }
+    function blossom(x,y,r,color) {
+      const a=rand()*arc;
+      for(let i=0;i<5;i++){
+        const p=a+arc*i/5;
+        oval(x+Math.cos(p)*r*.52,y+Math.sin(p)*r*.52,r*.58,r*.405,color,p);
+      }
+      oval(x,y,r*.22,r*.22,"#f9bb72");
+    }
+    function tree(flora) {
+      const spring=flora==="sakura";
+      const bark=night?"#281d38":"#724433";
+      const petals = spring?(night?["#ab5885","#d580a6","#ffc7cd","#f2a9bd","#fbe2d7"]:["#d77c87","#ed98a6","#fdbac8","#fff0ed","#ffe1e1"]):
+        (night?["#a62927","#e33c21","#f68220","#ffb049","#d74519"]:["#d3491e","#ef6821","#ff9724","#ffc144","#e75020"]);
+      const bloom=(x,y,s)=>{
+        for(let i=0;i<39;i++) {
+          const a=rand()*arc,d=Math.sqrt(rand());
+          const px=x+Math.cos(a)*s*d, py=y+Math.sin(a)*s*d*.69;
+          const luminance=Math.min(1,Math.max(0, (y-py)/s+.35+rand()*.32));
+          const color=petals[Math.floor(luminance*3.99)];
+          if(spring)blossom(px,py,3+7*rand(),color);
+          else leaf(px,py,.34+rand()*.56,color,a*.52-.65);
+        }
+      };
+      // Two trees on different sides of the street. Gaps above the buildings
+      // keep the observatory and the blinds cord easy to read on a phone.
+      line("M193 320Q243 255 283 235T373 179M259 246Q285 194 266 135",bark,10);
+      line("M238 260Q315 256 378 209M286 228 328 193 331 153M268 182 313 138M320 245 373 252 398 242",bark,4);
+      line("M932 150Q870 159 846 187T730 229M840 188 793 167 721 176",bark,7);
+      line("M894 163 870 208 834 227M862 168 842 134M809 212 772 190M801 207 756 249",bark,3);
+      for(const a of [[253,205,46],[293,163,48],[322,180,38],[361,185,35],[380,167,38],[323,222,29],[364,232,23],[388,243,17],[247,248,32],[750,169,36],[798,165,37],[896,149,50],[848,177,45],[797,209,28],[754,219,23],[860,213,20],[828,227,19]]){
+        bloom(...a);
+      }
+      for(let i=0;i<23;i++) {
+        const x=rand()*680+218,y=rand()*148+196;
+        if(x>476&&x<577)continue;
+        if(spring)oval(x,y,1.7,4,pick(petals),rand()*arc);
+        else leaf(x,y,.23+rand()*.25,pick(petals),rand()*arc);
+      }
+    }
+    if(season==="spring"||season==="autumn") {
+      if(night){
+        const moon=season==="spring"?17:28;
+        glow(631,215,80,season==="spring"?"#ffb2cb72":"#ffad6577");
+        oval(631,215,moon,moon,season==="spring"?"#ffebed":"#ffcd79");
+      } else glow(754,259,124,season==="spring"?"#ffefdcad":"#ff822277");
+      tree(season==="spring"?"sakura":"maple");
+    } else if(season==="summer") {
+      if(night) {
+        function fireworks(cx,cy,r,main,accent) {
+          glow(cx,cy,r*1.5,main+"4b");
+          for(let n=0;n<33;n++){
+            const a=arc*n/33, dx=Math.cos(a),dy=Math.sin(a);
+            const c=pick([main,main,accent,"#fffcc9"]);
+            const l=r*(.78+rand()*.23);
+            for(let k=3;k<10;k++){
+              const t=k/10,x=cx+dx*l*t,y=cy+dy*l*t+11*t*t;
+              ctx.globalAlpha=t*.93;
+              oval(x,y,.5+t,.5+t,c);
+            }
+            ctx.globalAlpha=1;
+            oval(cx+dx*l,cy+dy*l+11,1.7,1.7,c);
+          }
+        }
+        fireworks(326,205,69,"#ff9e4d","#dc5679");
+        fireworks(766,217,58,"#75edfd","#ebeb52");
+        fireworks(626,174,39,"#ff8f9a","#e6acec");
+      } else {
+        function cloud(x,y,s) {
+          const cl=ctx.createLinearGradient(0,y-s*.74,0,y+s*.15);
+          cl.addColorStop(0,"#fffef9");cl.addColorStop(.72,"#edf9ffec");cl.addColorStop(1,"#d1effcd9");
+          for(let i=0;i<80;i++) {
+            const dx=rand()*2-1;
+            const h=1-dx*dx;
+            const r=(.033+rand()*.16)*s;
+            oval(x+dx*s,y-h*s*rand()*.5,r*1.5,r,cl);
+          }
+          oval(x,y,s*1.21,s*.13,cl);
+        }
+        cloud(285,221,99);cloud(395,232,42);cloud(614,207,44);cloud(879,225,84);
+        glow(754,257,86,"#fffaa1b0");
+        // A pair of swifts over the rooftops.
+        line("M351 263q10 -6 19 1 6 -11 14 -12M577 246q7 -5 13 2 5 -6 12 -7","#245073",2.8);
+      }
+    } else {
+      // Snow on the roofline and the layered eaves of fir trees outside.
+      for(const [x,y,w] of [[242,257,22],[292,281,33],[350,284,29],[573,302,26],[647,287,22],[697,287,29],[760,310,30]]){
+        line("M"+x+" "+y+"h"+w,night?"#b8d2f0":"#fbffff",4);
+      }
+      const fir=(x,y,s)=>{
+        ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+        for(let i=0;i<7;i++) {
+          const w=53-6*i,top=-18*i;
+          ctx.fillStyle=night?"#23385b":"#567775";
+          ctx.fill(new Path2D("M0 "+(top-55)+"l"+w+" 53q-"+w+" 11 -"+(w*2)+" 0Z"));
+          for(let z=0;z<20;z++){
+            const dx=rand()*2-1;
+            const dy=Math.abs(dx)*19;
+            oval(dx*w*.92,top-25+dy,w*.21,4+rand()*3,night?"#b1cbee":"#f5ffff",dx*.5);
+          }
+        }
+        ctx.restore();
+      };
+      fir(272,375,1.12);fir(375,383,.76);fir(715,386,.63);fir(939,385,1.31);
+      if(night) {
+        glow(737,216,72,"#b3daffa3");oval(737,216,21,21,"#f2f6ff");
+      } else glow(752,256,93,"#fff6d384");
+      for(let i=0;i<62;i++) {
+        const x=218+rand()*691,y=151+rand()*213,r=rand()*1.75+.8;
+        oval(x,y,r,r,"#fffefaed");
+      }
+    }
+    ctx.restore();
+    if(canvas.dataset.print && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      canvas.getAnimations().forEach(a=>a.cancel());
+      canvas.animate([{opacity:.52},{opacity:1}],{duration:420,easing:"ease-out"});
+    }
+    canvas.dataset.print=season;
+  }
+
+  function sync() {
+    const season=studio.dataset.season;
+    if (!season || !studio.dataset.view || studio.classList.contains("offstage")) return;
+    for(const canvas of prints) {
+      const night=!!canvas.closest(".night");
+      if ((studio.dataset.view==="night")===night) paint(canvas,season,night);
+    }
+  }
+  sync();
+  const changes = new MutationObserver(sync);
+  changes.observe(studio,{attributes:true,attributeFilter:["data-season","data-view","class"]});
+  signal.addEventListener("abort",()=>changes.disconnect(),{once:true});
 });
