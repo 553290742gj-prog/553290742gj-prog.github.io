@@ -91,10 +91,6 @@
   const pagePath = href => new URL(href,root).pathname.replace(/\/index\.html$/, "/");
   const entry = () => window.navigation?.currentEntry;
   const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
-  // Some WebKit builds terminate the page while snapshotting the restored
-  // SVG desk. Use an in-place entrance for studio visits on that engine.
-  const webkit = /AppleWebKit\//.test(navigator.userAgent) &&
-    (!/(?:Chrome|Chromium)\//.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.userAgent));
   // Keep native anchor easing for clicks, never animate reload or history restoration.
   addEventListener("pageshow", () => requestAnimationFrame(() => html.classList.add("smooth")));
   addEventListener("pagehide", () => {
@@ -600,7 +596,9 @@
       // WebKit can lose the page during a view-transition snapshot of a
       // modal backdrop. Sheets already animate their entrance and exit.
       const crossingSheet = state?.portfolioLayer || document.querySelector("dialog[open]");
-      const studioVisit = webkit && (section === "workshop" || document.body.dataset.section === "workshop");
+      // A transition snapshot can swallow the first press or drag on a visible
+      // control. Fade the live prototype instead, including on the way back.
+      const studioVisit = section === "workshop" || document.body.dataset.section === "workshop";
       if (!document.startViewTransition || prefersStill.matches || crossingSheet || studioVisit) {
         replace();
         if ((crossingSheet || studioVisit) && !state?.portfolioLayer && !prefersStill.matches) {
