@@ -5,6 +5,7 @@ window.portfolio.mount(signal => {
   const nav = document.querySelector(".nav");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = hero.querySelector(".studio");
+  const loft = scene.classList.contains("loft");
   const stage = hero.querySelector(".stage");
   const toggle = hero.querySelector(".explode");
   const headline = hero.querySelector(".headline");
@@ -23,7 +24,8 @@ window.portfolio.mount(signal => {
     charm.dataset.object = "charm-"+side;
     charm.setAttribute("aria-label",side === "left" ?
       label("摇摇左边的挂坠","左のチャームを揺らす") : label("摇摇右边的挂坠","右のチャームを揺らす"));
-    charm.style.cssText = "left:88.78%;top:82%;width:2.4%;height:6.5%";
+    charm.style.cssText = loft ? "left:92.44%;top:82.85%;width:2.3%;height:7%" :
+      "left:88.78%;top:82%;width:2.4%;height:6.5%";
     spots.append(charm);
   }
   const controls = [...spots.querySelectorAll("[data-object]")];
@@ -122,11 +124,13 @@ window.portfolio.mount(signal => {
 
   const bell = spots.querySelector('[data-object="bell"]');
   const board = spots.querySelector('[data-object="board"]');
-  board.setAttribute("aria-label",label("打开工作室收藏册","スタジオのコレクションを開く"));
+  if (!loft) board.setAttribute("aria-label",label("打开工作室收藏册","スタジオのコレクションを開く"));
   board.setAttribute("aria-haspopup","dialog");
   board.title = board.getAttribute("aria-label");
   const pane = spots.querySelector('[data-object="window"]');
   const sound = document.getElementById("beat");
+  const probe = spots.querySelector('[data-object="sensor"]');
+  if (probe) probe.setAttribute("aria-description","按住试试压力变化，或按住空格键。回车键打开试玩。");
   const weather = ["clear","rain","snow"];
   let idle, ringCount = 0, lastRing = 0, lastMove = 0;
   function setWeather(index,manualWeather = false) {
@@ -197,11 +201,11 @@ window.portfolio.mount(signal => {
   // player when returning from a case, changing rooms, or seeking.
   function beat() {
     if (!sound || sound.paused || reduced.matches || document.hidden || scene.classList.contains("offstage")) return;
-    const wall = currentRoom().querySelector(".ideas");
+    const wall = loft ? currentRoom() : currentRoom().querySelector(".ideas");
     if (!wall?.getAnimations) return;
     const phase = (sound.currentTime%2)*1000;
     for (const a of wall.getAnimations({subtree:true})) {
-      if (a.animationName === "beat-glow" || a.animationName === "offbeat-glow") {
+      if (["beat-glow","offbeat-glow","loft-nod","probe-eq"].includes(a.animationName)) {
         const drift = Math.abs(a.currentTime%2000 - phase);
         if (drift > 65 && drift < 1935) a.currentTime = phase;
       }
@@ -275,7 +279,7 @@ window.portfolio.mount(signal => {
     if (!compact.matches && el !== touched) {
       // Keep the whole clickable label below the sticky navigation.
       const top = roomTop + el.offsetTop - el.offsetHeight/2;
-      el.classList.toggle("caption-below",top < el.firstElementChild.offsetHeight + 34);
+      el.classList.toggle("caption-below",el.classList.contains("detail-pin") || top < el.firstElementChild.offsetHeight + 34);
       return;
     }
     el.classList.remove("caption-below");
@@ -291,6 +295,181 @@ window.portfolio.mount(signal => {
     el.style.setProperty("--touch-gap", (el.offsetTop - el.offsetHeight/2 - end) + "px");
   }
   const headlines = [...headline.querySelectorAll("a")];
+  // The new print board uses the same history stack as the book and the reel.
+  // All three originals stay out of the page's critical image requests.
+  function wireBoard() {
+    const paper = document.getElementById("pin-notes");
+    const buttons = [...paper.querySelectorAll(".pin-pages button")];
+    const pages = [...paper.querySelectorAll("figure")];
+    const layers = window.portfolioDialog;
+    board.id ||= "pin-board";
+    board.setAttribute("aria-controls",paper.id);
+    function show(index,save=true) {
+      buttons.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(index === i)));
+      pages.forEach((el,i) => el.hidden = i !== index);
+      const image = pages[index].querySelector("img");
+      if (!image.getAttribute("src")) image.src = image.dataset.src;
+      if (save && history.state?.portfolioLayer?.id === paper.id) {
+        try { history.replaceState({...history.state, pinPrint:index},""); } catch {}
+      }
+    }
+    buttons.forEach((btn,i)=>{
+      btn.addEventListener("click",()=>show(i),{signal});
+      btn.addEventListener("keydown",e=>{
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const next = (i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus({preventScroll:true});
+        show(next);
+      },{signal});
+    });
+    paper.addEventListener("click",e=>{
+      if (e.target === paper || e.target.closest(".sheet-x")) layers.close(paper);
+      if (e.target.closest(".pin-stamps")) layers.close(paper,()=>{
+        document.dispatchEvent(new CustomEvent("gj:album",{detail:board}));
+      });
+    },{signal});
+    function openSharedBoard(){
+      if (signal.aborted || location.hash !== "#sketches" || history.state?.portfolioLayer ||
+          document.querySelector("dialog[open]")) return;
+      history.replaceState(history.state,"",location.pathname + location.search);
+      board.click();
+    }
+    addEventListener("hashchange",openSharedBoard,{signal});
+    if (location.hash === "#sketches") requestAnimationFrame(openSharedBoard);
+    return () => {
+      if (history.state?.portfolioLayer?.id === "studio-book") {
+        document.dispatchEvent(new CustomEvent("gj:album",{detail:board}));
+        return;
+      }
+      if (paper.open) return;
+      layers.open(paper,board,"#sketches");
+      const saved = history.state?.pinPrint;
+      show(buttons[saved] ? saved : 0);
+      const layer = history.state?.portfolioLayer;
+      paper.scrollTop = layer?.scrollTop || 0;
+      const focus = layer?.focusId && document.getElementById(layer.focusId);
+      if (focus && paper.contains(focus)) focus.focus({preventScroll:true});
+    };
+  }
+  function wireBlind(){
+    const grip = spots.querySelector(".blind-grip");
+    let open = 55, drag;
+    function move(value) {
+      open = clamp(Math.round(value),0,100);
+      scene.style.setProperty("--drop",(29.35 - open * .25).toFixed(2)+"%");
+      scene.style.setProperty("--pull",(6 + open * .086).toFixed(2)+"%");
+      scene.style.setProperty("--leak",(open/175).toFixed(3));
+      grip.setAttribute("aria-valuenow",open);
+      grip.setAttribute("aria-valuetext",open === 100 ? "已收起" : open === 0 ? "已放下" : "打开 " + open + "%");
+      grip.title = open > 30 ? "上下拖动百叶窗，轻点放下" : "上下拖动百叶窗，轻点收起";
+    }
+    const toggle = ()=>move(open > 30 ? 0 : 100);
+    grip.addEventListener("pointerdown",e=>{
+      if (e.button || !e.isPrimary || separated) return;
+      clearInteraction();
+      const distance = Math.max(44,stage.offsetHeight * .23);
+      drag = {id:e.pointerId, y:e.clientY, start:open, distance, changed:false};
+      grip.setPointerCapture(e.pointerId);
+      scene.classList.add("adjusting");
+    },{signal});
+    grip.addEventListener("pointermove",e=>{
+      if (drag?.id !== e.pointerId) return;
+      const delta = e.clientY - drag.y;
+      if (!drag.changed && Math.abs(delta) < 3) return;
+      drag.changed = true;
+      move(drag.start - delta / drag.distance * 100);
+    },{signal});
+    function release(e){
+      if (!drag || (e?.pointerId != null && e.pointerId !== drag.id)) return;
+      const tap = e?.type === "pointerup" && !drag.changed;
+      const id = drag.id;
+      drag=null;
+      if (grip.hasPointerCapture(id)) grip.releasePointerCapture(id);
+      scene.classList.remove("adjusting");
+      if (tap) toggle();
+    }
+    for (const type of ["pointerup","pointercancel","lostpointercapture"])
+      grip.addEventListener(type,release,{signal});
+    addEventListener("blur",release,{signal});
+    grip.addEventListener("click",e=>{if (!e.detail) toggle()},{signal});
+    grip.addEventListener("keydown",e=>{
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        if (!e.repeat) toggle();
+        return;
+      }
+      const next = {ArrowUp:open+5,ArrowRight:open+5,ArrowDown:open-5,ArrowLeft:open-5,
+        Home:0,End:100,PageUp:open+20,PageDown:open-20}[e.key];
+      if (next == null) return;
+      e.preventDefault();
+      move(next);
+    },{signal});
+    move(open);
+    return release;
+  }
+  // A held press fills the indicator. A tap is still a normal link. This is a
+  // timer-based sketch of the input, not a request for hardware permissions.
+  function wireProbe(){
+    const sensor = spots.querySelector('[data-object="sensor"]');
+    let down = 0, hide = 0, tap = null;
+    const stop = ()=>{
+      clearTimeout(down);
+      clearTimeout(hide);
+      scene.classList.remove("sampling","pushing");
+    };
+    function start(){
+      if (separated) return;
+      stop();
+      tap = clock();
+      scene.classList.add("sampling");
+      scene.classList.add("pushing");
+      down = setTimeout(()=>{
+        if (!scene.classList.contains("pushing")) return;
+        info.textContent="压力示意已满，轻点打开 AR 闯关。";
+      },650);
+    }
+    function release(){
+      if (tap == null) return;
+      tap = null;
+      clearTimeout(down);
+      scene.classList.remove("pushing");
+      hide = setTimeout(stop,480);
+    }
+    let held = false;
+    sensor.addEventListener("pointerdown",e=>{
+      if (!e.isPrimary || e.button) return;
+      held = false;
+      start();
+    },{signal});
+    sensor.addEventListener("contextmenu",e=>{if(tap!=null)e.preventDefault()},{signal});
+    sensor.addEventListener("pointerup",()=>{
+      if (tap!=null && clock()-tap>450) held=true;
+      release();
+    },{signal});
+    sensor.addEventListener("pointercancel",release,{signal});
+    sensor.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")release()},{signal});
+    sensor.addEventListener("click",e=>{
+      if (!held || !e.detail) return;
+      held=false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      activate(sensor,e.pointerType === "touch" || touchOnly.matches);
+    },{capture:true,signal});
+    sensor.addEventListener("keydown",e=>{
+      if(e.code!=="Space")return;
+      e.preventDefault();
+      if(!e.repeat)start();
+    },{signal});
+    sensor.addEventListener("keyup",e=>{if(e.code==="Space")release()},{signal});
+    sensor.addEventListener("blur",release,{signal});
+    addEventListener("blur",release,{signal});
+    signal.addEventListener("abort",stop,{once:true});
+    return ()=>{held=false;tap=null;stop()};
+  }
+  const openBoard = loft ? wireBoard() : null;
+  const settleBlind = loft ? wireBlind() : null;
+  const resetProbe = loft ? wireProbe() : null;
   const previews = new Map([[headlines[0],"design"],[headlines[1],"monitor"],[headlines[2],"vinyl"]]);
   function activate(el, touch = false) {
     clearTimeout(timeout);
@@ -311,7 +490,10 @@ window.portfolio.mount(signal => {
       scene.dataset.active = active.dataset.object || previews.get(active);
       if (active === cat) pat();
       if (active === headlines[2]) nudge("poster");
-      if (scene.dataset.active === "seat") turnUntil = clock() + 360;
+      if (scene.dataset.active === "seat") {
+        if (loft) prepareTurn(currentRoom());
+        turnUntil = clock() + 360;
+      }
       if (["cat","pad","plant","board","lantern","poster"].includes(scene.dataset.active)) {
         nudge(scene.dataset.active);
       }
@@ -328,6 +510,14 @@ window.portfolio.mount(signal => {
     activate(null);
     request();
   }
+  // On iOS a real finger can produce a synthetic mouse click after touchend.
+  // Keep the press source on this object only. Enter and actual mouse clicks
+  // still follow the link immediately, including on hybrid hardware.
+  let finger = null;
+  spots.addEventListener("pointerdown",e=>{
+    finger = e.pointerType === "touch" ? e.target.closest("[data-object]") : null;
+  },{signal,passive:true,capture:true});
+  spots.addEventListener("pointercancel",()=>{finger=null},{signal,passive:true});
   [...controls,...headlines].forEach(el => {
     el.addEventListener("pointerenter", e => {
       if (e.pointerType === "touch" || (compact.matches && previews.has(el))) return;
@@ -347,8 +537,9 @@ window.portfolio.mount(signal => {
     },{signal});
     if (previews.has(el)) return;
     el.addEventListener("click", e => {
-      const tap = e.pointerType === "touch" ||
+      const tap = e.pointerType === "touch" || (e.detail && finger === el) ||
           (e.detail && !e.pointerType && touchOnly.matches);
+      finger = null;
       if (el.matches("a")) {
         // Both lighting modes use the same touch rule. The label stays part of
         // the real link, so a second tap, a mouse click or Enter navigates normally.
@@ -381,7 +572,10 @@ window.portfolio.mount(signal => {
       if (el.matches(".charm-control")) swingCharms(el.dataset.object);
       if (el === pane) setWeather((weather.indexOf(scene.dataset.weather)+1)%weather.length,true);
       if (["lantern","board","plant","toast","bell"].includes(el.dataset.object)) press(el.dataset.object);
-      if (el === board) document.dispatchEvent(new CustomEvent("gj:album",{detail:el}));
+      if (el === board) {
+        if (openBoard) openBoard();
+        else document.dispatchEvent(new CustomEvent("gj:album",{detail:el}));
+      }
       if (!reduced.matches && el.dataset.object === "window") {
         scene.getAnimations({subtree:true}).forEach(a => {
           if (a.animationName?.startsWith("window-")) a.currentTime = 0;
@@ -406,10 +600,34 @@ window.portfolio.mount(signal => {
   });
   addEventListener("blur",clearInteraction,{signal});
 
+  // Frame zero is already in the main sheet. Fetch the other poses on intent.
+  // A slow or failed request must not hold back the rest of the studio.
+  async function prepareTurn(group) {
+    if (reduced.matches || !group.classList.contains("ready") ||
+        group.classList.contains("turn-ready") || group.dataset.turnLoading ||
+        clock() < Number(group.dataset.turnRetry || 0)) return;
+    const img = group.querySelector(".seat-frames");
+    group.dataset.turnLoading = "1";
+    try {
+      img.fetchPriority = "high";
+      if (group.dataset.turnRetry) img.removeAttribute("srcset");
+      else img.srcset = img.dataset.srcset;
+      img.src = group.dataset.turnRetry ? window.portfolio.retryAsset(img.dataset.src,Date.now()) : img.dataset.src;
+      await img.decode();
+      if (signal.aborted) return;
+      delete group.dataset.turnRetry;
+      group.classList.add("turn-ready");
+      request();
+    } catch {
+      group.dataset.turnRetry = clock()+1200;
+    } finally {
+      delete group.dataset.turnLoading;
+    }
+  }
   // A damped turn moves the seat through 25 real camera poses, reversing from its
   // current angle when the pointer changes direction. No background animation loop.
   function swivel(dt, now) {
-    const target = reduced.matches || separated ? 0 :
+    const target = reduced.matches || separated || (loft && !currentRoom().classList.contains("turn-ready")) ? 0 :
       (scene.dataset.active === "seat" || now < turnUntil ? 22 : 0);
     if (target === angle && !velocity) {
       if (target && now < turnUntil && scene.dataset.active !== "seat") request();
@@ -441,6 +659,8 @@ window.portfolio.mount(signal => {
     spots.toggleAttribute("inert",split);
     wake();
     if (split) {
+      settleBlind?.();
+      resetProbe?.();
       clearInteraction();
       stopReleases();
     }
@@ -504,11 +724,23 @@ window.portfolio.mount(signal => {
     headline.style.transform = scroll ? "translateY(" + (-scroll*34) + "px)" : "";
   }
 
-  // Use the existing high-resolution cart rendering; the pivots share the
-  // brass ring, and the second charm follows the first a beat later.
+  // Each keepsake pivots from the ring. The second charm follows the first.
   function swingCharms(name) {
     const cart = currentRoom().querySelector(".p-cart");
     if (reduced.matches || separated || !cart.closest(".ready")) return;
+    if (loft) {
+      for (const side of ["left","right"]) {
+        const slice = currentRoom().querySelector(".p-charm-"+side+" .slice");
+        const hit = name === "charm-"+side;
+        const amplitude = (hit ? 17 : 8) * (name === "charm-left" ? 1 : -1);
+        const start = getComputedStyle(slice).transform;
+        slice.getAnimations().forEach(a=>a.cancel());
+        slice.animate([{transform:start},...[1,-.54,.3,-.14,.06,0].map(angle=>({
+          transform:"rotate("+(angle * amplitude)+"deg)"
+        }))],{duration:hit ? 1050 : 900,delay:hit ? 0 : 95,easing:"ease-out",fill:"backwards"});
+      }
+      return;
+    }
     if (!cart.querySelector(".fob")) {
       const base = cart.querySelector(".slice");
       for (const side of ["left","right"]) {
@@ -529,6 +761,43 @@ window.portfolio.mount(signal => {
   }
   // The windows, miniatures on the monitor and an extra beam of light
   // belong to the existing planes. No additional image or video requests.
+  function installScreen(group) {
+    // A non-uniform field on two depth planes. Each plane repeats at exactly
+    // one pane height, so no sprite jumps at the end of a fall cycle.
+    group.querySelectorAll(".weather-pane i").forEach((layer,level)=>{
+      let dots = "";
+      for(let i=0;i<(level ? 37 : 21);i++) {
+        const x = (47*i*i + 157*i + level*83 + 22) % 677;
+        const y = (109*i + 41*i*i + level*97 + 17) % 315 + 3;
+        const r = (level ? .74 : 1.5) + ((i*7)%13)/12;
+        dots += '<circle cx="'+x+'" cy="'+y+'" r="'+r.toFixed(1)+'" opacity="'+(.45+((i*5)%7)/12).toFixed(2)+'"/>';
+      }
+      layer.insertAdjacentHTML("beforeend",'<svg class="powder" viewBox="0 0 680 644" preserveAspectRatio="none">'+dots+'<g transform="translate(0 322)">'+dots+'</g></svg>');
+    });
+    const lights = group.querySelector(".tower-lights");
+    lights.setAttribute("viewBox","0 0 1774 887");
+    lights.firstElementChild.setAttribute("d","M504 130V245M496 205H512M496 251H512M497 249Q489 319 458 366M510 249Q518 322 548 366M489 275H518M476 334H531");
+    const monitor = group.querySelector(".editor");
+    monitor.insertAdjacentHTML("afterend",'<div class="monitor-probe"></div>');
+    if (!group.classList.contains("night")) return;
+    // The tiny cat belongs to the night screen and follows the site's own loop.
+    const bars = [7,12,9,16,10,21,15,6,9,17,8,12,9,6];
+    const levels = (values,x)=>values.map((v,i)=>'<rect x="'+(x + i * 4)+
+      '" y="'+(63-v)+'" width="2" height="'+v+'" style="--i:'+i+'"/>').join("");
+    monitor.insertAdjacentHTML("beforebegin",`
+      <div class="monitor-art">
+        <svg viewBox="0 0 160 94" shape-rendering="crispEdges" fill="#ff8943">
+          <g class="eq" opacity=".87">${levels(bars,3)}${levels([...bars].reverse(),103)}</g>
+          <g class="loft-kitty" transform="translate(0 0)">
+            <path d="M62 58V40H65V28H69V31H73V35H87V31H91V28H95V40H98V58H94V62H66V58Z"/>
+            <path fill="#bd4619" d="M66 32H69V36H66ZM91 32H94V36H91ZM74 35H77V41H74ZM79 35H82V43H79ZM84 35H87V41H84ZM62 50H68V53H62ZM92 50H98V53H92Z"/>
+            <path fill="#ffdfaa" d="M71 52H75V50H85V52H89V59H85V62H75V59H71Z"/>
+            <path fill="#3a1f1b" d="M69 48H72V45H75V48H78V50H75V48H72V50H69ZM82 48H85V45H88V48H91V50H88V48H85V50H82ZM78 52H82V55H78Z"/>
+          </g>
+          <path fill="#fff0be" opacity=".65" d="M60 67H100V68H60Z"/>
+        </svg>
+      </div>`);
+  }
   function studioDetails(group) {
     // Repeat exactly one pane height. Stagger the two planes to keep
     // rain from resembling uniform scan lines on a small screen.
@@ -581,6 +850,7 @@ window.portfolio.mount(signal => {
   // this room is requested, then swap the poster for decoded sheets together.
   function details(group) {
     studioDetails(group);
+    if (loft) installScreen(group);
     const pad = group.querySelector(".p-pad .slice");
     for (let i = 0; i < 4; i++) pad.append(document.createElement("i"));
     // Crop the tips from this room's decoded sprite sheet. The overlap stays
@@ -596,8 +866,15 @@ window.portfolio.mount(signal => {
     }
   }
   const loading = new Set(), requested = new Set();
+  // The poster has links and a working pinboard. Avoid offering invisible
+  // animations as keyboard controls until the visitor opts into the layers.
+  const movingOnly = loft ? [...spots.querySelectorAll(".blind-grip,button.prop-control")].filter(el=>el!==board) : [];
+  function staticRoom(isStatic) {
+    for (const el of movingOnly) el.hidden = isStatic;
+  }
   function offer(group,retry=false) {
     if (group !== currentRoom() || group.classList.contains("ready")) return;
+    staticRoom(true);
     toggle.hidden = false;
     toggle.dataset.load = retry ? "retry" : "more";
     toggle.disabled = false;
@@ -631,7 +908,7 @@ window.portfolio.mount(signal => {
       toggle.setAttribute("aria-busy","true");
       toggle.querySelector("span").textContent = label("加载中…","読込中…");
     }
-    const imgs = [...group.querySelectorAll(".layer img,img.layer")];
+    const imgs = [...group.querySelectorAll(".layer img,img.layer")].filter(img=>!loft || !img.matches(".seat-frames"));
     for (const img of imgs) {
       if (!img.dataset.src || img.hasAttribute("src")) continue;
       img.fetchPriority = "low";
@@ -665,6 +942,8 @@ window.portfolio.mount(signal => {
     details(group);
     group.classList.add("ready");
     if (currentRoom() === group) {
+      staticRoom(false);
+      if (loft && scene.dataset.active === "seat") prepareTurn(group);
       toggle.hidden = false;
       delete toggle.dataset.load;
       toggle.disabled = false;
@@ -674,12 +953,15 @@ window.portfolio.mount(signal => {
     }
   }
   function syncMode() {
+    settleBlind?.();
+    resetProbe?.();
     clearInteraction();
     wake();
     beat();
     if (root.dataset.theme !== "dark" || !scene.classList.contains("late-session")) lateSession(false);
     const room = currentRoom();
     toggle.hidden = !room.classList.contains("ready");
+    staticRoom(toggle.hidden && window.portfolio.lite());
     if (toggle.hidden && manual) setManual(false);
     if (!toggle.hidden && toggle.dataset.load) {
       delete toggle.dataset.load;
@@ -756,9 +1038,10 @@ window.portfolio.mount(signal => {
       }
     }
     highlight(nearest ? currentRoom().querySelector(nearest.selector) : null);
+    if (loft && nearest?.selector === ".p-seat .slice") prepareTurn(currentRoom());
   }
   stage.addEventListener("pointermove",event => {
-    if (reduced.matches || separated || event.pointerType !== "mouse") return;
+    if (reduced.matches || separated || scene.classList.contains("adjusting") || event.pointerType !== "mouse") return;
     motion = event;
     request();
   },{signal,passive:true});

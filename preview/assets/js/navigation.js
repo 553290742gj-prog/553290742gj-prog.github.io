@@ -308,7 +308,7 @@
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || e.defaultPrevented || !isPlain(e) || a.target || a.hasAttribute("download") || !internal(a)) return;
-    const sheet = a.closest("#quick-cv[open], #reel-dialog[open]") && history.state?.portfolioLayer;
+    const sheet = a.closest("#quick-cv[open], #reel-dialog[open], #pin-notes[open]") && history.state?.portfolioLayer;
     if (!sheet && path(a.href) === path(location.href)) {
       if (!a.classList.contains("skip-studio") && !a.closest("dialog") && jumpFar(new URL(a.href))) e.preventDefault();
       return;
@@ -728,7 +728,7 @@
     // A project can also be opened from its own menu. Rebuild its
     // return link if we cross that boundary without changing pathname.
     const viaSheet = [event.state?.portfolioLayer?.id, active?.dialog.id].some(
-      id => id === "quick-cv" || id === "reel-dialog");
+      id => id === "quick-cv" || id === "reel-dialog" || id === "pin-notes");
     const next = event.state?.portfolioSource;
     if (path(location.href) !== current || (viaSheet && (next?.key !== source?.key || next?.url !== source?.url))) {
       // Stop browser history from easing toward the destination's saved scroll
