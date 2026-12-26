@@ -1,10 +1,25 @@
 /* 1774 × 887 camera. All motion is local to a plane, including the blind. */
-.studio.loft{--toast-shift:0%;--drop:16.2%;--pull:8.725%;--leak:.14;--probe:0}
+.studio.loft{--toast-shift:0%;--drop:11.7%;--pull:10.075%;--leak:.14;--probe:0}
 @media(max-width:760px) and (orientation:portrait){
   .hero .stage:has(.loft){width:96vw}
 }
+/* Let the upper plate fade in normal source-over compositing. The lower
+   room stays opaque during the fade, then stops painting. Rapid reversals
+   cancel the pending visibility transition without a timer or a second mix. */
+.studio.loft .day{opacity:1}
+.studio.loft .night,.studio.loft .p-lantern::after{mix-blend-mode:normal}
+.studio.loft.late-session .night :is(.room,.empty,.p-couch,.ideas,.garden,.p-bench,.p-vr,.p-seat,.p-lantern){filter:brightness(.84) saturate(.94)}
+.studio.loft[data-view=day] .day{visibility:visible;transition:none}
+.studio.loft[data-view=day] .night{visibility:hidden;opacity:0;transition:opacity .38s var(--ease),visibility 0s .4s}
+.studio.loft[data-view=night] .night{visibility:visible;opacity:1;transition:opacity .38s var(--ease)}
+.studio.loft[data-view=night] .day{visibility:hidden;transition:visibility 0s .4s}
+.studio.loft[data-immediate] .scene{transition:none}
+.studio.loft .layer{backface-visibility:visible}
+@media(prefers-reduced-motion:reduce){
+  .studio.loft[data-view] .scene{transition:none}
+}
 .loft .seat-frames{height:500%;visibility:hidden}
-.loft .ready.turn-ready .seat-frames{visibility:visible}
+.loft .ready.turn-ready .seat-frames{visibility:inherit}
 .loft .turn-ready .p-seat .slice>img:first-child{visibility:hidden}
 /* Render original workshop prints inside the notepaper edges. Cut around the
    red and navy pushpins, folded sheet and the square yellow note. */
@@ -23,8 +38,8 @@
 .loft .pinned-sensor-rig>div{left:0;width:102%}
 .loft .pinned-gates,.loft .pinned-sensor-rig{filter:sepia(.2) brightness(.91)}
 .loft .night .pinned{filter:brightness(.62) sepia(.18) saturate(.72)}
-.loft .p-floor{mask-image:linear-gradient(transparent,#000 26%,#000 81%,transparent)}
-.loft .p-floor .slice{mask-image:linear-gradient(to right,transparent,#000 14%,#000 78%,transparent 99%)}
+/* The baked shadow in linen.webp fades out before the edge of the slab. */
+.loft .night :is(.p-bench,.p-seat,.p-cart,.p-plant) .slice:not(.near){filter:brightness(1.1)}
 .loft .slice.near{filter:brightness(1.045)}
 .loft :is(.p-board,.p-poster,.p-vinyl) .slice{filter:drop-shadow(1px 3px 3px #44200038)}
 .loft :is(.p-board,.p-poster,.p-vinyl) .slice.near{filter:drop-shadow(1px 4px 4px #28140a40) brightness(1.075)}
@@ -74,10 +89,12 @@
 .loft :is(.p-toast,.p-cat) .slice{transform-origin:50% 93%;filter:drop-shadow(1px 2px 1.7px #56270b4f)}
 .loft :is(.p-toast,.p-cat) .slice.near{filter:drop-shadow(1px 2px 1.7px #56270b4f) brightness(1.05)}
 .loft .night :is(.p-cat,.p-toast)::before{filter:brightness(.6)}
+.loft .scene .p-toast{rotate:6deg;transform-origin:50% 94%}
+.loft .scene .p-cat{rotate:-5deg;transform-origin:50% 90%}
 .hero .studio.loft .scene .p-toast .slice{rotate:0deg}
 .loft .p-toast .slice::after{background:radial-gradient(ellipse 10% 9% at 26% 66%,#ff753e88,transparent),radial-gradient(ellipse 10% 9% at 72% 65%,#ff753e88,transparent)}
-.loft.snuggling .day .p-cat{translate:-16% 0}
-.loft.snuggling .day .p-toast{translate:14% 0}
+.loft.snuggling .day .p-cat{translate:-2.6% 0}
+.loft.snuggling .day .p-toast{translate:2.5% 0}
 .loft .p-cat .face{clip-path:polygon(0 43%,10% 37%,21% 24%,34% 16%,63% 15%,82% 24%,94% 35%,100% 41%,100% 100%,0 100%)}
 .loft .p-cat .left-ear{clip-path:polygon(0 0,36% 0,36% 29%,12% 41%,0 48%)}
 .loft .p-cat .right-ear{clip-path:polygon(63% 0,100% 0,100% 45%,80% 38%,63% 27%)}
@@ -233,7 +250,7 @@
   position:absolute;content:"";inset:0;opacity:var(--leak);transition:opacity .38s;pointer-events:none;
   background:radial-gradient(ellipse 56% 48% at 60% 55%,#fff3bc66,transparent)
 }
-.loft .p-floor::before{z-index:1;mask-image:linear-gradient(to right,transparent,#000 20%,#000 67%,transparent)}
+.loft .p-floor::before{z-index:1}
 .loft .night .p-floor::before,.loft .night .p-couch::after{display:none}
 .loft .p-couch::after{background:radial-gradient(ellipse 42% 24% at 60% 50%,#fff2bbab,transparent)}
 .loft .detail-pin:not(.touch-label) span{--gap:13px}
@@ -309,4 +326,38 @@
  .loft :is(.track-display,.monitor-probe,.probe-arm){transition:none}
  .loft .monitor-probe::after,.loft .night .desk::before{transition:none}
  .loft [data-object=seat]:active::after{opacity:1}
+}
+
+/* The view through the glass is independent of the blind. The city stays
+   behind the window frames, plant and shade. Only the reflected light
+   crosses the sill. The poster also supports the season control. */
+.loft .scene:not(.ready) .sky{visibility:inherit}
+.loft .window-view{
+  position:absolute;left:10.37204%;top:5.86246%;width:41.93912%;height:38.33145%;pointer-events:none
+}
+.loft[data-season=winter]{--glass:#cfeaff57;--bounce:#badfff4a}
+.loft[data-season=spring]{--glass:#ffb4b669;--bounce:#ffb39851}
+.loft[data-season=summer]{--glass:#ffdf8559;--bounce:#fce69746}
+.loft[data-season=autumn]{--glass:#ff924663;--bounce:#ff974a51}
+.loft[data-weather=rain]{--glass:#849fc95b;--bounce:#9ea6d545}
+.loft[data-weather=snow]{--glass:#d9f2ff62;--bounce:#bdd9ff58}
+.loft .window-view + .sky-fx,.loft .weather-pane{pointer-events:none}
+.loft .sky .window-view{z-index:0}
+.loft .sky .weather-pane::before{display:none}
+.loft .sky .window-view~.sky-fx{z-index:1}
+.loft .sky .venetian{z-index:2}
+.loft .lounge::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:calc(.38 + var(--leak));
+  background:radial-gradient(ellipse 28% 15% at 32% 44%,var(--glass),transparent 89%),
+             radial-gradient(ellipse 16% 34% at 49% 62%,var(--bounce),transparent 83%)
+}
+.loft .night .lounge::before{opacity:.75}
+.loft .p-couch::after{
+  background:radial-gradient(ellipse 51% 37% at 52% 38%,var(--glass),transparent)
+}
+.loft .p-floor::before{background:radial-gradient(ellipse 46% 41% at 50% 51%,var(--bounce),transparent)}
+.loft .night .p-couch::after{display:block;opacity:.25}
+@media(max-width:760px){
+  .loft .spots [data-object=cat]{margin-left:0}
+  .loft .spots .prop-control[data-object=toast]{margin-left:-.55%}
 }
