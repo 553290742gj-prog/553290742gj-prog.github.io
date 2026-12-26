@@ -173,7 +173,7 @@
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     // Mobile browser chrome, late-loading images and a case with saved progress
     // can shift the entire document. Keep the selected work under the same eye line.
-    if (el?.id && el.matches(".card,.prototype,#lab-link,#ui-more,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+    if (el?.id && el.matches(".card,.prototype,#draw-log,#lab-link,#ui-more,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
       const box = el.getBoundingClientRect();
       if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
     }
@@ -334,9 +334,19 @@
       else back();
       return;
     }
-    // Carry the selected sample only on the explicit handoff from the home demo.
+    // Only explicit links between related examples transfer the selected inputs.
     // A pasted URL, the studio monitor and the general gallery link stay independent.
     if (a.id === "ui-full" && !a.dataset.record && demos["#ui"]) state.portfolioTrial = {...demos["#ui"]};
+    if (a.id === "to-track-studio") {
+      const desk = demos["projects/speechplay.html#teacher-desk"];
+      if (desk) state.portfolioTrial = {
+        tab:1, run:desk.selected, last:desk.last, plan:desk.plan, undo:desk.undo
+      };
+    }
+    if (a.id === "to-quest-studio" && history.state?.makingNote?.adjusted) {
+      const level = 1023 - Number(history.state.makingNote.value);
+      if (Number.isFinite(level)) state.portfolioTrial = {tab:2, level, fromSensor:true};
+    }
     if (a.dataset.record && a.hash === "#test-log") state.portfolioTrial = {record:a.dataset.record};
     if (a.id === "sample-action" && a.dataset.record) state.portfolioTrial = {tab:0,record:a.dataset.record};
     if (a.dataset.origin) {

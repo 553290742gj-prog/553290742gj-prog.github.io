@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@view-transition {navigation:auto}</style>
 <title>预览 · 双语面谈室 · 郭骏 AI 作品</title>
-<meta name="description" content="练习中文或日语面谈时，点一下「等一下」，虚拟老师就会留出思考时间。">
+<meta name="description" content="在 Unity 里调试老师的坐姿、视线和说话节奏。">
 <meta name="theme-color" content="#f5f5f3">
 <script>
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
@@ -21,25 +21,26 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="alternate" hreflang="ja" href="https://553290742gj-prog.github.io/ja/ai/teacher.html">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="预览 · 双语面谈室 · 郭骏 AI 作品">
-<meta property="og:description" content="练习中文或日语面谈时，点一下「等一下」，虚拟老师就会留出思考时间。">
+<meta property="og:description" content="在 Unity 里调试老师的坐姿、视线和说话节奏。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/preview/ai/teacher.html">
-<meta property="og:image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-teacher.jpg">
+<meta property="og:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ai-teacher.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-teacher.jpg">
-<meta itemprop="image" content="https://553290742gj-prog.github.io/assets/share/zh/ai-teacher.jpg">
+<meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ai-teacher.jpg">
+<meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ai-teacher.jpg">
 <link rel="stylesheet" href="../assets/css/style.css?v=4bbe90fe73">
 <link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=dcd6cd347f" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
-<script src="../assets/js/navigation.js?v=1b091ac19e" defer></script>
+<link rel="stylesheet" href="../assets/css/editorial.css?v=92ed73625e">
+<script src="../assets/js/navigation.js?v=ba0b225e1f" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
-<script src="../assets/js/extras.js?v=0b225cea8e" defer></script>
-<script src="../assets/js/site.js?v=bfc4403766" defer></script>
-<script src="../assets/js/visit.js?v=db72f4e7cc" defer></script>
+<script src="../assets/js/extras.js?v=840bebcc06" defer></script>
+<script src="../assets/js/site.js?v=048e1bb067" defer></script>
+<script src="../assets/js/visit.js?v=57a0a95d60" defer></script>
 <script src="../assets/js/ai.js?v=dc438b1048" defer></script>
-<script src="../assets/js/interactions.js?v=0f48bd47f1" defer></script>
+<script src="../assets/js/interactions.js?v=607c12fab9" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -83,14 +84,14 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <header>
     <div class="kicker">交流练习 · 角色制作</div>
     <h1>双语面谈室 <small class="status">正在开发中</small></h1>
-    <p>练习中文或日语面谈时，点一下「等一下」，虚拟老师就会留出思考时间。</p>
+    <p>在 Unity 里调试老师的坐姿、视线和说话节奏。</p>
   </header>
   <div class="ai-body">
     <div class="ai-gallery">
       <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">对话场景</button><button type="button" aria-controls="frame-1" aria-pressed="false">造型探索</button><button type="button" aria-controls="frame-2" aria-pressed="false">四视图</button><button type="button" aria-controls="frame-3" aria-pressed="false">模型拆分</button><button type="button" aria-controls="frame-4" aria-pressed="false">表情测试</button><button type="button" aria-controls="frame-5" aria-pressed="false">日语界面</button><button type="button" aria-controls="frame-6" aria-pressed="false">▶ 双语演示</button></div>
       <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../../assets/ai/teacher/meeting.webp" data-lb title="点击放大"><img hidden decoding="async" alt="对话场景 · 图 1"><noscript><img src="../../assets/ai/teacher/meeting.webp" loading="lazy" alt="对话场景 · 图 1"></noscript></a></div><figcaption>Unity 中的中文面谈，练习者可以选择下一题。</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-media single"><a href="../../assets/ai/teacher/concept.webp" data-lb title="点击放大"><img hidden decoding="async" alt="造型探索 · 图 1"><noscript><img src="../../assets/ai/teacher/concept.webp" loading="lazy" alt="造型探索 · 图 1"></noscript></a></div><figcaption>角色早期设定，比较站姿和进入房间后的坐姿。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/teacher/pose.webp" data-lb title="点击放大"><img hidden decoding="async" alt="四视图 · 图 1"><noscript><img src="../../assets/ai/teacher/pose.webp" loading="lazy" alt="四视图 · 图 1"></noscript></a></div><figcaption>调整为 A 字站姿后生成的四个视角。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/teacher/mesh.webp" data-lb title="点击放大"><img hidden decoding="async" alt="模型拆分 · 图 1"><noscript><img src="../../assets/ai/teacher/mesh.webp" loading="lazy" alt="模型拆分 · 图 1"></noscript></a></div><figcaption>从整体模型分离出头发、衣物和鞋等部件。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media single"><a href="../../assets/ai/teacher/faces.webp" data-lb title="点击放大"><img hidden decoding="async" alt="表情测试 · 图 1"><noscript><img src="../../assets/ai/teacher/faces.webp" loading="lazy" alt="表情测试 · 图 1"></noscript></a></div><figcaption>检查不同口型、视线和眨眼状态下的面部表现。</figcaption></figure><figure class="ai-frame" id="frame-5"><div class="ai-media single"><a href="../../assets/ai/teacher/jp.webp" data-lb title="点击放大"><img hidden decoding="async" alt="日语界面 · 图 1"><noscript><img src="../../assets/ai/teacher/jp.webp" loading="lazy" alt="日语界面 · 图 1"></noscript></a></div><figcaption>同一间面谈室的日语练习入口。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="ai-clip" style="--ratio:896/960"><video data-clip-key="voice" controls playsinline preload="none" width="896" height="960" aria-label="实机近景，观察老师写字、拿杯子与说话时的动作。" hidden data-poster="../assets/ai/teacher/writing.webp?v=eee34f038c" data-src="../../assets/ai/teacher/voice.mp4?v=90d7d39459"><track src="../assets/previews/voice.zh.vtt?v=802761f244" kind="captions" srclang="zh" label="中文" default></video><noscript><video data-clip-key="voice" controls playsinline preload="none" width="896" height="960" aria-label="实机近景，观察老师写字、拿杯子与说话时的动作。" poster="../assets/ai/teacher/writing.webp?v=eee34f038c" src="../../assets/ai/teacher/voice.mp4?v=90d7d39459"><track src="../assets/previews/voice.zh.vtt?v=802761f244" kind="captions" srclang="zh" label="中文" default></video></noscript></div><figcaption>实机近景，观察老师写字、拿杯子与说话时的动作。</figcaption></figure></div>
     </div>
-    <div class="ai-copy" id="story"><h2>老师该怎么看着你？</h2><p>面谈时，持续的注视也可能让人紧张。我在练习者打字或选择「等一下」时，让老师暂时移开视线。</p><h2>从双手交握到双臂张开</h2><p>第一版设定图里，老师双手交握，四视图也保留了这个姿势。为了方便后续绑定，我改用双臂张开的正面图，再用 Tripo 生成四视图。</p><h2>分两种语言调动作</h2><p>我在 Blender 里整理部件、调整发型和表情，再到 Unity 里检查坐姿和视线。中文和日语的停顿不同，点头和口型也要分别调整。</p><div class="ai-tools">Figma AI · Tripo · Blender · Unity</div></div>
+    <div class="ai-copy" id="story"><h2>视线和停顿</h2><p>练习者打字或点「等一下」时，老师会短暂移开视线。中文和日语录音里的停顿不同，我分别调整了点头和口型。</p><h2>角色绑定</h2><p>第一版设定图里，老师双手交握，不便绑定。我换成双臂张开的站姿，再用 Tripo 生成四视图，在 Blender 里整理模型。</p><div class="ai-tools">Figma AI · Tripo · Blender · Unity</div></div>
   </div>
   <div class="pn">
     <a href="style-draw.html"><span>← 上一个</span><b>Style Draw 衣橱风格局</b></a>

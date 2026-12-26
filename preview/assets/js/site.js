@@ -97,7 +97,9 @@ window.portfolio.mount(signal => {
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialogs.close(menu);
   });
 
-  const reveal = document.querySelectorAll("[data-reveal]");
+  // Keep reading copy immediately available. Only the project media enter on scroll.
+  const reveal = document.querySelectorAll(ja ? "[data-reveal]" : ".card[data-reveal],.pages a[data-reveal]");
+  if (!ja) document.querySelectorAll("[data-reveal]:not(.card,.pages a)").forEach(el => el.classList.add("in"));
   if (reduce || html.classList.contains("resuming") || !("IntersectionObserver" in window)) {
     reveal.forEach(el => el.classList.add("in"));
   } else {
@@ -107,7 +109,7 @@ window.portfolio.mount(signal => {
         entry.target.classList.add("in");
         io.unobserve(entry.target);
       }
-    }, {rootMargin: "0px 0px 42px 0px"});
+    }, {rootMargin: ja ? "0px 0px 42px 0px" : "0px 0px 96px 0px"});
     reveal.forEach(el => io.observe(el));
     signal.addEventListener("abort", () => io.disconnect());
   }

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@view-transition {navigation:auto}</style>
 <title>预览 · Style Draw 衣橱风格局 · 郭骏 AI 作品</title>
-<meta name="description" content="运营说一句话生成草稿，玩家答五道题拿穿搭卡。两端共用一份配置，发布前先校验。">
+<meta name="description" content="给运营人员做的活动编辑器。这里演示的是一场会员日穿搭测试。">
 <meta name="theme-color" content="#f5f5f3">
 <script>
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
@@ -21,7 +21,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="alternate" hreflang="ja" href="https://553290742gj-prog.github.io/ja/ai/style-draw.html">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="预览 · Style Draw 衣橱风格局 · 郭骏 AI 作品">
-<meta property="og:description" content="运营说一句话生成草稿，玩家答五道题拿穿搭卡。两端共用一份配置，发布前先校验。">
+<meta property="og:description" content="给运营人员做的活动编辑器。这里演示的是一场会员日穿搭测试。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/preview/ai/style-draw.html">
 <meta property="og:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/style-draw.jpg?v=79c1ae995d">
 <meta property="og:image:width" content="1200">
@@ -33,13 +33,14 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="stylesheet" data-section="ai" href="../assets/css/ai.css?v=dcd6cd347f" media="all">
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
-<script src="../assets/js/navigation.js?v=1b091ac19e" defer></script>
+<link rel="stylesheet" href="../assets/css/editorial.css?v=92ed73625e">
+<script src="../assets/js/navigation.js?v=ba0b225e1f" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
-<script src="../assets/js/extras.js?v=0b225cea8e" defer></script>
-<script src="../assets/js/site.js?v=bfc4403766" defer></script>
-<script src="../assets/js/visit.js?v=db72f4e7cc" defer></script>
+<script src="../assets/js/extras.js?v=840bebcc06" defer></script>
+<script src="../assets/js/site.js?v=048e1bb067" defer></script>
+<script src="../assets/js/visit.js?v=57a0a95d60" defer></script>
 <script src="../assets/js/ai.js?v=dc438b1048" defer></script>
-<script src="../assets/js/interactions.js?v=0f48bd47f1" defer></script>
+<script src="../assets/js/interactions.js?v=607c12fab9" defer></script>
 </head>
 <body id="top" data-section="ai">
 <audio id="beat" src="../../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -83,7 +84,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <header>
     <div class="kicker sd-owner">个人项目 · 独立设计与开发<a id="to-draw-studio" data-origin="Style Draw" href="../ui.html#draw">打开完整工作台 <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></div>
     <h1>Style Draw 衣橱风格局</h1>
-    <p>运营说一句话生成草稿，玩家答五道题拿穿搭卡。两端共用一份配置，发布前先校验。</p>
+    <p>给运营人员做的活动编辑器。这里演示的是一场会员日穿搭测试。</p>
     <div class="ai-shortcuts" hidden>
       <button type="button" aria-controls="frame-1">
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 17 10 5 17Z"/></svg>看 31 秒演示
@@ -95,8 +96,8 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   </header>
   <div class="ai-body">
     <div class="ai-gallery">
-      <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">项目概览</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 运营演示</button><button type="button" aria-controls="frame-2" aria-pressed="false">规则预览</button><button type="button" aria-controls="frame-3" aria-pressed="false">版本对照</button><button type="button" aria-controls="frame-4" aria-pressed="false">手机体验</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 答题演示</button><button type="button" aria-controls="frame-6" aria-pressed="false">改次数</button><button type="button" aria-controls="frame-7" aria-pressed="false">双端发布</button></div>
-      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media single"><a href="../assets/ai/style-draw/double.webp?v=15b5284178" data-lb title="点击放大"><img hidden decoding="async" alt="项目概览 · 图 1"><noscript><img src="../assets/ai/style-draw/double.webp?v=15b5284178" loading="lazy" alt="项目概览 · 图 1"></noscript></a></div><figcaption>运营要发布的中奖率加起来有 110%。玩家端会看到什么？</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-clip" style="--ratio:1280/720"><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" hidden data-poster="../assets/ai/style-draw/publish.webp?v=de71270066" data-src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video><noscript><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" poster="../assets/ai/style-draw/publish.webp?v=de71270066" src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video></noscript></div><figcaption>31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media single"><a href="../../assets/ai/style-draw/console.webp" data-lb title="点击放大"><img hidden decoding="async" alt="规则预览 · 图 1"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="规则预览 · 图 1"></noscript></a></div><figcaption>同屏核对活动规则、修改前后的次数和用户看到的手机页面。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="点击放大"><img hidden decoding="async" alt="版本对照 · 图 1"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="版本对照 · 图 1"></noscript></a></div><figcaption>运营查看两版配置的具体差异，再决定是否发布。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 1"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="手机体验 · 图 1"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 2"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="手机体验 · 图 2"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="点击放大"><img hidden decoding="async" alt="手机体验 · 图 3"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="手机体验 · 图 3"></noscript></a></div><figcaption>从活动首页到个人风格卡，再到完整风格档案。</figcaption></figure><figure class="ai-frame" id="frame-5"><div class="ai-clip" style="--ratio:750/1624"><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video><noscript><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video></noscript></div><figcaption>玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
+      <div class="ai-switch" role="group" aria-label="选择项目画面" hidden><button type="button" aria-controls="frame-0" aria-pressed="true">草稿预览</button><button type="button" aria-controls="frame-1" aria-pressed="false">▶ 运营演示</button><button type="button" aria-controls="frame-2" aria-pressed="false">发布校验</button><button type="button" aria-controls="frame-3" aria-pressed="false">版本对照</button><button type="button" aria-controls="frame-4" aria-pressed="false">手机体验</button><button type="button" aria-controls="frame-5" aria-pressed="false">▶ 答题演示</button><button type="button" aria-controls="frame-6" aria-pressed="false">改次数</button><button type="button" aria-controls="frame-7" aria-pressed="false">双端发布</button></div>
+      <div class="ai-stage pages" aria-live="polite"><figure class="ai-frame" id="frame-0"><div class="ai-media ops"><a href="../../assets/ai/style-draw/console.webp" data-lb title="点击放大"><img hidden decoding="async" alt="运营后台修改抽奖次数，左侧标出唯一一处改动，右侧显示手机端草稿"><noscript><img src="../../assets/ai/style-draw/console.webp" loading="lazy" alt="运营后台修改抽奖次数，左侧标出唯一一处改动，右侧显示手机端草稿"></noscript></a></div><figcaption>原版后台 · 新加坡站的参与次数从 1 改为 2，右侧是尚未发布的手机预览。</figcaption></figure><figure class="ai-frame" id="frame-1"><div class="ai-clip" style="--ratio:1280/720"><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" hidden data-poster="../assets/ai/style-draw/publish.webp?v=de71270066" data-src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video><noscript><video data-clip-key="activity" controls playsinline preload="none" width="1280" height="720" aria-label="31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。" poster="../assets/ai/style-draw/publish.webp?v=de71270066" src="../assets/ai/style-draw/activity-solo.mp4?v=36f7f35666"><track src="../assets/previews/activity.zh.vtt?v=9214c9bef1" kind="captions" srclang="zh" label="中文" default></video></noscript></div><figcaption>31 秒看完活动起草、修改和发布的过程。演示使用 AI 配音。</figcaption></figure><figure class="ai-frame" id="frame-2"><div class="ai-media receipts"><a href="../assets/field/draw-x01.webp?v=e44c393cba" data-lb title="点击放大"><img hidden decoding="async" alt="输入三档中奖率合计 110% 的转盘需求时，后台拒绝生成配置"><noscript><img src="../assets/field/draw-x01.webp?v=e44c393cba" loading="lazy" alt="输入三档中奖率合计 110% 的转盘需求时，后台拒绝生成配置"></noscript></a><a href="../assets/field/draw-manual.webp?v=b8e128d3e3" data-lb title="点击放大"><img hidden decoding="async" alt="手动把第一档概率从 0.02 改为 0.8，校验结果显示合计 110%，草稿无法生效"><noscript><img src="../assets/field/draw-manual.webp?v=b8e128d3e3" loading="lazy" alt="手动把第一档概率从 0.02 改为 0.8，校验结果显示合计 110%，草稿无法生效"></noscript></a></div><figcaption>上方是 X01 的需求检查，下方是手动改配置的另一轮测试。两份配置的中奖率合计都是 110%。</figcaption></figure><figure class="ai-frame" id="frame-3"><div class="ai-media single"><a href="../../assets/ai/style-draw/review.webp" data-lb title="点击放大"><img hidden decoding="async" alt="后台显示现行版本和待发布版本的逐项差异"><noscript><img src="../../assets/ai/style-draw/review.webp" loading="lazy" alt="后台显示现行版本和待发布版本的逐项差异"></noscript></a></div><figcaption>运营查看两版配置的具体差异，再决定是否发布。</figcaption></figure><figure class="ai-frame" id="frame-4"><div class="ai-media phones"><a href="../../assets/ai/style-draw/home.webp" data-lb title="点击放大"><img hidden decoding="async" alt="会员日穿搭风格测试的活动首页"><noscript><img src="../../assets/ai/style-draw/home.webp" loading="lazy" alt="会员日穿搭风格测试的活动首页"></noscript></a><a href="../../assets/ai/style-draw/result.webp" data-lb title="点击放大"><img hidden decoding="async" alt="完成测试后生成的周末街头风格卡"><noscript><img src="../../assets/ai/style-draw/result.webp" loading="lazy" alt="完成测试后生成的周末街头风格卡"></noscript></a><a href="../../assets/ai/style-draw/profile.webp" data-lb title="点击放大"><img hidden decoding="async" alt="周末街头的风格档案和穿搭建议"><noscript><img src="../../assets/ai/style-draw/profile.webp" loading="lazy" alt="周末街头的风格档案和穿搭建议"></noscript></a></div><figcaption>从活动首页到个人风格卡，再到完整风格档案。</figcaption></figure><figure class="ai-frame" id="frame-5"><div class="ai-clip" style="--ratio:750/1624"><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" hidden data-poster="../../assets/ai/style-draw/home.webp" data-src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video><noscript><video data-clip-key="quiz" muted controls playsinline preload="none" width="750" height="1624" aria-label="玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。" poster="../../assets/ai/style-draw/home.webp" src="../../assets/ai/style-draw/quiz.mp4?v=a1cd40ca1a"><track src="../assets/previews/quiz.zh.vtt?v=fdf72638dc" kind="captions" srclang="zh" label="中文"></video></noscript></div><figcaption>玩家选出喜欢的穿搭，拿到风格卡后，再决定是否抽奖。</figcaption></figure><figure class="ai-frame" id="frame-6"><div class="rule-demo">
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
         <h2>把一次机会改成两次。</h2>
@@ -185,30 +186,16 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 </figure>
 </div>
     </div>
-    <div class="ai-copy" id="story">
-      <h2>改了草稿，谁能看到？</h2>
-      <p>我用 Claude Code 独立搭建运营后台和玩家端。两边读同一份配置。运营可以先看草稿在手机上的样子，确认发布后，玩家才会看到变化。</p>
-      <a class="try-odds" id="sd-gallery" data-origin="Style Draw" href="../ui.html#draw">体验双端工作台 →</a>
-      <h2>先把不合理的规则拦下来</h2>
-      <p>一次测试里，三档中奖率合计 110%。我在编辑时标出超额，发布时由服务端再校验一次。另一条需求同时指定了两个站点，要先请运营拆开。</p>
-      <a class="try-odds" href="#test-log">翻看 14 条测试记录 ↓</a>
-      <h2>已经抽过一次，还能再抽吗？</h2>
-      <p>上限从 1 次变成 2 次，已用的 1 次仍然保留。网络中断时，重试同一笔请求只会取回原来的结果，避免重复扣次数。</p>
-      <a class="try-odds" href="#frame-6">去改抽奖次数 →</a>
-      <details class="test-excerpt"><summary>查看测试原文 · X01</summary><blockquote>德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。</blockquote><p>测试返回「blocked」。网页示例沿用三档中奖率，玩家端从每人 1 次开始，方便对照修改前后的变化。</p></details>
-      <div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI<br>穿搭插画用 Figma AI 试画，风格卡由我编排。</div>
-    </div>
+    <div class="ai-copy" id="story"><h2>改一次抽奖上限</h2><p>我用 Claude Code 开发了后台和手机端。运营把每人的机会改成两次，右侧预览会先跟着变。确认发布前，玩家仍按旧规则抽奖。</p><h2>两次拦截</h2><p>德国站的三档中奖率加起来是 110%，没能生成配置。我又手动改了另一份草稿，把头奖概率从 2% 提到 80%。这次程序在发布前拦了下来。</p><a class="draw-receipt" id="sd-gallery" href="#frame-2">对照两张校验截图 ↑</a><details class="test-excerpt"><summary>原测试与网页模拟的区别</summary><p>X01 原需求是每人 3 次。网页练习保留了出错的三档概率，初始次数设为 1，可以在表格里直接修改。练习不发奖。</p></details><a class="try-odds" href="#test-log">查看 14 条测试记录 ↓</a><div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI<br>穿搭插画用 Figma AI 试画，风格卡由我编排。</div></div>
   </div>
   <section class="sample-log" id="test-log" aria-labelledby="test-title">
     <div class="sample-about">
       <div class="kicker">STYLE DRAW　/　测试记录</div>
-      <h2 id="test-title">哪些请求应该先停下来？</h2>
-      <p>我用 14 条需求检查后台。比如，概率合计 110% 可以直接拦截，而一个活动填了两个站点，得先问清运营想发布到哪里。</p>
+      <h2 id="test-title">14 条运营需求</h2>
+      <p>12 条生成或更新了配置。剩下两条，一条需要确认站点，一条被拦截。</p>
       <div class="sample-menu" role="group" aria-label="按处理结果查看需求" hidden><button type="button" data-group="generated" aria-pressed="false">新建<span>8</span></button><button type="button" data-group="modified" aria-pressed="false">修改<span>2</span></button><button type="button" data-group="reused" aria-pressed="false">复用<span>2</span></button><button type="button" data-group="clarification_required" aria-pressed="false">追问<span>1</span></button><button type="button" data-group="blocked" aria-pressed="true">拦截<span>1</span></button></div>
       <div class="sample-jumps">
         <a id="sample-action" href="../ui.html#draw" data-origin="测试记录" hidden><b></b><svg viewBox="0 0 24 24" aria-hidden="true" class="arrow"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-        <a href="#frame-7">本页模拟发布 <span aria-hidden="true">↑</span></a>
-        <a href="#frame-6">本页改次数 <span aria-hidden="true">↑</span></a>
       </div>
     </div>
     <div class="sample-records">
@@ -304,6 +291,24 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
         <button type="button" data-move="1" aria-label="下一条测试记录"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
       </div>
     </div>
+  </section>
+  <section class="draw-history" aria-labelledby="draw-history-title">
+    <div>
+      <div class="kicker">M02 · 新加坡站 / 测试快照</div>
+      <h2 id="draw-history-title">追加一次机会</h2>
+      <p>活动已经抽了 150 次，运营临时上调了每人的基础次数。我对照了修改前后的统计快照，之前的抽奖和发奖记录都在。</p>
+      <a href="#frame-6" class="try-odds">模拟修改次数 ↑</a>
+    </div>
+    <table>
+      <caption class="sr-only">同一活动的两份测试快照</caption>
+      <thead><tr><th scope="col">记录项</th><th scope="col">修改前</th><th scope="col">修改后</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">每人基础次数</th><td>1</td><td><strong>2</strong></td></tr>
+        <tr><th scope="row">累计抽奖</th><td>150</td><td>150</td></tr>
+        <tr><th scope="row">已发优惠券</th><td>4</td><td>4</td></tr>
+        <tr><th scope="row">已发免邮券</th><td>49</td><td>49</td></tr>
+      </tbody>
+    </table>
   </section>
   <div class="pn">
     <a data-return href="../ai.html"><span>← 返回</span><b>AI 专栏</b></a>

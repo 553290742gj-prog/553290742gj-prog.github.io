@@ -13,9 +13,11 @@ window.portfolio.mount(signal=>{
  const entry=handoff?.tab===keys.indexOf(location.hash.slice(1))?handoff:null;
  // Only carry the fields shared by the small preview and its full prototype.
  // Keep local edits for repeat visits to the same sample and all unrelated tabs.
- const entryId=entry&&[entry.record,[entry.run,entry.last??3].join("-"),String(entry.level)][entry.tab];
+ const entryId=entry&&[entry.record,[entry.run,entry.last,entry.plan,entry.undo].join("/"),
+   (entry.fromSensor?"sensor:":"forest:")+entry.level][entry.tab];
  const seeds=remembered.seeds??={};
  let incoming=entry&&seeds[keys[entry.tab]]!==entryId?entry:null;
+ if(entry?.tab===0&&remembered.draw?.mode!==["X01","X02","M02"].indexOf(entry.record))incoming=entry;
  if(incoming)seeds[keys[entry.tab]]=entryId;
  const reduced=matchMedia("(prefers-reduced-motion:reduce)");
  const event=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
@@ -25,30 +27,37 @@ window.portfolio.mount(signal=>{
  const restart=symbol("M3 4v6h6M4 9a8.5 8.5 0 1 1 0 6");
  const check=symbol("m5 12 4.5 4.5L19 7");
  const label=(n,where="")=>`<i class="ws-pin ${where}" data-spot="${n}" aria-hidden="true">${n}</i>`;
- const motion=(el,frames=[{opacity:.55,translate:"0 5px"},{opacity:1,translate:"0 0"}],duration=250)=>{
-   if(el && !reduced.matches)el.animate?.(frames,{duration,easing:"cubic-bezier(.2,.8,.2,1)"});
+ const effects=new WeakMap();
+ const motion=(el,frames=[{opacity:.72,translate:"0 3px"},{opacity:1,translate:"0 0"}],duration=180)=>{
+   if(!el?.animate)return;
+   effects.get(el)?.cancel();
+   if(!reduced.matches)effects.set(el,el.animate(frames,{duration,easing:"cubic-bezier(.2,.8,.2,1)"}));
  };
  let selected,control,notes=false,topic=1,alertTimer;
- const title=["双端运营","练习记录","游戏反馈"];
+ const title=["运营后台","老师端","游戏反馈"];
  const config=[
-  {name:"Style Draw",type:"运营后台 × 玩家端",url:"ai/style-draw.html#test-log",more:"看 14 条原始测试记录",
-   title:"活动还没发布，谁能看到改动？",
-   summary:"我把草稿和已发布版本分开。运营改概率时，玩家仍按原规则抽奖。发布后保留旧数值，撤回也不重置已用次数。这个盲盒演示改编自原项目的三条测试需求，发布和抽奖都在本页模拟。",
-   notes:["从测试原文提取规则。一个活动指定了两个站点时，先让运营选定一个，避免擅自发布。","同时写出总数和差额。超过 100% 会拦截发布，编辑中的数字仍保留。","玩家只看到已发布的版本。模拟丢失回执后重试，只核对版本号，不再发布一次。"],
-   colors:[["墨色","#232522"],["酒红","#8C293A"],["麦穗","#E3B570"],["纸张","#FBF6EB"]],
-   tokens:"8 px 间距 · 12 px 圆角",sample:"发布按钮",states:["可发布","校验失败","同步中","已发布"],captions:["草稿已通过校验，等运营确认。","合计 110%，保留草稿并提示差额。","回执还没到，防止重复提交。","保留旧值和撤回入口，方便核对。"]},
-  {name:"Speechplay",type:"老师端 × 练习回放",url:"projects/speechplay.html#teacher-desk",more:"试试实物轨道对应的老师端",
-   title:"能把两次尝试放在一起看吗？",
-   summary:"我用相同的起点和轨道对齐每次尝试。选中一条记录，就能在轨道上定位停点。换轨只影响下一轮，已经完成的五次尝试始终可以回看。这里使用示例记录。",
-   notes:["每一列都代表一次尝试。高度对应小球走过的路程，点任意一列都能回放。","实线跟随当前尝试，虚线圈保留对照点。两次都停在弯道时，可以比较具体位置。","先预跑再保存。即使已保存，也能撤销这次换轨，不会改写练习记录。"],
-   colors:[["深靛","#272E50"],["鸢尾","#6356BC"],["杏橙","#FF995C"],["雾紫","#F2F0FC"]],
-   tokens:"8 px 间距 · 20 px 圆角",sample:"练习记录",states:["待回放","回放中","已暂停","已结束"],captions:["选中第 3 次，先看小球的停点。","进度条显示播放时间，轨道显示路程。","保留时间和位置，再按一下就能继续。","时间走完了，小球停在全程的 67.6%。"]},
-  {name:"AR Pressure Quest",type:"游戏界面 × 力度反馈",url:"projects/ar-pressure-quest.html#playable",more:"打开三维关卡",
-   title:"孩子盯着赛道，也能看懂提示。",
-   summary:"我把力度门槛、前进反馈和下一步提示排在角色附近。三种关卡共用一套操作，松手可以休息。这里沿用原型的 300 门槛，把传感器输入做成可操作的网页模拟。",
-   notes:["进度按路段计算。切换关卡时保留每条赛道的当前位置。","达到 300 才允许前进。读数、刻线和文字同步变化，不依赖颜色判断。","按住或点按都可以体验。松开停在原地，暂停和切到其他页面也会停止推进。"],
-   colors:[["松针","#175E48"],["薄荷","#91D8B7"],["日光","#FFCE66"],["暖白","#FFFCF2"]],
-   tokens:"8 px 间距 · 24 px 圆角",sample:"推进控制",states:["未达标","推进中","已暂停","已到达"],captions:["还差 1，告诉玩家再加一点就能出发。","达到 300，角色开始移动。","记住停下的位置，等玩家继续。","到达终点，邀请玩家进入下一关。"]}
+  {name:"Style Draw",type:"活动发布",url:"ai/style-draw.html#test-log",more:"查看 14 条测试原文",
+   title:"草稿发布前后的变化",
+   summary:"原项目拦下了 X01，没有生成配置。这个模拟版本保留出错的数值，便于修改。三种情景共用示例奖品和次数。",
+   notes:[
+    [1,"需求","切换需求会重新填入一份草稿，已经发布的规则不变。"],
+    [2,"校验","每档概率最多保留两位小数。合计超过 100% 时，保留原值并标出超出的部分。"],
+    [3,"玩家端","预览不消耗次数。回执丢失后重试，只核对版本号。"]
+   ]},
+  {name:"Speechplay",type:"吹气练习",url:"projects/speechplay.html#making",more:"查看老师端线框图和早期界面",
+   title:"留下上一次的停点",
+   summary:"早期界面得在照片上逐个圈出停点。现在选两条记录，老师就能在同一条轨道上比较小球停在了哪里。这里的五次练习用的是示例数据。",
+   notes:[
+    [2,"停点","实心球沿轨道重放这一次，虚线圈始终标在上一次停下的位置。"],
+    [3,"换轨","先预跑新路线，保存后下一轮才换轨。这五次记录仍可回看。"]
+   ]},
+  {name:"AR Pressure Quest",type:"力度反馈",url:"projects/ar-pressure-quest.html#decisions",more:"看原版压力值的位置",
+   title:"赛道上的力度提示",
+   summary:"原版里，口型示范在右上角，小球在左下角。重做界面时，我希望视线能多留在赛道上。力度没到 300，差多少就写在角色旁边。",
+   notes:[
+    [2,"读数","滑杆模拟压力传感器。力度达到 300 就能前进，赛道下方的百分比单独记录路程。"],
+    [3,"推进","按住连续移动，松手即停。也可以按路段前进。"]
+   ]}
  ];
  const header=(el,s)=>el.textContent=s;
  function announce(s){
@@ -60,7 +69,6 @@ window.portfolio.mount(signal=>{
    remembered[keys[selected]]=control.read();
    marker.save(remembered);
  }
- const annotations=[["需求","校验","玩家端"],["记录","停点","换轨"],["路段","力度","推进"]];
  let focusRequest;
  function inspect(which,follow=false){
    cancelAnimationFrame(focusRequest);
@@ -71,14 +79,10 @@ window.portfolio.mount(signal=>{
    frame.dataset.topic=String(topic);
    control?.reveal?.(topic);
    if(!notes)return;
-   const desc=control?.note?.(topic)||config[selected].notes[topic-1];
+   const desc=control?.note?.(topic)||config[selected].notes.find(n=>n[0]===topic)?.[2]||"";
    const copy=get("#ws-comments p");
    if(copy.textContent!==desc)copy.textContent=desc;
-   all(".ws-dots button").forEach((el,i)=>{
-     el.setAttribute("aria-pressed",String(i+1===topic));
-     el.setAttribute("aria-label",annotations[selected][i]+"标注");
-     el.querySelector("span").textContent=annotations[selected][i];
-   });
+   for(const el of all(".ws-dots button"))el.setAttribute("aria-pressed",String(+el.dataset.topic===topic));
    if(!follow)return;
    // Show the target along with the explanation, even if a short screen has to scroll.
    focusRequest=requestAnimationFrame(()=>{
@@ -90,64 +94,28 @@ window.portfolio.mount(signal=>{
      if(y)window.scrollBy({top:y,behavior:reduced.matches?"instant":"smooth"});
    });
  }
- function tokens(info){
-   header(get(".ws-tokens span"),info.tokens);
-   const palette=get(".ws-palette");
-   palette.innerHTML=info.colors.map(([name,color])=>`<button type="button" aria-label="复制${name}色值 ${color}" title="复制色值 ${color}"><i style="--sample:${color}"></i><span>${name}</span><code>${color}</code></button>`).join("")+
-     '<span class="sr-only" role="status"></span>';
-   all(".ws-palette button").forEach((b,n)=>b.onclick=async()=>{
-     const code=b.querySelector("code"),[name,color]=info.colors[n];
-     clearTimeout(b.resetColor);
-     try{
-       await navigator.clipboard.writeText(color);
-       if(!b.isConnected||signal.aborted)return;
-       code.textContent="已复制";
-       palette.lastChild.textContent=name+" "+color+" 已复制";
-       b.resetColor=setTimeout(()=>{code.textContent=color},1550);
-     }catch{
-       code.textContent=color;
-       const range=document.createRange(),selection=getSelection();
-       range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
-       palette.lastChild.textContent="色值已选中，可手动复制";
-     }
-     motion(b.querySelector("i"));
+ function showEvidence(i){
+   const aside=get(".ws-evidence");
+   if(i===0){
+     // Read the same state as the editor. No second, independent sample configuration.
+     aside.innerHTML=`<table class="sd-ledger">
+       <caption>本次操作对照 <span data-log-version></span></caption>
+       <thead><tr><th scope="col">设置项</th><th scope="col">玩家当前版</th><th scope="col">编辑中的草稿</th></tr></thead>
+       <tbody>${["活动站点","每人机会","中奖率合计"].map(t=>`<tr><th scope="row">${t}</th><td></td><td></td></tr>`).join("")}</tbody>
+     </table>`;
+     return;
+   }
+   const art=i===1?["compare/track-wood","可拼接的实物木轨","可替换的木轨"]:["field/quest-debug","原版 Unity 实录，球在左下角，口型示范在右上角","Unity 原版实录 · 森林关卡"];
+   aside.innerHTML=`<figure><img alt="${art[1]}" src="assets/${art[0]}.webp" loading="lazy" decoding="async"><figcaption>${art[2]}</figcaption></figure>`;
+ }
+ function makeAnnotations(info){
+   const row=get(".ws-dots");
+   row.innerHTML=info.notes.map(([id,name],n)=>`<button type="button" data-topic="${id}" aria-label="${name}标注">${n+1}<span>${name}</span></button>`).join("");
+   for(const b of row.children)b.onclick=()=>inspect(+b.dataset.topic,true);
+   info.notes.forEach(([id],n)=>{
+     const pin=get('[data-spot="'+id+'"]');
+     if(pin)pin.textContent=n+1;
    });
-   const sample=get(".ws-component");
-   sample.innerHTML=`<div class="ws-options" role="group" aria-label="${info.sample}">${info.states.map((s,i)=>`<button type="button" aria-pressed="false">${s}</button>`).join("")}</div><div class="ws-example"><div class="ws-snapshot" aria-hidden="true"><div class="ws-readout"><span></span><div><i></i></div></div><div class="ws-piece"></div></div><p role="status"></p><button type="button" data-explain>看标注 ${symbol("M12 20V5M5 12l7-7 7 7")}</button></div>`;
-   const buttons=all(".ws-options button");
-   const explain=get("[data-explain]");
-   explain.onclick=()=>{
-     const target=Number(explain.dataset.explain);
-     inspect(target);
-     const anchor=get(".ws-mast");
-     anchor.scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"});
-     get(".ws-dots button:nth-child("+target+")").focus({preventScroll:true});
-     const arrive=()=>{
-       if(!signal.aborted&&notes&&topic===target&&explain.isConnected)inspect(target,true);
-     };
-     if(reduced.matches||scrollY<2)arrive();
-     else if("onscrollend" in window)window.addEventListener("scrollend",arrive,{signal,once:true});
-     else setTimeout(arrive,700);
-   };
-   const display=n=>{
-     explain.dataset.explain=[[2,2,3,3],[1,2,2,3],[2,3,3,1]][selected][n];
-     sample.dataset.variant=n;
-     buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
-     header(get(".ws-example p"),info.captions[n]);
-     const face=get(".ws-piece");
-     const labels=[["确认发布","超出上限","等待回执","第 2 版"],["回放第 3 次","暂停","继续回放","停在第二弯"],["还差 1","推进中","继续前进","已到达"]];
-     const values=[["概率合计　100%","概率合计　110%","草稿　→　玩家端","玩家端　V2"],["停点　67.6%","0.5 / 1.6 s","1.0 / 1.6 s","1.6 / 1.6 s"],["力度　299 / 300","力度　300 / 300","路程　36%","路程　100%"]];
-     const ratios=[[100,100,70,100],[67.6,31.25,62.5,100],[66.44,66.67,36,100]];
-     get(".ws-readout span").textContent=values[selected][n];
-     get(".ws-readout i").style.width=ratios[selected][n]+"%";
-     const alert=symbol("M12 8v5m0 3h.01M12 3 2 21h20Z"),run=symbol("M7 5v14l11-7z");
-     const pause=symbol("M8 5v14M16 5v14"),forward=symbol("M5 16l7-7 7 7M5 10l7-7 7 7");
-     const icons=[[arrow,alert,restart,check],[run,pause,run,check],[alert,forward,pause,check]];
-     face.innerHTML=icons[selected][n]+labels[selected][n];
-     motion(face);
-   };
-   buttons.forEach((b,i)=>b.onclick=()=>display(i));
-   display(0);
  }
  function open(i,write=false,reset=false){
    if(selected===i&&!reset)return;
@@ -174,10 +142,12 @@ window.portfolio.mount(signal=>{
    get("#ws-project").innerHTML=info.more+arrow;
    get("#ws-go").innerHTML="下一个 · "+title[(i+1)%tabs.length]+arrow;
    frame.innerHTML="";
+   showEvidence(i);
    control=(i===0?draw:i===1?teacher:game)(remembered[keys[i]],incoming);
    incoming=null;
-   inspect(notes?(control.topic?.()||1):0);
-   tokens(info);save();
+   makeAnnotations(info);
+   inspect(notes?(control.topic?.()||info.notes[0][0]):0);
+   save();
    if(write) {
      try{history.replaceState(history.state,"","#"+keys[i])}catch{}
      motion(frame);
@@ -192,9 +162,7 @@ window.portfolio.mount(signal=>{
      e.preventDefault();tabs[to].focus({preventScroll:true});open(to,true);
    };
  });
- get(".ws-dots").innerHTML=[1,2,3].map(n=>`<button type="button" aria-label="第 ${n} 条设计标注">${n}<span></span></button>`).join("");
- all(".ws-dots button").forEach((b,i)=>b.onclick=()=>inspect(i+1,true));
- get("[data-notes]").onclick=()=>inspect(notes?0:control?.topic?.()||1,true);
+ get("[data-notes]").onclick=()=>inspect(notes?0:control?.topic?.()||config[selected].notes[0][0],true);
  event(main,"keydown",e=>{
    if(e.key==="Escape"&&notes){inspect(0);get("[data-notes]").focus({preventScroll:true})}
  });
@@ -229,7 +197,7 @@ window.portfolio.mount(signal=>{
    const s=old||initial();
    const defaultText=["头奖 60%，二等奖 30%，三等奖 20%。","加拿大和法国各做一场活动，玩法相同。","抽奖机会从 1 次改成 2 次，保留已用次数。"];
    const rewards=["围巾","短靴","托特包"];
-   const issues=["概率超限","站点冲突","改次数"];
+   const issues=["概率超限","站点冲突","次数变更"];
    const codes=["X01","X02","M02"];
    function chooseSample(n){
      s.mode=n;
@@ -245,9 +213,6 @@ window.portfolio.mount(signal=>{
      s.pane="edit";
    }
    frame.innerHTML=`<div class="atelier">
-    <div class="sd-cover"><img class="sd-illustration" data-src="cover" src="assets/samples/sd-cover.webp" alt="风吹起围巾的秋日穿搭插画" width="680" height="544" fetchpriority="high">
-           <div class="sd-title"><small>OFF DUTY <i></i> N° 01</small><strong>Style<br><em>Draw.</em></strong><span>衣橱风格局</span></div>
-          </div>
     <div class="sd-panels" role="group" aria-label="切换操作界面">
       <button type="button" data-pane="edit">编辑草稿</button>
       <button type="button" data-pane="phone">玩家当前版 <span data-live-id></span></button>
@@ -255,15 +220,15 @@ window.portfolio.mount(signal=>{
     <div class="sd-screen">
       <div class="sd-header">
         <div class="sd-lockup"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 2h17L2 19zm0 22L24 2h6v6L8 30H2zm11 6 17-17v17z"/></svg>Style Draw</div>
-        <span>活动发布</span>
-        <div class="sd-mark"><i></i>本地模拟</div>
+        <span>活动配置</span>
+        <div class="sd-mark">本地模拟</div>
       </div>
       <div class="sd-interior">
         <section class="sd-seed">
           ${label(1)}
-          <div class="sd-line-title"><h2>需求示例</h2><div class="sd-scenarios" role="group" aria-label="需求示例">${issues.map((name,i)=>`<button type="button" data-issue="${i}">${name}</button>`).join("")}</div></div>
+          <div class="sd-line-title"><h2>测试需求</h2><div class="sd-scenarios" role="group" aria-label="测试需求">${issues.map((name,i)=>`<button type="button" data-issue="${i}"><small>${codes[i]}</small>${name}</button>`).join("")}</div></div>
           <div class="sd-utterance">
-            <p></p><button type="button" data-seed>生成草稿 ${arrow}</button>
+            <p></p><button type="button" data-seed aria-label="重新填入所选需求的初始值">${restart} 还原</button>
           </div>
         </section>
         <button type="button" class="sd-summary" aria-controls="sd-rules" aria-expanded="false"><span>活动规则</span><b></b>${symbol("m6 9 6 6 6-6")}</button>
@@ -280,10 +245,12 @@ window.portfolio.mount(signal=>{
           ${label(2)}
           <div class="sd-line-title"><h2>奖池配置</h2><p>概率合计 <b data-tally></b></p></div>
           <div class="sd-meter" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="sd-labels" aria-hidden="true"><span>奖品</span><span>玩家当前版</span><span>草稿概率</span></div>
           <div class="sd-items">
             ${["scarf","boots","tote"].map((src,i)=>`<div class="sd-item">
               <img src="assets/samples/sd-${src}.webp" width="48" height="48" alt="">
               <label for="weight-${i}"><i></i>${["头奖","二等奖","三等奖"][i]} <span>${rewards[i]}</span></label>
+              <span class="sd-live-rate"></span>
               <div class="sd-arrows">
                 <button type="button" data-amount="-5" aria-label="${rewards[i]}减少 5 个百分点">${symbol("M6 12h12")}</button>
                 <div><input id="weight-${i}" type="text" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="sd-message" aria-label="${rewards[i]}中奖率，百分比">%</div>
@@ -293,7 +260,7 @@ window.portfolio.mount(signal=>{
           </div>
         </div>
         <div id="sd-message" role="status" aria-atomic="true"></div>
-        <div class="sd-action"><button type="button" data-correct></button><button type="button" data-publish></button></div>
+        <div class="sd-action"><button type="button" data-correct></button><button type="button" data-publish aria-describedby="sd-message"></button></div>
         <button type="button" class="sd-flip" data-compare><span></span>${arrow}</button>
       </div>
     </div>
@@ -303,6 +270,9 @@ window.portfolio.mount(signal=>{
         <button type="button" data-display="draft">草稿预览</button>
       </div>
       <div class="sd-device">
+        <div class="sd-cover"><img class="sd-illustration" data-src="cover" src="assets/samples/sd-cover.webp" alt="风吹起围巾的秋日穿搭插画" width="680" height="544" fetchpriority="high">
+          <div class="sd-title"><small>OFF DUTY <i></i> N° 01</small><strong>Style <em>Draw.</em></strong><span>衣橱风格局</span></div>
+        </div>
         ${label(3)}
         <div class="sd-skin">
           <div class="sd-ticket">
@@ -320,7 +290,7 @@ window.portfolio.mount(signal=>{
        <button type="button" data-net role="switch" aria-checked="false"><i></i>模拟回执丢失</button>
        <span data-receipt></span>
       </div>
-      <div class="sd-mobile-actions"><button type="button" data-revoke hidden>${restart}撤回发布</button>
+      <div class="sd-mobile-actions"><button type="button" data-revoke hidden>${restart}回滚</button>
         <button type="button" class="sd-flip" data-edit>返回草稿 ${arrow}</button></div>
     </div>
    </div>`;
@@ -369,7 +339,7 @@ window.portfolio.mount(signal=>{
      answer.textContent="";
      render(generate?"generate":"sample");
      if(notes&&topic===1)inspect(1);
-     motion(get(".sd-pool"));motion(get(".sd-settings"));
+     motion(get(".sd-pool"));
    }
    function render(action="change"){
      title();rules();
@@ -383,8 +353,22 @@ window.portfolio.mount(signal=>{
      const delta=Math.round((sum-10000))/100;
      const isPublished=equals&&!receipt;
      pair.dataset.state=receipt?"pending":isPublished?"sent":ready?"valid":"blocked";
+     const total=vs=>Math.round(vs.reduce((t,v)=>t+v,0)*100)/100+"%";
+     const ledger=[[s.live.site,s.site||"待选"],[s.live.cap+" 次",s.cap+" 次"],[total(s.live.weights),bad?"输入有误":sum/100+"%"]];
+     get("[data-log-version]").textContent="V"+s.live.version+" · "+(receipt?"回执待核对":equals?"已同步":ready?"待发布":"校验未通过");
+     all(".sd-ledger tbody tr").forEach((row,n)=>{
+       const [v,d]=ledger[n];
+       row.children[1].textContent=v;
+       row.children[2].textContent=d;
+       row.classList.toggle("changed",v!==d);
+     });
+     all(".sd-live-rate").forEach((el,i)=>{
+       el.textContent=s.live.weights[i]+"%";
+       el.setAttribute("aria-label",rewards[i]+"当前概率 "+el.textContent);
+       el.parentElement.classList.toggle("is-edited",bad||values[i]!==Math.round(s.live.weights[i]*100));
+     });
      get("[data-live-id]").textContent="V"+s.live.version;
-     get("[data-pane=phone]").setAttribute("aria-label","玩家当前版，第 "+s.live.version+" 版");
+     get("button[data-pane=phone]").setAttribute("aria-label","玩家当前版，第 "+s.live.version+" 版");
      all("[data-issue]").forEach((el,i)=>select(el,i===s.mode));
      all("[data-total]").forEach((el,i)=>select(el,i+1===s.cap));
      pick.value=s.site;pick.setAttribute("aria-invalid",String(!s.site));
@@ -406,19 +390,19 @@ window.portfolio.mount(signal=>{
        el.disabled=el.dataset.display==="draft"&&(!ready||equals||receipt);
      });
      let info=!s.site?"一份活动只能选一个站点。":bad?"请输入 0 到 100 的数字，最多两位小数。":over?"超出 "+delta+" 个百分点，暂不能发布。":equals?"与玩家端一致。":delta?"校验通过，未中奖概率 "+(-delta)+"%。":"合计 100%，可以发布。";
-     if(action==="generate")info="已生成草稿。"+info;
-     if(action==="blocked")info="已拦截。"+info;
+     if(action==="generate")info="已还原。"+info;
      if(action==="published")info="已发布第 "+s.live.version+" 版，玩家端已同步。";
      if(receipt)info="回执未送达。重试只核对版本，不重复发布。";
      if(action==="retry")info="已确认第 "+s.live.version+" 版，只发布了 1 次。";
-     if(action==="undo")info="已恢复上一版，已用次数不变。";
+     if(action==="undo")info="已恢复上一版规则，记为 V"+s.live.version+"。已用次数不变。";
      message.dataset.kind=receipt?"retry":ready?"valid":"error";
      message.innerHTML=(ready&&!receipt?check:symbol("M12 8v5m0 3h.01M12 3 2 21h20Z"))+"<span>"+info+"</span>";
      const undo=!!s.previous&&isPublished;
      fix.hidden=receipt||ready&&!undo;
-     fix.textContent=undo?"撤回发布":!s.site?"选加拿大站":over&&!bad&&values[1]+values[2]<=10000?"头奖改为 "+(10000-values[1]-values[2])/100+"%":"恢复有效概率";
-     publish.innerHTML=receipt?"重试回执 "+restart:isPublished?"当前版本 "+check:ready?"确认发布 "+arrow:"尝试发布 "+arrow;
-     publish.disabled=isPublished;
+     fix.textContent=undo?"回滚至 V"+s.previous.version:!s.site?"选加拿大站":bad?"修改"+["头奖","二等奖","三等奖"][values.indexOf(null)]+"概率":
+       over&&values[1]+values[2]<=10000?"头奖改为 "+(10000-values[1]-values[2])/100+"%":"沿用当前版概率";
+     publish.innerHTML=receipt?"重试回执 "+restart:isPublished?"当前版本 "+check:ready?"确认发布 "+arrow:"确认发布";
+     publish.disabled=isPublished||!ready;
      // On a phone the single switch always leads to the actual player version.
      // Show pending values as a comparison, never as an already-published prize.
      const preview=s.screen==="draft"&&!mobile.matches;
@@ -434,7 +418,7 @@ window.portfolio.mount(signal=>{
        artwork.src=`assets/samples/sd-${file}.webp`;
        artwork.alt=current.site+"站穿搭插画";
        get(".sd-title small").innerHTML=({"加拿大":"CITY LIGHTS <i></i> N° 02","法国":"CITY WALK <i></i> N° 03"})[current.site]||"OFF DUTY <i></i> N° 01";
-       motion(artwork,[{opacity:.35},{opacity:1}],350);
+       motion(artwork,[{opacity:.65},{opacity:1}]);
      }
      const countChanged=preview&&s.live.cap!==current.cap;
      get("[data-left]").classList.toggle("sd-altered",countChanged);
@@ -443,7 +427,7 @@ window.portfolio.mount(signal=>{
      get("[data-published]").textContent=preview?"未发布":"第 "+s.live.version+" 版";
      all(".sd-catalog strong").forEach((el,i)=>{
        const t=current.weights[i]+"%";
-       if(el.textContent!==t){el.textContent=t;motion(el)}
+       if(el.textContent!==t)el.textContent=t;
        const old=el.previousElementSibling,waiting=el.nextElementSibling;
        const changed=!!before&&before.weights[i]!==current.weights[i];
        old.hidden=!changed;
@@ -473,10 +457,10 @@ window.portfolio.mount(signal=>{
      diff.textContent=(pending||preview?"草稿 · ":"本次发布 · ")+deltaLines.join("，");
      device.dataset.difference=pending?"draft":before&&!preview?"published":"none";
      const changes=preview?[s.live.site!==current.site?"站点":"",countChanged?"次数":"",s.live.weights.some((w,i)=>w!==current.weights[i])?"概率":""].filter(Boolean).join("、"):"";
-     answer.textContent=preview?changes+"已改 · 玩家暂不可见":action==="use"?"已记 1 次，修改上限不会清零":"每人 "+current.cap+" 次 · 不实际发奖";
+     answer.textContent=preview?changes+"已改 · 仅预览":action==="use"?"已用 1 次机会":"本地演示，不实际发奖";
      if(action!=="use"&&!preview){
-       if(pending)answer.textContent="新规则尚未发布，抽奖仍按当前版本。";
-       else if(before&&before.weights.some((v,i)=>v!==current.weights[i]))answer.textContent="划线数字是上一版的概率。";
+       if(pending)answer.textContent="按当前版抽奖";
+       else if(before&&before.weights.some((v,i)=>v!==current.weights[i]))answer.textContent="划线数字为上一版概率";
      }
      net.setAttribute("aria-checked",String(Boolean(s.lost)));
      net.disabled=receipt;
@@ -487,27 +471,19 @@ window.portfolio.mount(signal=>{
    function send(){
      if(s.receipt){s.receipt=false;s.lost=false;render("retry");return}
      const {ready,draft}=render("check");
-     if(!ready){
-       render("blocked");
-       motion(message,[{transform:"translateX(-4px)"},{transform:"translateX(3px)"},{transform:"translateX(0)"}]);
-       return;
-     }
-     if(publish.disabled)return;
+     if(!ready||publish.disabled)return;
      s.previous=s.live;s.live={...draft,version:++s.version};
      s.receipt=!!s.lost;
      render("published");
-     motion(get("[data-pane=phone]"));
-     motion(device);
-     motion(get("[data-published]"),[{transform:"scale(.92)",opacity:.3},{transform:"scale(1.08)",opacity:1},{transform:"scale(1)"}],380);
-     if(!mobile.matches)motion(get(".sd-ticket"),[{translate:"0 6px",opacity:.65},{translate:"0 0",opacity:1}],360);
+     motion(get(mobile.matches?"button[data-pane=phone]":"[data-published]"));
    }
    all("[data-issue]").forEach((el,i)=>el.onclick=()=>request(i));
    get("[data-seed]").onclick=()=>{
      request(s.mode,true);
      const el=get("[data-seed]");
-     el.innerHTML="已填入 "+check;
-     clearTimeout(el.ack);
-     el.ack=setTimeout(()=>el.innerHTML="生成草稿 "+arrow,1250);
+      el.innerHTML=check+" 已还原";
+      clearTimeout(el.ack);
+      el.ack=setTimeout(()=>el.innerHTML=restart+" 还原",1250);
    };
    all("[data-total]").forEach(el=>el.onclick=()=>{s.cap=+el.dataset.total;render()});
    pick.onchange=()=>{s.site=pick.value;render()};
@@ -529,22 +505,27 @@ window.portfolio.mount(signal=>{
      const key=fix.matches(":focus-visible");
      const {undo}=render("check");
      if(undo){
-       s.live=s.previous;s.cap=s.live.cap;s.site=s.live.site;
+       s.live={...s.previous,version:++s.version};s.cap=s.live.cap;s.site=s.live.site;
        s.weights=s.live.weights.map(String);s.previous=null;
      }else if(!s.site)s.site="加拿大";
      else{
        const values=s.weights.map(parse);
-       if(!values.includes(null)&&values[1]+values[2]<=10000)s.weights[0]=String((10000-values[1]-values[2])/100);
-       else s.weights=["5","15","25"];
+       if(values.includes(null)){
+         const invalid=inputs[values.indexOf(null)];
+         invalid.focus();invalid.select();
+         return;
+       }
+       if(values[1]+values[2]<=10000)s.weights[0]=String((10000-values[1]-values[2])/100);
+       else s.weights=s.live.weights.map(String);
      }
      inputs.forEach((el,i)=>el.value=s.weights[i]);
      render(undo?"undo":"change");
-     if(key&&fix.hidden)(publish.disabled?get('[data-display="live"]'):publish).focus({preventScroll:true});
+     if(key&&fix.hidden)(publish.disabled?(mobile.matches?flip:get('[data-display="live"]')):publish).focus({preventScroll:true});
    };
    publish.onclick=()=>{
      const key=publish.matches(":focus-visible");
      send();
-     if(key&&publish.disabled)(fix.hidden?get('[data-display="live"]'):fix).focus({preventScroll:true});
+     if(key&&publish.disabled)(fix.hidden?(mobile.matches?flip:get('[data-display="live"]')):fix).focus({preventScroll:true});
    };
    all("[data-display]").forEach(el=>el.onclick=()=>{s.screen=el.dataset.display;render("view");motion(device)});
    chance.onclick=()=>{
@@ -557,7 +538,7 @@ window.portfolio.mount(signal=>{
    net.onclick=()=>{s.lost=!s.lost;render("wire")};
    revoke.onclick=()=>{
      const key=revoke.matches(":focus-visible");
-     fix.click();announce("已撤回发布，已用次数不变");
+     fix.click();announce("已回滚到上一版规则，已用次数不变");
      if(key)get("[data-edit]").focus({preventScroll:true});
    };
    mobile.addEventListener("change",updateLayout);
@@ -565,7 +546,7 @@ window.portfolio.mount(signal=>{
    return {
      read:()=>s,
      topic:()=>s.pane==="phone"?3:1,
-     note:i=>i===1?["用原记录的三档概率生成草稿。60%、30% 和 20% 加起来超过 100%，运营要先改好才能发布。","一条需求同时指向两个站点，先请运营选定一个，再发布对应的规则。","把次数从 1 改到 2。玩家如果已经抽过 1 次，发布后还能再抽 1 次。"][s.mode]:null,
+     note:i=>i===1?["这里重现了 X01 的三档概率。合计 110%，改到 100% 以内才能发布。","一条需求同时指向两个站点，先请运营选定一个，再发布对应的规则。","把次数从 1 改到 2。玩家如果已经抽过 1 次，发布后还能再抽 1 次。"][s.mode]:null,
      reveal:i=>pane(i?(i===3?"phone":"edit"):s.pane,false,true),
      dispose(){mobile.removeEventListener("change",updateLayout);clearTimeout(get("[data-seed]").ack)}
    };
@@ -574,12 +555,16 @@ window.portfolio.mount(signal=>{
 
 
  function teacher(old,from){
-   const s=old||{run:2,prior:3,compare:true,plan:0,previous:null,draft:0,edit:false};
+   const s=old||{run:0,prior:1,compare:false,plan:0,previous:null,draft:0,edit:false};
    const trials=[.285,1,.676,.638,1];
    if(from&&trials[from.run]){
      s.run=from.run;
-     s.prior=trials[from.last]?from.last:3;
-     s.compare=true;s.edit=false;s.ratio=1;
+     s.prior=trials[from.last]?from.last:(from.run+1)%trials.length;
+     s.compare=Number.isInteger(from.last)&&from.last!==s.run;s.edit=false;s.ratio=1;
+   }
+   if(Number.isInteger(from?.plan)&&from.plan>=0&&from.plan<3){
+     s.plan=s.draft=from.plan;
+     s.previous=Number.isInteger(from.undo)?from.undo:null;
    }
    const status=["第一弯","终点","第二弯","第二弯","终点"];
    const types=["双弯","缓弯","直道"];
@@ -619,22 +604,22 @@ window.portfolio.mount(signal=>{
        <use href="#t-route" stroke="#c77f47" stroke-width="44" y="2"/>
        <use href="#t-route" stroke="#ecc182" stroke-width="40" y="4"/>
        <use href="#t-route" stroke="#ffedd0" stroke-width="5" stroke-dasharray="1 14" y="3"/>
-       <use href="#t-route" stroke="#6955bf" stroke-width="5" y="3" class="t-trace"/>
+       <use href="#t-route" stroke="#116659" stroke-width="5" y="3" class="t-trace"/>
      </g>
-     <circle cx="54" cy="185" r="9" fill="#5649a9" stroke="#fff" stroke-width="3"/>
+     <circle cx="54" cy="185" r="9" fill="#116659" stroke="#fff" stroke-width="3"/>
      <path d="M574 185v-80" fill="none" stroke="#342a4c" stroke-width="4" stroke-linecap="round"/>
      <path d="M576 105h38v24h-38z" fill="url(#t-check)" stroke="#352e54" stroke-width="1.5"/>
      <g class="t-orb"><ellipse cy="11" rx="18" ry="9" fill="#633312" opacity=".28"/><circle r="18" fill="url(#t-orb)"/></g>
      <g class="t-ghost" fill="none"><circle r="22" stroke="#fff" stroke-width="4"/><circle r="22" stroke="#282444" stroke-width="3" stroke-dasharray="6 5"/></g>
     </svg>`;
    frame.innerHTML=`<div class="teacher-pad">
-    <header class="t-head"><b><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M4 14V11A5 5 0 0 1 14 11V17A5 5 0 0 0 24 17V11A5 5 0 0 1 34 11V14" stroke="#6356bc" stroke-width="5"/><circle cx="4" cy="20.5" r="3.1" fill="#ff995c" stroke="none"/></svg>Speechplay</b>
-      <span>老师端</span><span class="t-data">吹气练习　/　示例记录</span>
+    <header class="t-head"><b><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M4 14V11A5 5 0 0 1 14 11V17A5 5 0 0 0 24 17V11A5 5 0 0 1 34 11V14" stroke="#116659" stroke-width="5"/><circle cx="4" cy="20.5" r="3.1" fill="#ff995c" stroke="none"/></svg>Speechplay</b>
+      <span>老师端 / 训练记录</span><span class="t-data">吹气练习 · 示例数据</span>
     </header>
     <div class="t-grid">
      <div class="t-stage">
        <div class="t-caption"><div><h2 role="status"></h2><p class="t-distance"></p></div>
-         <button type="button" data-compare role="switch"><i></i>对照</button>
+         <button type="button" data-compare role="switch"><i></i>对照停点</button>
          <button type="button" data-program="0">回到记录</button>
        </div>
        <div class="t-surface">${label(2)}<div class="t-path">${trackHUD}</div>
@@ -649,15 +634,13 @@ window.portfolio.mount(signal=>{
      </div>
      <div class="t-editor">
       <section class="t-history">
-       ${label(1)}
-       <div class="t-line"><h3>本组记录</h3><span class="t-metrics">${flag}5 次中有 2 次到达终点</span></div>
+       <div class="t-line"><h3>本组记录</h3><span class="t-metrics">${flag}2 / 5 到达终点</span></div>
        <div class="t-chart" role="group" aria-label="选择回放记录">
-        ${trials.map((v,i)=>`<button type="button" data-run="${i}" aria-label="第 ${i+1} 次，${loc(i)}"><span style="--val:${v*100}%"><i></i></span><b>0${i+1}</b></button>`).join("")}
+        ${trials.map((v,i)=>`<button type="button" data-run="${i}" aria-label="第 ${i+1} 次，${loc(i)}，路程 ${Math.round(v*1000)/10}%"><b>0${i+1}</b><span style="--val:${v*100}%"><i></i></span><em>${Math.round(v*1000)/10}%</em><small>${status[i]}</small></button>`).join("")}
        </div>
-       <div class="t-insight"></div>
       </section>
       <section class="t-plan">${label(3)}
-       <div class="t-line"><h3>下一轮怎么走？</h3><span class="t-current"></span></div>
+       <div class="t-line"><h3>下轮轨道</h3><span class="t-current"></span></div>
        <div class="t-choices" role="group" aria-label="下一轮路线">${types.map((t,i)=>`<button type="button" data-rail="${i}"><svg viewBox="0 0 52 26" aria-hidden="true"><path d="${graphics[i]}"/></svg><span>${t}<small>${["沿用原来两段弯道","只放缓第二个弯","换成平直路线"][i]}</small></span><i></i></button>`).join("")}</div>
       </section>
       <div class="t-actions"><div class="t-saved" role="status"></div><button type="button" data-plan-action></button><button type="button" data-undo>撤销上次保存</button></div>
@@ -716,14 +699,13 @@ window.portfolio.mount(signal=>{
      get("[data-program]").hidden=!s.edit;
      all("[data-run]").forEach((b,i)=>{
        b.setAttribute("aria-pressed",String(!s.edit&&i===s.run));
-       b.classList.toggle("t-is-prior",s.compare&&i===s.prior&&s.run!==i);
+       b.classList.toggle("t-is-prior",!s.edit&&s.compare&&i===s.prior&&s.run!==i);
      });
      shape.setAttribute("d",paths[index]);
      length=shape.getTotalLength();
      get(".t-map").setAttribute("aria-label",types[index]+"轨道"+(s.edit?"，预览下一轮":"，第 "+(s.run+1)+" 次"+loc(s.run)));
      get(".t-caption h2").textContent=s.edit?"下轮预跑 · "+types[index]:"第 "+(s.run+1)+" 次 · "+loc(s.run);
      get(".t-distance").textContent=s.edit?"预跑不会改变练习记录":"路程 "+Math.round(1000*trials[s.run])/10+"%";
-     get(".t-insight").textContent=s.edit?"点任意一条记录，可以回看小球的停点。":s.run===0?"第 1 次停在第一弯，试试直道。":trials[s.run]===1?"已跑完全程。点另一条记录，比较停点。":"第 3、4 次都停在第二弯，可以试试缓弯。";
      compare.hidden=s.edit;
      compare.setAttribute("aria-checked",String(s.compare));
      const pair=s.compare&&!s.edit;
@@ -736,11 +718,11 @@ window.portfolio.mount(signal=>{
      get(".t-surface").dataset.compare=String(pair);
      get(".t-bar-text").textContent=s.edit?["原始双弯路线，预跑只展示路径。","第一弯不变，第二弯延长，转向更平缓。","把连续两个弯道换成一条直线。"][s.draft]:
        pair?difference():
-         "选择另一条记录，查看小球停在什么地方。";
+          "选另一条记录，可对照前一次停点。";
      all("[data-rail]").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===s.draft)));
      get(".t-current").textContent="当前 · "+types[s.plan];
      action.disabled=s.edit&&s.plan===s.draft;
-     action.innerHTML=(s.edit?(action.disabled?"已在使用":"保存到下一轮"):"预跑"+types[suggest()])+(action.disabled?check:arrow);
+     action.innerHTML=(s.edit?(action.disabled?"已在使用":"保存到下一轮"):"预跑"+types[s.plan])+(action.disabled?check:arrow);
      undo.hidden=s.previous===null;
      get(".t-saved").textContent=apply?"下轮已设为"+types[s.plan]+"，本组记录已保留。":"";
      locate(seek??(s.edit?0:1));refresh();
@@ -750,15 +732,10 @@ window.portfolio.mount(signal=>{
      if(!delta)return "两次都到达终点，停点重合。";
      return "第 "+(s.run+1)+" 次比第 "+(s.prior+1)+" 次"+(delta>0?"多":"少")+"走了全程的 "+Math.abs(delta)+"%。";
    }
-   function suggest(){
-     if(s.draft!==s.plan)return s.draft;
-     const best=s.run===0?2:1;
-     return s.plan===best?0:best;
-   }
    const historyMode=()=>{s.edit=false;render();motion(stage);save()};
    get("[data-program]").onclick=historyMode;
    all("[data-run]").forEach((b,i)=>b.onclick=()=>{
-     if(s.run!==i){s.prior=s.run;s.run=i}
+     if(s.run!==i){s.prior=s.run;s.run=i;if(!s.optedOut)s.compare=true}
      s.edit=false;render();start(true);save();
    });
    const trial=i=>{
@@ -772,13 +749,13 @@ window.portfolio.mount(signal=>{
    slider.onchange=save;
    compare.onclick=()=>{
      const resume=playing;
-     s.compare=!s.compare;
+     s.compare=!s.compare;s.optedOut=!s.compare;
      render(false,ratio);
      if(resume)start();
      save();
    };
    action.onclick=()=>{
-     if(!s.edit){trial(suggest());return}
+     if(!s.edit){trial(s.plan);return}
      if(s.draft===s.plan)return;
      s.previous=s.plan;s.plan=s.draft;s.edit=false;
      render(true);motion(get(".t-saved"));save();
@@ -791,14 +768,19 @@ window.portfolio.mount(signal=>{
      if(move)action.focus({preventScroll:true});save();
    };
    render(false,s.ratio);
-   return {read:()=>({...s,ratio,speed}),dispose:stop,pause:stop,topic:()=>s.edit?3:1};
+   return {read:()=>({...s,ratio,speed}),dispose:stop,pause:stop,topic:()=>s.edit?3:2};
  }
 
  function game(old,from){
    const s=old||{index:0,level:299,points:[0,0,0]};
    if(from&&Number.isFinite(from.level)){
-     s.index=0;s.level=from.level;
-     s.points[0]=from.level>=300?.36:0;
+     s.level=Math.min(450,Math.max(0,from.level));
+     // The sensor calculator measures force only. It does not move the character.
+     if(from.fromSensor){
+       if(from.level>450)announce("换算力度 "+from.level+"，本页滑杆最高 450");
+     }else{
+       s.index=0;s.points[0]=from.level>=300?.36:0;
+     }
    }
    const targets=["forest","city","sea"];
    const scenes=["森林越栏","城市开路","海湾航行"];
@@ -828,7 +810,7 @@ window.portfolio.mount(signal=>{
          <div class="q-plate"><img width="860" height="688" alt=""><div class="q-shade"></div><div class="q-pawn" aria-hidden="true"></div><span class="q-signal" aria-hidden="true"></span></div>
          <div class="q-finished" hidden><span></span><strong></strong><button type="button" data-next-stage></button></div>
        </div>
-       <div class="q-route">${label(1)}
+       <div class="q-route">
         <span class="q-home">${symbol("M6 19V5m0 0h13l-3 4 3 4H6")}</span>
         <div class="q-distance"><i></i><i></i><i></i><b></b></div>
         <strong>0%</strong>
@@ -836,7 +818,7 @@ window.portfolio.mount(signal=>{
      </div>
      <div class="q-side">
        <p class="q-eyebrow">AR PRESSURE QUEST <span>网页模拟</span></p>
-       <h2>选一条赛道</h2>
+       <h2>赛道</h2>
        <div class="q-levels" role="group" aria-label="关卡">${targets.map((id,i)=>`<button type="button" data-level="${i}"><img src="assets/samples/${id}-ui.webp" alt="" width="80" height="64"><b>${scenes[i].slice(0,2)}</b><span>${check}</span></button>`).join("")}</div>
        <div class="q-input">${label(2)}
          <div><label for="q-force">${badge}模拟力度</label><output for="q-force"></output></div>
@@ -845,11 +827,10 @@ window.portfolio.mount(signal=>{
            <div class="q-scale"><input id="q-force" type="range" min="0" max="450" value="299" step="1"><span></span></div>
            <button type="button" data-nudge="1" aria-label="力度加 1">${symbol("M5 12h14M12 5v14")}</button>
          </div>
-         <p>0 <button type="button" data-limit>门槛 300</button><span>450</span></p>
+         <p>0 <button type="button" data-limit aria-label="调到启动值 300">门槛 300</button><span>450</span></p>
        </div>
        <div class="q-controls">${label(3)}
          <div class="q-buttons">
-           <button type="button" data-boost>${badge}调到 300</button>
            <button type="button" data-drive>${symbol("M5 16l7-7 7 7M5 10l7-7 7 7")}<b>按住推进</b></button>
            <button type="button" data-once>走一段 ${arrow}</button>
          </div>
@@ -859,7 +840,7 @@ window.portfolio.mount(signal=>{
    const pad=get(".quest-pad"),sky=get(".q-sky"),slider=get("#q-force"),drive=get("[data-drive]"),step=get("[data-once]");
    const pause=get("[data-pause]"),win=get(".q-finished"),advance=get("[data-next-stage]");
    const sprite=get(".q-pawn"),shade=get(".q-shade"),photo=get(".q-plate>img"),bar=get(".q-distance b");
-   const meter=get(".q-route strong"),help=get(".q-help"),hint=get(".q-signal"),boost=get("[data-boost]");
+   const meter=get(".q-route strong"),help=get(".q-help"),hint=get(".q-signal");
    const stops=[[.36,.63,.9,1],[.28,.54,.8,1],[.287,.517,.75,1]];
    const ticks=all(".q-distance i");
    let clock=0,progress=0,paused=false,playing=false,destination=1,hold=false,pointer=null,startTime=0;
@@ -903,11 +884,11 @@ window.portfolio.mount(signal=>{
      all("[data-nudge]").forEach(el=>el.disabled=el.dataset.nudge==="1"?s.level===450:s.level===0);
      pad.classList.toggle("is-running",playing);
      pad.classList.toggle("is-paused",paused);
-     get(".q-input output").textContent=s.level+(ok?" · 达标":" · 还差 "+(300-s.level));
+     get(".q-input output").textContent=s.level;
      slider.setAttribute("aria-valuetext",s.level+"，"+(ok?"已达到门槛":"还差 "+(300-s.level)));
      get(".q-scale").style.setProperty("--value",s.level/4.5+"%");
      get(".q-header b").textContent="0"+(s.index+1)+"　"+scenes[s.index];
-     get(".q-header span").textContent=done?"已到达终点":paused?"暂停中，进度已保留":!ok?"未达门槛，停在原地":playing?"正在前进":desc[s.index];
+     get(".q-header span").textContent=desc[s.index];
      pause.innerHTML=done?restart+"重来":paused?symbol("m7 4 12 8-12 8Z")+"继续":symbol("M8 5v14M16 5v14")+"暂停";
      win.hidden=!done;
      if(done){
@@ -916,12 +897,10 @@ window.portfolio.mount(signal=>{
        get(".q-finished strong").textContent=allDone?"三关全部到达":"抵达终点";
        advance.innerHTML=(allDone?"从头再玩":"下一关")+arrow;
      }
-     boost.hidden=ok||done||paused;
-     drive.hidden=!boost.hidden;
      step.disabled=done||playing||paused||!ok;
      drive.disabled=done||paused||!ok;
-     get("[data-drive] b").textContent=done?"已到达":paused?"已暂停":!ok?"还差 "+(300-s.level):playing?"推进中":"按住推进";
-     help.textContent=done?"已到达终点。可以换关，也可以重新挑战。":paused?"点「继续」回到赛道。":!ok?"力度达到 300 就能出发。试试加一点。":playing?hold?"松开停在当前位置。":"正在走完这一段。":"松开即停，也可以点按「走一段」。";
+     get("[data-drive] b").textContent=playing?"推进中":"按住推进";
+     help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):playing?hold?"松开停止":"按路段前进":"可以前进";
      all("[data-level]").forEach((el,i)=>{
        el.setAttribute("aria-pressed",String(i===s.index));
        el.classList.toggle("is-done",s.points[i]>=1);
@@ -997,14 +976,14 @@ window.portfolio.mount(signal=>{
    };
    slider.onchange=save;
    const adjust=value=>{
-     const moveFocus=boost.matches(":focus-visible");
+     const moveFocus=get("[data-limit]").matches(":focus-visible");
      const wasLow=s.level<300;
-     slider.value=value;slider.oninput();save();motion(get(".q-input output"));
+     slider.value=value;slider.oninput();save();
      if(wasLow&&s.level>=300)motion(hint);
-     if(moveFocus)drive.focus({preventScroll:true});
+     if(moveFocus&&!drive.disabled)drive.focus({preventScroll:true});
    };
    all("[data-nudge]").forEach(el=>el.onclick=()=>adjust(s.level+Number(el.dataset.nudge)));
-   boost.onclick=get("[data-limit]").onclick=()=>adjust(300);
+   get("[data-limit]").onclick=()=>adjust(300);
    const suspend=()=>{if(playing)stop(true)};
    const watcher=window.IntersectionObserver?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)suspend()}):null;
    watcher?.observe(sky);

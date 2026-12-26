@@ -174,9 +174,9 @@
     }
     function fillBrief(){
       const projects=[
-        ["BREAD CAFE","projects/bread-cafe.html#overview",text("从访谈到 Unity 点单原型。听错了冷热，可以只改温度。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
-        ["SPEECHPLAY",text("projects/speechplay.html#teacher-desk","projects/speechplay.html#playable"),text("我做了可拼搭的木轨和老师端。回放小球路线，再换一段弯道。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
-        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("我独立设计并开发了运营后台和玩家端。试试修正 110% 的中奖率。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
+        ["BREAD CAFE","projects/bread-cafe.html#overview",text("访谈里提到的等待压力，成了点单便签上的「等一下」。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
+        ["SPEECHPLAY",text("projects/speechplay.html#teacher-desk","projects/speechplay.html#playable"),text("木轨可以拆换，老师端能回放每次试跑。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
+        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("独立设计并开发活动后台和玩家端，用 14 条需求测试发布规则。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
       const strengths = ["用户研究与交互","软硬件协同","界面设计与开发"];
       const mini = i => ja ? "" : `<img width="108" height="82" src="${ref("assets/samples/"+["cafe","track","draw"][i]+".webp")}" decoding="async" alt="">`;

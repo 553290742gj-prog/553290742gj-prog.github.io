@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@view-transition {navigation:auto}</style>
 <title>预览 · AR PRESSURE QUEST · 郭骏作品集</title>
-<meta name="description" content="AR PRESSURE QUEST · 把口型练习变成闯关的 AR 交互原型。设计关卡与界面，把压力传感器的输入接入 Unity，开发手机上的 AR 交互。">
+<meta name="description" content="AR PRESSURE QUEST · 压力传感器与 AR 口肌训练。关卡建模、Unity 开发和传感器联调。新版沿用原工程，调整练习顺序、口型示范和力度反馈。">
 <meta name="theme-color" content="#f5f5f3">
 <script>
 try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentElement.dataset.theme="dark"; } catch {}
@@ -21,7 +21,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="alternate" hreflang="ja" href="https://553290742gj-prog.github.io/ja/projects/ar-pressure-quest.html">
 <meta property="og:site_name" content="郭骏 · 交互设计作品集">
 <meta property="og:title" content="预览 · AR PRESSURE QUEST · 郭骏作品集">
-<meta property="og:description" content="AR PRESSURE QUEST · 把口型练习变成闯关的 AR 交互原型。设计关卡与界面，把压力传感器的输入接入 Unity，开发手机上的 AR 交互。">
+<meta property="og:description" content="AR PRESSURE QUEST · 压力传感器与 AR 口肌训练。关卡建模、Unity 开发和传感器联调。新版沿用原工程，调整练习顺序、口型示范和力度反馈。">
 <meta property="og:url" content="https://553290742gj-prog.github.io/preview/projects/ar-pressure-quest.html">
 <meta property="og:image" content="https://553290742gj-prog.github.io/preview/assets/ar/ar-pressure-quest.jpg?v=57b9e64128">
 <meta property="og:image:width" content="1200">
@@ -36,17 +36,18 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
 <link rel="stylesheet" href="../assets/css/compare.css?v=e06e0ef6a0" data-section="project" media="all">
-<script src="../assets/js/navigation.js?v=1b091ac19e" defer></script>
+<link rel="stylesheet" href="../assets/css/editorial.css?v=92ed73625e">
+<script src="../assets/js/navigation.js?v=ba0b225e1f" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
-<script src="../assets/js/extras.js?v=0b225cea8e" defer></script>
-<script src="../assets/js/site.js?v=bfc4403766" defer></script>
-<script src="../assets/js/visit.js?v=db72f4e7cc" defer></script>
-<script src="../assets/js/notes.js?v=a12fb92c2c" defer></script>
+<script src="../assets/js/extras.js?v=840bebcc06" defer></script>
+<script src="../assets/js/site.js?v=048e1bb067" defer></script>
+<script src="../assets/js/visit.js?v=57a0a95d60" defer></script>
+<script src="../assets/js/notes.js?v=bdc2d65da3" defer></script>
 <script src="../assets/js/case.js?v=d183d26e21" defer></script>
-<script src="../assets/js/interactions.js?v=0f48bd47f1" defer></script>
+<script src="../assets/js/interactions.js?v=607c12fab9" defer></script>
 <script src="../assets/js/playables.js?v=b807f770a8" defer></script>
-<script src="../assets/js/compare.js?v=087003cde4" defer></script>
-<script src="../assets/js/reader.js?v=bb0ffc45f6" defer></script>
+<script src="../assets/js/compare.js?v=5215e9f33c" defer></script>
+<script src="../assets/js/reader.js?v=d195ee8461" defer></script>
 <link rel="stylesheet" href="../assets/css/ar.css?v=e5cc9eee91">
 </head>
 <body id="top" data-section="project">
@@ -92,36 +93,55 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <div><a class="back" href="../index.html#work">← 全部作品</a></div>
     <nav aria-label="快速查看项目">
       <a href="#role">我的工作</a>
-      <a href="#decisions" data-compare-entry="对照关卡"><span>设计决策</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-5-5 5 5 5-5"/></svg></a>
+      <a href="#decisions" data-compare-entry="木板与 AR"><span>设计决策</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-5-5 5 5 5-5"/></svg></a>
     </nav>
   </div>
   <div class="kicker" data-reveal>04 · AR GAME / UX DESIGN</div>
   <h1 data-reveal>AR PRESSURE QUEST</h1>
-  <div class="sub" data-reveal style="--d:40ms">把口型练习变成闯关的 AR 交互原型</div>
-  <section class="case-feature ar-pressure-quest" id="overview" aria-label="传感器交互">
-    <div class="p-cover ar-plate"><img src="../assets/ar/quest-case.webp?v=22f62c5343" srcset="../assets/ar/quest-case-small.webp?v=7f10a24b46 752w, ../assets/ar/quest-case.webp?v=22f62c5343 1280w" sizes="(max-width:790px) 92vw, 590px" alt="练习顺序界面和森林、城市、海湾三块立体赛道" width="1280" height="870" decoding="async" fetchpriority="high">
-    <div class="ar-shortcuts"><a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="AR PRESSURE QUEST" data-clip-note="Unity 选关 · 网页录屏，模拟压力输入" data-clip-alt="从木质关卡到三条立体赛道。" href="../assets/previews/ar-pressure-quest-story.mp4?v=fdd29c81f3" data-poster="../assets/previews/ar-pressure-quest-story.webp?v=098c4d3825" data-zh="../assets/previews/ar-pressure-quest-story.zh.vtt?v=bc169e2566"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>看三条赛道 <span>00:12</span></a>
+  <div class="sub" data-reveal style="--d:40ms">压力传感器与 AR 口肌训练</div>
+  <section class="case-feature ar-pressure-quest" id="overview" aria-label="Arduino　/　Unity">
+    <div class="p-cover ar-plate"><img src="../assets/field/sensor-rig.webp?v=44cb1d84df" alt="桌面上的舵机、导线和压力模块" width="800" height="550" fetchpriority="high" decoding="async">
+    <div class="ar-shortcuts"><a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="AR PRESSURE QUEST" data-clip-note="Unity 选关 · 网页录屏，模拟压力输入" data-clip-alt="森林、城市与海湾的关卡反馈" href="../assets/previews/ar-pressure-quest-story.mp4?v=fdd29c81f3" data-poster="../assets/previews/ar-pressure-quest-story.webp?v=098c4d3825" data-zh="../assets/previews/ar-pressure-quest-story.zh.vtt?v=bc169e2566"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>关卡演示 <span>00:12</span></a>
       <a class="ar-quick" id="ar-quick" data-ar-quick href="../ar/?play=quest&amp;v=c175405c8e&amp;start=ar-forest"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
     </div>
     <div class="feature-copy">
-      <div class="kicker">传感器交互</div>
-      <h2>练习时，怎样看出自己用上了力？</h2>
-      <p>我把木板上的障碍搬进 Unity，让传感器读数控制角色前进。孩子看着口型示范再试一次，就能从角色的动静看出力度有没有达到门槛。</p>
-      <a href="#ch8" class="case-link">查看关卡设计 <span aria-hidden="true">↓</span></a>
+      <div class="kicker">Arduino　/　Unity</div>
+      <h2>小球的启动条件</h2>
+      <p>我用舵机和振动马达试过压力反馈。后来把传感器接到 Unity 里，给方向键加了一个条件。力度达到 300，按键才能推动小球。</p>
+      <section class="force-bench" id="making" data-topic="模拟传感器读数" aria-label="模拟串口输入">
+        <div class="pressure-sample" hidden>
+          <label for="raw-pressure">模拟传感器读数</label>
+          <div class="reading"><output for="raw-pressure">1023 − 724 = 299</output><strong>未达到门槛</strong></div>
+          <input type="range" min="0" max="1023" value="724" id="raw-pressure" aria-describedby="pressure-hint">
+          <div class="pressure-steps" role="group" aria-label="对比门槛两侧的力度">
+            <button type="button" data-force="299" aria-pressed="true">力度 299</button>
+            <button type="button" data-force="300" aria-pressed="false">力度 300</button>
+          </div>
+          <small id="pressure-hint">传感器读数越小，换算出的力度越大。</small>
+        </div>
+      </section>
+      <a class="case-link" href="../ui.html#quest" data-origin="联调记录" id="to-quest-studio">试试力度反馈 <span aria-hidden="true">↗</span></a>
     </div>
   </section>
-  <aside class="case-finding" data-note="ar-pressure-quest" aria-label="联调记录">
-    <div class="evidence-heading"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M6 32a18 18 0 1 1 36 0M12 30a13 13 0 0 1 24 0M24 11v4M9 19l3 2m27-2-3 2"/><path stroke-width="4" stroke="#df662e" d="M24 30l9-13"/><circle cx="24" cy="30" r="3" fill="#e9a13a"/><path d="M15 39h18"/></svg><b>联调记录</b></div>
-    <p>原型里，力度 299 时停在原地，300 时开始移动。我把这个差值放进了提示，孩子可以看着角色再试。</p>
-    <div class="evidence-actions"><a class="case-evidence" href="#making">看联调过程 <span aria-hidden="true">↓</span></a><a class="evidence-ui" href="../ui.html#quest" data-origin="联调记录" id="to-quest-studio">试试力度反馈 <span aria-hidden="true">↗</span></a></div>
-  </aside>
+  <section class="study-signal" id="decisions" data-topic="Unity 实机与输入" aria-labelledby="study-title">
+      <figure>
+        <img src="../assets/field/quest-reading.webp?v=8bd74ba0a3" alt="森林关卡的原始画面。口型和方向键在右侧，左下角木纹上有一行红色的压力数值" width="2400" height="1080" loading="lazy" decoding="async">
+        <figcaption><span class="sensor-detail" aria-hidden="true"><img src="../assets/field/quest-reading.webp?v=8bd74ba0a3" alt="" width="2400" height="1080" loading="lazy" decoding="async"></span><span>左下角放大<br>压力值为 0</span></figcaption>
+      </figure>
+      <div>
+        <div class="kicker">Unity 原版录屏　 /　00:47</div>
+        <h2 id="study-title">左下角那个 0</h2>
+        <p>我当时用红字显示压力值。桌面木纹偏橙，缩到手机上，这一行几乎看不清。重做网页界面时，我给提示加了浅色底，放在苹果旁边，跟着它一起走。</p>
+        <nav class="study-pages" aria-label="查看相关原图"><a class="decision-ref" id="inspect-levels" href="#p12"><span id="note-12">关卡排序</span> <small>P12</small><span aria-hidden="true">↗</span></a><a class="decision-ref" id="making-source" href="#p13"><span id="note-13">口型与力度图</span> <small>P13</small><span aria-hidden="true">↗</span></a><a class="decision-ref" id="note-14" href="#p14">实体识别 <small>P14</small><span aria-hidden="true">↗</span></a></nav>
+      </div>
+    </section>
   <section id="playable" class="ar-project" data-prototype="quest" aria-labelledby="ar-title">
   <div class="ar-about">
     <div class="kicker">网页试玩 &nbsp; / &nbsp; 关卡设计</div>
     <h2 id="ar-title">越栏、开路、绕浮标</h2>
-    <p>同样是按住和松开，苹果、小车和小船各有自己的过关方式。选一条赛道，试试看。</p>
-    <div class="ar-parts" role="group" aria-label="选择关卡"><button type="button" aria-pressed="true" data-angle="forest" data-image="../assets/ar/forest.webp?v=6833fdd3cf" data-description="带有三道横杆、苹果和终点旗的森林模型" data-note="力度达标，苹果就往前滚，遇到横杆会自动跳起。松手能停在原地，下次从刚才的位置继续。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20V8m20 12V8M2 11h20v4H2m6-4-2 4m8-4-2 4m8-4-2 4M9 6l3-3 3 3"/></svg>森林越栏</button><button type="button" aria-pressed="false" data-angle="city" data-image="../assets/ar/city.webp?v=92d2331b5b" data-description="建筑之间的小车和能向两侧滑动的路障" data-note="小车碰到挡板会先停下来。继续按住，挡板才会向两边打开，给小车让出一条路。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 14 2-5h16l2 5v5H2Zm2-5 3-5h10l3 5M5 14h3m8 0h3M4 19v2m16-2v2"/></svg>城市开路</button><button type="button" aria-pressed="false" data-angle="sea" data-image="../assets/ar/sea.webp?v=2906a0306b" data-description="带有交错浮标和红白灯塔的海湾模型" data-note="缺口在左右两侧交替出现。想专注于力度时，可以打开辅助转向，让小船自己对准缺口。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15h20l-4 5H6l-4-5Zm11-13v10h7ZM10 5v7H4Z"/></svg>海湾航行</button></div>
-    <p class="ar-explanation" aria-live="polite">力度达标，苹果就往前滚，遇到横杆会自动跳起。松手能停在原地，下次从刚才的位置继续。</p>
+    <p>这版用触屏模拟力度，松手就能暂停。</p>
+    <div class="ar-parts" role="group" aria-label="选择关卡"><button type="button" aria-pressed="true" data-angle="forest" data-image="../assets/ar/forest.webp?v=6833fdd3cf" data-description="带有三道横杆、苹果和终点旗的森林模型" data-note="按住让苹果往前滚，遇到横杆自动跳起。松手暂停。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20V8m20 12V8M2 11h20v4H2m6-4-2 4m8-4-2 4m8-4-2 4M9 6l3-3 3 3"/></svg>森林越栏</button><button type="button" aria-pressed="false" data-angle="city" data-image="../assets/ar/city.webp?v=92d2331b5b" data-description="建筑之间的小车和能向两侧滑动的路障" data-note="小车在路障前停下后，继续按住就能打开挡板。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 14 2-5h16l2 5v5H2Zm2-5 3-5h10l3 5M5 14h3m8 0h3M4 19v2m16-2v2"/></svg>城市开路</button><button type="button" aria-pressed="false" data-angle="sea" data-image="../assets/ar/sea.webp?v=2906a0306b" data-description="带有交错浮标和红白灯塔的海湾模型" data-note="穿过浮标间的缺口，也可以开启辅助转向。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15h20l-4 5H6l-4-5Zm11-13v10h7ZM10 5v7H4Z"/></svg>海湾航行</button></div>
+    <p class="ar-explanation" aria-live="polite">按住让苹果往前滚，遇到横杆自动跳起。松手暂停。</p>
     <div class="ar-launch"><a data-ar-main id="ar-start" href="../ar/?play=quest&amp;v=c175405c8e" aria-haspopup="dialog">选择关卡 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><a id="ar-live" data-ar-live href="../ar/?play=quest&amp;v=c175405c8e&amp;start=ar-forest" aria-label="实景闯关，森林越栏"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
   </div>
   <figure class="ar-motion">
@@ -133,36 +153,16 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     </a>
 
     </div>
-    <figcaption class="ar-record"><span>手机 AR</span>可以把赛道放到桌上，按住推进键模拟压力。演示数值不代表实际力度。</figcaption>
+    <figcaption class="ar-record"><span>手机 AR</span>可在桌面放置赛道。网页不读取真实压力。</figcaption>
   </figure>
 </section>
+  <span data-proof-slot hidden></span>
   <div class="facts" id="role" data-reveal style="--d:80ms">
     <div><b>原作周期</b>2025.08 — 2025.11</div>
     <div><b>性质</b>个人项目</div>
     <div><b>工具</b>Unity · Vuforia · Arduino · 薄膜压力传感器 · Blender</div>
-    <div><b>我负责</b>设计与建模、Unity 开发、电脑端传感器联调。这次沿用原工程，重做了三关反馈和顺序编排。</div>
+    <div><b>我负责</b>关卡建模、Unity 开发和传感器联调。新版沿用原工程，调整练习顺序、口型示范和力度反馈。</div>
   </div>
-  <section class="pis" id="decisions"><h2 class="sr-only">设计决策</h2><div data-reveal style="--d:0ms"><div class="k">01 / 关卡编排</div><h3>由康复师决定先玩哪一关</h3><p>三张关卡卡片可以重新排序。康复师按孩子当次的练习需求组合任务，再把手机交给孩子。</p><a class="decision-ref" id="note-12" href="#p12" aria-label="查看关卡编排原图，第 12 页">查看原图 · P12<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
-<div data-reveal style="--d:45ms"><div class="k">02 / 即时反馈</div><h3>卡住了，下一步怎么做？</h3><p>我把口型示范和压力提示放在闯关画面里。角色停下时，孩子可以先看力度，再对照示范调整动作。</p><a class="decision-ref" id="note-13" href="#p13" aria-label="查看即时反馈原图，第 13 页">查看原图 · P13<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div>
-<div data-reveal style="--d:90ms"><div class="k">03 / 从实体到屏幕</div><h3>扫一下，木板变成赛道</h3><p>用手机对准木质关卡，屏幕上就会出现对应的 AR 场景。过关后，孩子可以收下一枚动物奖章，再玩下一关。</p><a class="decision-ref" id="note-14" href="#p14" aria-label="查看从实体到屏幕原图，第 14 页">查看原图 · P14<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5M5 8h6M8 5v6"/></svg></a></div></section>
-  <details class="field-note" id="making">
-    <summary><span>开发与验证</span><strong>原版联调，压力读数怎样控制小球？</strong><i aria-hidden="true"></i></summary>
-    <div class="note-body">
-      <ol><li><h3><span>01</span>读取压力</h3><p>在电脑联调时，我让 Arduino 通过串口把读数发给 Unity。Unity 用 1023 减去读数，换算成游戏里的力度值。</p></li><li><h3><span>02</span>判断能否移动</h3><p>只有当前关卡的角色接收数值。达到门槛后，方向键才会给小球施力。我还给小球设了速度上限。</p></li><li><h3><span>03</span>核对反馈</h3><p>我把口型示范、当前读数和赛道放进同一画面。球没动时，玩家可以先检查力度，再看方向。</p></li></ol>
-      <div class="pressure-sample" hidden>
-        <label for="raw-pressure">模拟传感器读数</label>
-        <input type="range" min="0" max="1023" value="723" id="raw-pressure" aria-describedby="pressure-hint">
-        <div class="reading"><output for="raw-pressure">1023 − 723 = 300</output><strong>允许移动</strong></div>
-        <small id="pressure-hint">原始读数越小，换算出的力度越大。试着切换下面两组数值，看看力度刚好达到 300 时会发生什么。</small>
-        <div class="pressure-steps" role="group" aria-label="对比门槛两侧的力度">
-          <button type="button" data-force="299" aria-pressed="false">力度 299</button>
-          <button type="button" data-force="300" aria-pressed="true">力度 300</button>
-          <span aria-hidden="true"><i></i></span>
-        </div>
-      </div>
-      <a class="decision-ref" id="making-source" href="#p13"><span>查看原稿</span><b>传感器反馈</b> P13 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-    </div>
-  </details>
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>14 页 · 2 个章节</span><i aria-hidden="true"></i></summary>
   <div class="cs">
@@ -185,7 +185,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     </div>
   </div>
   </details>
-  <nav class="pn project-pair" data-reveal aria-label="切换作品"><a href="ar-soul.html"><span>← 上一个项目</span><b>AR-SOUL TREASURE</b><small>跟向导出发，留一张纪念卡</small></a><a class="next" href="bread-cafe.html"><span>下一个项目 →</span><b>BREAD CAFE</b><small>试着把热咖啡改成冰的</small></a></nav>
+  <nav class="pn project-pair" data-reveal aria-label="切换作品"><a href="ar-soul.html"><span>← 上一个项目</span><b>AR-SOUL TREASURE</b><small>和向导拍张合影</small></a><a class="next" href="bread-cafe.html"><span>下一个项目 →</span><b>BREAD CAFE</b><small>核对一杯冰咖啡</small></a></nav>
 </div></main>
 <footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
 </body>

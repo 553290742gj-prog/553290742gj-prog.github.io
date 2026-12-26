@@ -38,16 +38,17 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
 <link rel="stylesheet" href="assets/css/style.css?v=4bbe90fe73">
-<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=f0e764e355" media="all">
+<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=1cbf84903c" media="all">
 <link rel="stylesheet" href="assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="assets/css/visit.css?v=d58f6ff02a">
-<script src="assets/js/navigation.js?v=1b091ac19e" defer></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=92ed73625e">
+<script src="assets/js/navigation.js?v=ba0b225e1f" defer></script>
 <script src="assets/js/music.js?v=9ba857bffa" defer></script>
-<script src="assets/js/extras.js?v=0b225cea8e" defer></script>
-<script src="assets/js/site.js?v=bfc4403766" defer></script>
-<script src="assets/js/visit.js?v=db72f4e7cc" defer></script>
-<script src="assets/js/workshop.js?v=3263047291" defer></script>
-<script src="assets/js/interactions.js?v=0f48bd47f1" defer></script>
+<script src="assets/js/extras.js?v=840bebcc06" defer></script>
+<script src="assets/js/site.js?v=048e1bb067" defer></script>
+<script src="assets/js/visit.js?v=57a0a95d60" defer></script>
+<script src="assets/js/workshop.js?v=9064847853" defer></script>
+<script src="assets/js/interactions.js?v=607c12fab9" defer></script>
 </head>
 <body id="top" data-section="workshop">
 <audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -93,8 +94,8 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
       <h1>UI Works<i>.</i> <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
-      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article"><span>01</span> 双端运营</button>
-      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 练习记录</button>
+      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article"><span>01</span> 运营后台</button>
+      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 老师端</button>
       <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>03</span> 游戏反馈</button>
     </div>
     <div class="ws-tools">
@@ -117,16 +118,12 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
       <article><p class="ws-name kicker"><b></b><span></span></p><h2></h2><p class="ws-intent"></p>
         <a id="ws-project" data-origin="UI 专栏" href="ai/style-draw.html"></a>
       </article>
-      <section class="ws-samples" aria-label="组件与规范">
-        <div class="ws-tokens"><h3>组件与状态</h3><span></span></div>
-        <div class="ws-palette"></div>
-        <div class="ws-component"></div>
-      </section>
+      <div class="ws-evidence"></div>
     </div>
     <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><button type="button" id="ws-go"></button></div>
   </div>
   <div class="ws-fallback">
-    <p>三个可以直接上手的界面，分别来自这些作品。</p>
+    <p>界面原型需要 JavaScript，也可以直接查看项目记录。</p>
     <a href="ai/style-draw.html">01　衣橱风格局 · 运营与玩家端 ↗</a>
     <a href="projects/speechplay.html">02　SPEECHPLAY · 老师端 ↗</a>
     <a href="projects/ar-pressure-quest.html">03　AR 闯关 · 游戏反馈 ↗</a>
