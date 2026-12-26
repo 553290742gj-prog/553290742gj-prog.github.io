@@ -14,7 +14,7 @@ HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tab
       <div class="ui-head">
         <h3 id="ui-heading">UI Works <span>界面设计</span></h3>
         <div class="ui-tabs" role="tablist" aria-label="界面作品">
-          <button type="button" id="ui-tab-0" role="tab" aria-controls="ui-panel" aria-selected="true">运营后台<small>修正 110%</small></button>
+          <button type="button" id="ui-tab-0" role="tab" aria-controls="ui-panel" aria-selected="true">运营后台<small>概率校验</small></button>
           <button type="button" id="ui-tab-1" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">老师端<small>对照停点</small></button>
           <button type="button" id="ui-tab-2" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">游戏反馈<small>299 → 300</small></button>
         </div>
@@ -47,7 +47,7 @@ PAGE = """
       <h1>UI Works <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
-      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article">运营后台<small>修正 110%</small></button>
+      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article">运营后台<small>概率校验</small></button>
       <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1">老师端<small>对照停点</small></button>
       <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1">游戏反馈<small>299 → 300</small></button>
     </div>

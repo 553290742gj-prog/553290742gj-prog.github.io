@@ -24,7 +24,7 @@ window.portfolio.mount(signal => {
     charm.dataset.object = "charm-"+side;
     charm.setAttribute("aria-label",side === "left" ?
       label("摇摇左边的挂坠","左のチャームを揺らす") : label("摇摇右边的挂坠","右のチャームを揺らす"));
-    charm.style.cssText = loft ? "left:90.13%;top:83.17%;width:2.35%;height:7.2%" :
+    charm.style.cssText = loft ? "left:89.73%;top:83.25%;width:2.92%;height:7.8%" :
       "left:88.78%;top:82%;width:2.4%;height:6.5%";
     spots.append(charm);
   }
@@ -35,6 +35,36 @@ window.portfolio.mount(signal => {
   const clamp = (n,low,high) => Math.max(low,Math.min(high,n));
   const root = document.documentElement;
   const currentRoom = () => root.dataset.theme === "dark" ? groups[1] : groups[0];
+  // Use the same controls on rotation so state and keyboard order follow the layout.
+  const quick = document.getElementById("ui-direct");
+  if (loft && quick) {
+    const narrow = matchMedia("(max-width:760px) and (orientation:portrait), (max-width:560px) and (min-height:510px)");
+    const top = hero.querySelector(".hero-top"), actions = hero.querySelector(".hero-bottom");
+    const work = actions.querySelector('a[href="#work"]'), labelRow = quick.parentElement;
+    let compactActions;
+    const placeActions = () => {
+      if (compactActions === narrow.matches) return;
+      compactActions = narrow.matches;
+      const previous = document.activeElement;
+      if (narrow.matches) {
+        top.append(toggle);
+        actions.append(quick);
+        labelRow.prepend(work);
+      } else {
+        actions.append(toggle,work);
+        labelRow.append(quick);
+      }
+      if ([toggle,quick,work].includes(previous)) previous.focus({preventScroll:true});
+    };
+    placeActions();
+    narrow.addEventListener("change",placeActions,{signal});
+    // WebKit may dispatch the change event after a frame with desktop styles.
+    if (window.ResizeObserver) {
+      const layout = new ResizeObserver(placeActions);
+      layout.observe(hero);
+      signal.addEventListener("abort",()=>layout.disconnect(),{once:true});
+    }
+  }
   const touchOnly = matchMedia("(hover: none)");
   const compact = matchMedia("(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:540px)");
   // Share the Tokyo clock with the header. The visitor always controls Work / Play.
@@ -504,6 +534,7 @@ window.portfolio.mount(signal => {
     request();
   }
   function clearInteraction() {
+    cancelHover();
     aimX = aimY = 0;
     motion = null;
     highlight(null);
@@ -514,24 +545,40 @@ window.portfolio.mount(signal => {
   // On iOS a real finger can produce a synthetic mouse click after touchend.
   // Keep the press source on this object only. Enter and actual mouse clicks
   // still follow the link immediately, including on hybrid hardware.
-  let finger = null;
+  // Crossing a group of miniatures shouldn't open every label on the way.
+  let finger = null, hoverTimer;
+  const cancelHover = () => clearTimeout(hoverTimer);
+  signal.addEventListener("abort",cancelHover,{once:true});
   spots.addEventListener("pointerdown",e=>{
+    cancelHover();
     finger = e.pointerType === "touch" ? e.target.closest("[data-object]") : null;
   },{signal,passive:true,capture:true});
   spots.addEventListener("pointercancel",()=>{finger=null},{signal,passive:true});
   [...controls,...previews.keys()].forEach(el => {
     el.addEventListener("pointerenter", e => {
       if (e.pointerType === "touch" || (compact.matches && previews.has(el))) return;
+      cancelHover();
       pointer = el;
-      activate(el);
+      if (loft && el.matches(".pin") && !reduced.matches) {
+        hoverTimer = setTimeout(() => {
+          if (pointer === el && !separated && !signal.aborted) activate(el);
+        },active ? 50 : 85);
+      } else activate(el);
     },{signal});
     el.addEventListener("pointerleave", e => {
       if (e.pointerType === "touch") return;
+      cancelHover();
       pointer = null;
-      if (active === el) activate(null);
+      if (active && !touched && !active.matches(":focus-visible")) {
+        if (loft && el.matches(".pin") && !reduced.matches) {
+          hoverTimer = setTimeout(() => {if (!pointer && !touched) activate(null)},65);
+        } else activate(null);
+      }
     },{signal});
     el.addEventListener("focus", () => {
-      if (el.matches(":focus-visible") && !(compact.matches && previews.has(el))) activate(el);
+      if (el.matches(":focus-visible") && !(compact.matches && previews.has(el))) {
+        cancelHover();activate(el);
+      }
     },{signal});
     el.addEventListener("blur", () => {
       if (active === el && !touched) activate(pointer);
@@ -733,12 +780,14 @@ window.portfolio.mount(signal => {
       for (const side of ["left","right"]) {
         const slice = currentRoom().querySelector(".p-charm-"+side+" .slice");
         const hit = name === "charm-"+side;
-        const amplitude = (hit ? 17 : 8) * (name === "charm-left" ? 1 : -1);
+        const amplitude = (hit ? 14 : 6) * (name === "charm-left" ? 1 : -1);
         const start = getComputedStyle(slice).transform;
         slice.getAnimations().forEach(a=>a.cancel());
-        slice.animate([{transform:start},...[1,-.54,.3,-.14,.06,0].map(angle=>({
-          transform:"rotate("+(angle * amplitude)+"deg)"
-        }))],{duration:hit ? 1050 : 900,delay:hit ? 0 : 95,easing:"ease-out",fill:"backwards"});
+        // Leave enough time for the first arc, then damp about the fixed ring.
+        const offsets = [0,.225,.456,.64,.8,.918,1];
+        const frames = [start,...[1,-.37,.19,-.09,.038,0].map(angle=>"rotate("+(angle * amplitude)+"deg)")];
+        slice.animate(frames.map((transform,i)=>({transform,offset:offsets[i],easing:"cubic-bezier(.36,0,.64,1)"})),
+          {duration:hit ? 1050 : 900,delay:hit ? 0 : 95,fill:"backwards"});
       }
       return;
     }
@@ -1050,7 +1099,9 @@ window.portfolio.mount(signal => {
   // individual objects. Only the nearest sprite receives the soft highlight.
   const toastShift = parseFloat(getComputedStyle(scene).getPropertyValue("--toast-shift")) || 0;
   const areas = controls.map(({style,dataset}) => ({
-    x:parseFloat(style.left), y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
+    // Each charm button starts at the split, rather than its visual centre.
+    x:parseFloat(style.left)+(dataset.object==="charm-left"?-1:dataset.object==="charm-right"?1:0)*parseFloat(style.width)/2,
+    y:parseFloat(style.top), shift:dataset.object === "toast" ? toastShift : 0,
     w:parseFloat(style.width)/2, h:parseFloat(style.height)/2,
     selector:({lamp:".reading-light",window:".sky-fx",monitor:".desk",track:".track-run",sensor:".probe-lamp"})[dataset.object] || ".p-"+dataset.object+" .slice"
   }));

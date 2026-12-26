@@ -44,6 +44,29 @@
       // A newly requested script registers first, then mounts on the incoming DOM.
       if (!document.currentScript?.hasAttribute("data-preparing")) setup(page.signal);
     },
+    // UI samples in the index and workshop share one directional gesture.
+    // Ignore browser edge swipes, selected text, controls and in-product drag areas.
+    swipeTabs(surface, exclude, change, signal) {
+      let start;
+      const on = (type, fn) => surface.addEventListener(type, fn, {signal, passive:true});
+      on("pointerdown", e => {
+        start = null;
+        if (!e.isPrimary || e.pointerType !== "touch" || e.clientX < 28 || e.clientX > innerWidth - 28 ||
+            e.target.closest("button, a, label, select, input, textarea, [contenteditable=true], " + exclude)) return;
+        start = {x:e.clientX, y:e.clientY, id:e.pointerId};
+      });
+      on("pointercancel", () => { start = null; });
+      on("pointerup", e => {
+        const a = start;
+        start = null;
+        if (!a || e.pointerId !== a.id) return;
+        const dx = e.clientX - a.x, dy = e.clientY - a.y;
+        if (Math.abs(dx) < 54 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && surface.contains(selection.anchorNode)) return;
+        change(dx < 0 ? 1 : -1);
+      });
+    },
     go, remember, progress, languageState, takeTrial
   };
   // Keep the shell's styles, icons and player independent of the active directory.
@@ -68,10 +91,6 @@
   const pagePath = href => new URL(href,root).pathname.replace(/\/index\.html$/, "/");
   const entry = () => window.navigation?.currentEntry;
   const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
-  // Some WebKit builds terminate the page while snapshotting the restored
-  // SVG desk. Use an in-place entrance for studio visits on that engine.
-  const webkit = /AppleWebKit\//.test(navigator.userAgent) &&
-    (!/(?:Chrome|Chromium)\//.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.userAgent));
   // Keep native anchor easing for clicks, never animate reload or history restoration.
   addEventListener("pageshow", () => requestAnimationFrame(() => html.classList.add("smooth")));
   addEventListener("pagehide", () => {
@@ -577,7 +596,9 @@
       // WebKit can lose the page during a view-transition snapshot of a
       // modal backdrop. Sheets already animate their entrance and exit.
       const crossingSheet = state?.portfolioLayer || document.querySelector("dialog[open]");
-      const studioVisit = webkit && (section === "workshop" || document.body.dataset.section === "workshop");
+      // A transition snapshot can swallow the first press or drag on a visible
+      // control. Fade the live prototype instead, including on the way back.
+      const studioVisit = section === "workshop" || document.body.dataset.section === "workshop";
       if (!document.startViewTransition || prefersStill.matches || crossingSheet || studioVisit) {
         replace();
         if ((crossingSheet || studioVisit) && !state?.portfolioLayer && !prefersStill.matches) {

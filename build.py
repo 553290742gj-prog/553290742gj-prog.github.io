@@ -243,8 +243,14 @@ def head(title, root, desc=DESC, path="", *, ja_source=False, share_desc=None):
         share = f"assets/ar/{Path(path).stem}.jpg"
         social_image = f"{SITE}/{share}?v={asset_version(share)}"
     extra_style = ""
-    if player or (not ja_source and not path):
+    if player:
         extra_style = f'\n<link rel="stylesheet" href="{root}assets/css/ar.css">'
+    studio_hint = ""
+    if not ja_source and not path:
+        # Use the same candidate list and sizes as the first visible room layer.
+        studio_hint = (f'<link rel="preload" as="image" fetchpriority="high" '
+                       f'imagesrcset="{loft.FOLDER}window-840.webp 840w, {loft.FOLDER}window-1200.webp 1200w" '
+                       f'imagesizes="{loft.SIZES}">\n')
     home = root + "index.html" if path else ""
     skip = ('<a class="skip-studio" href="#main">跳到正文 ↓</a>' if path else
             '<a class="skip-studio" href="#work">跳到精选作品 ↓</a>')
@@ -304,7 +310,7 @@ html[data-direct-trial] body::before{content:"正在打开点单任务…";posit
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{social_image}">
 <meta itemprop="image" content="{social_image}">
-{page_assets(root, section, ja_source=ja_source, teacher=path == 'projects/speechplay.html')}{extra_style}
+{studio_hint}{page_assets(root, section, ja_source=ja_source, teacher=path == 'projects/speechplay.html')}{extra_style}
 </head>
 <body id="top" data-section="{section}">
 <audio id="beat" src="{root}assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -848,7 +854,7 @@ def harbor_demo():
 def after_hours(*, ja_source=False):
     covers, notes = [], []
     personal = {
-        "music": "平时常听 J-pop，尤其喜欢藤井风。",
+        "music": "藤井风的歌里，我很喜欢《花》。",
         "dance": "跳 K-pop 会跟着编舞抠动作。Hip-hop 我更喜欢即兴跳。",
         "play": "《英雄联盟》从 S3 玩到现在。单机游戏里，《艾尔登法环》本体和 DLC 我都打通了。",
         "life": "喜欢橙色、猫和面包。沙发上那片吐司和橘猫是一对抱枕。",
@@ -904,14 +910,14 @@ def build_index(*, ja_source=False):
         work_intro = '我用木板、传感器和代码做交互原型。'
         monitor = ("电脑 · 试试改中奖率", "ui.html#draw")
         ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html#draw" aria-label="试玩 3 个 UI 原型，从修正 110% 的中奖率开始"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试玩 3 个 UI 原型<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
-        why = '我的第一条赛道是拿纸板粘的。后来我做了能换弯道的木轨，又给它接上了压力传感器。'
+        why = '做纸板赛道时，想少设一道弯就得撕掉胶带重粘。后来我给木轨开了插槽，挡板可以随手换位置。再后来，我给赛道接上了压力传感器。'
         skills = [(name, 'Claude Code · 前后端联调、规则校验与回归测试' if name == "Vibe Coding" else text)
                   for name, text in skills]
         practice = {
             "用户研究": '访谈里，有人担心让店员等太久。我在 BREAD CAFE 的点单便签上留了「等一下」和「改用文字」。',
             "设计": '我给 SPEECHPLAY 设计了能换弯道的木轨，也给老师做了一个能对照两次停点的回放界面。',
             "Vibe Coding": f'我独立做了 Style Draw 的运营后台和手机端，拿 {len(STYLE_DRAW_TESTS)} 条需求逐条试过，包括奖品概率加起来超过 100% 的那条。',
-            "三维与开发": '我把压力传感器接进 Unity，读数到 300 才能前进。重做关卡时，我把「还差 1」移到了角色旁边。'
+            "三维与开发": '我在 Unity 里把传感器读数换算成力度，达到 300 才能前进。重做关卡时，我把「还差 1」移到了角色旁边。'
         }
         contact = '我正在找国内的 UI/UX 与交互设计实习，欢迎来信。'
         example_href, example_label = "projects/ar-pressure-quest.html#playable", "试试这条赛道的 AR 版"
@@ -1042,13 +1048,17 @@ def build_index(*, ja_source=False):
           <span class="beat-track" aria-hidden="true"></span>
           <span class="beat-title">Sound off</span>
         </button>''' if ja_source else ""
+    intro = ('我是郭骏，交互设计师<i>。</i><br>喜欢把灵感做成能玩的原型<i>。</i>'
+             if ja_source else '我是郭骏，交互设计师。<br>我用纸板粘了第一条赛道。')
+    code_link = ('href="ai.html"' if ja_source else
+                 'href="ai/style-draw.html#test-log" data-record="X01" aria-label="I code · 查看 Style Draw 的 14 条测试记录"')
     out = head("郭骏 · 交互设计作品集", "", ja_source=ja_source) + f"""
 <main>
   <header class="hero">
     <div class="wide">
       <div class="hero-top">
         <div class="location">Interaction Designer<br><span>Tokyo, JP</span> <time id="tokyo"></time></div>
-        <h1><span class="sr-only">郭骏 · 交互设计作品集。</span>我是郭骏，交互设计师<i>。</i><br>{'喜欢把灵感做成能玩的原型' if ja_source else '喜欢做能玩的原型'}<i>。</i></h1>
+        <h1><span class="sr-only">郭骏 · 交互设计作品集。</span>{intro}</h1>
       </div>
       <div class="stage">
         <div class="studio{'' if ja_source else ' loft'}" role="group" aria-label="我的东京工作室，点房间里的物件探索">
@@ -1057,7 +1067,7 @@ def build_index(*, ja_source=False):
           <div class="spots">{''.join(hotspots)}</div>
         </div>
       </div>
-      <div class="headline" lang="en"><a href="#work">I design<i>.</i></a> <a id="code" data-origin="工作室" href="ai.html">I code<i>.</i></a> <a href="#track-dance">I dance<i>.</i></a></div>
+      <div class="headline" lang="en"><a href="#work">I design<i>.</i></a> <a id="code" data-origin="工作室" {code_link}>I code<i>.</i></a> <a href="#track-dance">I dance<i>.</i></a></div>
       <div class="hero-bottom">
         <button class="hero-minute" id="hero-minute" type="button" aria-controls="quick-cv" aria-haspopup="dialog" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 6v6l4 2.5"/></svg>
@@ -1429,6 +1439,15 @@ def build_project(i, p, *, ja_source=False):
             p["slug"], anchor, overview, evidence, ar_studies.playable(player) if player else "",
             teacher_desk() if p["slug"] == "speechplay" else "", role, note)
 
+    contribution = ""
+    if not ja_source:
+        lead = {
+            "bread-cafe": "有人在访谈里提到，怕让店员等太久。我在 Unity 里做了点单原型，把「等一下」放在了点单便签上。",
+            "speechplay": "我访谈了康复师，做了纸板和木轨两版教具，设计了老师用的记录界面，也组织了试用。",
+            "ar-soul": "我画了掌机向导 Pato，设计了寻宝路线和手机界面。第一项任务很短，和它拍张合影就算完成。",
+            "ar-pressure-quest": "我用 Unity 搭了三条赛道。重做森林关时，我把力度提示从屏幕角落挪到了苹果旁边。",
+        }[p["slug"]]
+        contribution = f'\n  <p class="case-lead" data-reveal>{e(lead)}</p>'
     out = head(f"{p['name']} · 郭骏作品集", "../", desc=desc, path=f"projects/{p['slug']}.html",
                ja_source=ja_source, share_desc=share_desc) + f"""
 <div class="progress"{progress}><span></span></div>
@@ -1436,7 +1455,7 @@ def build_project(i, p, *, ja_source=False):
   {case_path}
   <div class="kicker" data-reveal>{p['no']} · {e(p['kind'])}</div>
   <h1 data-reveal>{e(p['name'])}</h1>
-  <div class="sub" data-reveal style="--d:40ms">{e(subtitle)}</div>
+  <div class="sub" data-reveal style="--d:40ms">{e(subtitle)}</div>{contribution}
   {body}
   <details class="case-book" id="process">
     <summary id="process-toggle"><strong>完整设计过程</strong><span>{len(imgs)} 页 · {len(chapters)} 个章节</span><i aria-hidden="true"></i></summary>

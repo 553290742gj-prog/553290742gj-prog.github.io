@@ -81,7 +81,18 @@
 .loft .p-couch::before{inset:56% -10% 15% 10%;background:radial-gradient(ellipse 49% 44% at 47% 46%,#5129126b,transparent)}
 .loft .p-bench::before{inset:52% -3% -6% -4%;background:radial-gradient(ellipse 46% 44% at 53% 52%,#3f1b0e71,transparent),radial-gradient(ellipse 15% 8% at 17% 72%,#552501b4,transparent),radial-gradient(ellipse 3% 6% at 11% 72%,#552501ac,transparent),radial-gradient(ellipse 4% 5% at 88.8% 77%,#4d240bbe,transparent)}
 .loft .p-cart::before{inset:56% -8% -4%;background:radial-gradient(ellipse 47% 38% at 51% 52%,#38120b99,transparent),radial-gradient(ellipse 9% 8% at 16.6% 72%,#351607d9,transparent),radial-gradient(ellipse 9% 9% at 81% 79%,#351607e0,transparent)}
-.loft .p-cart .slice,.loft .p-bench .slice,.loft .p-couch .slice{filter:drop-shadow(0 2px 1px #512c1226)}
+.loft .p-cart .slice,.loft .p-bench .slice,.loft .p-couch .slice{filter:drop-shadow(0 2px 1.5px #512c1230)}
+/* Contact shadows stay on each object's layer during day/night switches. */
+.loft :is(.p-bell,.p-vr,.p-pastry,.p-mug)::before{
+  content:"";position:absolute;inset:75% -12% -5%;pointer-events:none;
+  background:radial-gradient(ellipse 45% 36% at 51% 56%,#54290f5c,transparent)
+}
+.loft .p-vr::before{inset:68% -7% -6%;rotate:6deg}
+.loft .p-mug::before{inset:67% 1% -7% -18%}
+.loft .p-pastry::before{inset:89% 10% -7%}
+.loft .day .p-vr .slice:not(.near),.loft .day .p-pad .slice:not(.near){filter:brightness(.966) saturate(.94)}
+.loft .p-board{rotate:-1.3deg;transform-origin:45% 40%}
+.loft .p-bell{translate:6% -1%;rotate:3deg}
 .loft :is(.p-cat,.p-toast)::before{
   content:"";position:absolute;inset:68% -6% -8%;
   background:radial-gradient(ellipse 51% 41% at 50% 56%,#532908a6,transparent)
@@ -98,9 +109,11 @@
 .loft .p-cat .face{clip-path:polygon(0 43%,10% 37%,21% 24%,34% 16%,63% 15%,82% 24%,94% 35%,100% 41%,100% 100%,0 100%)}
 .loft .p-cat .left-ear{clip-path:polygon(0 0,36% 0,36% 29%,12% 41%,0 48%)}
 .loft .p-cat .right-ear{clip-path:polygon(63% 0,100% 0,100% 45%,80% 38%,63% 27%)}
-.loft .p-charm-left .slice{transform-origin:30% 7%}
-.loft .p-charm-right .slice{transform-origin:14% 9%}
-.loft .p-charm-left .slice,.loft .p-charm-right .slice{filter:drop-shadow(1px 2px 1.5px #3a220b59)}
+/* Rivet coordinates in the separate 56 × 84 camera cells. */
+.loft .p-charm-left .slice{transform-origin:51.785714% 9.52381%}
+.loft .p-charm-right .slice{transform-origin:44.642857% 9.52381%}
+.loft :is(.p-charm-left,.p-charm-right) .slice{filter:drop-shadow(.8px 1.5px 1px #3a220b61)}
+.loft :is(.p-charm-left,.p-charm-right) .slice.near{filter:drop-shadow(.8px 1.5px 1px #3a220b66) brightness(1.075)}
 .loft .p-pad::before{
   inset:62% -1% -1%;
   background:radial-gradient(ellipse 12% 20% at 21% 61%,#421205c9,transparent),
@@ -256,6 +269,8 @@
 .loft .p-couch::after{background:radial-gradient(ellipse 42% 24% at 60% 50%,#fff2bbab,transparent)}
 .loft .detail-pin:not(.touch-label) span{--gap:13px}
 .loft .detail-pin:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.loft .pin:not(.touch-label) span{border-radius:6px;letter-spacing:0}
+.loft .pin:not(.is-on) span{pointer-events:none}
 .loft .pin::before{width:16px;height:16px;box-shadow:0 1px 5px #4d280c44,0 0 0 3px #ffffff60}
 .loft .pin::after{width:8px;height:8px}
 .loft .pin[data-object=pastry]::before,.loft .pin[data-object=pastry]::after{left:36%;top:2%}

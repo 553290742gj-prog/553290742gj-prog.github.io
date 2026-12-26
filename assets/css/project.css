@@ -841,3 +841,17 @@ html:lang(zh-CN) .field-note[open] summary i::after{rotate:45deg}
  .case-path nav a+a::before{margin-inline:7px 2px}
  .case-path svg{width:14px}
 }
+
+/* Keep the designer's part with the brief, before the first prototype. */
+.p-hero .wrap > .case-lead{
+  max-width:39em;margin:12px 0 0;color:var(--body);
+  font-size:clamp(15px,1.12vw,18px);line-height:1.8;text-wrap:pretty
+}
+.p-hero .wrap:has(>.case-lead)>.sub{color:var(--ink);font-weight:550}
+@media(min-width:1120px){
+  .p-hero .wrap > .case-lead{max-width:48em}
+}
+@media(max-width:760px){
+  .p-hero .wrap > .case-lead{margin-top:8px;font-size:14px;line-height:1.72}
+  .p-hero .case-lead + #overview{margin-top:20px}
+}

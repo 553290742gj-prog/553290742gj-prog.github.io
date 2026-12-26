@@ -35,6 +35,16 @@ def room(prefix, editor, steam, vinyl, monogram):
         return image("linen", uv)
 
     def piece(key, effect=""):
+        if key in ("charm-left", "charm-right"):
+            # The two models have their own transparent cells. Both use the
+            # same full 56 × 84 camera crop and rotate about the rail rivet.
+            col = int(key == "charm-right")
+            row = int(bool(prefix))
+            uv = f"left:{-100*col}%;top:{-100*row}%;width:200%;height:200%"
+            return (f'<div class="part p-{key}" style="{rect(1587 if col else 1540,690,56,84)}">'
+                    f'<div class="slice"><img class="keepsake" style="{uv}" '
+                    f'data-src="{FOLDER}keepsakes.webp" fetchpriority="low" alt="" '
+                    f'draggable="false"></div></div>')
         x, y, w, h = layout["tiles"][key][:4]
         # The plush pair sits together on the reupholstered sofa, in both modes.
         x, y = {"toast": (483, 444), "cat": (594, 435)}.get(key, (x, y))

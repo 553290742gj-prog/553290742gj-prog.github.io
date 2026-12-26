@@ -625,3 +625,78 @@ html:lang(zh-CN) #work .ar-pressure-quest .thumb{background:#945541}
 
 html.js #work picture:has(source[data-small]) img{filter:blur(4px)}
 @media(prefers-reduced-motion:no-preference){#work .thumb picture img{transition:scale .4s var(--ease),filter .18s ease-out}}
+
+/* Three independent links to projects, implementation notes and dance. */
+html:lang(zh-CN) .headline a{display:inline-block;position:relative;vertical-align:top}
+html:lang(zh-CN) .headline a i{display:inline-block}
+@media(min-width:761px) and (min-height:541px){
+  html:lang(zh-CN) .headline{font-size:clamp(40px,min(4.66vw,7.65svh),82px);letter-spacing:-.058em}
+}
+@media(min-width:1080px) and (min-height:700px){
+  html:lang(zh-CN) .hero h1{font-size:clamp(20px,1.91vw,31px);line-height:1.33}
+}
+html:lang(zh-CN) .headline #code:is(:hover,:focus-visible){color:#902a40}
+html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){color:#f6b6bc}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .headline a:first-child::after{content:"";position:absolute;left:0;right:.15em;bottom:-.03em;height:.042em;background:currentColor;scale:0 1;transform-origin:left;transition:scale .27s var(--ease)}
+  .headline a:first-child:is(:hover,:focus-visible)::after{scale:1}
+  .headline #code i{transform-origin:50% 86%;transition:scale .19s var(--ease)}
+  .headline #code:is(:hover,:focus-visible) i{scale:.42 4.1}
+  .headline a:last-child:is(:hover,:focus-visible) i{animation:dot-step .5s var(--ease)}
+}
+/* While the studio controls are reparented, keep the desktop header clear. */
+.hero-top .explode{display:none}
+@keyframes dot-step{29%{translate:0 -.27em;rotate:-12deg}55%{translate:0 0}78%{translate:0 -.12em;rotate:8deg}}
+@media(max-width:760px) and (orientation:portrait), (max-width:560px) and (min-height:510px){
+  html:lang(zh-CN) .hero .wide{gap:clamp(16px,3.05svh,35px)}
+  html:lang(zh-CN) .hero h1{font-size:clamp(20px,6.55vw,37px);line-height:1.36}
+  html:lang(zh-CN) .headline{
+    display:flex;align-items:center;justify-content:space-between;max-width:550px;width:100%;
+    font-size:min(6.35vw,39px);white-space:nowrap;line-height:1.15;letter-spacing:-.055em
+  }
+  html:lang(zh-CN) .headline a{display:inline-flex;align-items:center;min-height:44px}
+  .hero-top .explode{display:inline-flex;pointer-events:auto;position:absolute;top:-5px;right:0;gap:5px;min-height:44px;letter-spacing:0}
+  .hero .hero-bottom:has(#ui-direct){grid-template-columns:auto 1fr;gap:6px}
+  .hero .hero-bottom #ui-direct{grid-column:2;gap:6px;padding:0 12px;border-radius:5px;background:color-mix(in srgb,var(--orange) 11%,var(--paper));letter-spacing:0}
+  .hero .hero-bottom #ui-direct::before,#work .work-label:has(a[href="#work"])::before,
+  #work .work-label:has(a[href="#work"])>span,#work .work-label:has(a[href="#work"]) #open-reel::before{display:none}
+  html:lang(zh-CN) .hero .hero-bottom :is(.hero-minute,#ui-direct){font-size:clamp(13px,3.65vw,16px);font-weight:600}
+  .hero .hero-bottom #ui-direct svg.arrow{width:13px;color:var(--ink)}
+  #work .work-label:has(a[href="#work"]){justify-content:space-between;letter-spacing:0;margin-top:-5px}
+  #work .work-label a[href="#work"]{display:inline-flex;gap:5px;align-items:center;color:var(--body);min-height:44px}
+  #work .work-label:has(a[href="#work"]) :is(a,#open-reel){font-size:clamp(12px,3.5vw,15px);font-weight:500}
+  #work .work-label a[href="#work"] svg{width:17px;stroke:var(--accent);stroke-width:1.65;fill:none}
+  #work .work-label:has(a[href="#work"]) #open-reel span{display:inline}
+  html:lang(zh-CN) #work:has(.work-label a[href="#work"]){padding-top:clamp(25px,4.2svh,44px);scroll-margin-top:calc(10px - clamp(25px,4.2svh,44px))}
+  html:lang(zh-CN) #work .heading .work-label:has(a[href="#work"]){margin-bottom:11px;border-top:1px solid var(--line);padding-top:5px}
+}
+@media(max-width:359px){
+  .hero .hero-bottom #ui-direct{padding-inline:8px;gap:4px}
+  .hero .hero-bottom #ui-direct svg.arrow{display:none}
+}
+
+/* The gallery needs only the covers. Load the prototype layout with its case. */
+#work .thumb.ar-cover{background:#fff1bb;aspect-ratio:16/9}
+#work .ar-pressure-quest .thumb.ar-cover{background:#dcefd5}
+#work .thumb.ar-cover img{
+  inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:none;transform-origin:68% 50%;
+}
+#work .thumb.ar-cover .cover-line{background:none;color:#232720}
+#work .thumb.ar-cover .cover-line b{text-shadow:none}
+#work .thumb.ar-cover .cover-line small{color:#6c5029;letter-spacing:.105em}
+#work .ar-pressure-quest .thumb.ar-cover .cover-line small{color:#254e50}
+#work .thumb.ar-cover video{object-position:center}
+/* A deep link focuses the anchor, which also wraps two lines of copy.
+   Trace the visible cover so the ring follows its actual corner radius. */
+#work .card:is(.ar-soul,.ar-pressure-quest):focus-visible{outline:none}
+#work .card:focus-visible .thumb.ar-cover{outline:2px solid var(--action,currentColor);outline-offset:4px}
+@media(forced-colors:active){#work .card:focus-visible .thumb.ar-cover{outline-color:Highlight}}
+#work .thumb.ar-cover .go{left:6.8%;right:auto;bottom:7%;padding:10px 15px}
+@media(max-width:1100px){
+  #work .thumb.ar-cover .go{padding:7px 11px;font-size:12px;gap:8px}
+}
+@media(max-width:370px){
+ #work .thumb.ar-cover .cover-line{padding-top:4%}
+ #work .thumb.ar-cover .cover-line small{font-size:8px;margin-bottom:1.45cqw}
+ #work .thumb.ar-cover .go{padding:6px 10px;font-size:11px}
+}

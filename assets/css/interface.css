@@ -94,7 +94,7 @@
 .u-calculation p{line-height:1.5;color:var(--result)}
 .u-calculation strong{font:700 21px/1.3 Arial;letter-spacing:-.03em;margin-left:3px}
 .u-calculation p span{display:block;font-size:12px}
-.ui-board .u-answer button{border:1px solid #8a293f;padding-inline:14px;font-size:14px;font-weight:600;border-radius:5px;color:#fff;background:#8a293f}
+.ui-board .u-answer button{transition:transform .18s;border:1px solid #8a293f;padding-inline:14px;font-size:14px;font-weight:600;border-radius:5px;color:#fff;background:#8a293f}
 .u-calculation[data-fixed=true] .u-answer button{background:white;color:#664e4f;border-color:#c6c0bb}
 .ui-board:not(.u-pinned) .u-state{display:none}
 .u-item .u-pin{left:-8px;top:-5px}
@@ -381,3 +381,29 @@ html:lang(zh-CN) .contact{padding-block:clamp(50px,6vw,100px)}
 #skills .rows b{color:var(--ink);font-weight:600}
 html:lang(zh-CN) #after-title{font-size:clamp(42px,6.1vw,98px)}
 html:lang(zh-CN) #after-hours>.index-label{margin-bottom:18px}
+
+/* Highlight the edited value without losing the original test case. */
+.u-odds>div>div{display:flex;gap:7px;align-items:baseline}
+.u-odds del{font:400 13px Arial;color:#756661}
+.u-calculation[data-fixed=true] .u-odds>div:first-child b{color:#116657}
+.u-odds>div:first-child del{text-decoration-thickness:1px}
+.u-rail .u-line{stroke-linecap:round}
+.ui-notes .ui-intent{min-block-size:3.5em}
+.ui-board .u-gauge output{color:#93520f}
+.u-clear .u-gauge output{color:#175e48}
+.u-near .u-meter input::-webkit-slider-thumb{box-shadow:0 0 0 4px #d58e2738}
+.u-near .u-meter input::-moz-range-thumb{box-shadow:0 0 0 4px #d58e2738}
+.ui-board .u-meter button:active{background:#cee7d4}
+@media(max-width:359px){
+  .u-odds>div>div{gap:4px}
+  .u-odds del{font-size:11px}
+}
+@media(hover:hover){
+  .u-categories button:not([aria-pressed=true]):hover{color:#89283d;border-color:#c7a0a5}
+  .u-meter button:not(:disabled):hover,.u-run-info button:hover{background:#e5f1eb}
+}
+@media(prefers-reduced-motion:no-preference){
+  .u-odds del{animation:u-arrive .23s ease}
+  .ui-notes .ui-notes-tools>*{transition:background-color .18s,color .18s,transform .18s var(--ease)}
+  .ui-notes .ui-notes-tools>*:active{transform:translateY(1px)}
+}
