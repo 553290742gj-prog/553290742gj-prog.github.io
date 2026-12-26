@@ -51,9 +51,9 @@ window.portfolio.mount(signal=>{
     [2,"停点","实心球沿轨道重放这一次，虚线圈始终标在上一次停下的位置。"],
     [3,"换轨","先预跑新路线，保存后下一轮才换轨。这五次记录仍可回看。"]
    ]},
-  {name:"AR Pressure Quest",type:"力度反馈",url:"projects/ar-pressure-quest.html#decisions",more:"看原版压力值的位置",
+  {name:"AR Pressure Quest",type:"新版关卡",url:"projects/ar-pressure-quest.html#decisions",more:"放大看早期实机读数",
    title:"赛道上的力度提示",
-   summary:"原版里，口型示范在右上角，小球在左下角。重做界面时，我希望视线能多留在赛道上。力度没到 300，差多少就写在角色旁边。",
+   summary:"早期实机里，口型示范和压力值分在屏幕两角。我把提示挪到角色旁边。力度从 299 调到 300，原先的「还差 1」就会变成「达标」。",
    notes:[
     [2,"读数","滑杆模拟压力传感器。力度达到 300 就能前进，赛道下方的百分比单独记录路程。"],
     [3,"推进","按住连续移动，松手即停。也可以按路段前进。"]
@@ -105,7 +105,7 @@ window.portfolio.mount(signal=>{
      </table>`;
      return;
    }
-   const art=i===1?["compare/track-wood","可拼接的实物木轨","可替换的木轨"]:["field/quest-debug","原版 Unity 实录，球在左下角，口型示范在右上角","Unity 原版实录 · 森林关卡"];
+   const art=i===1?["compare/track-wood","可拼接的实物木轨","可替换的木轨"]:["field/quest-debug","早期 Unity 实机录屏，球在左下角，口型示范在右上角","改版前的森林关 · Unity 实机录屏"];
    aside.innerHTML=`<figure><img alt="${art[1]}" src="assets/${art[0]}.webp" loading="lazy" decoding="async"><figcaption>${art[2]}</figcaption></figure>`;
  }
  function makeAnnotations(info){

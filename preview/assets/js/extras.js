@@ -80,8 +80,10 @@
       next.innerHTML = (slug==="speechplay" && overview.querySelector("#try-teacher") ? "拼搭轨道" : t("在本页试玩","この場で体験")) + ' <span aria-hidden="true">↓</span>';
       const link=overview.querySelector(".case-link");
       link.before(next);
-      if (link.id === "to-quest-studio") {
-        next.innerHTML = '打开三维关卡 <span aria-hidden="true">↓</span>';
+      if (slug === "ar-soul" && overview.querySelector(".field-trip")) {
+        next.innerHTML = '试试新版 Pato <span aria-hidden="true">↓</span>';
+      } else if (link.id === "to-quest-studio") {
+        next.innerHTML = '试玩新版关卡 <span aria-hidden="true">↓</span>';
       } else if (slug === "ar-pressure-quest") {
         link.id = "inspect-levels";
         link.classList.add("decision-ref");
@@ -271,9 +273,32 @@
   }
 
   function addPreviews(signal,t) {
+    // Both tap and pointer previews create their video lazily. Use the existing
+    // credit line, so a version cue never covers the shot or its stop button.
+    const work = document.getElementById("work");
+    for (const [slug, cuts] of [
+      ["ar-soul", [[0,"新版 Pato"],[70 / 30,"早期街头试拍"],[5,"新版合影"],[9,"新版回信界面"]]],
+      ["ar-pressure-quest", [[0,"优化版关卡"],[2,"新版 Unity 选关"],[4,"优化版关卡 · 网页模拟"]]]
+    ]) {
+      const thumb = work.querySelector("#work-" + slug + " .ar-cover");
+      const credit = thumb?.parentElement.querySelector(".work-proof");
+      if (!credit) continue;
+      const initial = credit.textContent;
+      const cue = ({target}) => {
+        if (target.tagName !== "VIDEO") return;
+        let label = initial;
+        if (!target.paused && !target.ended) {
+          for (const [time,text] of cuts) if (target.currentTime >= time) label = text;
+        }
+        if (label !== credit.textContent) credit.textContent = label;
+      };
+      for (const event of ["playing","timeupdate","seeked","pause","ended","error"]) {
+        thumb.addEventListener(event, cue, {capture:true,signal});
+      }
+    }
     // WebKit can pause at frame zero when a native loop wraps. An explicit
     // stop, leaving the card or hiding the page clears the previewing state.
-    document.getElementById("work").addEventListener("seeked",event => {
+    work.addEventListener("seeked",event => {
       const clip = event.target;
       if (clip.loop && clip.paused && clip.currentTime < .1 && !document.hidden &&
           clip.matches(".thumb.previewing[data-loop] video")) clip.play().catch(()=>{});

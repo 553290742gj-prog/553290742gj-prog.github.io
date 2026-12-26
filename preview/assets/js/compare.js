@@ -12,7 +12,7 @@
       "bread-cafe": ja ? [asset("cafe-early"),asset(ja ? "cafe-ja" : "cafe-zh"),t("早期界面","初期版"),t("单项修改","個別に修正")] : [asset("coffee-hot-zh"),asset("coffee-iced-zh"),"热咖啡","冰咖啡"],
       "speechplay":[(original.dataset.proofSrc || original.src).replace("-800.webp","-2000.webp"),asset("track-wood"),t("纸板模型","紙の模型"),t("木质实物","木製模型")],
       "ar-soul":[asset("guide-pencil"),asset("guide-color"),t("向导手稿","下描き"),t("上色稿","完成版")],
-      "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("AR 实录","AR 実機映像")]
+      "ar-pressure-quest":[asset("pressure-board"),asset("pressure-stage"),t("木板渲染","木製模型のCG"),t("早期实机","AR 実機映像")]
     };
     const data = rows[name];
     if (!data) return;
@@ -144,9 +144,9 @@
        `<div class="lane-sensor">${frame("t1-diagram","探头由吹气筒、挡板、底盖和可替换插头组成")}
        <div class="lane-lab"><div role="group" aria-label="模拟联调力度"><button type="button" data-signal="299" aria-pressed="true">299</button><button type="button" data-signal="300" aria-pressed="false">300</button></div>
        <output aria-live="polite">1023 − 724 = 299</output><span class="lane-state">未达门槛</span></div></div>`],
-      ["Unity AR","木板与森林关卡","Vuforia 识别木板后，实体挡板的位置对应着赛道上的树桩。","Unity 原型 · 关卡实录",
+      ["Unity AR","木板与森林关卡","早期实机用 Vuforia 识别木板，挡板上叠着树桩。重做森林关时，我把树桩换成了三道横杆。","早期 Unity 实机录屏",
        frame("pressure-stage","Unity 的 AR 原型中，木板上叠着森林关卡和力度显示")],
-      ["手机实景","在桌面上放置赛道","网页版用触摸模拟压力。点按放置，按住前进，松手停下。","网页试玩 · 浏览器模拟取景",
+      ["手机实景","在桌面上放置赛道","优化后的赛道可以直接放在桌面上。网页版用长按模拟压力，松手就停。","新版网页 · 模拟取景",
        `<div class="lane-live">${frame("forest","森林赛道和三道横杆的模型渲染图")}${frame("live-forest","手机网页实景中的森林赛道、口型示范和模拟压力条")}</div>`]
     ];
     // The AR case has its own adjustable raw-input test in the development notes.

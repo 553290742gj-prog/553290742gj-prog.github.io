@@ -123,6 +123,18 @@ main #work .card .cover-line small{letter-spacing:.115em}
 main #work .card .no{gap:9px}
 main #work .card .no .work-proof{font-weight:500;color:var(--body)}
 main #work .card .no .work-proof:before{width:3px;height:3px;border-radius:50%;background:var(--orange)}
+/* Keep the title clear of Pato’s sketch and the sensor wiring. */
+#work .thumb.ar-cover{container-type:inline-size}
+main #work .ar-soul .ar-cover .cover-line{background:none;justify-content:flex-end;padding:0 0 5.5% 5.4%;color:#261f19}
+main #work .ar-soul .ar-cover .cover-line b{font-size:clamp(14px,4.8cqw,36px);text-shadow:none}
+main #work .ar-soul .ar-cover .cover-line small{color:#5a3e17}
+html:lang(zh-CN) main #work .ar-soul + .clip-toggle{left:auto;right:10px}
+main #work .ar-pressure-quest .ar-cover .cover-line{color:white;justify-content:flex-end;padding:0 0 5.5% 5.4%;background:none}
+main #work .ar-pressure-quest .thumb.ar-cover .cover-line small{color:#e0faad}
+main #work .thumb.ar-cover .cover-line small{font-size:clamp(9px,1.88cqw,13px);margin-bottom:1.45cqw}
+main #work .ar-soul .ar-cover .go{left:auto;right:4%;bottom:6%}
+main #work .ar-pressure-quest .ar-cover .go{top:6%;left:5%;bottom:auto}
+main #work .ar-cover.has-media-error .cover-line{display:none}
 main .ai-shortcuts button{border-radius:6px}
 #skills .skill-example{display:flex;gap:8px;align-items:center;color:var(--action);font-size:14px;width:fit-content;min-height:38px}
 #skills .skill-example:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
