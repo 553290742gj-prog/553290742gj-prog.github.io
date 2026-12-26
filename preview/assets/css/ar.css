@@ -1,19 +1,7 @@
 /* The two rebuilt Chinese AR studies */
-#work .thumb.ar-cover{background:#fff1bb;aspect-ratio:16/9}
-#work .ar-pressure-quest .thumb.ar-cover{background:#dcefd5}
-#work .thumb.ar-cover img,.case-feature .p-cover.ar-plate img{
+.case-feature .p-cover.ar-plate img{
   inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:none;transform-origin:68% 50%;
 }
-#work .thumb.ar-cover .cover-line{background:none;color:#232720}
-#work .thumb.ar-cover .cover-line b{text-shadow:none}
-#work .thumb.ar-cover .cover-line small{color:#6c5029;letter-spacing:.105em}
-#work .ar-pressure-quest .thumb.ar-cover .cover-line small{color:#254e50}
-#work .thumb.ar-cover video{object-position:center}
-/* A deep link focuses the anchor, which also wraps two lines of copy.
-   Trace the visible cover so the ring follows its actual corner radius. */
-#work .card:is(.ar-soul,.ar-pressure-quest):focus-visible{outline:none}
-#work .card:focus-visible .thumb.ar-cover{outline:2px solid var(--action,currentColor);outline-offset:4px}
-@media(forced-colors:active){#work .card:focus-visible .thumb.ar-cover{outline-color:Highlight}}
 .case-feature .p-cover.ar-plate{display:flex;flex-flow:column;aspect-ratio:auto;background:#fff1bb;align-self:stretch;width:100%;min-width:0;justify-content:center}
 .case-feature .p-cover.ar-plate img{position:static;display:block;width:100%;height:auto;aspect-ratio:1280/870;object-fit:contain;flex:1 0 auto}
 .case-feature .ar-plate .cafe-trailer{position:static;inset:auto;flex:0 0 auto;min-height:56px;padding:6px clamp(16px,1.8vw,25px);
@@ -151,9 +139,7 @@
   #ar-prototype,.ar-study,.ar-study img,.ar-study .ar-inset,.ar-parts button:after,.ar-launch a,.ar-launch svg,.ar-parts button{transition:none!important;animation:none!important}
   .ar-study:hover :is(img,.ar-inset){scale:1}
 }
-#work .thumb.ar-cover .go{left:6.8%;right:auto;bottom:7%;padding:10px 15px}
 @media(max-width:1100px){
-  #work .thumb.ar-cover .go{padding:7px 11px;font-size:12px;gap:8px}
   .case-feature:has(.ar-plate){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .case-feature:has(.ar-plate) .feature-copy{padding:23px 26px}
 }
@@ -162,7 +148,6 @@
 }
 @media(max-width:550px){
   .case-feature:has(.ar-plate) .feature-copy{padding:22px 20px 26px}
-  #work .thumb.ar-cover .go{padding:7px 11px;font-size:12px;gap:8px}
 }
 @media(max-width:355px){
  .ar-launch{gap:8px}
@@ -171,11 +156,6 @@
  .ar-parts button{font-size:12px;gap:4px}
  .ar-toolbar h2{font-size:12px}
  .ar-device,.ar-feedback{font-size:11px}
-}
-@media(max-width:370px){
- #work .thumb.ar-cover .cover-line{padding-top:4%}
- #work .thumb.ar-cover .cover-line small{font-size:8px;margin-bottom:1.45cqw}
- #work .thumb.ar-cover .go{padding:6px 10px;font-size:11px}
 }
 /* Open the camera view in the top-level tab so iOS can use the full screen. */
 .ar-launch a[data-ar-live]{color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1px var(--line);gap:9px}

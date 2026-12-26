@@ -13,7 +13,7 @@ window.portfolio.mount(signal=>{
  const entry=handoff?.tab===keys.indexOf(location.hash.slice(1))?handoff:null;
  // Only carry the fields shared by the small preview and its full prototype.
  // Keep local edits for repeat visits to the same sample and all unrelated tabs.
- const entryId=entry&&[entry.record==="X01"?[entry.record,entry.revision||0].join("/"):entry.record,[entry.run,entry.last,entry.plan,entry.undo].join("/"),
+ const entryId=entry&&[entry.record==="X01"?[entry.record,entry.revision||0].join("/"):entry.record,[entry.run,entry.last,entry.plan,entry.undo,entry.seek].join("/"),
    (entry.fromSensor?"sensor:":"forest:")+entry.level][entry.tab];
  const seeds=remembered.seeds??={};
  let incoming=entry&&seeds[keys[entry.tab]]!==entryId?entry:null;
@@ -37,18 +37,19 @@ window.portfolio.mount(signal=>{
  const title=["运营后台","老师端","游戏反馈"];
  const config=[
   {name:"Style Draw",type:"活动发布",url:"ai/style-draw.html#test-log",more:"查看 14 条测试原文",
-   title:"概率填错了，保留哪一版？",
-   summary:"原项目拦下了 X01，没有生成配置。这个模拟版本保留出错的数值，便于修改。三种情景共用示例奖品和次数。",
+   title:"发布前，先对照玩家手里的版本",
+   summary:"X01 的中奖率加起来有 110%，原项目在生成配置前就拦下了它。我把这三个数留在草稿里，让你能改完再和玩家端对照。三条需求都取自测试记录。这里用同一组示例奖品，每场的版本和抽奖次数分开记。",
    notes:[
-    [1,"需求","切换需求会重新填入一份草稿，已经发布的规则不变。"],
+    [1,"需求","每条需求单独保留已发布的版本。切回来时，草稿会重新填入原始数值。"],
     [2,"校验","每档概率最多保留两位小数。合计超过 100% 时，保留原值并标出超出的部分。"],
     [3,"玩家端","预览不消耗次数。回执丢失后重试，只核对版本号。"]
    ]},
   {name:"Speechplay",type:"吹气练习",url:"projects/speechplay.html#making",more:"查看老师端线框图和早期界面",
    title:"把两次停点放在同一条轨道上",
-   summary:"早期界面得在照片上逐个圈出停点。现在选两条记录，老师就能在同一条轨道上比较小球停在了哪里。这里的五次练习用的是示例数据。",
+   summary:"早期的记录页要在照片上圈出停点，比较时还得来回翻。现在可以固定其中一次，沿着同一条木轨回看其他几次。试试第 3、4 次，两次都停在第二弯。这里用的是示例数据。",
    notes:[
-    [2,"停点","拖动小球就能回看这次练习。虚线圈保留上次的停点，橙色虚线标出两次相差的路段。"],
+    [1,"对照","选两条记录后，可以固定其中的虚线圈。再点其他记录时，对照的那一次留在原处。"],
+    [2,"停点","拖动小球回看过程。虚线圈留在对照点，两条记录的距离差按全程计算。"],
     [3,"换轨","先预跑新路线，保存后下一轮才换轨。这五次记录仍可回看。"]
    ]},
   {name:"AR Pressure Quest",type:"新版关卡",url:"projects/ar-pressure-quest.html#decisions",more:"放大看早期实机读数",
@@ -62,8 +63,16 @@ window.portfolio.mount(signal=>{
  const header=(el,s)=>el.textContent=s;
  function announce(s){
    const area=get(".ws-announce");clearTimeout(alertTimer);area.textContent=s;
-   alertTimer=setTimeout(()=>area.textContent="",2600);
+   alertTimer=setTimeout(()=>area.textContent="",1800);
  }
+ function clearNotice(){
+   const area=get(".ws-announce");
+   if(!area.textContent||area.querySelector("input"))return;
+   clearTimeout(alertTimer);
+   area.textContent="";
+ }
+ event(frame,"pointerdown",clearNotice);
+ event(frame,"keydown",clearNotice);
  function save(){
    if(!control||signal.aborted)return;
    remembered[keys[selected]]=control.read();
@@ -72,9 +81,7 @@ window.portfolio.mount(signal=>{
  let focusRequest;
  function inspect(which,follow=false){
    cancelAnimationFrame(focusRequest);
-   if(which&&alertTimer&&!get(".ws-announce input")){
-     clearTimeout(alertTimer);get(".ws-announce").textContent="";
-   }
+   if(which)clearNotice();
    topic=which;notes=!!which;
    get("[data-notes]").setAttribute("aria-pressed",String(notes));
    get("[data-notes] span").textContent=notes?"收起标注":"设计标注";
@@ -102,7 +109,7 @@ window.portfolio.mount(signal=>{
    if(i===0){
      // Read the same state as the editor. No second, independent sample configuration.
      aside.innerHTML=`<table class="sd-ledger">
-       <caption>本次操作对照 <span data-log-version></span></caption>
+       <caption><b data-log-title>发布前核对</b> <span data-log-version></span></caption>
        <thead><tr><th scope="col">设置项</th><th scope="col">玩家当前版</th><th scope="col">编辑中的草稿</th></tr></thead>
        <tbody>${["活动站点","每人机会","中奖率合计"].map(t=>`<tr><th scope="row">${t}</th><td></td><td></td></tr>`).join("")}</tbody>
      </table>`;
@@ -122,6 +129,8 @@ window.portfolio.mount(signal=>{
  }
  function open(i,write=false,reset=false){
    if(selected===i&&!reset)return;
+   clearTimeout(alertTimer);
+   get(".ws-announce").replaceChildren();
    if(control){save();control.dispose?.();control=null}
    if(write && selected!==undefined && selected!==i){
      const prev=tabs[selected].getBoundingClientRect(),to=tabs[i].getBoundingClientRect();
@@ -165,6 +174,15 @@ window.portfolio.mount(signal=>{
      e.preventDefault();tabs[to].focus({preventScroll:true});open(to,true);
    };
  });
+ window.portfolio.swipeTabs?.(frame,".t-map,.t-player,.q-dial,.sd-settings,.sd-arrows",dir=>{
+   if(get("input:focus,select:focus"))return;
+   const index=(selected+dir+tabs.length)%tabs.length;
+   open(index,true);
+   motion(frame,[{opacity:.75,translate:(12*dir)+"px 0"},{opacity:1,translate:"0 0"}],200);
+   if(tabs[index].getBoundingClientRect().top<(document.querySelector(".nav")?.offsetHeight||0)){
+     main.scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"});
+   }
+ },signal);
  get("[data-notes]").onclick=()=>inspect(notes?0:control?.topic?.()||config[selected].notes[0][0],true);
  event(main,"keydown",e=>{
    if(e.key==="Escape"&&notes){inspect(0);get("[data-notes]").focus({preventScroll:true})}
@@ -195,18 +213,25 @@ window.portfolio.mount(signal=>{
 
 
  function draw(old,from){
-   const initial=()=>({mode:0,site:"德国",cap:1,weights:["60","30","20"],pane:"edit",screen:"live",version:1,
-    live:{site:"德国",weights:[5,15,25],cap:1,version:1},previous:null,receipt:false});
-   const s=old||initial();
-   const defaultText=["头奖 60%，二等奖 30%，三等奖 20%。","加拿大和法国各做一场活动，玩法相同。","抽奖机会从 1 次改成 2 次，保留已用次数。"];
+   // Each source request has its own example player, version history and rollback.
+   const samplePlayer=n=>({version:1,previous:null,lastChange:null,usage:n===2?{"新加坡":1}:{},
+     live:{site:["德国","加拿大","新加坡"][n],weights:[5,15,25],cap:n===0?3:1,version:1}});
+   const s=old||{mode:0,site:"德国",cap:3,weights:["60","30","20"],pane:"edit",screen:"live",receipt:false,...samplePlayer(0)};
+   const defaultText=["头奖 60%，二等奖 30%，三等奖 20%。","加拿大、法国同配置，每人 3 次。","每人从 1 次改为 2 次，保留已用次数。"];
    const rewards=["围巾","短靴","托特包"];
    const issues=["概率超限","站点冲突","次数变更"];
    const codes=["X01","X02","M02"];
    function chooseSample(n){
+     if(n!==s.mode){
+       const {version,previous,lastChange,usage,live}=s;
+       const cache=(s.players||={});
+       cache[s.mode]={version,previous,lastChange,usage,live};
+       Object.assign(s,cache[n]||samplePlayer(n));
+     }
      s.mode=n;
-     s.site=n===1?"":"德国";
+     s.site=["德国","","新加坡"][n];
      s.weights=n===0?["60","30","20"]:["5","15","25"];
-     s.cap=n===2?2:1;
+     s.cap=n===2?2:3;
      s.screen=n===2?"draft":"live";
      s.settings=n!==0;
    }
@@ -232,16 +257,16 @@ window.portfolio.mount(signal=>{
       <div class="sd-interior">
         <section class="sd-seed">
           ${label(1)}
-          <div class="sd-line-title"><h2>测试需求</h2><div class="sd-scenarios" role="group" aria-label="测试需求">${issues.map((name,i)=>`<button type="button" data-issue="${i}"><small>${codes[i]}</small>${name}</button>`).join("")}</div></div>
+          <div class="sd-line-title"><h2>需求摘录</h2><div class="sd-scenarios" role="group" aria-label="测试需求">${issues.map((name,i)=>`<button type="button" data-issue="${i}"><small>${codes[i]}</small>${name}</button>`).join("")}</div></div>
           <div class="sd-utterance">
-            <p></p><button type="button" data-seed aria-label="重新填入所选需求的初始值">${restart} 还原</button>
+            <div><span data-origin-id></span><p></p></div><button type="button" data-seed aria-label="重新填入所选需求的初始值">${restart} 还原</button>
           </div>
         </section>
         <button type="button" class="sd-summary" aria-controls="sd-rules" aria-expanded="false"><span>活动规则</span><b></b>${symbol("m6 9 6 6 6-6")}</button>
         <div class="sd-settings" id="sd-rules">
          <div class="sd-site">
           <label for="site-pick">活动站点</label>
-          <div><select id="site-pick"><option value="">选择一个站点</option><option>德国</option><option>加拿大</option><option>法国</option></select>${symbol("m6 9 6 6 6-6")}</div>
+          <div><select id="site-pick"></select>${symbol("m6 9 6 6 6-6")}</div>
          </div>
          <div class="sd-chances" role="group" aria-label="每人可抽次数">
            <span>每人可抽</span><div>${[1,2,3].map(n=>`<button type="button" data-total="${n}">${n} 次</button>`).join("")}</div>
@@ -249,9 +274,9 @@ window.portfolio.mount(signal=>{
         </div>
         <div class="sd-pool">
           ${label(2)}
-          <div class="sd-line-title"><h2>奖池配置</h2><p>概率合计 <b data-tally></b></p></div>
+          <div class="sd-line-title"><h2>奖池草稿 <small data-phase></small></h2><p>概率合计 <b data-tally></b></p></div>
           <div class="sd-meter chance-scale" aria-hidden="true"><div class="chance-fill"><i></i><i></i><i></i></div><i class="chance-extra"></i><span class="chance-limit">100%</span></div>
-          <div class="sd-labels" aria-hidden="true"><span>奖品</span><span><span>玩家</span>当前版</span><span>草稿概率</span></div>
+          <div class="sd-labels" aria-hidden="true"><span>奖品</span><span>玩家 <b data-current-version></b></span><span>草稿概率</span></div>
           <div class="sd-items">
             ${["scarf","boots","tote"].map((src,i)=>`<div class="sd-item">
               <img src="assets/samples/sd-${src}.webp" width="48" height="48" alt="">
@@ -266,7 +291,7 @@ window.portfolio.mount(signal=>{
           </div>
         </div>
         <div id="sd-message" role="status" aria-atomic="true"></div>
-        <div class="sd-action"><button type="button" data-correct></button><button type="button" data-publish aria-describedby="sd-message"></button></div>
+        <div class="sd-action"><button type="button" data-correct></button><span class="sd-release" hidden></span><button type="button" data-publish aria-describedby="sd-message"></button></div>
         <button type="button" class="sd-flip" data-compare><span></span>${arrow}</button>
       </div>
     </div>
@@ -303,7 +328,10 @@ window.portfolio.mount(signal=>{
    const inputs=all(".sd-arrows input"),pick=get("#site-pick"),publish=get("[data-publish]"),fix=get("[data-correct]");
    const chance=get("[data-use]"),message=get("#sd-message"),answer=get("[data-answer]");
    const net=get("[data-net]"), meter=get(".sd-meter"), device=get(".sd-device");
-   const title=()=>{get(".sd-utterance p").textContent=defaultText[s.mode]};
+   const title=()=>{
+     get(".sd-utterance p").textContent=defaultText[s.mode];
+     get("[data-origin-id]").textContent=codes[s.mode]+" · "+["德国站 · 合计 110%","两个站点","新加坡站"][s.mode];
+   };
    const pair=get(".atelier"),flip=get("[data-compare]"),mobile=matchMedia("(max-width:819px)");
    const summary=get(".sd-summary"),revoke=get("[data-revoke]");
    summary.onclick=()=>{s.settings=!s.settings;rules();save()};
@@ -360,8 +388,20 @@ window.portfolio.mount(signal=>{
      const isPublished=equals&&!receipt;
      pair.dataset.state=receipt?"pending":isPublished?"sent":ready?"valid":"blocked";
      const total=vs=>Math.round(vs.reduce((t,v)=>t+v,0)*100)/100+"%";
-     const ledger=[[s.live.site,s.site||"待选"],[s.live.cap+" 次",s.cap+" 次"],[total(s.live.weights),bad?"输入有误":sum/100+"%"]];
-     get("[data-log-version]").textContent="V"+s.live.version+" · "+(receipt?"回执待核对":equals?"已同步":ready?"待发布":"校验未通过");
+     // Once the draft goes live, preserve the actual before/after instead of two equal columns.
+     const version="V"+s.live.version;
+     const history=equals&&(s.lastChange||s.previous);
+     const leftSide=history||s.live,rightSide=history?s.live:draft;
+     const ledger=[[leftSide.site,rightSide.site||"待选"],[leftSide.cap+" 次",rightSide.cap+" 次"],
+       [total(leftSide.weights),bad?"输入有误":total(rightSide.weights)]];
+     const phase=receipt?"待核对":equals?"已同步":ready?"待发布":"未通过";
+     get("[data-phase]").textContent=phase;
+     get("[data-current-version]").textContent=version;
+     get("[data-log-title]").textContent=history?"最近一次变更":"发布前核对";
+     get("[data-log-version]").textContent=receipt?"回执待核对":phase;
+     const heads=all(".sd-ledger thead th");
+     heads[1].textContent=history?"变更前 V"+history.version:"玩家 "+version;
+     heads[2].textContent=history?"当前 "+version:"编辑中的草稿";
      all(".sd-ledger tbody tr").forEach((row,n)=>{
        const [v,d]=ledger[n];
        row.children[1].textContent=v;
@@ -371,15 +411,26 @@ window.portfolio.mount(signal=>{
      all(".sd-live-rate").forEach((el,i)=>{
        el.textContent=s.live.weights[i]+"%";
        el.setAttribute("aria-label",rewards[i]+"当前概率 "+el.textContent);
-       el.parentElement.classList.toggle("is-edited",bad||values[i]!==Math.round(s.live.weights[i]*100));
+       const changed=values[i]!==Math.round(s.live.weights[i]*100);
+       el.parentElement.classList.toggle("is-edited",changed);
+       if ((action==="published"||action==="undo")&&history?.weights?.[i]!==s.live.weights[i]) {
+         motion(el,[{backgroundColor:"#c3ead2",color:"#17553c"},{backgroundColor:"transparent"}],720);
+       }
      });
      get("[data-live-id]").textContent="V"+s.live.version;
      get("button[data-pane=phone]").setAttribute("aria-label","玩家当前版，第 "+s.live.version+" 版");
      all("[data-issue]").forEach((el,i)=>select(el,i===s.mode));
      all("[data-total]").forEach((el,i)=>select(el,i+1===s.cap));
+     if(pick.dataset.mode!==String(s.mode)){
+       // The conflicting request names exactly two sites.
+       const sites=s.mode===1?["","加拿大","法国"]:["德国","加拿大","法国","新加坡"];
+       pick.replaceChildren(...sites.map(site=>new Option(site||"请选择",site)));
+       pick.dataset.mode=String(s.mode);
+     }
      pick.value=s.site;pick.setAttribute("aria-invalid",String(!s.site));
      meter.toggleAttribute("data-invalid",bad);
      meter.toggleAttribute("data-large",!bad&&delta>20);
+     meter.toggleAttribute("data-tiny",!bad&&over&&delta<1);
      meter.toggleAttribute("data-over",!bad&&over);
      meter.style.setProperty("--excess",bad?"0%":Math.max(0,delta)+"%");
      get("[data-tally]").textContent=bad?"—":sum/100+"%";
@@ -398,19 +449,35 @@ window.portfolio.mount(signal=>{
        select(el,el.dataset.display===s.screen);
        el.disabled=el.dataset.display==="draft"&&(!ready||equals||receipt);
      });
-     let info=!s.site?"一份活动只能选一个站点。":bad?"请输入 0 到 100 的数字，最多两位小数。":over?"超出 "+delta+" 个百分点，暂不能发布。":equals?"与玩家端一致。":delta?"校验通过，未中奖概率 "+(-delta)+"%。":"合计 100%，可以发布。";
+     const invalid=values.indexOf(null);
+     let info=!s.site?"有两个站点，请先选一个。":
+       bad?["头奖","二等奖","三等奖"][invalid]+"请填 0 到 100，最多两位小数。":
+       over?"超出 "+delta+" 个百分点，暂不能发布。":
+       equals?"草稿与玩家端 "+version+" 一致。":
+       (delta?"未中奖概率 "+(-delta)+"%。":"草稿合计 100%。")+"玩家仍用 "+version+"。";
+     if(ready&&!equals&&draft.weights.every((v,i)=>v===s.live.weights[i])){
+       const spent=s.usage?.[s.site]||0;
+       if(s.mode===1)info="只发布到"+s.site+"站，每人 "+s.cap+" 次。";
+       else if(s.site===s.live.site&&s.cap!==s.live.cap)info="已抽 "+spent+" 次，发布后还剩 "+Math.max(0,s.cap-spent)+" 次。";
+     }
      if(action==="generate")info="已还原。"+info;
-     if(action==="published")info="已发布第 "+s.live.version+" 版，玩家端已同步。";
+     if(action==="published")info="已发布，玩家端已更新至 "+version+"。";
      if(receipt)info="回执未送达。重试只核对版本，不重复发布。";
      if(action==="retry")info="已确认第 "+s.live.version+" 版，只发布了 1 次。";
      if(action==="undo")info="已恢复上一版规则，记为 V"+s.live.version+"。已用次数不变。";
      message.dataset.kind=receipt?"retry":ready?"valid":"error";
-     message.innerHTML=(ready&&!receipt?check:symbol("M12 8v5m0 3h.01M12 3 2 21h20Z"))+"<span>"+info+"</span>";
+     if(message.textContent!==info){
+       message.innerHTML=(ready&&!receipt?check:symbol("M12 8v5m0 3h.01M12 3 2 21h20Z"))+"<span>"+info+"</span>";
+     }
      const undo=!!s.previous&&isPublished;
      fix.hidden=receipt||ready&&!undo;
+     const release=get(".sd-release");
+     release.hidden=!fix.hidden||isPublished;
+     release.textContent=receipt?"核对 "+version:"发布为 V"+(s.version+1);
+     release.title=receipt?"本次重试不会再次发布":"发布前，玩家使用 "+version;
      fix.textContent=undo?"回滚至 V"+s.previous.version:!s.site?"选加拿大站":bad?"修改"+["头奖","二等奖","三等奖"][values.indexOf(null)]+"概率":
        over&&values[1]+values[2]<=10000?"头奖改为 "+(10000-values[1]-values[2])/100+"%":"沿用当前版概率";
-     publish.innerHTML=receipt?"重试回执 "+restart:isPublished?"当前版本 "+check:ready?"确认发布 "+arrow:"确认发布";
+     publish.innerHTML=receipt?"重试回执 "+restart:isPublished?"当前 "+version+" "+check:ready?"确认发布 "+arrow:"确认发布";
      publish.disabled=isPublished||!ready;
      // On a phone the single switch always leads to the actual player version.
      // Show pending values as a comparison, never as an already-published prize.
@@ -421,11 +488,11 @@ window.portfolio.mount(signal=>{
      const pending=mobile.matches&&compare;
      revoke.hidden=!undo;
      get("[data-place]").textContent=current.site+"站";
-     const artwork=get(".sd-illustration"),file={"德国":"cover","法国":"street","加拿大":"night"}[current.site]||"cover";
+     const artwork=get(".sd-illustration"),file={"德国":"cover","法国":"street","加拿大":"night","新加坡":"cover"}[current.site]||"cover";
+     artwork.alt=current.site+"站穿搭插画";
      if(artwork.dataset.src!==file){
        artwork.dataset.src=file;
        artwork.src=`assets/samples/sd-${file}.webp`;
-       artwork.alt=current.site+"站穿搭插画";
        get(".sd-title small").innerHTML=({"加拿大":"CITY LIGHTS <i></i> N° 02","法国":"CITY WALK <i></i> N° 03"})[current.site]||"OFF DUTY <i></i> N° 01";
        motion(artwork,[{opacity:.65},{opacity:1}]);
      }
@@ -466,7 +533,7 @@ window.portfolio.mount(signal=>{
      diff.textContent=(pending||preview?"草稿 · ":"本次发布 · ")+deltaLines.join("，");
      device.dataset.difference=pending?"draft":before&&!preview?"published":"none";
      const changes=preview?[s.live.site!==current.site?"站点":"",countChanged?"次数":"",s.live.weights.some((w,i)=>w!==current.weights[i])?"概率":""].filter(Boolean).join("、"):"";
-     answer.textContent=preview?changes+"已改 · 仅预览":action==="use"?"已用 1 次机会":"本地演示，不实际发奖";
+     answer.textContent=preview?changes+"已改 · 仅预览":action==="use"?"本次消耗 1 次机会":"本地演示，不实际发奖";
      if(action!=="use"&&!preview){
        if(pending)answer.textContent="按当前版抽奖";
        else if(before&&before.weights.some((v,i)=>v!==current.weights[i]))answer.textContent="划线数字为上一版概率";
@@ -481,7 +548,7 @@ window.portfolio.mount(signal=>{
      if(s.receipt){s.receipt=false;s.lost=false;render("retry");return}
      const {ready,draft}=render("check");
      if(!ready||publish.disabled)return;
-     s.previous=s.live;s.live={...draft,version:++s.version};
+     s.previous=s.lastChange=s.live;s.live={...draft,version:++s.version};
      s.receipt=!!s.lost;
      render("published");
      motion(get(mobile.matches?"button[data-pane=phone]":"[data-published]"));
@@ -520,6 +587,7 @@ window.portfolio.mount(signal=>{
      const key=fix.matches(":focus-visible");
      const {undo}=render("check");
      if(undo){
+       s.lastChange=s.live;
        s.live={...s.previous,version:++s.version};s.cap=s.live.cap;s.site=s.live.site;
        s.weights=s.live.weights.map(String);s.previous=null;
      }else if(!s.site)s.site="加拿大";
@@ -535,12 +603,13 @@ window.portfolio.mount(signal=>{
      }
      inputs.forEach((el,i)=>el.value=s.weights[i]);
      render(undo?"undo":"change");
+     if(!undo)motion(get("[data-tally]"),[{translate:"0 3px",opacity:.56},{translate:"0 0",opacity:1}],240);
      if(key&&fix.hidden)(publish.disabled?(mobile.matches?flip:get('[data-display="live"]')):publish).focus({preventScroll:true});
    };
    publish.onclick=()=>{
      const key=publish.matches(":focus-visible");
      send();
-     if(key&&publish.disabled)(fix.hidden?(mobile.matches?flip:get('[data-display="live"]')):fix).focus({preventScroll:true});
+     if(key && publish.disabled)(fix.hidden?(mobile.matches?flip:get('[data-display="live"]')):fix).focus({preventScroll:true});
    };
    all("[data-display]").forEach(el=>el.onclick=()=>{s.screen=el.dataset.display;render("view");motion(device)});
    chance.onclick=()=>{
@@ -573,9 +642,11 @@ window.portfolio.mount(signal=>{
    const s=old||{run:0,prior:1,compare:false,plan:0,previous:null,draft:0,edit:false};
    const trials=[.285,1,.676,.638,1];
    if(from&&trials[from.run]){
+     s.locked=false;s.optedOut=false;
      s.run=from.run;
      s.prior=trials[from.last]?from.last:(from.run+1)%trials.length;
-     s.compare=Number.isInteger(from.last)&&from.last!==s.run;s.edit=false;s.ratio=1;
+     s.compare=Number.isInteger(from.last)&&from.last!==s.run;s.edit=false;
+     s.ratio=Number.isFinite(from.seek)?Math.min(1,Math.max(0,from.seek)):1;
    }
    if(Number.isInteger(from?.plan)&&from.plan>=0&&from.plan<3){
      s.plan=s.draft=from.plan;
@@ -632,10 +703,16 @@ window.portfolio.mount(signal=>{
     </svg>`;
    frame.innerHTML=`<div class="teacher-pad">
     <header class="t-head"><b><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M4 14V11A5 5 0 0 1 14 11V17A5 5 0 0 0 24 17V11A5 5 0 0 1 34 11V14" stroke="#116659" stroke-width="5"/><circle cx="4" cy="20.5" r="3.1" fill="#ff995c" stroke="none"/></svg>Speechplay</b>
-      <span>老师端 / 训练记录</span><span class="t-data">吹气练习 · 示例数据</span>
+      <span>老师端 / 训练记录</span><span class="t-data">示例数据</span>
+      <button type="button" data-archive aria-expanded="false" aria-controls="t-original">${symbol("M5 3h14v18H5zM8 7h8M8 11h8M8 15h4")}<span>看早期记录页</span></button>
     </header>
     <div class="t-grid">
-     <div class="t-stage">
+     <div class="t-stage-wrap">
+      <figure id="t-original" hidden>
+        <img data-source="assets/field/session-screen.webp" width="1184" height="740" alt="早期老师端原稿。纸板赛道的照片上有一个手画的白圈，标出当时小球停下的位置。">
+        <figcaption>早期原稿 · 在试跑照片上逐个圈出停点</figcaption>
+      </figure>
+      <div class="t-stage">
        <div class="t-caption"><div><h2 role="status"></h2><p class="t-distance"></p></div>
          <button type="button" data-compare role="switch"><i></i>对照停点</button>
          <button type="button" data-program="0">回到记录</button>
@@ -649,10 +726,13 @@ window.portfolio.mount(signal=>{
          <output aria-live="off"></output><button type="button" data-rate aria-label="切换回放速度">1×</button>
        </div>
        <p class="t-bar-text" aria-live="polite"></p>
+      </div>
      </div>
      <div class="t-editor">
       <section class="t-history">
-       <div class="t-line"><h3>本组记录</h3><span class="t-metrics">${flag}2 / 5 到达终点</span></div>
+       <div class="t-line">${label(1)}<h3>本组记录</h3>
+         <button data-fix-run type="button" aria-pressed="false" hidden>${symbol("M9 3h6M10 3v5l-5 6v1h14v-1l-5-6V3M12 15v6")}<span></span></button>
+         <span class="t-metrics">${flag}2 / 5 到达终点</span></div>
        <div class="t-chart" role="group" aria-label="选择回放记录">
         ${trials.map((v,i)=>`<button type="button" data-run="${i}" aria-label="第 ${i+1} 次，${loc(i)}，路程 ${Math.round(v*1000)/10}%"><b>0${i+1}</b><span style="--val:${v*100}%"><i></i></span><em>${Math.round(v*1000)/10}%</em><small>${status[i]}</small></button>`).join("")}
        </div>
@@ -669,7 +749,29 @@ window.portfolio.mount(signal=>{
    const stage=get(".t-grid"),active=get(".t-trace"),ball=get(".t-orb"),ghost=get(".t-ghost");
    const shape=get("#t-route"),slider=get(".t-player input"),pace=get("[data-rate]");
    const play=get("[data-play]"),action=get("[data-plan-action]"),undo=get("[data-undo]");
-   const compare=get("[data-compare]");
+   const compare=get("[data-compare]"),lock=get("[data-fix-run]"),chart=get(".t-chart");
+   const archive=get("[data-archive]"),original=get("#t-original"),currentStage=get(".t-stage");
+   // The photo is the original field note, not a reconstruction of the five sample runs.
+   function showOriginal(show){
+     if(show===!original.hidden)return;
+     if(show){
+       cancelDrag();stop();save();
+       const img=original.querySelector("img");
+       if(!img.hasAttribute("src"))img.src=img.dataset.source;
+     }
+     original.hidden=!show;
+     currentStage.inert=show;
+     archive.setAttribute("aria-expanded",String(show));
+     archive.querySelector("span").textContent=show?"回到轨道":"看早期记录页";
+     motion(show?original:currentStage);
+   }
+   archive.onclick=()=>{
+     if(notes)inspect(0);
+     showOriginal(original.hidden);
+   };
+   get(".teacher-pad").onkeydown=e=>{
+     if(e.key==="Escape"&&!original.hidden){showOriginal(false);archive.focus({preventScroll:true})}
+   };
    let handle=0,ratio=s.edit?0:1,speed=s.speed||1,length,playing=false,drag=null;
    const map=get(".t-map"),endMarker=get(".t-end");
    const gap=get(".t-gap"),under=get(".t-gap-base");
@@ -714,7 +816,8 @@ window.portfolio.mount(signal=>{
    }
    function start(restart=false){
      stop();
-     if(reduced.matches){locate(1);refresh();return}
+     // Suppress autoplay on selection, but honour a deliberate press on Replay.
+     if(restart&&reduced.matches){locate(1);refresh();return}
      if(restart||ratio===1)locate(0);
      playing=true;refresh();
      let last=performance.now();
@@ -730,12 +833,16 @@ window.portfolio.mount(signal=>{
    function render(apply=false,seek){
      cancelDrag();
      stop();
+     showOriginal(false);
      const index=s.edit?s.draft:0;
      stage.dataset.mode=s.edit?"plan":"history";
      get("[data-program]").hidden=!s.edit;
      all("[data-run]").forEach((b,i)=>{
        b.setAttribute("aria-pressed",String(!s.edit&&i===s.run));
        b.classList.toggle("t-is-prior",!s.edit&&s.compare&&i===s.prior&&s.run!==i);
+       const fixed=s.locked&&!s.edit&&i===s.prior;
+       b.classList.toggle("t-fixed",Boolean(fixed));
+       b.setAttribute("aria-label","第 "+(i+1)+" 次，"+loc(i)+"，路程 "+Math.round(trials[i]*1000)/10+"%"+(fixed?"，固定对照":""));
      });
      shape.setAttribute("d",paths[index]);
      length=shape.getTotalLength();
@@ -744,7 +851,13 @@ window.portfolio.mount(signal=>{
      get(".t-distance").textContent=s.edit?"预跑不会改变练习记录":"路程 "+Math.round(1000*trials[s.run])/10+"%";
      compare.hidden=s.edit;
      compare.setAttribute("aria-checked",String(s.compare));
-     const pair=s.compare&&!s.edit;
+     const pair=s.compare&&!s.edit&&s.prior!==s.run;
+     lock.hidden=!s.compare||s.edit;
+     lock.setAttribute("aria-pressed",String(!!s.locked));
+     lock.querySelector("span").textContent=(s.locked?"已固定":"固定")+"第 "+(s.prior+1)+" 次";
+     lock.setAttribute("aria-label",(s.locked?"取消固定":"固定")+"第 "+(s.prior+1)+" 次作为对照");
+     chart.toggleAttribute("data-fixed",!!s.locked&&!s.edit);
+     chart.style.setProperty("--fixed-stop",Math.round(trials[s.prior]*1000)/10+"%");
      paintSpan(pair);
      const point=shape.getPointAtLength(length*trials[s.prior]);
      const coincident=pair&&trials[s.run]===trials[s.prior];
@@ -756,7 +869,7 @@ window.portfolio.mount(signal=>{
      get(".t-legend span+span").hidden=!pair;
      get(".t-surface").dataset.compare=String(pair);
      get(".t-bar-text").textContent=s.edit?["原始双弯路线，预跑只展示路径。","第一弯不变，第二弯延长，转向更平缓。","把连续两个弯道换成一条直线。"][s.draft]:
-       pair?difference():
+       pair?difference():s.locked?"已固定第 "+(s.prior+1)+" 次。再选一条记录对照。":
          "在木轨上拖动小球，或选另一条记录对照停点。";
      all("[data-rail]").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===s.draft)));
      get(".t-current").textContent="当前 · "+types[s.plan];
@@ -817,7 +930,12 @@ window.portfolio.mount(signal=>{
    const historyMode=()=>{s.edit=false;render();motion(stage);save()};
    get("[data-program]").onclick=historyMode;
    all("[data-run]").forEach((b,i)=>b.onclick=()=>{
-     if(s.run!==i){s.prior=s.run;s.run=i;if(!s.optedOut)s.compare=true}
+     if(s.run!==i){
+       s.lastRun=s.run;
+       if(!s.locked)s.prior=s.run;
+       s.run=i;
+       if(!s.optedOut)s.compare=true;
+     }
      s.edit=false;render();start(true);save();
    });
    const trial=i=>{
@@ -829,13 +947,17 @@ window.portfolio.mount(signal=>{
    pace.onclick=()=>{speed=speed===1?.5:speed===.5?1.5:1;showPace();save()};
    slider.oninput=()=>{stop();locate(slider.valueAsNumber/1000);refresh()};
    slider.onchange=save;
-   compare.onclick=()=>{
+   function changeComparison(toggleLock){
      const resume=playing;
-     s.compare=!s.compare;s.optedOut=!s.compare;
+     if(toggleLock)s.locked=!s.locked;
+     else {s.compare=!s.compare;s.optedOut=!s.compare;s.locked=false}
+     if(!s.locked&&s.prior===s.run)s.prior=s.lastRun??(s.run+1)%trials.length;
      render(false,ratio);
      if(resume)start();
      save();
-   };
+   }
+   compare.onclick=()=>changeComparison(false);
+   lock.onclick=()=>changeComparison(true);
    action.onclick=()=>{
      if(!s.edit){trial(s.plan);return}
      if(s.draft===s.plan)return;
@@ -850,7 +972,8 @@ window.portfolio.mount(signal=>{
      if(move)action.focus({preventScroll:true});save();
    };
    render(false,s.ratio);
-   return {read:()=>({...s,ratio,speed}),dispose(){cancelDrag();stop()},pause:stop,topic:()=>s.edit?3:2};
+   return {read:()=>({...s,ratio,speed}),dispose(){cancelDrag();stop()},pause(){cancelDrag();stop();save()},
+     reveal:i=>{if(i)showOriginal(false)},topic:()=>s.edit?3:2};
  }
 
  function game(old,from){
@@ -866,7 +989,7 @@ window.portfolio.mount(signal=>{
    }
    const targets=["forest","city","sea"];
    const scenes=["森林越栏","城市开路","海湾航行"];
-   const desc=["苹果遇到横杆时会自动跃起。","小车穿过三道街口。","小船会沿着浮标间的水道转弯。"];
+   const desc=["苹果遇到横杆时会自动跃起。","小车穿过三个路口。","小船会沿着浮标间的水道转弯。"];
    const characters=[
     `<svg viewBox="0 0 64 64"><defs><radialGradient id="q-fruit" cx=".25" cy=".23" r=".78"><stop stop-color="#ff9276"/><stop offset=".45" stop-color="#ff4827"/><stop offset="1" stop-color="#ae190e"/></radialGradient></defs>
        <path fill="url(#q-fruit)" d="M6 35C5 19 16 12 26 16Q32 18 37 15C51 11 60 20 58 36Q54 63 35 59L28 59C16 63 7 45 6 35Z"/>
@@ -894,7 +1017,7 @@ window.portfolio.mount(signal=>{
        </div>
        <div class="q-route">
         <span class="q-home">${symbol("M6 19V5m0 0h13l-3 4 3 4H6")}</span>
-        <div class="q-distance"><i></i><i></i><i></i><b></b></div>
+        <div class="q-distance" role="progressbar" aria-label="当前关卡路程" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i><i></i><b></b></div>
         <strong>0%</strong>
        </div>
      </div>
@@ -914,7 +1037,7 @@ window.portfolio.mount(signal=>{
        <div class="q-controls">${label(3)}
          <div class="q-buttons">
            <button type="button" data-drive>${symbol("M5 16l7-7 7 7M5 10l7-7 7 7")}<b>按住推进</b></button>
-           <button type="button" data-once>走一段 ${arrow}</button>
+           <button type="button" data-once><span>走一段</span> ${arrow}</button>
          </div>
          <p class="q-help" role="status"></p>
        </div>
@@ -925,7 +1048,10 @@ window.portfolio.mount(signal=>{
    const meter=get(".q-route strong"),help=get(".q-help"),hint=get(".q-signal");
    const stops=[[.36,.63,.9,1],[.28,.54,.8,1],[.287,.517,.75,1]];
    const limit=get("[data-limit]"),readout=get(".q-input output"),feedback=get(".q-feedback");
-   const ticks=all(".q-distance i");
+   const ticks=all(".q-distance i"),route=get(".q-distance");
+   const checkpoints=["道横杆","个路口","排浮标"];
+   const panes=all("[data-level]");
+   const sideLabel=get("[data-once] span"),holdLabel=get("[data-drive] b");
    let clock=0,progress=0,paused=false,playing=false,destination=1,hold=false,pointer=null,startTime=0;
    const clamp=x=>Math.max(0,Math.min(1,x));
    function shape(t){
@@ -947,15 +1073,25 @@ window.portfolio.mount(signal=>{
      s.points[s.index]=progress;
      const {x,y,lift,turn}=shape(progress);
      shade.style.left=sprite.style.left=x+"%";
-     hint.style.left=(x+(x>52?-8:8))+"%";
+     // Only change sides at the outer buoys, not on every tiny steering correction.
+     const left=x>57||(x>45&&hint.classList.contains("on-left"));
+     hint.style.left=(x+(left?-8:8))+"%";
      hint.style.top=(y-lift*7)+"%";
-     hint.classList.toggle("on-left",x>52);
+     hint.classList.toggle("on-left",left);
      shade.style.top=y+1.7+"%";shade.style.opacity=String(.42-.25*lift);
      sprite.style.top=(y-lift*7)+"%";
      sprite.style.transform=`translate(-50%,-50%) rotate(${turn}deg) scale(${1+.29*lift})`;
      const percent=Math.floor(progress*100);
      bar.style.width=(progress*100)+"%";
-     meter.textContent=percent+"%";
+     if(route.getAttribute("aria-valuenow")!==String(percent)){
+       meter.textContent=percent+"%";
+       route.setAttribute("aria-valuenow",String(percent));
+     }
+     if(playing){
+       const start=hold?0:stepStart;
+       const fraction=clamp((progress-start)/Math.max(.0001,destination-start));
+       pad.style.setProperty("--q-run",String(fraction));
+     }
      for(const [i,dot]of ticks.entries()){
        const passed=progress>=stops[s.index][i];
        if(passed&&playing&&!dot.classList.contains("lit")){
@@ -967,18 +1103,27 @@ window.portfolio.mount(signal=>{
 
    function sync(){
      const ok=s.level>=300,done=progress>=1;
+     const n=stops[s.index].filter(v=>v<=progress).length;
+     const atStop=n>0&&n<4&&Math.abs(stops[s.index][n-1]-progress)<.001;
+     const landmark=checkpoints[s.index];
+     const result=atStop?"已过 "+n+" / 3":progress>0?"继续":"达标！";
+     pad.dataset.motion=playing?(hold?"hold":"step"):"idle";
+     pad.classList.toggle("q-close",!ok&&s.level>=280&&!paused&&!done);
+     if(!playing)pad.style.removeProperty("--q-run");
      pad.dataset.press=ok?"ok":"low";
      hint.hidden=done;
-     hint.textContent=paused?"已暂停":!ok?"还差 "+(300-s.level):playing?"前进中":progress>0?"继续":"达标！";
+     hint.textContent=paused?"已暂停":!ok?"还差 "+(300-s.level):playing?"前进中":result;
      all("[data-nudge]").forEach(el=>el.disabled=el.dataset.nudge==="1"?s.level===450:s.level===0);
      pad.classList.toggle("is-running",playing);
      pad.classList.toggle("is-paused",paused);
      const crossed=readout.textContent!==""&&(+readout.textContent>=300)!==ok;
      readout.textContent=s.level;
-     feedback.textContent=done?"已到终点":paused?"已暂停":!ok?"启动值 300":playing?(hold?"松开即停":"按段前进"):"可以前进";
+     feedback.textContent=done?"已到终点":paused?"已暂停":!ok?"启动值 300":
+       playing?(hold?"松开即停":"按段前进"):atStop?"已过 "+n+" "+landmark:"可以前进";
      limit.textContent=ok?"回到 299":"调到 300";
      limit.setAttribute("aria-label",ok?"回到 299，对比启动前的提示":"调到启动值 300");
      if(crossed&&!done&&!paused){
+       motion(get(".q-input label svg"),[{rotate:"-9deg",scale:.92},{rotate:"8deg",scale:1.18},{rotate:"0deg",scale:1}],260);
        motion(hint,[{scale:.9},{scale:1.08,offset:.36},{scale:1}],240);
        if(ok)motion(get(".q-buttons"),[{translate:"0 2px",opacity:.78},{translate:"0 0",opacity:1}],220);
      }
@@ -995,10 +1140,13 @@ window.portfolio.mount(signal=>{
        advance.innerHTML=(allDone?"从头再玩":"下一关")+arrow;
      }
      step.disabled=done||playing||paused||!ok;
-     drive.disabled=done||paused||!ok;
-     get("[data-drive] b").textContent=playing?"推进中":"按住推进";
-     help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):playing?hold?"松开停止":"按路段前进":"可以前进";
-     all("[data-level]").forEach((el,i)=>{
+     drive.disabled=done||paused||!ok||(playing&&!hold);
+     holdLabel.textContent=playing&&hold?"松手即停":"按住推进";
+     sideLabel.textContent=playing&&!hold?"前进中":n===3?"到终点":"走一段";
+     step.setAttribute("aria-label",n<3?"走一段，经过第 "+(n+1)+" "+landmark:"走完最后一段");
+     drive.setAttribute("aria-label",playing&&hold?"松手即停":"按住推进，松手即停");
+     help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):playing?hold?"松开停止":"按路段前进":atStop?"已通过 "+n+" "+landmark+"，路程 "+meter.textContent:"可以前进";
+     panes.forEach((el,i)=>{
        el.setAttribute("aria-pressed",String(i===s.index));
        el.classList.toggle("is-done",s.points[i]>=1);
        el.setAttribute("aria-label",scenes[i]+(s.points[i]>=1?"，已完成":"，已走 "+Math.floor(s.points[i]*100)+"%"));
@@ -1006,6 +1154,7 @@ window.portfolio.mount(signal=>{
    }
    function stop(pauseNow=false){
      cancelAnimationFrame(clock);
+     if(pointer!=null&&drive.hasPointerCapture?.(pointer))drive.releasePointerCapture(pointer);
      startTime=0;hold=playing=false;pointer=null;
      paused=pauseNow&&progress<1;
      sync();save();
@@ -1020,16 +1169,21 @@ window.portfolio.mount(signal=>{
        if(progress>=1){motion(win);announce(scenes[s.index]+"已到达终点")}
      }else clock=requestAnimationFrame(run);
    }
+   let stepStart=0;
    function move(oneStep){
      if(s.level<300||progress>=1||paused||playing)return;
+     stepStart=progress;
+     pad.style.setProperty("--q-run",String(oneStep?0:progress));
      destination=oneStep?stops[s.index].find(x=>x>progress+.002)||1:1;
-     if(oneStep&&reduced.matches){locate(destination);stop();if(progress===1)advance.focus({preventScroll:true});return}
+     if(oneStep&&reduced.matches){locate(destination);stop();if(progress===1)announce(scenes[s.index]+"已到达终点");if(progress===1)advance.focus({preventScroll:true});return}
      playing=true;hold=!oneStep;sync();
      clock=requestAnimationFrame(run);
    }
    function level(i){
      cancelAnimationFrame(clock);
      s.index=i;sky.dataset.stage=i;pad.dataset.stage=i;
+     hint.classList.remove("on-left");
+     route.setAttribute("aria-label",scenes[i]+"的路程");
      ticks.forEach((dot,j)=>dot.style.left=stops[i][j]*100+"%");
      photo.src=`assets/samples/${targets[i]}-ui.webp`;
      photo.alt=scenes[i]+"的赛道";
@@ -1049,7 +1203,7 @@ window.portfolio.mount(signal=>{
    drive.oncontextmenu=e=>e.preventDefault();
    drive.onpointerleave=e=>{if(!drive.hasPointerCapture?.(e.pointerId))release(e)};
    drive.onkeydown=e=>{
-     if(e.key!==" "&&e.key!=="Enter")return;
+     if((e.key!==" "&&e.key!=="Enter")||e.altKey||e.metaKey||e.ctrlKey)return;
      e.preventDefault();if(!e.repeat)move(false);
    };
    drive.onkeyup=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();release(e)}};

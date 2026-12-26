@@ -13,9 +13,9 @@ window.portfolio.mount(signal=>{
   const bits=[
     ["Style Draw","中奖率加起来有 110%，能发吗？","按处理结果筛选 14 条实际测试记录。","查阅测试记录","ai/style-draw.html#test-log",
       [["筛选","按处理结果查看需求，原始记录的编号保留到详情页。"],["异常","可以模拟空结果和断网。重试后保留刚才选中的记录。"]]],
-    ["Speechplay","小球停在哪一道弯？","点另一条记录，虚线圈会留在上一次的停点。","看木轨实物","projects/speechplay.html#decisions",
+    ["Speechplay","把上一次的停点留在木轨上","先看第 3 次，再点第 4 次。小球都停在第二弯，两次差多少？","看木轨实物","projects/speechplay.html#decisions",
       [["轨迹","橙球随回放移动，虚线圈留在上一次的停点。"],["记录","柱高表示路程。使用示例数据。"]]],
-    ["AR Pressure Quest","力度 299 和 300，差在哪里？","按一下加号，看苹果旁边的提示。也可以拖动滑杆试试。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
+    ["AR Pressure Quest","还差 1，就写在苹果旁边","按一下加号。力度从 299 到 300，苹果就能越过第一道杆。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
       [["门槛","刻线固定在 300，差值随输入变化。"],["反馈","达到启动值，苹果就会越过第一道杆。"]]]
   ];
   const sheets=[[["G07","穿搭测试的第一版"],["G01","四档奖品的年末转盘"],["G02","连续签到七天"],["G03","每天两次刮刮卡"],["G04","三人拼团开奖"],["G05","一场活动抽五次"],["G06","先集齐三位好友"],["G08","每天一个盲盒"]],[["M02","活动进行中，把一次改成两次"],["M01","只追加头奖库存"]],[["M03","同一转盘，换一个站点"],["M04","从澳大利亚到爱尔兰"]],[["X02","一个活动同时指定了两个站点"]],[["X01","德国站双 12 转盘"]]];
@@ -73,7 +73,7 @@ window.portfolio.mount(signal=>{
         <small class="u-position"></small><button type="button" class="u-next" aria-label="下一条记录">${icon("M4 12h15m-6-6 6 6-6 6")}</button>
       </div>
       <div class="u-proof"><div class="u-calculation">
-        <div class="u-odds">${["头奖","二等奖","三等奖"].map(name=>`<div><span>${name}</span><b></b></div>`).join("")}</div>
+        <div class="u-odds">${["头奖","二等奖","三等奖"].map(name=>`<div><span>${name}</span><div><b></b><del hidden>60%</del></div></div>`).join("")}</div>
         <div class="chance-scale" aria-hidden="true"><div class="chance-fill"><i></i><i></i><i></i></div><i class="chance-extra"></i><span class="chance-limit">100%</span></div>
         <div class="u-answer">
           <p role="status" aria-atomic="true">合计 <strong></strong><span></span></p>
@@ -93,10 +93,11 @@ window.portfolio.mount(signal=>{
       const calc=find(".u-calculation");
       calc.dataset.fixed=String(fixed);
       calc.querySelectorAll(".u-odds b").forEach((b,i)=>b.textContent=values[i]+"%");
+      calc.querySelector(".u-odds del").hidden=!fixed;
       calc.querySelectorAll(".chance-fill i").forEach((b,i)=>b.style.width=values[i]+"%");
       calc.querySelector(".chance-scale").style.setProperty("--excess",fixed?"0%":"10%");
       calc.querySelector("strong").textContent=fixed?"100%":"110%";
-      calc.querySelector("p span").textContent=fixed?"草稿通过校验":"超出 10 个百分点";
+      calc.querySelector("p span").textContent=fixed?"草稿通过，未发布":"超出 10 个百分点";
       adjust.textContent=fixed?"还原为 60%":"头奖改为 50%";
       adjust.setAttribute("aria-label",fixed?"还原头奖概率为 60%":"将头奖概率改为 50%");
     }
@@ -135,23 +136,26 @@ window.portfolio.mount(signal=>{
       const excerpt=find(".u-proof blockquote");
       excerpt.hidden=blocked;
       excerpt.textContent=loading?"":mode===1?"换一组筛选条件。":mode===2?"重新连接后可继续查看。":examples[id];
-      find("#ui-question").textContent=blocked?(model.corrected?"改到 100% 后，玩家能看见吗？":bits[0][1]):[
-        "同一句需求，怎么变成活动？","已抽过的次数要保留吗？","换个站点，哪些规则还能用？",
-        "两个站点，到底发在哪一个？","校验没通过，记录还在吗？"
-      ][model.group];
-      find("#ui-intent").textContent=mode?bits[0][2]:[
-        "8 条新建需求，点箭头切换活动。",
-        "查看修改规则时需要保留的玩家记录。",
-        "同一套规则换到另一个站点，核对当地设置。",
-        "需求里写了两个站点，需要运营确认。",
-        model.corrected?"这次只改了草稿。打开工作台，对照玩家当前看到的版本。":"试着把头奖降到 50%，另外两档保持原样。"
-      ][model.group];
+      const copy=mode===2?["重试后还在刚才那条","我保留了筛选结果和记录编号。恢复连接后会回到 "+id+"。"]:
+        mode===1?["没有记录时，筛选仍能用","可以换一类，也可以点「重选」回到 "+id+"。"]:
+        ({
+          X01:model.corrected?["头奖改成了 50%，先核对再发布","草稿已通过。打开工作台，看看玩家手里的版本会在什么时候更新。"]:
+            [bits[0][1],"试着把头奖降到 50%，另外两档保持原样。"],
+          X02:["加拿大和法国，要发哪一站？","一个转盘只能发到一个站点。我让运营先选一站，再去配另一场。"],
+          M01:["只加 30 份头奖，别的都不动","把这次改动和原来的 G01 对照，其他奖项和活动时间都保留。"],
+          M02:["多给一次机会，已经抽过的怎么算？","有人已经抽过 1 次。把上限调到 2 次，再看看他还能抽几次。"],
+          M03:["换到沙特站，哪些设置要跟着变？","这个转盘沿用原来的时间和次数，只换站点和币种。"],
+          M04:["从悉尼到都柏林，时间也要改","活动要按当地时间开始。币种换成欧元，每人仍然能抽 5 次。"]
+        })[id]||["运营写下的 8 种活动","点箭头换一条需求，打开原文可以对照生成结果。"];
+      find("#ui-question").textContent=copy[0];
+      find("#ui-intent").textContent=copy[1];
     };
     const stateTo=i=>{clearTimeout(busy);busy=0;mode=i;update()};
     adjust.onclick=()=>{
       model.corrected=!model.corrected;
       model.revision=(model.revision||0)+1;
       update();save();
+      if(!quiet.matches)find(".u-odds b").animate?.([{color:"#902a40",translate:"0 2px"},{color:"inherit",translate:"0 0"}],{duration:280});
     };
     filters.forEach((b,i)=>b.onclick=()=>{
       model.index=0;model.group=i;stateTo(0);save();
@@ -202,9 +206,28 @@ window.portfolio.mount(signal=>{
       find(".u-ball").setAttribute("transform",`translate(${v.x},${v.y})`);
       line.setAttribute("stroke-dasharray",`${t*length} ${length}`);
     };
-    let frame=0;
+    const replayButton=find(".u-run-info button");
+    let frame=0,position=model.seek??1;
+    function pause(){
+      cancelAnimationFrame(frame);frame=0;
+      replayButton.innerHTML=icon("M6 5v14l13-7z")+(position<1?"继续":"回放");
+    }
+    function playFrom(progress){
+      const fraction=sample[model.run][0];
+      position=progress;
+      const duration=600+fraction*1120,start=performance.now()-duration*progress;
+      replayButton.innerHTML=icon("M7 5h3v14H7zM14 5h3v14h-3z")+"暂停";
+      const step=t=>{
+        position=Math.max(0,Math.min(1,(t-start)/duration));
+        place(fraction*position);
+        if(position<1)frame=requestAnimationFrame(step);
+        else {pause();model.seek=1;save()}
+      };
+      frame=requestAnimationFrame(step);
+    }
     function paint(replay){
-      cancelAnimationFrame(frame);
+      position=replay?1:model.seek??1;
+      pause();
       const [part,title]=sample[model.run];
       choices.forEach((b,i)=>{
         b.setAttribute("aria-pressed",String(i===model.run));
@@ -224,31 +247,32 @@ window.portfolio.mount(signal=>{
         compared.textContent="第 "+(model.last+1)+" 次";
         find(".u-legend b").textContent=diff?(diff>0?"多":"少")+"走全程的 "+Math.abs(diff)+"%":"两次都到达终点";
         find("#ui-intent").textContent=diff?
-          "虚线圈是第 "+(model.last+1)+" 次的停点。打开完整回放，还能在木轨上拖动小球。":
+          "虚线圈是第 "+(model.last+1)+" 次的停点。打开完整回放，可以固定它，再和其他几次比。":
           "两次都到了终点，虚线圈和小球重合了。选第 3 次，看看还差多远。";
       }
       ring.setAttribute("cx",last.x);ring.setAttribute("cy",last.y);
-      if(!replay||quiet.matches)return place(part);
-      const start=performance.now();
-      const step=t=>{
-        const u=Math.max(0,Math.min(1,(t-start)/(450+part*800)));
-        place(part*(1-Math.cos(u*Math.PI))/2);
-        if(u<1)frame=requestAnimationFrame(step);
-      };
-      step(start);
+      if(!replay||quiet.matches)return place(part*position);
+      playFrom(0);
     }
     choices.forEach((b,i)=>b.onclick=()=>{
-      if(i!==model.run){model.last=model.run;model.run=i;save()}
-      paint(true);
+      if(i!==model.run){model.last=model.run;model.run=i}
+      model.seek=1;save();paint(true);
     });
-    find(".u-run-info button").onclick=()=>paint(true);
-    stop=()=>cancelAnimationFrame(frame);
+    const hold=()=>{if(frame){pause();model.seek=position;save()}};
+    replayButton.onclick=()=>{
+      if(frame)return hold();
+      // Even with automatic motion disabled an explicit replay should work.
+      playFrom(position===1?0:position);
+    };
+    const suspend=()=>{if(document.hidden)hold()};
+    document.addEventListener("visibilitychange",suspend);
+    stop=()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",suspend)};
     paint(false);
   }
 
   function levelUI(){
     board.innerHTML=`<div class="u-game">
-      <div class="u-field"><div class="u-field-head"><strong>01　森林越栏</strong><span>模拟读数</span></div>
+      <div class="u-field"><div class="u-field-head"><strong>01　森林越栏</strong><span>启动值 300</span></div>
         <div class="u-course">${pin(2)}<img alt="森林越栏的第一道横杆" width="360" height="278" src="assets/ar/first-forest.webp?v=4622b3d205" decoding="async"><i class="u-shadow"></i><i class="u-apple"></i><span class="u-bubble" aria-hidden="true"></span></div>
       </div>
       <div class="u-gauge">
@@ -265,10 +289,13 @@ window.portfolio.mount(signal=>{
       model.level=Math.min(450,Math.max(0,n));
       const ok=model.level>=300;
       game.classList.toggle("u-clear",ok);
+      game.classList.toggle("u-near",!ok&&model.level>=280);
+      find("#ui-full span").textContent=ok?"从第一道杆后继续":"进入完整赛道";
       input.value=String(model.level);
       input.style.setProperty("--level",model.level/4.5+"%");
       const status=ok?"已越过第一道杆":"还差 "+(300-model.level);
       find(".u-gauge [role=status]").textContent=status;
+      find(".u-field-head span").textContent=ok?"已过 1 / 3 道杆":"启动值 300";
       find(".u-bubble").textContent=ok?"已越栏":status;
       input.setAttribute("aria-valuetext",model.level+"，"+status);
       find("output").value=model.level;
@@ -292,22 +319,9 @@ window.portfolio.mount(signal=>{
       e.preventDefault();tabs[to].focus({preventScroll:true});tabs[to].click();
     };
   });
-  // Avoid the browser's edge gestures, sliders, and vertical reading.
-  let down;
-  listen(board,"pointerdown",e=>{
-    down=null;
-    if(!e.isPrimary||e.pointerType!=="touch"||e.clientX<28||e.clientX>innerWidth-28||
-      e.target.closest("button,input,select,.u-meter"))return;
-    down={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId};
-  });
-  listen(board,"pointercancel",()=>{down=null});
-  listen(board,"pointerup",e=>{
-    const a=down;down=null;
-    if(!a||a.id!==e.pointerId||e.timeStamp-a.t>700||!model)return;
-    const dx=e.clientX-a.x,dy=e.clientY-a.y;
-    if(Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.8)return;
-    tabs[(model.tab+(dx<0?1:2))%3].click();
-  });
+  window.portfolio.swipeTabs?.(board,".u-meter",dir=>{
+    tabs[(model.tab+dir+tabs.length)%tabs.length].click();
+  },signal);
   mark.onclick=()=>{
     model.inspect=!model.inspect;annotate();save();
     if(model.inspect && matchMedia("(max-width:860px)").matches &&

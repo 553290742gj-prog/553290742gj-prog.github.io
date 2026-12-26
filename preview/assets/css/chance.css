@@ -21,13 +21,20 @@
   content:"";position:absolute;right:0;top:0;bottom:0;background:var(--danger);
   width:7px;clip-path:polygon(0 0,100% 50%,0 100%)
 }
+/* Even a 0.01% overrun is an error. Flag the limit without widening the measured bar. */
+.chance-scale[data-tiny]:after{background:var(--danger)}
+.chance-scale[data-tiny] .chance-extra:before{
+  content:"";position:absolute;left:4px;top:0;width:6px;height:100%;
+  background:var(--danger);clip-path:polygon(0 0,100% 50%,0 100%)
+}
 .chance-scale .chance-limit{
   position:absolute;right:-1px;top:calc(100% + 4px);transform:translateX(50%);
   color:#645e5a;line-height:1.2;font:600 10px/1.2 Arial,sans-serif;letter-spacing:0
 }
 .chance-scale[data-invalid] .chance-fill{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
-  .chance-fill>i,.chance-scale .chance-extra{transition:width .21s cubic-bezier(.22,.76,.29,1)}
+  /* Only ease the prize bands. The error flag must match the total immediately. */
+  .chance-fill>i{transition:width .18s cubic-bezier(.22,.76,.29,1)}
 }
 @media(forced-colors:active){
   .chance-scale,.chance-scale .chance-extra,.chance-fill>i{outline:1px solid CanvasText}
