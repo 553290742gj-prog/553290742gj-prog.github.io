@@ -13,7 +13,7 @@ window.portfolio.mount(signal=>{
  const entry=handoff?.tab===keys.indexOf(location.hash.slice(1))?handoff:null;
  // Only carry the fields shared by the small preview and its full prototype.
  // Keep local edits for repeat visits to the same sample and all unrelated tabs.
- const entryId=entry&&[entry.record,[entry.run,entry.last,entry.plan,entry.undo].join("/"),
+ const entryId=entry&&[entry.record==="X01"?[entry.record,entry.revision||0].join("/"):entry.record,[entry.run,entry.last,entry.plan,entry.undo].join("/"),
    (entry.fromSensor?"sensor:":"forest:")+entry.level][entry.tab];
  const seeds=remembered.seeds??={};
  let incoming=entry&&seeds[keys[entry.tab]]!==entryId?entry:null;
@@ -37,7 +37,7 @@ window.portfolio.mount(signal=>{
  const title=["运营后台","老师端","游戏反馈"];
  const config=[
   {name:"Style Draw",type:"活动发布",url:"ai/style-draw.html#test-log",more:"查看 14 条测试原文",
-   title:"草稿发布前后的变化",
+   title:"概率填错了，保留哪一版？",
    summary:"原项目拦下了 X01，没有生成配置。这个模拟版本保留出错的数值，便于修改。三种情景共用示例奖品和次数。",
    notes:[
     [1,"需求","切换需求会重新填入一份草稿，已经发布的规则不变。"],
@@ -45,14 +45,14 @@ window.portfolio.mount(signal=>{
     [3,"玩家端","预览不消耗次数。回执丢失后重试，只核对版本号。"]
    ]},
   {name:"Speechplay",type:"吹气练习",url:"projects/speechplay.html#making",more:"查看老师端线框图和早期界面",
-   title:"留下上一次的停点",
+   title:"把两次停点放在同一条轨道上",
    summary:"早期界面得在照片上逐个圈出停点。现在选两条记录，老师就能在同一条轨道上比较小球停在了哪里。这里的五次练习用的是示例数据。",
    notes:[
-    [2,"停点","实心球沿轨道重放这一次，虚线圈始终标在上一次停下的位置。"],
+    [2,"停点","拖动小球就能回看这次练习。虚线圈保留上次的停点，橙色虚线标出两次相差的路段。"],
     [3,"换轨","先预跑新路线，保存后下一轮才换轨。这五次记录仍可回看。"]
    ]},
   {name:"AR Pressure Quest",type:"新版关卡",url:"projects/ar-pressure-quest.html#decisions",more:"放大看早期实机读数",
-   title:"赛道上的力度提示",
+   title:"差 1，也得让玩家看得见",
    summary:"早期实机里，口型示范和压力值分在屏幕两角。我把提示挪到角色旁边。力度从 299 调到 300，原先的「还差 1」就会变成「达标」。",
    notes:[
     [2,"读数","滑杆模拟压力传感器。力度达到 300 就能前进，赛道下方的百分比单独记录路程。"],
@@ -72,6 +72,9 @@ window.portfolio.mount(signal=>{
  let focusRequest;
  function inspect(which,follow=false){
    cancelAnimationFrame(focusRequest);
+   if(which&&alertTimer&&!get(".ws-announce input")){
+     clearTimeout(alertTimer);get(".ws-announce").textContent="";
+   }
    topic=which;notes=!!which;
    get("[data-notes]").setAttribute("aria-pressed",String(notes));
    get("[data-notes] span").textContent=notes?"收起标注":"设计标注";
@@ -210,6 +213,9 @@ window.portfolio.mount(signal=>{
    const sample=codes.indexOf(from?.record);
    if(sample!==-1&&!s.receipt){
      chooseSample(sample);
+     if(sample===0&&from.corrected){
+       s.weights[0]="50";s.screen="draft";
+     }
      s.pane="edit";
    }
    frame.innerHTML=`<div class="atelier">
@@ -244,8 +250,8 @@ window.portfolio.mount(signal=>{
         <div class="sd-pool">
           ${label(2)}
           <div class="sd-line-title"><h2>奖池配置</h2><p>概率合计 <b data-tally></b></p></div>
-          <div class="sd-meter" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="sd-labels" aria-hidden="true"><span>奖品</span><span>玩家当前版</span><span>草稿概率</span></div>
+          <div class="sd-meter chance-scale" aria-hidden="true"><div class="chance-fill"><i></i><i></i><i></i></div><i class="chance-extra"></i><span class="chance-limit">100%</span></div>
+          <div class="sd-labels" aria-hidden="true"><span>奖品</span><span><span>玩家</span>当前版</span><span>草稿概率</span></div>
           <div class="sd-items">
             ${["scarf","boots","tote"].map((src,i)=>`<div class="sd-item">
               <img src="assets/samples/sd-${src}.webp" width="48" height="48" alt="">
@@ -372,12 +378,15 @@ window.portfolio.mount(signal=>{
      all("[data-issue]").forEach((el,i)=>select(el,i===s.mode));
      all("[data-total]").forEach((el,i)=>select(el,i+1===s.cap));
      pick.value=s.site;pick.setAttribute("aria-invalid",String(!s.site));
-     meter.dataset.error=String(bad||over);
+     meter.toggleAttribute("data-invalid",bad);
+     meter.toggleAttribute("data-large",!bad&&delta>20);
+     meter.toggleAttribute("data-over",!bad&&over);
+     meter.style.setProperty("--excess",bad?"0%":Math.max(0,delta)+"%");
      get("[data-tally]").textContent=bad?"—":sum/100+"%";
      get("[data-tally]").classList.toggle("sd-excess",bad||over);
      inputs.forEach((el,i)=>{
        el.setAttribute("aria-invalid",String(values[i]===null));
-       meter.children[i].style.width=(bad?0:values[i]*100/Math.max(sum,10000))+"%";
+       meter.firstElementChild.children[i].style.width=(bad?0:values[i]/100)+"%";
        const [sub,add]=el.closest(".sd-arrows").querySelectorAll("button");
        sub.disabled=values[i]===0||receipt;add.disabled=values[i]===10000||receipt;
        el.readOnly=receipt;
@@ -488,8 +497,14 @@ window.portfolio.mount(signal=>{
    all("[data-total]").forEach(el=>el.onclick=()=>{s.cap=+el.dataset.total;render()});
    pick.onchange=()=>{s.site=pick.value;render()};
    inputs.forEach((el,i)=>{
-     const commit=()=>{s.weights[i]=el.value;render()};
-     el.oninput=commit;
+     const commit=()=>{
+       // Normalize pasted percentages without rewriting an unfinished decimal.
+       const typed=el.value,normal=typed.normalize("NFKC").trim().replace(/%$/,"");
+       if(typed!==normal&&parse(typed)!==null)el.value=normal;
+       s.weights[i]=el.value;render();
+     };
+     el.oninput=e=>{if(!e.isComposing)commit()};
+     el.oncompositionend=commit;
      el.onkeydown=e=>{
        if(e.key==="Enter"&&!e.isComposing){e.preventDefault();el.blur();return}
        if(["ArrowUp","ArrowDown"].includes(e.key)&&!s.receipt){
@@ -605,11 +620,14 @@ window.portfolio.mount(signal=>{
        <use href="#t-route" stroke="#ecc182" stroke-width="40" y="4"/>
        <use href="#t-route" stroke="#ffedd0" stroke-width="5" stroke-dasharray="1 14" y="3"/>
        <use href="#t-route" stroke="#116659" stroke-width="5" y="3" class="t-trace"/>
+       <use href="#t-route" stroke="#fce9b9" stroke-width="9" y="3" class="t-gap-base"/>
+       <use href="#t-route" stroke="#a04116" stroke-width="5" y="3" class="t-gap"/>
      </g>
      <circle cx="54" cy="185" r="9" fill="#116659" stroke="#fff" stroke-width="3"/>
      <path d="M574 185v-80" fill="none" stroke="#342a4c" stroke-width="4" stroke-linecap="round"/>
      <path d="M576 105h38v24h-38z" fill="url(#t-check)" stroke="#352e54" stroke-width="1.5"/>
-     <g class="t-orb"><ellipse cy="11" rx="18" ry="9" fill="#633312" opacity=".28"/><circle r="18" fill="url(#t-orb)"/></g>
+     <circle class="t-end" r="7" fill="#d74d14" stroke="white" stroke-width="3"/>
+     <g class="t-orb"><circle class="t-grip" r="23" fill="none" stroke="#206052" stroke-width="3"/><ellipse cy="11" rx="18" ry="9" fill="#633312" opacity=".28"/><circle r="18" fill="url(#t-orb)"/></g>
      <g class="t-ghost" fill="none"><circle r="22" stroke="#fff" stroke-width="4"/><circle r="22" stroke="#282444" stroke-width="3" stroke-dasharray="6 5"/></g>
     </svg>`;
    frame.innerHTML=`<div class="teacher-pad">
@@ -630,7 +648,7 @@ window.portfolio.mount(signal=>{
          <input aria-label="拖动回放进度" min="0" max="1000" step="1" type="range" value="1000">
          <output aria-live="off"></output><button type="button" data-rate aria-label="切换回放速度">1×</button>
        </div>
-       <p class="t-bar-text"></p>
+       <p class="t-bar-text" aria-live="polite"></p>
      </div>
      <div class="t-editor">
       <section class="t-history">
@@ -652,7 +670,23 @@ window.portfolio.mount(signal=>{
    const shape=get("#t-route"),slider=get(".t-player input"),pace=get("[data-rate]");
    const play=get("[data-play]"),action=get("[data-plan-action]"),undo=get("[data-undo]");
    const compare=get("[data-compare]");
-   let handle=0,ratio=s.edit?0:1,speed=s.speed||1,length,playing=false;
+   let handle=0,ratio=s.edit?0:1,speed=s.speed||1,length,playing=false,drag=null;
+   const map=get(".t-map"),endMarker=get(".t-end");
+   const gap=get(".t-gap"),under=get(".t-gap-base");
+   // Only compare recorded positions, independently of the playback head.
+   function paintSpan(pair){
+     const here=trials[s.run],prior=trials[s.prior];
+     const end=shape.getPointAtLength(length*(s.edit?1:here));
+     endMarker.setAttribute("cx",end.x);endMarker.setAttribute("cy",end.y+3);
+     const start=length*Math.min(here,prior),span=length*Math.abs(here-prior);
+     const visible=pair&&span>.1;
+     gap.style.display=under.style.display=visible?"":"none";
+     if(!visible)return;
+     under.setAttribute("stroke-dasharray",`0 ${start} ${span} ${length}`);
+     const count=Math.max(1,Math.round(span/15)),pitch=span/count;
+     const dashes=Array.from({length:count},()=>[pitch*.42,pitch*.58]).flat();
+     gap.setAttribute("stroke-dasharray",[0,start,...dashes,0,length].join(" "));
+   }
    function showPace(){
      pace.textContent=speed+"×";
      pace.setAttribute("aria-label","切换回放速度，当前 "+speed+" 倍");
@@ -663,12 +697,13 @@ window.portfolio.mount(signal=>{
      const to=length*ratio*(s.edit?1:trials[s.run]);
      const pt=shape.getPointAtLength(to);
      ball.setAttribute("transform",`translate(${pt.x} ${pt.y-2})`);
+     endMarker.style.display=ratio>.995?"none":"";
      active.setAttribute("stroke-dasharray",`${to} ${length}`);
      slider.value=Math.round(ratio*1000);
      slider.style.setProperty("--percent",slider.value/10+"%");
      const total=2.3*(s.edit?1:trials[s.run]);
      get(".t-player output").value=(ratio*total).toFixed(1)+" / "+total.toFixed(1)+" s";
-     slider.setAttribute("aria-valuetext",(ratio*total).toFixed(1)+" 秒，共 "+total.toFixed(1)+" 秒");
+     slider.setAttribute("aria-valuetext",(ratio*total).toFixed(1)+" 秒，共 "+total.toFixed(1)+" 秒，走完全程的 "+Math.round(to/length*1000)/10+"%");
    }
    function refresh(){
      play.innerHTML=(playing?pauseIcon:playIcon)+(playing?"暂停":ratio!==0&&ratio<1?"继续":s.edit?"预跑":"回放");
@@ -693,6 +728,7 @@ window.portfolio.mount(signal=>{
      handle=requestAnimationFrame(draw);
    }
    function render(apply=false,seek){
+     cancelDrag();
      stop();
      const index=s.edit?s.draft:0;
      stage.dataset.mode=s.edit?"plan":"history";
@@ -709,7 +745,10 @@ window.portfolio.mount(signal=>{
      compare.hidden=s.edit;
      compare.setAttribute("aria-checked",String(s.compare));
      const pair=s.compare&&!s.edit;
+     paintSpan(pair);
      const point=shape.getPointAtLength(length*trials[s.prior]);
+     const coincident=pair&&trials[s.run]===trials[s.prior];
+     for(const circle of ghost.children)circle.setAttribute("r",coincident?"26":"22");
      ghost.setAttribute("transform",`translate(${point.x} ${point.y-2})`);
      ghost.style.display=pair?"":"none";
      get(".t-legend span").textContent=s.edit?"预跑路线":"第 "+(s.run+1)+" 次 · "+Math.round(1000*trials[s.run])/10+"%";
@@ -718,7 +757,7 @@ window.portfolio.mount(signal=>{
      get(".t-surface").dataset.compare=String(pair);
      get(".t-bar-text").textContent=s.edit?["原始双弯路线，预跑只展示路径。","第一弯不变，第二弯延长，转向更平缓。","把连续两个弯道换成一条直线。"][s.draft]:
        pair?difference():
-          "选另一条记录，可对照前一次停点。";
+         "在木轨上拖动小球，或选另一条记录对照停点。";
      all("[data-rail]").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===s.draft)));
      get(".t-current").textContent="当前 · "+types[s.plan];
      action.disabled=s.edit&&s.plan===s.draft;
@@ -732,6 +771,49 @@ window.portfolio.mount(signal=>{
      if(!delta)return "两次都到达终点，停点重合。";
      return "第 "+(s.run+1)+" 次比第 "+(s.prior+1)+" 次"+(delta>0?"多":"少")+"走了全程的 "+Math.abs(delta)+"%。";
    }
+   // Every track runs left to right. Resolve x along the real SVG curve so
+   // both the time readout and the handle agree on bends and straight rails.
+   function seekMap(e){
+     const matrix=map.getScreenCTM();
+     if(!matrix)return;
+     const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()).x;
+     const finish=length*(s.edit?1:trials[s.run]);
+     let lo=0,hi=finish;
+     for(let i=0;i<13;i++){
+       const mid=(lo+hi)/2;
+       if(shape.getPointAtLength(mid).x<x)lo=mid;else hi=mid;
+     }
+     const progress=(lo+hi)/(2*finish);
+     locate(progress<.002?0:progress>.998?1:progress);
+     refresh();
+   }
+   function cancelDrag(){
+     const id=drag?.id;
+     drag=null;map.classList.remove("t-scrubbing");
+     if(id!=null&&map.hasPointerCapture?.(id))map.releasePointerCapture(id);
+   }
+   map.onpointerdown=e=>{
+     if(e.button!==0||!e.isPrimary||drag)return;
+     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moving:e.pointerType!=="touch"};
+     map.setPointerCapture?.(e.pointerId);
+     if(drag.moving){stop();map.classList.add("t-scrubbing");seekMap(e)}
+   };
+   map.onpointermove=e=>{
+     if(!drag||drag.id!==e.pointerId)return;
+     if(!drag.moving){
+       if(Math.abs(e.clientX-drag.x)<5||Math.abs(e.clientX-drag.x)<Math.abs(e.clientY-drag.y))return;
+       drag.moving=true;stop();map.classList.add("t-scrubbing");
+     }
+     seekMap(e);
+   };
+   map.onpointerup=e=>{
+     if(!drag||drag.id!==e.pointerId)return;
+     if(!drag.moving&&Math.abs(e.clientY-drag.y)>6){cancelDrag();return}
+     stop();seekMap(e);cancelDrag();save();
+   };
+   map.onlostpointercapture=map.onpointercancel=e=>{
+     if(drag?.id===e.pointerId){cancelDrag();save()}
+   };
    const historyMode=()=>{s.edit=false;render();motion(stage);save()};
    get("[data-program]").onclick=historyMode;
    all("[data-run]").forEach((b,i)=>b.onclick=()=>{
@@ -768,7 +850,7 @@ window.portfolio.mount(signal=>{
      if(move)action.focus({preventScroll:true});save();
    };
    render(false,s.ratio);
-   return {read:()=>({...s,ratio,speed}),dispose:stop,pause:stop,topic:()=>s.edit?3:2};
+   return {read:()=>({...s,ratio,speed}),dispose(){cancelDrag();stop()},pause:stop,topic:()=>s.edit?3:2};
  }
 
  function game(old,from){
@@ -821,13 +903,13 @@ window.portfolio.mount(signal=>{
        <h2>赛道</h2>
        <div class="q-levels" role="group" aria-label="关卡">${targets.map((id,i)=>`<button type="button" data-level="${i}"><img src="assets/samples/${id}-ui.webp" alt="" width="80" height="64"><b>${scenes[i].slice(0,2)}</b><span>${check}</span></button>`).join("")}</div>
        <div class="q-input">${label(2)}
-         <div><label for="q-force">${badge}模拟力度</label><output for="q-force"></output></div>
+         <div><label for="q-force">${badge}模拟力度</label><span class="q-feedback"></span><output for="q-force"></output></div>
          <div class="q-dial">
            <button type="button" data-nudge="-1" aria-label="力度减 1">${symbol("M5 12h14")}</button>
            <div class="q-scale"><input id="q-force" type="range" min="0" max="450" value="299" step="1"><span></span></div>
            <button type="button" data-nudge="1" aria-label="力度加 1">${symbol("M5 12h14M12 5v14")}</button>
          </div>
-         <p>0 <button type="button" data-limit aria-label="调到启动值 300">门槛 300</button><span>450</span></p>
+         <p>0 <button type="button" data-limit>调到 300</button><span>450</span></p>
        </div>
        <div class="q-controls">${label(3)}
          <div class="q-buttons">
@@ -842,6 +924,7 @@ window.portfolio.mount(signal=>{
    const sprite=get(".q-pawn"),shade=get(".q-shade"),photo=get(".q-plate>img"),bar=get(".q-distance b");
    const meter=get(".q-route strong"),help=get(".q-help"),hint=get(".q-signal");
    const stops=[[.36,.63,.9,1],[.28,.54,.8,1],[.287,.517,.75,1]];
+   const limit=get("[data-limit]"),readout=get(".q-input output"),feedback=get(".q-feedback");
    const ticks=all(".q-distance i");
    let clock=0,progress=0,paused=false,playing=false,destination=1,hold=false,pointer=null,startTime=0;
    const clamp=x=>Math.max(0,Math.min(1,x));
@@ -873,7 +956,13 @@ window.portfolio.mount(signal=>{
      const percent=Math.floor(progress*100);
      bar.style.width=(progress*100)+"%";
      meter.textContent=percent+"%";
-     for(const [i,dot]of ticks.entries())dot.classList.toggle("lit",progress>=stops[s.index][i]);
+     for(const [i,dot]of ticks.entries()){
+       const passed=progress>=stops[s.index][i];
+       if(passed&&playing&&!dot.classList.contains("lit")){
+         motion(dot,[{scale:1},{scale:1.45,offset:.36},{scale:1}],280);
+       }
+       dot.classList.toggle("lit",passed);
+     }
    }
 
    function sync(){
@@ -884,7 +973,15 @@ window.portfolio.mount(signal=>{
      all("[data-nudge]").forEach(el=>el.disabled=el.dataset.nudge==="1"?s.level===450:s.level===0);
      pad.classList.toggle("is-running",playing);
      pad.classList.toggle("is-paused",paused);
-     get(".q-input output").textContent=s.level;
+     const crossed=readout.textContent!==""&&(+readout.textContent>=300)!==ok;
+     readout.textContent=s.level;
+     feedback.textContent=done?"已到终点":paused?"已暂停":!ok?"启动值 300":playing?(hold?"松开即停":"按段前进"):"可以前进";
+     limit.textContent=ok?"回到 299":"调到 300";
+     limit.setAttribute("aria-label",ok?"回到 299，对比启动前的提示":"调到启动值 300");
+     if(crossed&&!done&&!paused){
+       motion(hint,[{scale:.9},{scale:1.08,offset:.36},{scale:1}],240);
+       if(ok)motion(get(".q-buttons"),[{translate:"0 2px",opacity:.78},{translate:"0 0",opacity:1}],220);
+     }
      slider.setAttribute("aria-valuetext",s.level+"，"+(ok?"已达到门槛":"还差 "+(300-s.level)));
      get(".q-scale").style.setProperty("--value",s.level/4.5+"%");
      get(".q-header b").textContent="0"+(s.index+1)+"　"+scenes[s.index];
@@ -976,14 +1073,10 @@ window.portfolio.mount(signal=>{
    };
    slider.onchange=save;
    const adjust=value=>{
-     const moveFocus=get("[data-limit]").matches(":focus-visible");
-     const wasLow=s.level<300;
      slider.value=value;slider.oninput();save();
-     if(wasLow&&s.level>=300)motion(hint);
-     if(moveFocus&&!drive.disabled)drive.focus({preventScroll:true});
    };
    all("[data-nudge]").forEach(el=>el.onclick=()=>adjust(s.level+Number(el.dataset.nudge)));
-   get("[data-limit]").onclick=()=>adjust(300);
+   limit.onclick=()=>adjust(s.level>=300?299:300);
    const suspend=()=>{if(playing)stop(true)};
    const watcher=window.IntersectionObserver?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)suspend()}):null;
    watcher?.observe(sky);

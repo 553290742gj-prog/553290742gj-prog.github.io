@@ -1,0 +1,35 @@
+/* A fixed 0–100% ruler. The extra lane shows up to 20 percentage points,
+   with a chevron for larger errors. The text always gives the exact total. */
+.chance-scale{
+  --c1:#80283c;--c2:#b65c40;--c3:#e4a24e;--danger:#ab1835;
+  position:relative;margin:13px 16.667% 14px 0;height:10px;
+  background:#eae8e5;isolation:isolate
+}
+.chance-scale .chance-fill{display:flex;height:100%;overflow:hidden}
+.chance-fill>i{flex:none;width:0;background:var(--c1)}
+.chance-fill>i:nth-child(2){background:var(--c2)}
+.chance-fill>i:nth-child(3){background:var(--c3)}
+.chance-scale:after{
+  content:"";position:absolute;top:-4px;bottom:-4px;right:-1px;width:2px;
+  background:#282422;box-shadow:0 0 0 1px #ffffffc2
+}
+.chance-scale .chance-extra{
+  position:absolute;inset:0 auto 0 100%;width:min(20%,var(--excess,0%));
+  background:repeating-linear-gradient(-50deg,var(--danger) 0 2px,#ffd4d9 2px 5px)
+}
+.chance-scale[data-large] .chance-extra:after{
+  content:"";position:absolute;right:0;top:0;bottom:0;background:var(--danger);
+  width:7px;clip-path:polygon(0 0,100% 50%,0 100%)
+}
+.chance-scale .chance-limit{
+  position:absolute;right:-1px;top:calc(100% + 4px);transform:translateX(50%);
+  color:#645e5a;line-height:1.2;font:600 10px/1.2 Arial,sans-serif;letter-spacing:0
+}
+.chance-scale[data-invalid] .chance-fill{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .chance-fill>i,.chance-scale .chance-extra{transition:width .21s cubic-bezier(.22,.76,.29,1)}
+}
+@media(forced-colors:active){
+  .chance-scale,.chance-scale .chance-extra,.chance-fill>i{outline:1px solid CanvasText}
+  .chance-scale:after{background:CanvasText}
+}
