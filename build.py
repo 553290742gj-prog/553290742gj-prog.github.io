@@ -184,6 +184,8 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
     ai = ja_source or section == "ai"
     styles = [sheet("style")]
     modules = ["navigation", "music", "extras", "site", "visit"]
+    if not ja_source and section in ("home", "workshop"):
+        styles.append(sheet("chance"))
     if home:
         styles.extend([sheet("home", "home"), sheet("studio", "home")])
     if project:
@@ -381,11 +383,48 @@ def preview(p, root="", *, ja_source=False):
     return attrs + (" data-loop" if slug == "bread-cafe" else "")
 
 
+def prototype_cover(slug, root):
+    # Show the actual hand and the Unity clerk. The slip and route are set in
+    # live type so the photos can be reused without rasterising any captions.
+    if slug == "bread-cafe":
+        path, w, h = "previews/bread-cafe-serve-story", 1280, 720
+        alt = "Unity 实机里的店员正在递咖啡。点单便签上只把热改成了冰。"
+        caption = """<span class="cover-line" aria-hidden="true">
+          <small>01 <i></i> VR / UX RESEARCH</small>
+          <b>VR 点单练习</b>
+          <span class="cafe-slip">
+            <span class="slip-brand"><svg viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 3 4 0"/></svg>Bread Café</span>
+            <span class="slip-line">咖啡 × 1 <del>热</del><svg viewBox="0 0 22 16"><path d="M1 10Q11 7 20 8m-7-6 7 6-7 6"/></svg><em>冰<svg viewBox="0 0 44 39"><path d="M36 5C2-4-7 30 16 35C36 40 54 12 28 4Q18 2 10 7"/></svg></em></span>
+          </span>
+        </span>"""
+    else:
+        path, w, h = "field/gates", 1220, 721
+        alt = "工作坊实拍，两只手正在把橙色挡板插进木轨的槽里。"
+        caption = """<span class="cover-line" aria-hidden="true">
+          <small>02 <i></i> PRODUCT / UX</small>
+          <b>可拼搭的<br>训练轨道</b>
+          <svg class="track-print" viewBox="0 0 164 66" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 15H161M3 57H161M30 15V8m54 7V8m54 7V8M30 11h108" stroke-width=".8" opacity=".65"/>
+            <path d="M30 15V42M84 30V57M138 15V42" stroke="#ce521d" stroke-width="5"/>
+            <path d="M10 33Q13 49 30 49C57 49 55 22 84 22S110 49 138 49Q152 49 157 32" stroke-dasharray="3.2 3.2" stroke-linecap="round"/>
+            <path d="m151 35 7-6 1 9"/><circle cx="10" cy="33" r="6" fill="#ea702a" stroke="none"/>
+          </svg>
+        </span>"""
+    sample = "cafe" if slug == "bread-cafe" else "track"
+    photo = (f'<picture><source data-small media="(scripting: enabled)" srcset="{root}assets/samples/{sample}.webp">'
+             f'<img src="{root}assets/{path}.webp" width="{w}" height="{h}" '
+             f'alt="{e(alt)}" loading="lazy" fetchpriority="low"></picture>')
+    return photo, caption
+
+
 def card(p, root="", *, ja_source=False):
     slug = p["slug"]
     art = root + "assets/img/" + slug
     player = None if ja_source else ar_studies.PLAYERS.get(slug)
-    if player:
+    prototype = not ja_source and slug in ("bread-cafe", "speechplay")
+    if prototype:
+        cover, caption = prototype_cover(slug, root)
+    elif player:
         cover = ar_studies.cover(player, root)
         cover = (f'<picture><source media="(max-width:960px)" srcset="{root}assets/ar/{player}-home-small.webp 820w" '
                  f'sizes="(max-width:760px) 92vw, 45vw">{cover}</picture>')
@@ -407,7 +446,7 @@ def card(p, root="", *, ja_source=False):
         board = img(art, "p01", "", "(max-width:1600px) 95vw, 1500px", attrs)
         cover = (f'<picture><source media="(max-width:760px)" srcset="{art}/p01-800.webp 800w, '
                  f'{art}/p01-1400.webp 1400w" sizes="180vw">{board}</picture>')
-    if not ja_source and slug != "bread-cafe":
+    if player:
         # Give the preload scanner an immediate low-bandwidth choice. With
         # scripting disabled the regular responsive sources still apply.
         small = f'<source data-small media="(scripting: enabled)" srcset="{root}assets/samples/pre-{slug}.webp">'
@@ -416,14 +455,15 @@ def card(p, root="", *, ja_source=False):
         caption = f'<span class="count">{p["no"]} / {len(PROJECTS):02d}</span>'
         role, summary = e(p["kind"]), e(p["sub"])
     else:
-        kind, title = p["cover"]
-        caption = (f'<span class="cover-line" aria-hidden="true"><small>{p["no"]} <i></i> {e(kind)}</small>'
-                   f'<b>{e(title)}</b></span>')
+        if not prototype:
+            kind, title = p["cover"]
+            caption = (f'<span class="cover-line" aria-hidden="true"><small>{p["no"]} <i></i> {e(kind)}</small>'
+                       f'<b>{e(title)}</b></span>')
         part, stage = p["contribution"]
         role = f'<span>{e(part)}</span><span class="work-proof">{e(stage)}</span>'
         summary = e(p["summary"])
     return f"""    <a class="card {slug}" id="work-{slug}" data-origin="精选作品" href="{root}projects/{slug}.html" data-reveal>
-      <div class="thumb{' ar-cover' if player else ''}"{preview(p, root, ja_source=ja_source)}>{cover}
+      <div class="thumb{' ar-cover' if player else ' prototype-cover' if prototype else ''}"{preview(p, root, ja_source=ja_source)}>{cover}
         {caption}<span class="go">查看项目 {ARROW}</span>
       </div>
       <div class="no">{role}</div>
@@ -748,6 +788,7 @@ def harbor_demo():
       <div class="harbor-copy">
         <p class="kicker">交互细节 &nbsp;/&nbsp; Design Details</p>
         <h3 id="harbor-title">集合，还是避开<i>？</i></h3>
+        <p>队友在地图上标了一个点，是叫我过去，还是提醒我绕开？</p>
         <p>我给集合画了向内收的圆环，危险用向外扩的三角。关掉颜色也可以试。</p>
       </div>
       <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
@@ -823,8 +864,8 @@ def after_hours(*, ja_source=False):
           <p>{e(note)}{archive}</p>
         </details>''')
     return f'''  <section id="after-hours" class="wide section off" aria-labelledby="after-title">
-    <div class="index-label">04 / 工作之外</div>
-    <h2 id="after-title">After hours<i>.</i></h2>
+    <div class="index-label">{'04 / ' if ja_source else ''}工作之外</div>
+    <h2 id="after-title">After hours{'<i>.</i>' if ja_source else ''}</h2>
     <div class="collection">
       <div class="player">
         <div class="album" aria-hidden="true"><div class="disc"><b>GJ</b></div>{''.join(covers)}</div>
@@ -861,13 +902,24 @@ def build_index(*, ja_source=False):
         ui_link = ""
     else:
         work_intro = '我用木板、传感器和代码做交互原型。'
-        monitor = ("电脑 · 试试 3 个界面", "ui.html")
-        ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试试 3 个界面<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
+        monitor = ("电脑 · 试试改中奖率", "ui.html#draw")
+        ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html#draw" aria-label="试玩 3 个 UI 原型，从修正 110% 的中奖率开始"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试玩 3 个 UI 原型<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
         why = '我的第一条赛道是拿纸板粘的。后来我做了能换弯道的木轨，又给它接上了压力传感器。'
         skills = [(name, 'Claude Code · 前后端联调、规则校验与回归测试' if name == "Vibe Coding" else text)
                   for name, text in skills]
+        practice = {
+            "用户研究": '访谈里，有人担心让店员等太久。我在 BREAD CAFE 的点单便签上留了「等一下」和「改用文字」。',
+            "设计": '我给 SPEECHPLAY 设计了能换弯道的木轨，也给老师做了一个能对照两次停点的回放界面。',
+            "Vibe Coding": f'我独立做了 Style Draw 的运营后台和手机端，拿 {len(STYLE_DRAW_TESTS)} 条需求逐条试过，包括奖品概率加起来超过 100% 的那条。',
+            "三维与开发": '我把压力传感器接进 Unity，读数到 300 才能前进。重做关卡时，我把「还差 1」移到了角色旁边。'
+        }
         contact = '我正在找国内的 UI/UX 与交互设计实习，欢迎来信。'
         example_href, example_label = "projects/ar-pressure-quest.html#playable", "试试这条赛道的 AR 版"
+
+    about_heading = ('<div class="index-label">03 / 关于我</div>\n      <h2 id="about-title">About<i>.</i></h2>'
+                     if ja_source else '<h2 id="about-title">关于我</h2>')
+    contact_heading = ('<div class="index-label">05 / 联系我</div>\n      <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>'
+                     if ja_source else '<h2 id="contact-title" data-reveal>联系我</h2>')
 
     def rows(items):
         result = []
@@ -876,7 +928,10 @@ def build_index(*, ja_source=False):
             if not ja_source and name == "Vibe Coding":
                 extra = ('<a class="skill-example" id="draw-log" data-origin="专业技能" '
                          f'href="ai/style-draw.html#test-log">Style Draw · {len(STYLE_DRAW_TESTS)} 条测试记录 {ARROW}</a>')
-            result.append(f'<div><b>{e(name)}</b><span>{e(text)}{extra}</span></div>')
+            if not ja_source and items is skills:
+                result.append(f'<div><b>{e(name)}</b><span>{e(practice[name])}<small>{e(text)}</small>{extra}</span></div>')
+            else:
+                result.append(f'<div><b>{e(name)}</b><span>{e(text)}{extra}</span></div>')
         return "\n".join(result)
 
     # Keep the original camera for the Japanese release.
@@ -1021,13 +1076,13 @@ def build_index(*, ja_source=False):
   <section class="section wide" id="work" aria-labelledby="work-title" tabindex="-1">
     <div class="heading" data-reveal>
       <div>
-        <div class="index-label work-label"><span>02 / 精选作品</span>
+        <div class="index-label work-label"><span>{'02 / ' if ja_source else ''}精选作品</span>
           <a id="open-reel" href="assets/reel/work-zh.mp4" data-poster="assets/reel/poster.webp">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 7.7v8.6l6.5-4.3z"/></svg>
             作品短片 <span>00:48</span>
           </a>{ui_link}
         </div>
-        <h2 id="work-title">Selected work<sup>({len(PROJECTS):02d})</sup></h2>
+        <h2 id="work-title">Selected work{f'<sup>({len(PROJECTS):02d})</sup>' if ja_source else ''}</h2>
       </div>
       <p>{work_intro}</p>
     </div>
@@ -1039,8 +1094,7 @@ def build_index(*, ja_source=False):
   </section>
   <section class="section wide" id="about" aria-labelledby="about-title">
     <div class="about-side">
-      <div class="index-label">03 / 关于我</div>
-      <h2 id="about-title">About<i>.</i></h2>
+      {about_heading}
       <h3>郭骏 <span>Guo Jun</span></h3>
       <p>{'从深圳到东京，从工业设计到媒体设计。我是个喜欢跟人打交道的 ESFP，也喜欢把访谈里听到的细节写进原型。' if ja_source else '我在深圳学过工业设计，现在在东京造形大学读媒体设计硕士。ESFP，爱跳舞，游戏玩得很杂。'}</p>
       <p>{why}</p>
@@ -1058,8 +1112,7 @@ def build_index(*, ja_source=False):
 {after_hours(ja_source=ja_source)}
   <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="wide">
-      <div class="index-label">05 / 联系我</div>
-      <h2 id="contact-title" data-reveal>Let’s talk<i>.</i></h2>
+      {contact_heading}
       <p>{contact}</p>
       <a class="email" href="mailto:{EMAIL}">{EMAIL} {ARROW}</a>
       <div class="documents"><a class="download cv-link" href="{CV}" download>一页简历 PDF {ARROW}</a>

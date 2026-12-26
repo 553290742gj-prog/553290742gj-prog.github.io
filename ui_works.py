@@ -12,11 +12,11 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
 
 HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tabindex="-1" hidden>
       <div class="ui-head">
-        <h3 id="ui-heading">UI Works<i>.</i> <span>界面设计</span></h3>
+        <h3 id="ui-heading">UI Works <span>界面设计</span></h3>
         <div class="ui-tabs" role="tablist" aria-label="界面作品">
-          <button type="button" id="ui-tab-0" role="tab" aria-controls="ui-panel" aria-selected="true">运营后台</button>
-          <button type="button" id="ui-tab-1" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">老师端</button>
-          <button type="button" id="ui-tab-2" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">游戏反馈</button>
+          <button type="button" id="ui-tab-0" role="tab" aria-controls="ui-panel" aria-selected="true">运营后台<small>修正 110%</small></button>
+          <button type="button" id="ui-tab-1" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">老师端<small>对照停点</small></button>
+          <button type="button" id="ui-tab-2" role="tab" aria-controls="ui-panel" aria-selected="false" tabindex="-1">游戏反馈<small>299 → 300</small></button>
         </div>
       </div>
       <div id="ui-panel" class="ui-panel" role="tabpanel" aria-labelledby="ui-tab-0">
@@ -44,12 +44,12 @@ PAGE = """
   <header class="ws-mast">
     <div>
       <a class="back" href="index.html#ui">← 首页界面选集</a>
-      <h1>UI Works<i>.</i> <span>界面设计</span></h1>
+      <h1>UI Works <span>界面设计</span></h1>
     </div>
     <div class="ws-chooser" role="tablist" aria-label="界面设计项目">
-      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article"><span>01</span> 运营后台</button>
-      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>02</span> 老师端</button>
-      <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1"><span>03</span> 游戏反馈</button>
+      <button id="ws-draw" type="button" data-show="draw" aria-selected="true" role="tab" aria-controls="ws-article">运营后台<small>修正 110%</small></button>
+      <button id="ws-track" type="button" data-show="track" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1">老师端<small>对照停点</small></button>
+      <button id="ws-quest" type="button" data-show="quest" aria-selected="false" role="tab" aria-controls="ws-article" tabindex="-1">游戏反馈<small>299 → 300</small></button>
     </div>
     <div class="ws-tools">
           <button type="button" data-notes aria-pressed="false" aria-controls="ws-comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg><span>设计标注</span></button>

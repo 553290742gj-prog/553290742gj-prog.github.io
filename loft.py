@@ -75,7 +75,24 @@ def room(prefix, editor, steam, vinyl, monogram):
       </svg>
       <div class="probe-lamp"></div>"""
     if not prefix:
-        desk_detail += '<div class="screen-sign">' + monogram + '</div>'
+        # The mini console mirrors the three X01 prize values and the same
+        # fixed 100% boundary as the editable version on the UI page.
+        desk_detail += """<div class="screen-sign">
+          <svg viewBox="0 0 172 94" focusable="false">
+            <rect width="172" height="94" fill="#faf4e9"/>
+            <path d="M0 0h172v19H0z" fill="#722b38"/>
+            <path d="M7 4h6l-6 6zm0 8 8-8h3v2l-8 8H7zm6 2 5-5v5z" fill="#ffe9cd"/>
+            <text x="23" y="13.5" font-family="Georgia,serif" font-weight="bold" font-size="10" fill="#fff8e5">Style Draw</text>
+            <g fill="#efb699"><circle cx="151" cy="10" r="2"/><circle cx="159" cy="10" r="2"/></g>
+            <g transform="translate(8 28)">
+              <g fill="#e7ddd1"><rect width="91" height="8"/><rect y="15" width="91" height="8"/><rect y="30" width="91" height="8"/></g>
+              <path fill="#882e43" d="M0 0h55v8H0z"/><path fill="#c86a43" d="M0 15h27v8H0z"/><path fill="#ecab47" d="M0 30h18v8H0z"/>
+              <path fill="#882e43" d="M0 48h49v6H0z"/><path fill="#c86a43" d="M49 48h24v6H49z"/><path fill="#ecab47" d="M73 48h8v6h-8z"/><path fill="#cc3121" d="M81 48h8v6h-8z"/><path stroke="#46251e" stroke-width="1.8" d="M81 44v14"/>
+            </g>
+            <rect x="108" y="26" width="56" height="60" rx="4" fill="#f3dace"/>
+            <text x="136" y="52" text-anchor="middle" fill="#832639" font-family="Arial,sans-serif" font-weight="700" font-size="17">110%</text>
+            <path d="M116 61h40" stroke="#c38c82"/><rect x="118" y="68" width="36" height="9" rx="2" fill="#913646"/>
+          </svg></div>"""
     desk_detail += """<div class="track-display">
       <svg viewBox="0 0 172 94" focusable="false">
         <g transform="matrix(0 .93 -1.61 0 86 47)">

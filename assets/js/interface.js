@@ -7,15 +7,15 @@ window.portfolio.mount(signal=>{
   const board=find("#ui-board"), panel=find("#ui-panel");
   const mark=find("#ui-mark"), rules=find("#ui-rules"), link=find("#ui-more");
   const checkpoint=window.portfolio.progress("ui");
-  const model={tab:0, inspect:false, group:4, index:0, run:0, level:299, ...checkpoint.saved};
+  const model={tab:0, inspect:false, group:4, index:0, run:0, level:299, corrected:false, ...checkpoint.saved};
   const save=()=>checkpoint.save({...model});
   const quiet=matchMedia("(prefers-reduced-motion:reduce)");
   const bits=[
-    ["01 / Style Draw","活动配置与发布校验","按处理结果筛选 14 条实际测试记录。","查阅测试记录","ai/style-draw.html#test-log",
+    ["Style Draw","中奖率加起来有 110%，能发吗？","按处理结果筛选 14 条实际测试记录。","查阅测试记录","ai/style-draw.html#test-log",
       [["筛选","按处理结果查看需求，原始记录的编号保留到详情页。"],["异常","可以模拟空结果和断网。重试后保留刚才选中的记录。"]]],
-    ["02 / Speechplay","五次训练记录的对比回放","选两次记录，比较小球的停点。","看木轨实物","projects/speechplay.html#decisions",
+    ["Speechplay","小球停在哪一道弯？","点另一条记录，虚线圈会留在上一次的停点。","看木轨实物","projects/speechplay.html#decisions",
       [["轨迹","橙球随回放移动，虚线圈留在上一次的停点。"],["记录","柱高表示路程。使用示例数据。"]]],
-    ["03 / AR Pressure Quest","新版赛道的力度提示","用滑杆模拟吹气，或用加减键微调。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
+    ["AR Pressure Quest","力度 299 和 300，差在哪里？","按一下加号，看苹果旁边的提示。也可以拖动滑杆试试。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
       [["门槛","刻线固定在 300，差值随输入变化。"],["反馈","达到启动值，苹果就会越过第一道杆。"]]]
   ];
   const sheets=[[["G07","穿搭测试的第一版"],["G01","四档奖品的年末转盘"],["G02","连续签到七天"],["G03","每天两次刮刮卡"],["G04","三人拼团开奖"],["G05","一场活动抽五次"],["G06","先集齐三位好友"],["G08","每天一个盲盒"]],[["M02","活动进行中，把一次改成两次"],["M01","只追加头奖库存"]],[["M03","同一转盘，换一个站点"],["M04","从澳大利亚到爱尔兰"]],[["X02","一个活动同时指定了两个站点"]],[["X01","德国站双 12 转盘"]]];
@@ -56,7 +56,7 @@ window.portfolio.mount(signal=>{
     const full=find("#ui-full");
     delete full.dataset.record;
     full.href="ui.html#"+["draw","track","quest"][n];
-    full.dataset.origin=link.dataset.origin="首页 · "+tabs[n].textContent;
+    full.dataset.origin=link.dataset.origin="首页 · "+tabs[n].firstChild.textContent;
     full.querySelector("span").textContent=["打开双端工作台","继续回放与换轨","进入完整赛道"][n];
     rules.innerHTML=item[5].map(([title,desc],i)=>`<div><dt><i>${i+1}</i>${title}</dt><dd>${desc}</dd></div>`).join("");
     [consoleUI,teacherUI,levelUI][n]();
@@ -72,7 +72,14 @@ window.portfolio.mount(signal=>{
       <div class="u-item">${pin(2)}<div role="status"><b></b><span></span></div>
         <small class="u-position"></small><button type="button" class="u-next" aria-label="下一条记录">${icon("M4 12h15m-6-6 6 6-6 6")}</button>
       </div>
-      <div class="u-proof"><div class="u-calculation"><div class="u-odds">${[60,30,20].map((v,i)=>`<div><span>${["头奖","二等奖","三等奖"][i]}</span><i style="--weight:${v}%"></i><b>${v}%</b></div>`).join("")}</div><p>合计 <strong>110%</strong><span>超出 10 个百分点</span></p></div>
+      <div class="u-proof"><div class="u-calculation">
+        <div class="u-odds">${["头奖","二等奖","三等奖"].map(name=>`<div><span>${name}</span><b></b></div>`).join("")}</div>
+        <div class="chance-scale" aria-hidden="true"><div class="chance-fill"><i></i><i></i><i></i></div><i class="chance-extra"></i><span class="chance-limit">100%</span></div>
+        <div class="u-answer">
+          <p role="status" aria-atomic="true">合计 <strong></strong><span></span></p>
+          <button type="button" data-adjust></button>
+        </div>
+      </div>
       <blockquote></blockquote></div>
       <div class="u-state"><span>模拟加载</span><div role="group" aria-label="模拟加载结果"><button type="button">正常</button><button type="button">空状态</button><button type="button">断网</button></div></div>
     </div>`;
@@ -80,6 +87,19 @@ window.portfolio.mount(signal=>{
     const states=[...board.querySelectorAll(".u-state button")];
     const next=find(".u-next"),record=find(".u-item");
     const examples=JSON.parse(board.dataset.examples);
+    const adjust=find("[data-adjust]");
+    function showOdds(){
+      const fixed=model.corrected, values=[fixed?50:60,30,20];
+      const calc=find(".u-calculation");
+      calc.dataset.fixed=String(fixed);
+      calc.querySelectorAll(".u-odds b").forEach((b,i)=>b.textContent=values[i]+"%");
+      calc.querySelectorAll(".chance-fill i").forEach((b,i)=>b.style.width=values[i]+"%");
+      calc.querySelector(".chance-scale").style.setProperty("--excess",fixed?"0%":"10%");
+      calc.querySelector("strong").textContent=fixed?"100%":"110%";
+      calc.querySelector("p span").textContent=fixed?"草稿通过校验":"超出 10 个百分点";
+      adjust.textContent=fixed?"还原为 60%":"头奖改为 50%";
+      adjust.setAttribute("aria-label",fixed?"还原头奖概率为 60%":"将头奖概率改为 50%");
+    }
     let mode=0,busy=0;
     const update=()=>{
       filters.forEach((b,i)=>b.setAttribute("aria-pressed",String(model.group===i)));
@@ -88,7 +108,7 @@ window.portfolio.mount(signal=>{
       const [id,title]=list[model.index];
       model.record=id;
       const full=find("#ui-full");
-      const label=({X01:"修正中奖率",X02:"处理站点冲突",M02:"调整抽奖次数"})[id];
+      const label=({X01:model.corrected?"继续核对草稿":"打开双端工作台",X02:"处理站点冲突",M02:"调整抽奖次数"})[id];
       // Only three of the requests have a dedicated interactive example.
       // For all other entries, lead with the matching original test.
       const action=label?full:link,source=label?link:full;
@@ -111,18 +131,28 @@ window.portfolio.mount(signal=>{
       next.setAttribute("aria-label",mode?(mode===1?"重新选择记录":"重试加载"):"下一条"+names[model.group]+"记录");
       const blocked=id==="X01"&&!mode&&!loading;
       find(".u-calculation").hidden=!blocked;
+      if(blocked)showOdds();
       const excerpt=find(".u-proof blockquote");
       excerpt.hidden=blocked;
       excerpt.textContent=loading?"":mode===1?"换一组筛选条件。":mode===2?"重新连接后可继续查看。":examples[id];
+      find("#ui-question").textContent=blocked?(model.corrected?"改到 100% 后，玩家能看见吗？":bits[0][1]):[
+        "同一句需求，怎么变成活动？","已抽过的次数要保留吗？","换个站点，哪些规则还能用？",
+        "两个站点，到底发在哪一个？","校验没通过，记录还在吗？"
+      ][model.group];
       find("#ui-intent").textContent=mode?bits[0][2]:[
         "8 条新建需求，点箭头切换活动。",
         "查看修改规则时需要保留的玩家记录。",
         "同一套规则换到另一个站点，核对当地设置。",
         "需求里写了两个站点，需要运营确认。",
-        "这条需求没通过校验。进入工作台试着修正。"
+        model.corrected?"这次只改了草稿。打开工作台，对照玩家当前看到的版本。":"试着把头奖降到 50%，另外两档保持原样。"
       ][model.group];
     };
     const stateTo=i=>{clearTimeout(busy);busy=0;mode=i;update()};
+    adjust.onclick=()=>{
+      model.corrected=!model.corrected;
+      model.revision=(model.revision||0)+1;
+      update();save();
+    };
     filters.forEach((b,i)=>b.onclick=()=>{
       model.index=0;model.group=i;stateTo(0);save();
     });
@@ -160,9 +190,9 @@ window.portfolio.mount(signal=>{
         </svg>
       </div>
       <div class="u-takes" role="group" aria-label="回看哪一次">${pin(2)}
-        ${sample.map(([fraction,name],i)=>`<button type="button" aria-label="第 ${i+1} 次，到达${name}"><i style="--stop:${fraction*100}%"></i>0${i+1}</button>`).join("")}
+        ${sample.map(([fraction,name],i)=>`<button type="button" aria-label="第 ${i+1} 次，到达${name}，路程 ${Math.round(fraction*1000)/10}%"><i style="--stop:${fraction*100}%"></i>0${i+1}</button>`).join("")}
       </div>
-      <p class="u-legend"><span>本次</span><span>对照停点</span><b>5 次中有 2 次到达终点</b></p>
+      <p class="u-legend" role="status"><span>本次</span><span>对照停点</span><b>5 次中有 2 次到达终点</b></p>
     </div>`;
     const path=find("#u-track"), length=path.getTotalLength(),line=find(".u-line");
     const choices=[...board.querySelectorAll(".u-takes button")];
@@ -182,9 +212,21 @@ window.portfolio.mount(signal=>{
       });
       find(".u-run-info b").textContent=`第 ${model.run+1} 次 · ${title==="终点"?"到达终点":"停在"+title}`;
       const hasPrior=Number.isInteger(model.last)&&model.last!==model.run;
+      const compared=find(".u-legend span+span");
       const last=point(sample[model.last??0][0]),ring=find(".u-last");
       ring.style.display=hasPrior?"":"none";
-      find(".u-legend span+span").hidden=!hasPrior;
+      compared.hidden=!hasPrior;
+      find(".u-legend span").textContent="第 "+(model.run+1)+" 次";
+      if(hasPrior){
+        const diff=Math.round((part-sample[model.last][0])*1000)/10;
+        // Records 02 and 05 end at the same flag. Leave a ring around the ball.
+        ring.setAttribute("r",diff?"11.5":"15");
+        compared.textContent="第 "+(model.last+1)+" 次";
+        find(".u-legend b").textContent=diff?(diff>0?"多":"少")+"走全程的 "+Math.abs(diff)+"%":"两次都到达终点";
+        find("#ui-intent").textContent=diff?
+          "虚线圈是第 "+(model.last+1)+" 次的停点。打开完整回放，还能在木轨上拖动小球。":
+          "两次都到了终点，虚线圈和小球重合了。选第 3 次，看看还差多远。";
+      }
       ring.setAttribute("cx",last.x);ring.setAttribute("cy",last.y);
       if(!replay||quiet.matches)return place(part);
       const start=performance.now();
@@ -231,7 +273,9 @@ window.portfolio.mount(signal=>{
       input.setAttribute("aria-valuetext",model.level+"，"+status);
       find("output").value=model.level;
       plus.disabled=model.level===450;minus.disabled=model.level===0;
-      jump.textContent=ok?"回到 299":"调至门槛 300";
+      jump.textContent=ok?"回到 299":"调到 300";
+      find("#ui-intent").textContent=ok?"苹果越过了第一道杆。回到 299 试试，或者进赛道继续走。":
+        model.level===299?bits[2][2]:"还差 "+(300-model.level)+" 才能启动。点「调到 300」试试。";
     };
     jump.onclick=()=>{set(model.level<300?300:299);save()};
     plus.onclick=()=>{set(model.level+1);save()};
