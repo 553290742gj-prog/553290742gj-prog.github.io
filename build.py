@@ -225,7 +225,13 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
         styles.append(sheet("editorial"))
         if home:
             styles.append(sheet("loft", "home"))
-    scripts = [f'<script src="{root}assets/js/{name}.js" defer></script>' for name in modules]
+    # Let the room finish before the optional samples compete for bandwidth.
+    # Keep defer order intact for deep links and in-page transitions.
+    later = {"reel", "signals", "interface"} if home and not ja_source else set()
+    scripts = []
+    for name in modules:
+        priority = ' fetchpriority="low"' if name in later else ''
+        scripts.append(f'<script src="{root}assets/js/{name}.js" defer{priority}></script>')
     return "\n".join(styles + scripts)
 
 
@@ -792,10 +798,9 @@ def harbor_demo():
     """Interactive marker study shown after the four main projects."""
     return """    <section id="details" class="harbor" aria-labelledby="harbor-title" tabindex="-1" hidden>
       <div class="harbor-copy">
-        <p class="kicker">交互细节 &nbsp;/&nbsp; Design Details</p>
-        <h3 id="harbor-title">集合，还是避开<i>？</i></h3>
-        <p>队友在地图上标了一个点，是叫我过去，还是提醒我绕开？</p>
-        <p>我给集合画了向内收的圆环，危险用向外扩的三角。关掉颜色也可以试。</p>
+        <p class="kicker">游戏界面 &nbsp;/&nbsp; 潮汐港</p>
+        <h3 id="harbor-title">队友标了个点，去吗？</h3>
+        <p>圆环往里收，叫我过去集合。三角往外扩，提醒我绕开。试着切到「黑白预览」，看看还能不能一眼分清。</p>
       </div>
       <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
         <div class="harbor-art">
@@ -907,17 +912,17 @@ def build_index(*, ja_source=False):
         monitor = ("电脑 · 试玩交互原型", "ai/style-draw.html#frame-6")
         ui_link = ""
     else:
-        work_intro = '我用木板、传感器和代码做交互原型。'
+        work_intro = '我做过能换弯道的木轨，也在 Unity 里开了间咖啡店。'
         monitor = ("电脑 · 试试改中奖率", "ui.html#draw")
         ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html#draw" aria-label="试玩 3 个 UI 原型，从修正 110% 的中奖率开始"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试玩 3 个 UI 原型<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
-        why = '做纸板赛道时，想少设一道弯就得撕掉胶带重粘。后来我给木轨开了插槽，挡板可以随手换位置。再后来，我给赛道接上了压力传感器。'
+        why = '第一条赛道是用纸板粘的。想少一个弯，就得撕开胶带重粘。做木轨时，我给挡板留了插槽，老师可以当场换位置。后来做 AR 赛道，我又接上了压力传感器。'
         skills = [(name, 'Claude Code · 前后端联调、规则校验与回归测试' if name == "Vibe Coding" else text)
                   for name, text in skills]
         practice = {
-            "用户研究": '访谈里，有人担心让店员等太久。我在 BREAD CAFE 的点单便签上留了「等一下」和「改用文字」。',
-            "设计": '我给 SPEECHPLAY 设计了能换弯道的木轨，也给老师做了一个能对照两次停点的回放界面。',
-            "Vibe Coding": f'我独立做了 Style Draw 的运营后台和手机端，拿 {len(STYLE_DRAW_TESTS)} 条需求逐条试过，包括奖品概率加起来超过 100% 的那条。',
-            "三维与开发": '我在 Unity 里把传感器读数换算成力度，达到 300 才能前进。重做关卡时，我把「还差 1」移到了角色旁边。'
+            "用户研究": '访谈时，有人担心让店员等太久。BREAD CAFE 里按下「等一下」后，没有倒计时。想打字的话，可以接着点「改用文字」。',
+            "设计": 'SPEECHPLAY 最早要在照片上圈出球停在哪儿。我把两次停点放回同一条木轨上，老师不用再来回翻照片。',
+            "Vibe Coding": 'Style Draw 的运营后台和手机端都是我独立做的。我把需求逐条跑了一遍，其中一条的中奖率加起来有 110%。',
+            "三维与开发": '压力传感器的读数越小，实际力度越大。我在 Unity 里做了换算，力度到 300，方向键才生效。'
         }
         contact = '我正在找国内的 UI/UX 与交互设计实习，欢迎来信。'
         example_href, example_label = "projects/ar-pressure-quest.html#playable", "试试这条赛道的 AR 版"
@@ -1049,7 +1054,7 @@ def build_index(*, ja_source=False):
           <span class="beat-title">Sound off</span>
         </button>''' if ja_source else ""
     intro = ('我是郭骏，交互设计师<i>。</i><br>喜欢把灵感做成能玩的原型<i>。</i>'
-             if ja_source else '我是郭骏，交互设计师。<br>我用纸板粘了第一条赛道。')
+             if ja_source else '')
     code_link = ('href="ai.html"' if ja_source else
                  'href="ai/style-draw.html#test-log" data-record="X01" aria-label="I code · 查看 Style Draw 的 14 条测试记录"')
     out = head("郭骏 · 交互设计作品集", "", ja_source=ja_source) + f"""
@@ -1058,7 +1063,7 @@ def build_index(*, ja_source=False):
     <div class="wide">
       <div class="hero-top">
         <div class="location">Interaction Designer<br><span>Tokyo, JP</span> <time id="tokyo"></time></div>
-        <h1><span class="sr-only">郭骏 · 交互设计作品集。</span>{intro}</h1>
+        <h1{'' if ja_source else ' class="sr-only"'}><span class="sr-only">郭骏 · 交互设计作品集。</span>{intro}</h1>
       </div>
       <div class="stage">
         <div class="studio{'' if ja_source else ' loft'}" role="group" aria-label="我的东京工作室，点房间里的物件探索">

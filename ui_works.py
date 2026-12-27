@@ -22,9 +22,12 @@ HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tab
       <div id="ui-panel" class="ui-panel" role="tabpanel" aria-labelledby="ui-tab-0">
         <div class="ui-board" id="ui-board" data-examples="__TEST_SUMMARIES__"></div>
         <div class="ui-caption">
-          <p class="kicker" id="ui-series"></p>
-          <h4 id="ui-question"></h4>
-          <p class="ui-intent" id="ui-intent"></p>
+          <div class="ui-lead">
+            <p id="ui-series"></p>
+            <h4 id="ui-question"></h4>
+            <p class="ui-intent" id="ui-intent"></p>
+            <div id="ui-rules" hidden><div role="group" aria-label="设计标注"></div><p aria-live="polite"></p></div>
+          </div>
           <div class="ui-notes-tools">
             <a id="ui-full" data-origin="界面细节" href="ui.html#draw"><span>进入完整界面</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
             <button type="button" id="ui-mark" aria-controls="ui-rules" aria-expanded="false">
@@ -32,7 +35,6 @@ HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tab
               <span>设计标注</span>
             </button>
           </div>
-          <dl id="ui-rules" hidden></dl>
           <a id="ui-more" data-origin="界面细节" href="ai/style-draw.html#test-log"><span>查看测试原文</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
       </div>
@@ -73,7 +75,7 @@ PAGE = """
       </article>
       <div class="ws-evidence"></div>
     </div>
-    <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><button type="button" id="ws-go"></button></div>
+    <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><a id="ws-signals" href="index.html#details">潮汐港 · 集合还是避开？</a><button type="button" id="ws-go"></button></div>
   </div>
   <div class="ws-fallback">
     <p>界面原型需要 JavaScript，也可以直接查看项目记录。</p>
@@ -83,6 +85,30 @@ PAGE = """
   </div>
 </main>
 """
+
+# Enlarged 60–70% portion of the path. Stops 04 and 03 are 63.8 and 67.6.
+# Both the small preview and full player use the same scale and sample records.
+DETAIL = """
+<template id="track-detail">
+  <svg aria-hidden="true" viewBox="0 0 628 265">
+    <g class="stop-inset" fill="none" pointer-events="none">
+      <path d="M401 95 329 150M431 121 397 150" stroke="#437264" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <rect x="204" y="150" width="216" height="94" rx="12" fill="#fffefa" stroke="#82a59a" stroke-width="1.8"/>
+      <path d="M220 200H404" stroke="#edd0a2" stroke-width="14" stroke-linecap="round"/>
+      <path d="M220 200H404" stroke="#ae7935" stroke-dasharray="1.65 16.75" stroke-width="6"/>
+      <path d="M290 187V174H360V187" stroke="#185d4c" stroke-width="2.5"/>
+      <rect x="288" y="158" width="74" height="29" fill="#fffefa"/>
+      <g font-family="Arial,sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#164f44">
+        <text x="325" y="181">3.8%</text>
+        <text x="290" y="233" font-size="21">04</text><text x="360" y="233" font-size="21">03</text>
+      </g>
+      <circle cx="290" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+      <circle cx="360" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+    </g>
+  </svg>
+</template>"""
+HOME += DETAIL
+PAGE += DETAIL
 
 ICONS = {
     "bread-cafe": '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M7 9h32l-3 29H10zM38 13h2a7 7 0 0 1 0 14h-2M3 42h39" fill="#f1c8a2"/><path d="M16 17a7 7 0 0 0 13 0M17 5V2m9 3V2"/></svg>',

@@ -35,7 +35,10 @@ img,svg{display:block;max-width:100%;height:auto}
 .all-cases::before{content:"";width:1px;height:1em;background:var(--line)}
 .back:hover,.all-cases:hover,.download:hover,footer a:hover{color:var(--accent)}
 /* Navigation */
-body{transition:color .32s,background-color .42s}
+@media(prefers-reduced-motion:no-preference){
+ body,.nav{transition:color .33s var(--ease),background-color .37s var(--ease)}
+ .hero .location,.nav .identity,.links .modes{transition:color .33s var(--ease),background-color .37s var(--ease)}
+}
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 /* Keep text behind the toolbar faint even when backdrop blur is unavailable. */
 :where(html:lang(zh)) .nav{background-color:var(--paper);background-color:color-mix(in srgb,var(--paper) 96%,transparent)}
@@ -424,3 +427,16 @@ dialog .route-error{max-width:calc(100% - 24px)}
 .thumb.has-media-error img{visibility:hidden}
 .thumb.has-media-error::before{content:"封面暂未载入　·　可打开项目";position:absolute;inset:0;display:grid;place-items:center;color:var(--body);background:var(--wash);font-size:14px}
 html:lang(ja) .thumb.has-media-error::before{content:"プロジェクトを見る"}
+
+@media(prefers-reduced-motion:no-preference){
+ html[data-travel]::view-transition-group(artwork){animation-duration:.34s}
+ html[data-travel]::view-transition-group(order-slip){animation-duration:.36s;animation-timing-function:var(--ease);z-index:2}
+ html[data-travel]::view-transition-group(navbar){z-index:3}
+ html[data-travel]::view-transition-image-pair(order-slip){isolation:isolate;overflow:clip;border-radius:4px}
+ html[data-travel]::view-transition-old(order-slip),
+ html[data-travel]::view-transition-new(order-slip){height:100%;object-fit:cover;object-position:top;animation-duration:inherit}
+ @media(max-width:700px){
+   html[data-travel]::view-transition-group(artwork){animation-duration:.24s}
+   html[data-travel]::view-transition-group(order-slip){animation-duration:.27s}
+ }
+}

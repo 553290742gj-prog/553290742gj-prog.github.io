@@ -164,7 +164,9 @@ window.portfolio.mount(signal => {
     };
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) load(entry.target);
-    }, {rootMargin:"220px 0px"});
+    // The shorter mobile mast now brings the second card closer. Keep its
+    // small placeholder until scroll approaches, without deferring the first.
+    }, {rootMargin:covers.length&&matchMedia("(max-width:760px)").matches?"110px 0px":"220px 0px"});
     // Preserve the original source selection across rotation and resizing.
     // A temporary first source delays only offscreen images. Without JS the
     // browser still has real image URLs and native lazy loading.

@@ -67,7 +67,9 @@
         change(dx < 0 ? 1 : -1);
       });
     },
-    go, remember, progress, languageState, takeTrial
+    go, remember, progress, languageState, takeTrial,
+    // The home preview reads the last completed transaction, not an old history entry.
+    workshopSnapshot: () => demos["ui.html#ui-showcase"] || {}
   };
   // Keep the shell's styles, icons and player independent of the active directory.
   for (const link of document.head.querySelectorAll("link[href]")) link.href = link.href;
@@ -108,13 +110,22 @@
     if (!cover) return;
     const box = cover.getBoundingClientRect();
     if (!box.width || box.bottom <= document.querySelector(".nav").offsetHeight || box.top >= innerHeight) return;
+    // Retain the original crop while the card is captured. Reframing it to
+    // 100% here used to move the clerk and the hand before the click settled.
+    const story=cover.matches(".prototype-cover,.ar-cover");
+    const slip=card?.querySelector(".cafe-slip")||cover.closest(".counter")?.querySelector(".order-note");
+    const visible=slip?.getBoundingClientRect();
+    const paper=visible?.height>0&&visible.bottom>document.querySelector(".nav").offsetHeight&&visible.top<innerHeight-18;
+    const className=story?"sharing-print":"sharing";
     cover.style.viewTransitionName = "artwork";
-    cover.classList.add("sharing");
+    cover.classList.add(className);
+    if(paper)slip.style.viewTransitionName="order-slip";
     return {
       image: cover.querySelector("img"),
       release() {
         cover.style.removeProperty("view-transition-name");
-        cover.classList.remove("sharing");
+        if(paper)slip.style.removeProperty("view-transition-name");
+        cover.classList.remove(className);
       }
     };
   }
@@ -192,7 +203,7 @@
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     // Mobile browser chrome, late-loading images and a case with saved progress
     // can shift the entire document. Keep the selected work under the same eye line.
-    if (el?.id && el.matches(".card,.prototype,#draw-log,#lab-link,#ui-more,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+    if (el?.id && el.matches(".card,.prototype,#draw-log,#lab-link,#ui-more,#ws-signals,#room-monitor,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
       const box = el.getBoundingClientRect();
       if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
     }
@@ -335,7 +346,10 @@
     e.preventDefault();
     // Preserve the page scroll target outside the dialog and the focused
     // project inside it separately. Closing the sheet would pop its history entry.
-    const pos = sheet ? history.state.portfolioPosition : remember(a);
+    // The project switcher is closed when the room is remounted. Restore
+    // keyboard focus to its monitor, not to a hidden item in the popover.
+    const trigger = a.id === "screen-visit" ? byId("room-monitor") : a;
+    const pos = sheet ? history.state.portfolioPosition : remember(trigger);
     if (sheet) {
       const dialog = byId(sheet.id);
       const reelTime = dialog.querySelector("video")?.currentTime || sheet.reelTime;
@@ -355,7 +369,9 @@
     }
     // Only explicit links between related examples transfer the selected inputs.
     // A pasted URL, the studio monitor and the general gallery link stay independent.
-    if (a.id === "ui-full" && !a.dataset.record && demos["#ui"]) state.portfolioTrial = {...demos["#ui"]};
+    if (a.id === "ui-full" && !a.dataset.record && demos["#ui"]) {
+      state.portfolioTrial = {...demos["#ui"], resume:a.hasAttribute("data-resume"), player:a.hasAttribute("data-player")};
+    }
     if (a.id === "to-track-studio") {
       const desk = demos["projects/speechplay.html#teacher-desk"];
       if (desk) state.portfolioTrial = {
@@ -608,7 +624,7 @@
         }
       } else {
         // A short directional transition keeps keyboard focus and scroll positions
-        // stable. Only the full-resolution thumbnail travels between list and case.
+        // stable. Keep the cafe's small receipt separate from the background.
         const oldCover = !url.hash || state.portfolioPosition ? shareCover(url.href) : null;
         html.dataset.travel = returning ? "back" : "forward";
         let newCover;
