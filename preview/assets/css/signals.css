@@ -140,3 +140,10 @@ html[data-theme=dark] .harbor[data-type=alarm]{--sig:#ffb380}
  #game-log[open] .log-end:has(#log-details) .signals:not(.solved) .signal-halt{animation:harbor-warn 1.45s 3 ease-out}
  @keyframes harbor-warn{0%{scale:.8}60%,100%{scale:1}}
 }
+
+.harbor .harbor-copy .kicker{letter-spacing:.015em;color:var(--sig);text-transform:none}
+.harbor .harbor-copy h3{letter-spacing:-.025em;text-wrap:pretty}
+.harbor .harbor-copy p:last-child{color:var(--body)}
+@media(prefers-reduced-motion:no-preference){
+ .harbor .harbor-copy .kicker{transition:color .2s}
+}

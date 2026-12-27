@@ -37,18 +37,18 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/ui.jpg?v=b340462ffe">
-<link rel="stylesheet" href="assets/css/style.css?v=4bbe90fe73">
+<link rel="stylesheet" href="assets/css/style.css?v=a4d8930873">
 <link rel="stylesheet" href="assets/css/chance.css?v=74288822ad">
-<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=8a19769750" media="all">
+<link rel="stylesheet" data-section="workshop" href="assets/css/workshop.css?v=ac43ea0389" media="all">
 <link rel="stylesheet" href="assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="assets/css/visit.css?v=d58f6ff02a">
 <link rel="stylesheet" href="assets/css/editorial.css?v=f115a002b1">
-<script src="assets/js/navigation.js?v=4780107c09" defer></script>
+<script src="assets/js/navigation.js?v=7b88924287" defer></script>
 <script src="assets/js/music.js?v=9ba857bffa" defer></script>
 <script src="assets/js/extras.js?v=eac3df7393" defer></script>
-<script src="assets/js/site.js?v=048e1bb067" defer></script>
+<script src="assets/js/site.js?v=866debd806" defer></script>
 <script src="assets/js/visit.js?v=57a0a95d60" defer></script>
-<script src="assets/js/workshop.js?v=3643d40af3" defer></script>
+<script src="assets/js/workshop.js?v=725b7b334d" defer></script>
 <script src="assets/js/interactions.js?v=607c12fab9" defer></script>
 </head>
 <body id="top" data-section="workshop">
@@ -121,7 +121,7 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
       </article>
       <div class="ws-evidence"></div>
     </div>
-    <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><button type="button" id="ws-go"></button></div>
+    <div class="ws-bottom"><a href="index.html#work">查看精选作品</a><a id="ws-signals" href="index.html#details">潮汐港 · 集合还是避开？</a><button type="button" id="ws-go"></button></div>
   </div>
   <div class="ws-fallback">
     <p>界面原型需要 JavaScript，也可以直接查看项目记录。</p>
@@ -130,6 +130,24 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
     <a href="projects/ar-pressure-quest.html">03　AR 闯关 · 游戏反馈 ↗</a>
   </div>
 </main>
-<footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
+
+<template id="track-detail">
+  <svg aria-hidden="true" viewBox="0 0 628 265">
+    <g class="stop-inset" fill="none" pointer-events="none">
+      <path d="M401 95 329 150M431 121 397 150" stroke="#437264" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <rect x="204" y="150" width="216" height="94" rx="12" fill="#fffefa" stroke="#82a59a" stroke-width="1.8"/>
+      <path d="M220 200H404" stroke="#edd0a2" stroke-width="14" stroke-linecap="round"/>
+      <path d="M220 200H404" stroke="#ae7935" stroke-dasharray="1.65 16.75" stroke-width="6"/>
+      <path d="M290 187V174H360V187" stroke="#185d4c" stroke-width="2.5"/>
+      <rect x="288" y="158" width="74" height="29" fill="#fffefa"/>
+      <g font-family="Arial,sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#164f44">
+        <text x="325" y="181">3.8%</text>
+        <text x="290" y="233" font-size="21">04</text><text x="360" y="233" font-size="21">03</text>
+      </g>
+      <circle cx="290" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+      <circle cx="360" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+    </g>
+  </svg>
+</template><footer><div class="wide"><span>© 2026 郭骏 · GUO JUN</span><a href="#top" aria-label="返回顶部">Back to top ↑</a></div></footer>
 </body>
 </html>

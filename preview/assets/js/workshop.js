@@ -13,11 +13,12 @@ window.portfolio.mount(signal=>{
  const entry=handoff?.tab===keys.indexOf(location.hash.slice(1))?handoff:null;
  // Only carry the fields shared by the small preview and its full prototype.
  // Keep local edits for repeat visits to the same sample and all unrelated tabs.
- const entryId=entry&&[entry.record==="X01"?[entry.record,entry.revision||0].join("/"):entry.record,[entry.run,entry.last,entry.plan,entry.undo,entry.seek].join("/"),
-   (entry.fromSensor?"sensor:":"forest:")+entry.level][entry.tab];
+ let wantPlayer=entry?.tab===0&&entry.player;
+ const entryId=entry&&[entry.record==="X01"?[entry.record,entry.revision||0].join("/"):entry.record,[entry.run,entry.last,entry.plan,entry.undo,entry.seek,entry.trackRev].join("/"),
+   (entry.fromSensor?"sensor:":"forest:")+entry.level+"/"+(entry.raceRev||0)][entry.tab];
  const seeds=remembered.seeds??={};
- let incoming=entry&&seeds[keys[entry.tab]]!==entryId?entry:null;
- if(entry?.tab===0&&remembered.draw?.mode!==["X01","X02","M02"].indexOf(entry.record))incoming=entry;
+ let incoming=entry&&(!entry.resume||!remembered[keys[entry.tab]])&&seeds[keys[entry.tab]]!==entryId?entry:null;
+ if(entry?.tab===0&&(remembered.draw?.mode!==["X01","X02","M02"].indexOf(entry.record)||(!entry.resume&&entry.redo)))incoming=entry;
  if(incoming)seeds[keys[entry.tab]]=entryId;
  const reduced=matchMedia("(prefers-reduced-motion:reduce)");
  const event=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
@@ -26,7 +27,7 @@ window.portfolio.mount(signal=>{
  const next=symbol("m9 6 6 6-6 6");
  const restart=symbol("M3 4v6h6M4 9a8.5 8.5 0 1 1 0 6");
  const check=symbol("m5 12 4.5 4.5L19 7");
- const label=(n,where="")=>`<i class="ws-pin ${where}" data-spot="${n}" aria-hidden="true">${n}</i>`;
+ const label=n=>`<button type="button" class="ws-pin" data-spot="${n}" aria-controls="ws-comments">${n}</button>`;
  const effects=new WeakMap();
  const motion=(el,frames=[{opacity:.72,translate:"0 3px"},{opacity:1,translate:"0 0"}],duration=180)=>{
    if(!el?.animate)return;
@@ -48,16 +49,16 @@ window.portfolio.mount(signal=>{
    title:"把两次停点放在同一条轨道上",
    summary:"早期的记录页要在照片上圈出停点，比较时还得来回翻。现在可以固定其中一次，沿着同一条木轨回看其他几次。试试第 3、4 次，两次都停在第二弯。这里用的是示例数据。",
    notes:[
-    [1,"对照","选两条记录后，可以固定其中的虚线圈。再点其他记录时，对照的那一次留在原处。"],
-    [2,"停点","拖动小球回看过程。虚线圈留在对照点，两条记录的距离差按全程计算。"],
-    [3,"换轨","先预跑新路线，保存后下一轮才换轨。这五次记录仍可回看。"]
+    [1,"对照","固定虚线圈，再选另一条记录对照。"],
+    [2,"停点","选第 3、4 次，放大看第二弯的停点。"],
+    [3,"换轨","换轨在下轮生效，这五次记录会保留。"]
    ]},
   {name:"AR Pressure Quest",type:"新版关卡",url:"projects/ar-pressure-quest.html#decisions",more:"放大看早期实机读数",
    title:"差 1，也得让玩家看得见",
    summary:"早期实机里，口型示范和压力值分在屏幕两角。我把提示挪到角色旁边。力度从 299 调到 300，原先的「还差 1」就会变成「达标」。",
    notes:[
-    [2,"读数","滑杆模拟压力传感器。力度达到 300 就能前进，赛道下方的百分比单独记录路程。"],
-    [3,"推进","松手就停。城市关里，车头碰到路障时路程会停住，继续按住才能推开挡板。点「走一段」也要经过这一步。"]
+    [2,"读数","差值跟着角色走，眼睛可以留在赛道上。"],
+    [3,"推进","长按可以随时停，点「走一段」自动停。"]
    ]}
  ];
  const header=(el,s)=>el.textContent=s;
@@ -75,10 +76,51 @@ window.portfolio.mount(signal=>{
  event(frame,"keydown",clearNotice);
  function save(){
    if(!control||signal.aborted)return;
-   remembered[keys[selected]]=control.read();
+   const key=keys[selected],state=control.read();
+   remembered[key]=state;
+   // A new workshop checkpoint supersedes a local edit on the matching
+   // home sample only. Other activities never consume an X01 trial.
+   if(key!=="draw"||state.mode===0){
+     const revisions=remembered.revisions??={};
+     revisions[key]=(revisions[key]||0)+1;
+   }
    marker.save(remembered);
  }
  let focusRequest;
+ // Dock the notes in each product's own header. Covering the track with
+ // a popover would hide the very movement or comparison we're explaining.
+ const board=get(".ws-board");
+ function alignNote(follow=false){
+   if(!notes||signal.aborted||!bar.isConnected)return;
+   const pin=get('[data-spot="'+topic+'"]');
+   const slim=matchMedia("(max-width:819px)").matches;
+   const slot=get([slim?".sd-panels":".sd-header",".t-head",slim?".q-levels":".q-eyebrow"][selected]);
+   if(!slot||!pin?.getClientRects().length)return;
+   const host=board.getBoundingClientRect(),area=slot.getBoundingClientRect();
+   const width=selected===0&&!slim?Math.round(get(".sd-screen").getBoundingClientRect().width):
+     selected===2&&!slim?Math.round(get(".q-side").getBoundingClientRect().width-20):host.width-2;
+   bar.style.width=width+"px";
+   const tx=selected===2&&!slim?host.width-width-11:1;
+   const ty=selected===2?
+     (slim?area.top-host.top+(area.height-bar.offsetHeight)/2:
+       Math.max(1,get(".q-levels").getBoundingClientRect().top-host.top-bar.offsetHeight-6)):
+     Math.max(1,area.top-host.top+(area.height-bar.offsetHeight)/2);
+   bar.style.left=Math.round(tx)+"px";
+   bar.style.top=Math.round(ty)+"px";
+   if(!follow)return;
+   const edge=(document.querySelector(".nav")?.getBoundingClientRect().bottom||0)+5;
+   const rect=pin.getBoundingClientRect();
+   const start=Math.min(host.top+ty,rect.top-4),end=Math.max(host.top+ty+bar.offsetHeight+8,rect.bottom+40);
+   const y=end>innerHeight?Math.min(end-innerHeight,Math.max(0,start-edge)):start<edge?start-edge:0;
+   if(y)window.scrollBy({top:y,behavior:reduced.matches?"instant":"smooth"});
+ }
+ function scheduleNote(follow=false){
+   cancelAnimationFrame(focusRequest);
+   if(notes)focusRequest=requestAnimationFrame(()=>alignNote(follow));
+ }
+ const measure=window.ResizeObserver?new ResizeObserver(()=>{if(notes)alignNote()}):null;
+ measure?.observe(frame);measure?.observe(bar);
+ event(window,"resize",()=>scheduleNote());
  function inspect(which,follow=false){
    cancelAnimationFrame(focusRequest);
    if(which)clearNotice();
@@ -88,21 +130,20 @@ window.portfolio.mount(signal=>{
    bar.hidden=!notes;
    frame.dataset.topic=String(topic);
    control?.reveal?.(topic);
-   if(!notes)return;
+   if(!notes){
+     for(const area of all("[data-noted]"))area.removeAttribute("data-noted");
+     return;
+   }
    const desc=control?.note?.(topic)||config[selected].notes.find(n=>n[0]===topic)?.[2]||"";
    const copy=get("#ws-comments p");
    if(copy.textContent!==desc)copy.textContent=desc;
    for(const el of all(".ws-dots button"))el.setAttribute("aria-pressed",String(+el.dataset.topic===topic));
-   if(!follow)return;
-   // Show the target along with the explanation, even if a short screen has to scroll.
-   focusRequest=requestAnimationFrame(()=>{
-     const pin=get('[data-spot="'+topic+'"]');
-     if(!pin||!pin.getClientRects().length||signal.aborted)return;
-     const box=pin.getBoundingClientRect(),top=document.querySelector(".nav")?.getBoundingClientRect().bottom||0;
-     const above=top+bar.offsetHeight+22;
-     const y=box.top>innerHeight-94?box.top-innerHeight+104:box.top<above?box.top-above:0;
-     if(y)window.scrollBy({top:y,behavior:reduced.matches?"instant":"smooth"});
-   });
+   for(const pin of all(".ws-pin")){
+     const on=+pin.dataset.spot===topic;
+     pin.setAttribute("aria-pressed",String(on));
+     pin.parentElement.toggleAttribute("data-noted",on);
+   }
+   scheduleNote(follow);
  }
  function showEvidence(i){
    const aside=get(".ws-evidence");
@@ -124,7 +165,11 @@ window.portfolio.mount(signal=>{
    for(const b of row.children)b.onclick=()=>inspect(+b.dataset.topic,true);
    info.notes.forEach(([id],n)=>{
      const pin=get('[data-spot="'+id+'"]');
-     if(pin)pin.textContent=n+1;
+     if(pin){
+       pin.textContent=n+1;
+       pin.setAttribute("aria-label","查看标注 "+(n+1)+" "+info.notes[n][1]);
+       pin.onclick=()=>inspect(id,true);
+     }
    });
  }
  function open(i,write=false,reset=false){
@@ -138,7 +183,7 @@ window.portfolio.mount(signal=>{
      tabs[i].style.setProperty("--switch-scale",prev.width/Math.max(to.width,1));
    }
    selected=i;
-   if(reset){delete remembered[keys[i]];notes=false}
+   if(reset){delete remembered[keys[i]];delete seeds[keys[i]];notes=false}
    const info=config[i];
    main.dataset.product=panel.dataset.product=keys[i];
    panel.setAttribute("aria-labelledby",tabs[i].id);
@@ -187,7 +232,7 @@ window.portfolio.mount(signal=>{
  event(main,"keydown",e=>{
    if(e.key==="Escape"&&notes){inspect(0);get("[data-notes]").focus({preventScroll:true})}
  });
- get("#ws-comments>button").onclick=()=>{inspect(0);get("[data-notes]").focus()};
+ get("#ws-comments>button").onclick=()=>{inspect(0);get("[data-notes]").focus({preventScroll:true})};
  get("[data-start-over]").onclick=()=>open(selected,false,true);
  get("#ws-go").onclick=()=>{
    const i=(selected+1)%3;
@@ -208,7 +253,7 @@ window.portfolio.mount(signal=>{
  event(window,"hashchange",()=>{if(keys.includes(location.hash.slice(1)))open(match())});
  event(document,"visibilitychange",()=>{if(document.hidden)control?.pause?.()});
  event(window,"pagehide",()=>control?.pause?.());
- signal.addEventListener("abort",()=>{control?.dispose?.();clearTimeout(alertTimer);cancelAnimationFrame(focusRequest)},{once:true});
+ signal.addEventListener("abort",()=>{control?.dispose?.();measure?.disconnect();clearTimeout(alertTimer);cancelAnimationFrame(focusRequest)},{once:true});
  open(match());
 
 
@@ -238,11 +283,20 @@ window.portfolio.mount(signal=>{
    const sample=codes.indexOf(from?.record);
    if(sample!==-1&&!s.receipt){
      chooseSample(sample);
-     if(sample===0&&from.corrected){
+     const reviewing=from.resume&&s.briefs?.[codes[sample]];
+     if(reviewing) {
+       s.weights=[...reviewing.raw];s.cap=reviewing.cap;s.site=reviewing.site;
+       s.screen=reviewing.phase==="valid"?"draft":"live";
+     }else if(sample===0&&from.corrected){
        s.weights[0]="50";s.screen="draft";
      }
      s.pane="edit";
    }
+   if(wantPlayer){
+     if(!s.receipt){s.pane="phone";s.screen="live"}
+     wantPlayer=false;
+   }else if(entry?.tab===0&&s.receipt)s.pane="edit";
+   if(s.receipt&&sample!==-1&&s.mode!==sample)announce("请先在 "+codes[s.mode]+" 核对回执，再切换需求");
    frame.innerHTML=`<div class="atelier">
     <div class="sd-panels" role="group" aria-label="切换操作界面">
       <button type="button" data-pane="edit">编辑草稿</button>
@@ -387,6 +441,12 @@ window.portfolio.mount(signal=>{
      const delta=Math.round((sum-10000))/100;
      const isPublished=equals&&!receipt;
      pair.dataset.state=receipt?"pending":isPublished?"sent":ready?"valid":"blocked";
+     // Only the active test changes. A visit to X02 must not erase the X01 result.
+     (s.briefs||={})[codes[s.mode]]={
+       raw:[...s.weights], weights:values.map(v=>v==null?null:v/100),
+       amount:bad?null:sum/100, phase:pair.dataset.state, version:s.live.version,
+       cap:s.cap, site:s.site, playerSite:s.live.site, playerCap:s.live.cap, player:[...s.live.weights], before:equals?s.lastChange?.weights:null
+     };
      const total=vs=>Math.round(vs.reduce((t,v)=>t+v,0)*100)/100+"%";
      // Once the draft goes live, preserve the actual before/after instead of two equal columns.
      const version="V"+s.live.version;
@@ -428,6 +488,7 @@ window.portfolio.mount(signal=>{
        pick.dataset.mode=String(s.mode);
      }
      pick.value=s.site;pick.setAttribute("aria-invalid",String(!s.site));
+     const cleared=meter.hasAttribute("data-over")&&!over&&!bad&&action==="change";
      meter.toggleAttribute("data-invalid",bad);
      meter.toggleAttribute("data-large",!bad&&delta>20);
      meter.toggleAttribute("data-tiny",!bad&&over&&delta<1);
@@ -435,6 +496,7 @@ window.portfolio.mount(signal=>{
      meter.style.setProperty("--excess",bad?"0%":Math.max(0,delta)+"%");
      get("[data-tally]").textContent=bad?"—":sum/100+"%";
      get("[data-tally]").classList.toggle("sd-excess",bad||over);
+     if(cleared)motion(get(".chance-limit"),[{color:"#ad2038",fontWeight:700},{color:"#14684d",fontWeight:700,translate:"0 2px"},{color:"#645e5a",translate:"0 0"}],370);
      inputs.forEach((el,i)=>{
        el.setAttribute("aria-invalid",String(values[i]===null));
        meter.firstElementChild.children[i].style.width=(bad?0:values[i]/100)+"%";
@@ -513,6 +575,9 @@ window.portfolio.mount(signal=>{
        waiting.hidden=!planned;
        waiting.textContent=planned?"草稿 "+draft.weights[i]+"%":"";
        el.classList.toggle("sd-altered",changed);
+       if(changed&&(action==="published"||action==="undo"))motion(el,[
+         {color:"#762437"},{color:"#15704d",scale:1.12,offset:.34},{color:"#762437",scale:1}
+       ],530+50*i);
        el.setAttribute("aria-label",(preview?"草稿":"当前")+t);
      });
      const used=s.usage?.[current.site]??0;
@@ -541,7 +606,10 @@ window.portfolio.mount(signal=>{
      net.setAttribute("aria-checked",String(Boolean(s.lost)));
      net.disabled=receipt;
      get("[data-receipt]").textContent=receipt?"等待回执":"已确认 V"+s.live.version;
-     if(action!=="init")save();
+     if(action!=="init"){
+       save();
+       if(notes&&topic)inspect(topic);
+     }
      return {ready,draft,undo};
    }
    function send(){
@@ -630,7 +698,23 @@ window.portfolio.mount(signal=>{
    return {
      read:()=>s,
      topic:()=>s.pane==="phone"?3:1,
-     note:i=>i===1?["这里重现了 X01 的三档概率。合计 110%，改到 100% 以内才能发布。","一条需求同时指向两个站点，先请运营选定一个，再发布对应的规则。","把次数从 1 改到 2。玩家如果已经抽过 1 次，发布后还能再抽 1 次。"][s.mode]:null,
+     note:i=>{
+       const b=s.briefs[codes[s.mode]];
+       if(i===1)return [
+         "保留 X01 的 110%，方便对照原始需求。",
+         "需求提了两站，每次发布只选一站。",
+         "已用次数会随新上限一起保留。"
+       ][s.mode];
+       if(i===2)return b.phase==="pending"?"重试只查回执，不再发布 V"+b.version+"。":
+         b.phase==="sent"?"已同步。再改草稿不影响 V"+b.version+"。":
+         b.amount===null?"保留错误输入，合计暂时留空。":
+         b.amount>100?"斜线标出超出的 "+Math.round((b.amount-100)*100)/100+" 个百分点。":
+         !b.site?"奖池通过了，还需要选一个站点。":
+         b.amount<100?"未分配的部分是未中奖概率。":"校验已通过，发布后玩家才能看到。";
+       if(i===3)return b.phase==="pending"?"已更新到 V"+b.version+"，还在等回执。":
+         b.phase==="sent"?"V"+b.version+" 已生效。抽奖次数按活动分开。":
+         "玩家仍在用 V"+b.version+"。预览草稿不扣次数。";
+     },
      reveal:i=>pane(i?(i===3?"phone":"edit"):s.pane,false,true),
      dispose(){mobile.removeEventListener("change",updateLayout);clearTimeout(get("[data-seed]").ack)}
    };
@@ -679,7 +763,7 @@ window.portfolio.mount(signal=>{
        </pattern>
        <pattern id="t-check" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="white"/><path fill="#352e54" d="M0 0h6v6H0zM6 6h6v6H6z"/></pattern>
      </defs>
-     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+     <g class="t-wood" fill="none" stroke-linecap="round" stroke-linejoin="round">
        <use href="#t-route" stroke="#221844" stroke-opacity=".08" stroke-width="96" y="20"/>
        <use href="#t-route" stroke="url(#rail-wall)" stroke-width="88" y="14"/>
        <use href="#t-route" stroke="#fff0c8" stroke-width="89" y="-1"/>
@@ -697,6 +781,7 @@ window.portfolio.mount(signal=>{
      <circle cx="54" cy="185" r="9" fill="#116659" stroke="#fff" stroke-width="3"/>
      <path d="M574 185v-80" fill="none" stroke="#342a4c" stroke-width="4" stroke-linecap="round"/>
      <path d="M576 105h38v24h-38z" fill="url(#t-check)" stroke="#352e54" stroke-width="1.5"/>
+     <g class="t-peer" style="display:none"><circle r="12" stroke="#fff" stroke-width="4" fill="#263952"/><circle r="4" fill="#fff"/></g>
      <circle class="t-end" r="7" fill="#d74d14" stroke="white" stroke-width="3"/>
      <g class="t-orb"><circle class="t-grip" r="23" fill="none" stroke="#206052" stroke-width="3"/><ellipse cy="11" rx="18" ry="9" fill="#633312" opacity=".28"/><circle r="18" fill="url(#t-orb)"/></g>
      <g class="t-ghost" fill="none"><circle r="22" stroke="#fff" stroke-width="4"/><circle r="22" stroke="#282444" stroke-width="3" stroke-dasharray="6 5"/></g>
@@ -775,6 +860,46 @@ window.portfolio.mount(signal=>{
    let handle=0,ratio=s.edit?0:1,speed=s.speed||1,length,playing=false,drag=null;
    const map=get(".t-map"),endMarker=get(".t-end");
    const gap=get(".t-gap"),under=get(".t-gap-base");
+   const inset=document.querySelector("#track-detail").content.querySelector(".stop-inset").cloneNode(true);
+   map.append(inset);
+   const other=get(".t-peer");
+   let showPeer=false;
+   function plotStops(pair){
+     const close=pair&&[2,3].includes(s.run)&&[2,3].includes(s.prior);
+     inset.style.display=close?"":"none";
+     showPeer=pair&&trials[s.prior]!==trials[s.run];
+     if(!close)return;
+     inset.querySelectorAll("circle").forEach((circle,i)=>{
+       const on=s.run===3-i;
+       circle.setAttribute("fill",on?"#ef7725":"#fff");
+       circle.setAttribute("stroke",on?"#ef7725":"#263751");
+       circle.setAttribute("stroke-dasharray",on?"none":"5 3");
+     });
+     motion(inset,[{opacity:0},{opacity:1}],250);
+   }
+   // Lift the outgoing removable piece. The next path immediately becomes
+   // the active hit target, even if the teacher changes rails again mid-move.
+   let lift;
+   function swapInsert(index){
+     const d=paths[index],old=shape.getAttribute("d");
+     lift?.cancel();lift=null;
+     get(".t-removed")?.remove();
+     shape.setAttribute("d",d);
+     if(!old||old===d||reduced.matches||!map.animate)return;
+     const wood=get(".t-wood"),insert=wood.cloneNode(true);
+     insert.setAttribute("class","t-removed");
+     const section=document.createElementNS("http://www.w3.org/2000/svg","path");
+     section.id="t-former";section.setAttribute("d",old);section.setAttribute("stroke","none");insert.prepend(section);
+     insert.querySelectorAll("use").forEach((use,i)=>{
+       if(i>7)use.remove();else use.setAttribute("href","#t-former");
+     });
+     map.insertBefore(insert,wood.nextSibling);
+     const start=index===2||old===paths[2]?13:46;
+     insert.style.clipPath="inset(0 8% 0 "+start+"%)";
+     lift=insert.animate([{opacity:1,translate:"0 0"},{opacity:0,translate:"0 -23px"}],{duration:235,easing:"ease-in",fill:"forwards"});
+     lift.onfinish=()=>insert.remove();
+     motion(wood,[{opacity:.36,translate:"0 -11px"},{opacity:1,translate:"0 0"}],315);
+   }
    // Only compare recorded positions, independently of the playback head.
    function paintSpan(pair){
      const here=trials[s.run],prior=trials[s.prior];
@@ -798,6 +923,19 @@ window.portfolio.mount(signal=>{
      ratio=Math.max(0,Math.min(1,v));
      const to=length*ratio*(s.edit?1:trials[s.run]);
      const pt=shape.getPointAtLength(to);
+     const moving=showPeer&&ratio>.005&&ratio<.995;
+     other.style.display=moving?"":"none";
+     if(moving){
+       const peer=shape.getPointAtLength(ratio*length*trials[s.prior]);
+       // At the start, two journeys often occupy the same few pixels. Use a
+       // ring at the actual reference position until both marks can be seen.
+       const near=Math.hypot(pt.x-peer.x,pt.y-peer.y)<30;
+       if(near!==other.hasAttribute("data-overlap")){
+         other.toggleAttribute("data-overlap",near);
+         for(const dot of other.children)dot.setAttribute("r",near?(dot===other.firstElementChild?25:22):(dot===other.firstElementChild?12:4));
+       }
+       other.setAttribute("transform","translate("+peer.x+" "+(peer.y-2)+")");
+     }
      ball.setAttribute("transform",`translate(${pt.x} ${pt.y-2})`);
      endMarker.style.display=ratio>.995?"none":"";
      active.setAttribute("stroke-dasharray",`${to} ${length}`);
@@ -844,7 +982,7 @@ window.portfolio.mount(signal=>{
        b.classList.toggle("t-fixed",Boolean(fixed));
        b.setAttribute("aria-label","第 "+(i+1)+" 次，"+loc(i)+"，路程 "+Math.round(trials[i]*1000)/10+"%"+(fixed?"，固定对照":""));
      });
-     shape.setAttribute("d",paths[index]);
+     swapInsert(index);
      length=shape.getTotalLength();
      get(".t-map").setAttribute("aria-label",types[index]+"轨道"+(s.edit?"，预览下一轮":"，第 "+(s.run+1)+" 次"+loc(s.run)));
      get(".t-caption h2").textContent=s.edit?"下轮预跑 · "+types[index]:"第 "+(s.run+1)+" 次 · "+loc(s.run);
@@ -858,7 +996,7 @@ window.portfolio.mount(signal=>{
      lock.setAttribute("aria-label",(s.locked?"取消固定":"固定")+"第 "+(s.prior+1)+" 次作为对照");
      chart.toggleAttribute("data-fixed",!!s.locked&&!s.edit);
      chart.style.setProperty("--fixed-stop",Math.round(trials[s.prior]*1000)/10+"%");
-     paintSpan(pair);
+     paintSpan(pair);plotStops(pair);
      const point=shape.getPointAtLength(length*trials[s.prior]);
      const coincident=pair&&trials[s.run]===trials[s.prior];
      for(const circle of ghost.children)circle.setAttribute("r",coincident?"26":"22");
@@ -870,7 +1008,7 @@ window.portfolio.mount(signal=>{
      get(".t-surface").dataset.compare=String(pair);
      get(".t-bar-text").textContent=s.edit?["原始双弯路线，预跑只展示路径。","第一弯不变，第二弯延长，转向更平缓。","把连续两个弯道换成一条直线。"][s.draft]:
        pair?difference():s.locked?"已固定第 "+(s.prior+1)+" 次。再选一条记录对照。":
-         "在木轨上拖动小球，或选另一条记录对照停点。";
+         s.optedOut?"在轨道上拖动小球，回看这一次的过程。":"选第 3、4 次，比较第二弯的两个停点。";
      all("[data-rail]").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===s.draft)));
      get(".t-current").textContent="当前 · "+types[s.plan];
      action.disabled=s.edit&&s.plan===s.draft;
@@ -878,6 +1016,7 @@ window.portfolio.mount(signal=>{
      undo.hidden=s.previous===null;
      get(".t-saved").textContent=apply?"下轮已设为"+types[s.plan]+"，本组记录已保留。":"";
      locate(seek??(s.edit?0:1));refresh();
+     if(notes&&topic&&control)inspect(topic);
    }
    function difference(){
      const delta=Math.round((trials[s.run]-trials[s.prior])*1000)/10;
@@ -972,7 +1111,17 @@ window.portfolio.mount(signal=>{
      if(move)action.focus({preventScroll:true});save();
    };
    render(false,s.ratio);
-   return {read:()=>({...s,ratio,speed}),dispose(){cancelDrag();stop()},pause(){cancelDrag();stop();save()},
+   return {read:()=>({...s,ratio,speed}),dispose(){cancelDrag();stop();lift?.cancel()},pause(){cancelDrag();stop();save()},
+     note:i=>{
+       if(i===1&&s.locked&&!s.edit)return "已固定第 "+(s.prior+1)+" 次，换记录时虚线圈不动。";
+       if(i===3&&s.edit)return "只预跑新轨道，保存后下轮才会用。";
+       if(i!==2)return null;
+       if(s.edit)return "切回记录，就能看原轨道的停点。";
+       if(!s.compare||s.prior===s.run)return null;
+       if(trials[s.prior]===trials[s.run])return "两次都到终点，放大虚线圈包住橙球。";
+       if(showPeer&&inset.style.display!=="none")return "把第二弯摊成直线，停点就分开了。";
+       return "拖动回放，深色小点跟着对照记录走。";
+     },
      reveal:i=>{if(i)showOriginal(false)},topic:()=>s.edit?3:2};
  }
 
@@ -1081,6 +1230,7 @@ window.portfolio.mount(signal=>{
      const eased=reduced.matches?Number(v>=1):v*v*(3-2*v);
      row.style.setProperty("--split",eased*85.5+"%");
      row.dataset.state=v===1?"open":v>0?"opening":"closed";
+     if(playing&&i===blockedBy())showPush(v);
    }
    const nextGate=()=>s.index===1?s.gates.findIndex(v=>v<1):-1;
    function blockedBy(){
@@ -1094,11 +1244,22 @@ window.portfolio.mount(signal=>{
    const sideLabel=get("[data-once] span"),holdLabel=get("[data-drive] b");
    let clock=0,progress=0,paused=false,playing=false,destination=1,hold=false,pointer=null,startTime=0;
    const clamp=x=>Math.max(0,Math.min(1,x));
+   function showPush(v){
+     // The bar under the car message measures separation, not distance.
+     hint.style.setProperty("--gate-progress",String(v));
+     const amount=Math.floor(v*100);
+     if(playing&&!hold&&amount!==Number(step.dataset.percent)){
+       step.dataset.percent=amount;
+       sideLabel.textContent="开路 "+amount+"%";
+     }
+   }
    function shape(t){
      const y=79-t*59;
      if(s.index===0){
-       const phase=Math.min(...[.247,.52,.79].map(c=>Math.abs(c-t)))/.104;
-       return {x:50,y,lift:Math.max(0,1-phase*phase),turn:Math.sin(t*Math.PI*5)*9};
+       const phase=(t-(t<.384?.247:t<.655?.52:.79))/.104;
+       const lift=Math.max(0,1-phase*phase);
+       const landing=phase>1&&phase<1.26?Math.sin((phase-1)*Math.PI/.26):0;
+       return {x:50,y,lift,landing,turn:Math.sin(t*Math.PI*5)*8+phase*lift*9};
      }
      if(s.index===1)return {x:50,y,lift:0,turn:0};
      // Ease through the centers of the open lanes on alternating sides of the buoys.
@@ -1111,7 +1272,7 @@ window.portfolio.mount(signal=>{
    function locate(t){
      progress=clamp(t);
      s.points[s.index]=progress;
-     const {x,y,lift,turn}=shape(progress);
+     const {x,y,lift,turn,landing=0}=shape(progress);
      shade.style.left=sprite.style.left=x+"%";
      // Only change sides at the outer buoys, not on every tiny steering correction.
      const left=x>57||(x>45&&hint.classList.contains("on-left"));
@@ -1121,6 +1282,10 @@ window.portfolio.mount(signal=>{
      shade.style.top=y+1.7+"%";shade.style.opacity=String(.42-.25*lift);
      sprite.style.top=(y-lift*7)+"%";
      sprite.style.transform=`translate(-50%,-50%) rotate(${turn}deg) scale(${1+.29*lift})`;
+     if(s.index===0&&!reduced.matches){
+       sprite.firstElementChild.style.transform=`scale(${1+landing*.105},${1-landing*.12})`;
+       shade.style.scale=String(1-.34*lift+.08*landing);
+     }
      const percent=Math.floor(progress*100);
      bar.style.width=(progress*100)+"%";
      if(route.getAttribute("aria-valuenow")!==String(percent)){
@@ -1148,7 +1313,7 @@ window.portfolio.mount(signal=>{
      const n=stops[s.index].filter(v=>v<=progress).length;
      const atStop=n>0&&n<4&&Math.abs(stops[s.index][n-1]-progress)<.001;
      const landmark=checkpoints[s.index];
-     const result=atStop?"已过 "+n+" / 3":progress>0?"继续":"达标！";
+     const result=atStop?["越过去了","路通了","转过弯了"][s.index]:progress>0?"继续":"达标！";
      pad.dataset.motion=playing?(hold?"hold":"step"):"idle";
      pad.classList.toggle("q-close",!ok&&s.level>=280&&!paused&&!done);
      if(!playing)pad.style.removeProperty("--q-run");
@@ -1184,7 +1349,10 @@ window.portfolio.mount(signal=>{
      step.disabled=done||playing||paused||!ok;
      drive.disabled=done||paused||!ok||(playing&&!hold);
      holdLabel.textContent=playing&&hold?"松手即停":blocked?"按住推开":"按住推进";
-     sideLabel.textContent=playing&&!hold?(blocked?"推开中":"前进中"):blocked?"推开路障":n===3?"到终点":"走一段";
+     delete step.dataset.percent;
+     sideLabel.textContent=playing&&!hold?"自动推进":blocked?"推开路障":n===3?"到终点":"走一段";
+     if(blocked)showPush(s.gates[which]);
+     else hint.style.removeProperty("--gate-progress");
      step.setAttribute("aria-label",blocked?"推开第 "+(which+1)+" 道路障并通过":n<3?"走一段，经过第 "+(n+1)+" "+landmark:"走完最后一段");
      drive.setAttribute("aria-label",playing&&hold?"松手即停":blocked?"按住推开路障，松手即停":"按住推进，松手即停");
      help.textContent=done?"已到达终点":paused?"已暂停":!ok?"力度不足，还差 "+(300-s.level):blocked?"第 "+(which+1)+" 道路障"+(playing?"正在打开，车已停下":"未打开，按住推开或点推开路障"):playing?hold?"松开停止":"按路段前进":atStop?"已通过 "+n+" "+landmark+"，路程 "+meter.textContent:"可以前进";
@@ -1217,11 +1385,16 @@ window.portfolio.mount(signal=>{
        if(progress<contacts[gate]){
          locate(contacts[gate]);
          sync();
+         // Compress at the front axle, never move the bumper past a gate.
+         motion(sprite.firstElementChild,[{scale:"1 1"},{scale:"1.05 .92",offset:.25},{scale:"1 1"}],220);
        }else{
          const rate=1+.44*(s.level-300)/723;
          s.gates[gate]=Math.min(1,s.gates[gate]+dt*rate/(discrete?340:880));
          drawGate(gate);
-         if(s.gates[gate]===1)sync();
+         if(s.gates[gate]===1){
+           sync();
+           motion(hint,[{scale:.91,opacity:.7},{scale:1,opacity:1}],180);
+         }
        }
        clock=requestAnimationFrame(run);
        return;
@@ -1257,6 +1430,7 @@ window.portfolio.mount(signal=>{
      photo.src=`assets/samples/${targets[i]}-ui.webp`;
      photo.alt=i===1?"城市开路，三道路障需要用车头逐一推开":scenes[i]+"的赛道";
      sprite.innerHTML=characters[i];
+     shade.style.removeProperty("scale");
      locate(s.points[i]);stop();motion(get(".q-plate"));
    }
    function release(e){

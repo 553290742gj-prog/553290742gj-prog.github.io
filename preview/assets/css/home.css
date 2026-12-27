@@ -630,7 +630,7 @@ html.js #work picture:has(source[data-small]) img{filter:blur(4px)}
 html:lang(zh-CN) .headline a{display:inline-block;position:relative;vertical-align:top}
 html:lang(zh-CN) .headline a i{display:inline-block}
 @media(min-width:761px) and (min-height:541px){
-  html:lang(zh-CN) .headline{font-size:clamp(40px,min(4.66vw,7.65svh),82px);letter-spacing:-.058em}
+  html:lang(zh-CN) .headline{font-size:clamp(38px,min(4.33vw,7.12svh),78px);letter-spacing:-.056em}
 }
 @media(min-width:1080px) and (min-height:700px){
   html:lang(zh-CN) .hero h1{font-size:clamp(20px,1.91vw,31px);line-height:1.33}
@@ -652,7 +652,7 @@ html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){colo
   html:lang(zh-CN) .hero h1{font-size:clamp(20px,6.55vw,37px);line-height:1.36}
   html:lang(zh-CN) .headline{
     display:flex;align-items:center;justify-content:space-between;max-width:550px;width:100%;
-    font-size:min(6.35vw,39px);white-space:nowrap;line-height:1.15;letter-spacing:-.055em
+    font-size:min(6.15vw,38px);white-space:nowrap;line-height:1.15;letter-spacing:-.055em
   }
   html:lang(zh-CN) .headline a{display:inline-flex;align-items:center;min-height:44px}
   .hero-top .explode{display:inline-flex;pointer-events:auto;position:absolute;top:-5px;right:0;gap:5px;min-height:44px;letter-spacing:0}
@@ -699,4 +699,12 @@ html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){colo
  #work .thumb.ar-cover .cover-line{padding-top:4%}
  #work .thumb.ar-cover .cover-line small{font-size:8px;margin-bottom:1.45cqw}
  #work .thumb.ar-cover .go{padding:6px 10px;font-size:11px}
+}
+
+html:lang(zh-CN) .hero h1.sr-only{position:absolute;margin:0}
+html:lang(zh-CN) .headline a{transition:color .19s}
+html:lang(zh-CN):not(.scrolled) .hero .headline a:not(:hover,:focus-visible){transition:none}
+@media(max-width:760px) and (orientation:portrait), (max-width:560px) and (min-height:510px){
+  html:lang(zh-CN) .hero .wide{gap:clamp(16px,2.9svh,31px);padding-top:clamp(15px,2.35svh,26px)}
+  html:lang(zh-CN) .hero .hero-top{min-height:36px}
 }

@@ -30,27 +30,27 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <meta name="twitter:image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/works.jpg?v=406dbef628">
 <meta itemprop="image" content="https://553290742gj-prog.github.io/preview/assets/share/zh/works.jpg?v=406dbef628">
 <link rel="preload" as="image" fetchpriority="high" imagesrcset="assets/studio/zh/toy/window-840.webp?v=6885445151 840w, assets/studio/zh/toy/window-1200.webp?v=5a51d15946 1200w" imagesizes="(max-width:440px) 84vw, (max-width:760px) 101vw, (max-height:800px) and (pointer:fine) min(83vw,116svh), (max-aspect-ratio:13/10) 89vw, min(81vw,120svh,1320px)">
-<link rel="stylesheet" href="assets/css/style.css?v=4bbe90fe73">
+<link rel="stylesheet" href="assets/css/style.css?v=a4d8930873">
 <link rel="stylesheet" href="assets/css/chance.css?v=74288822ad">
-<link rel="stylesheet" data-section="home" href="assets/css/home.css?v=e205d51fc8" media="all">
+<link rel="stylesheet" data-section="home" href="assets/css/home.css?v=d7758a62b9" media="all">
 <link rel="stylesheet" data-section="home" href="assets/css/studio.css?v=90caf6241d" media="all">
 <link rel="stylesheet" href="assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="assets/css/visit.css?v=d58f6ff02a">
-<link rel="stylesheet" data-section="home" href="assets/css/signals.css?v=279739f18e" media="all">
-<link rel="stylesheet" data-section="home" href="assets/css/interface.css?v=cb3b6a5154" media="all">
+<link rel="stylesheet" data-section="home" href="assets/css/signals.css?v=631253b708" media="all">
+<link rel="stylesheet" data-section="home" href="assets/css/interface.css?v=c07b77f95d" media="all">
 <link rel="stylesheet" href="assets/css/editorial.css?v=f115a002b1">
-<link rel="stylesheet" data-section="home" href="assets/css/loft.css?v=7a1f717a41" media="all">
-<script src="assets/js/navigation.js?v=4780107c09" defer></script>
+<link rel="stylesheet" data-section="home" href="assets/css/loft.css?v=300c9d0768" media="all">
+<script src="assets/js/navigation.js?v=7b88924287" defer></script>
 <script src="assets/js/music.js?v=9ba857bffa" defer></script>
 <script src="assets/js/extras.js?v=eac3df7393" defer></script>
-<script src="assets/js/site.js?v=048e1bb067" defer></script>
+<script src="assets/js/site.js?v=866debd806" defer></script>
 <script src="assets/js/visit.js?v=57a0a95d60" defer></script>
-<script src="assets/js/studio.js?v=42bd903f12" defer></script>
+<script src="assets/js/studio.js?v=572fcf5ac7" defer></script>
 <script src="assets/js/after.js?v=88e0a43263" defer></script>
 <script src="assets/js/interactions.js?v=607c12fab9" defer></script>
-<script src="assets/js/reel.js?v=777e0f6994" defer></script>
-<script src="assets/js/signals.js?v=3f65f1a410" defer></script>
-<script src="assets/js/interface.js?v=ce21058877" defer></script>
+<script src="assets/js/reel.js?v=777e0f6994" defer fetchpriority="low"></script>
+<script src="assets/js/signals.js?v=3f65f1a410" defer fetchpriority="low"></script>
+<script src="assets/js/interface.js?v=9ddd34e7a7" defer fetchpriority="low"></script>
 </head>
 <body id="top" data-section="home">
 <audio id="beat" src="../assets/studio/gj-beat.mp3" loop preload="none"></audio>
@@ -95,7 +95,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <div class="wide">
       <div class="hero-top">
         <div class="location">Interaction Designer<br><span>Tokyo, JP</span> <time id="tokyo"></time></div>
-        <h1><span class="sr-only">郭骏 · 交互设计作品集。</span>我是郭骏，交互设计师。<br>我用纸板粘了第一条赛道。</h1>
+        <h1 class="sr-only"><span class="sr-only">郭骏 · 交互设计作品集。</span></h1>
       </div>
       <div class="stage">
         <div class="studio loft" role="group" aria-label="我的东京工作室，点房间里的物件探索">
@@ -326,7 +326,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
         </div>
         <h2 id="work-title">Selected work</h2>
       </div>
-      <p>我用木板、传感器和代码做交互原型。</p>
+      <p>我做过能换弯道的木轨，也在 Unity 里开了间咖啡店。</p>
     </div>
     <div class="grid">
     <a class="card bread-cafe" id="work-bread-cafe" data-origin="精选作品" href="projects/bread-cafe.html" data-reveal>
@@ -390,9 +390,12 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <div id="ui-panel" class="ui-panel" role="tabpanel" aria-labelledby="ui-tab-0">
         <div class="ui-board" id="ui-board" data-examples="{&quot;X01&quot;: &quot;德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。&quot;, &quot;X02&quot;: &quot;加拿大和法国站都做一个黑五转盘，奖品和配置一模一样，每人 3 次机会，法语英语都要支持。&quot;, &quot;M02&quot;: &quot;G07 新加坡导购测试正在进行中，现在把每人基础参与机会从 1 次改为 2 次。&quot;, &quot;M01&quot;: &quot;G01 的中东转盘头奖库存再追加 30 份，其他不变。&quot;, &quot;M03&quot;: &quot;把 G01 的中东转盘复制一份给沙特阿拉伯站，币种换成沙特里亚尔，时间和次数保持不变，阿拉伯语和英语。&quot;, &quot;M04&quot;: &quot;把 G05 的澳大利亚转盘复制一份给爱尔兰站用于年末大促，币种换成欧元，时间从 12 月 1 日到 12 月 7 日，都柏林时间，其余配置不变。&quot;, &quot;G07&quot;: &quot;新加坡站会员日做一个导购测试，答完 5 道穿搭题后抽一次奖，分享结果额外再抽 1 次，奖品分两档从高到低：30 新加坡元券 200 张、免邮 1000 张，每人整场限 1 次基础参与机会，不限中奖次数，活动 12 月 8 日至 12 月 10 日，英语。&quot;, &quot;G01&quot;: &quot;给中东与北非站做一个年末大促幸运转盘，四档奖品从高到低依次是：50 美元券、15 美元券、免邮、100 积分，每人整场 3 次机会，最多中 1 次，活动 11 月 20 日至 12 月 5 日，阿拉伯语和英语。&quot;, &quot;G02&quot;: &quot;日本站双 12 做一个签到活动，连续签到 7 天后获得 1 次抽奖机会，奖品分两档：头奖是 1 元购指定商品（到手价 1 日元）共 50 份，二等奖是 500 积分共 1000 份，每人整场只能抽 1 次，活动从 12 月 6 日到 12 月 12 日，日语。&quot;, &quot;G03&quot;: &quot;给美国站做一个黑五刮刮卡，奖品分三档：50 美元券 100 张、10 美元券 500 张、免邮券 2000 张，每人每天刮 2 次，每人最多中 1 次，活动从 11 月 27 日零点到 11 月 30 日结束，纽约时间。&quot;, &quot;G04&quot;: &quot;巴西站周年庆做一个三人拼团开奖，团长多一次抽奖机会，奖品只有一档：100 巴西雷亚尔券，共 300 张，每人最多参与 1 次，不限中奖次数，活动从 12 月 1 日到 12 月 7 日，圣保罗时间，葡萄牙语。&quot;, &quot;G05&quot;: &quot;澳大利亚站年中清仓做一个转盘活动，奖品分两档：10 澳元券 300 张、免邮 1500 张，每人整场 5 次机会，不限中奖次数，活动从 6 月 15 日到 6 月 21 日，悉尼时间，英语。&quot;, &quot;G06&quot;: &quot;英国站新年倒计时做一个好友助力活动，邀请满 3 个好友助力才能抽一次奖，奖品是 20 英镑券共 400 张，每人整场 1 次机会，活动从 12 月 26 日到 12 月 31 日，英语。&quot;, &quot;G08&quot;: &quot;墨西哥站返校季做一个惊喜盲盒，每人每天可以开 1 个，整场最多中 1 次，奖品分三档从高到低：100 墨西哥比索券 150 张、30 比索券 600 张、积分 200 点共 3000 份，活动从 8 月 10 日到 8 月 20 日，西班牙语。&quot;}"></div>
         <div class="ui-caption">
-          <p class="kicker" id="ui-series"></p>
-          <h4 id="ui-question"></h4>
-          <p class="ui-intent" id="ui-intent"></p>
+          <div class="ui-lead">
+            <p id="ui-series"></p>
+            <h4 id="ui-question"></h4>
+            <p class="ui-intent" id="ui-intent"></p>
+            <div id="ui-rules" hidden><div role="group" aria-label="设计标注"></div><p aria-live="polite"></p></div>
+          </div>
           <div class="ui-notes-tools">
             <a id="ui-full" data-origin="界面细节" href="ui.html#draw"><span>进入完整界面</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
             <button type="button" id="ui-mark" aria-controls="ui-rules" aria-expanded="false">
@@ -400,17 +403,33 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
               <span>设计标注</span>
             </button>
           </div>
-          <dl id="ui-rules" hidden></dl>
           <a id="ui-more" data-origin="界面细节" href="ai/style-draw.html#test-log"><span>查看测试原文</span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
       </div>
     </section>
-    <section id="details" class="harbor" aria-labelledby="harbor-title" tabindex="-1" hidden>
+
+<template id="track-detail">
+  <svg aria-hidden="true" viewBox="0 0 628 265">
+    <g class="stop-inset" fill="none" pointer-events="none">
+      <path d="M401 95 329 150M431 121 397 150" stroke="#437264" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <rect x="204" y="150" width="216" height="94" rx="12" fill="#fffefa" stroke="#82a59a" stroke-width="1.8"/>
+      <path d="M220 200H404" stroke="#edd0a2" stroke-width="14" stroke-linecap="round"/>
+      <path d="M220 200H404" stroke="#ae7935" stroke-dasharray="1.65 16.75" stroke-width="6"/>
+      <path d="M290 187V174H360V187" stroke="#185d4c" stroke-width="2.5"/>
+      <rect x="288" y="158" width="74" height="29" fill="#fffefa"/>
+      <g font-family="Arial,sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#164f44">
+        <text x="325" y="181">3.8%</text>
+        <text x="290" y="233" font-size="21">04</text><text x="360" y="233" font-size="21">03</text>
+      </g>
+      <circle cx="290" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+      <circle cx="360" cy="200" r="10" stroke-width="3" stroke-dasharray="5 3"/>
+    </g>
+  </svg>
+</template>    <section id="details" class="harbor" aria-labelledby="harbor-title" tabindex="-1" hidden>
       <div class="harbor-copy">
-        <p class="kicker">交互细节 &nbsp;/&nbsp; Design Details</p>
-        <h3 id="harbor-title">集合，还是避开<i>？</i></h3>
-        <p>队友在地图上标了一个点，是叫我过去，还是提醒我绕开？</p>
-        <p>我给集合画了向内收的圆环，危险用向外扩的三角。关掉颜色也可以试。</p>
+        <p class="kicker">游戏界面 &nbsp;/&nbsp; 潮汐港</p>
+        <h3 id="harbor-title">队友标了个点，去吗？</h3>
+        <p>圆环往里收，叫我过去集合。三角往外扩，提醒我绕开。试着切到「黑白预览」，看看还能不能一眼分清。</p>
       </div>
       <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
         <div class="harbor-art">
@@ -472,7 +491,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <h2 id="about-title">关于我</h2>
       <h3>郭骏 <span>Guo Jun</span></h3>
       <p>我在深圳学过工业设计，现在在东京造形大学读媒体设计硕士。ESFP，爱跳舞，游戏玩得很杂。</p>
-      <p>做纸板赛道时，想少设一道弯就得撕掉胶带重粘。后来我给木轨开了插槽，挡板可以随手换位置。再后来，我给赛道接上了压力传感器。</p>
+      <p>第一条赛道是用纸板粘的。想少一个弯，就得撕开胶带重粘。做木轨时，我给挡板留了插槽，老师可以当场换位置。后来做 AR 赛道，我又接上了压力传感器。</p>
       <a class="prototype" id="prototype" data-origin="关于我" href="projects/ar-pressure-quest.html#playable">试试这条赛道的 AR 版 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <div class="documents"><a class="download cv-link" href="assets/pdf/guo-jun-cv.pdf?v=245ba45b06" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <a class="download" href="assets/pdf/guo-jun-portfolio-zh.pdf?v=3950bc924d" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
@@ -481,10 +500,10 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <div data-reveal id="education"><h3>教育背景</h3><div class="rows"><div><b>2026.04 — 至今</b><span>东京造形大学 · 媒体设计 · 硕士在读</span></div>
 <div><b>2021.09 — 2025.06</b><span>深圳技术大学 · 本科 · 工业设计</span></div></div></div>
       <div data-reveal id="experience"><h3>工作经历</h3><div class="rows"><div><b>UI 实习生</b><span>深圳新旦智能科技有限责任公司 · 参与竞品调研，完成多模态智能体的 Web 端界面设计和组件迭代。</span></div></div></div>
-      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows"><div><b>用户研究</b><span>访谈里，有人担心让店员等太久。我在 BREAD CAFE 的点单便签上留了「等一下」和「改用文字」。<small>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</small></span></div>
-<div><b>设计</b><span>我给 SPEECHPLAY 设计了能换弯道的木轨，也给老师做了一个能对照两次停点的回放界面。<small>Figma、Photoshop、Illustrator、即时设计、XMind</small></span></div>
-<div><b>Vibe Coding</b><span>我独立做了 Style Draw 的运营后台和手机端，拿 14 条需求逐条试过，包括奖品概率加起来超过 100% 的那条。<small>Claude Code · 前后端联调、规则校验与回归测试</small><a class="skill-example" id="draw-log" data-origin="专业技能" href="ai/style-draw.html#test-log">Style Draw · 14 条测试记录 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></span></div>
-<div><b>三维与开发</b><span>我在 Unity 里把传感器读数换算成力度，达到 300 才能前进。重做关卡时，我把「还差 1」移到了角色旁边。<small>Blender、Rhino、Unity（URP）、Vuforia AR、Arduino、3D 打印</small></span></div></div></div>
+      <div data-reveal id="skills"><h3>专业技能</h3><div class="rows"><div><b>用户研究</b><span>访谈时，有人担心让店员等太久。BREAD CAFE 里按下「等一下」后，没有倒计时。想打字的话，可以接着点「改用文字」。<small>文献与竞品分析、问卷与访谈、用户画像与旅程、问题树与 HMW、可用性测试设计</small></span></div>
+<div><b>设计</b><span>SPEECHPLAY 最早要在照片上圈出球停在哪儿。我把两次停点放回同一条木轨上，老师不用再来回翻照片。<small>Figma、Photoshop、Illustrator、即时设计、XMind</small></span></div>
+<div><b>Vibe Coding</b><span>Style Draw 的运营后台和手机端都是我独立做的。我把需求逐条跑了一遍，其中一条的中奖率加起来有 110%。<small>Claude Code · 前后端联调、规则校验与回归测试</small><a class="skill-example" id="draw-log" data-origin="专业技能" href="ai/style-draw.html#test-log">Style Draw · 14 条测试记录 <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></span></div>
+<div><b>三维与开发</b><span>压力传感器的读数越小，实际力度越大。我在 Unity 里做了换算，力度到 300，方向键才生效。<small>Blender、Rhino、Unity（URP）、Vuforia AR、Arduino、3D 打印</small></span></div></div></div>
       <div data-reveal id="awards"><h3>荣誉经历</h3><div class="rows"><div><b>2025</b><span>全国大学生数字媒体科技作品及创意竞赛 · 广东省二等奖 / 国赛三等奖</span></div>
 <div><b>2025</b><span>第十六届蓝桥杯交互设计（UI）· 省赛一等奖 / 国赛三等奖</span></div>
 <div><b>2023</b><span>中国用户体验大赛 · 全国总决赛一等奖</span></div>

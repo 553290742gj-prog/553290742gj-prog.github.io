@@ -306,6 +306,10 @@ window.portfolio.mount(signal => {
     impulse = null;
   },{signal});
   function placeLabel(el, roomTop, height) {
+    if(el===monitorLink){
+      screenMenu.classList.toggle("under",roomTop+height*.35<63);
+      return;
+    }
     // Desk controls change the monitor directly above them, including on narrow screens.
     if (el !== touched && (!compact.matches || el.classList.contains("detail-pin"))) {
       // Keep the whole clickable label below the sticky navigation.
@@ -501,6 +505,128 @@ window.portfolio.mount(signal => {
   const openBoard = loft ? wireBoard() : null;
   const settleBlind = loft ? wireBlind() : null;
   const resetProbe = loft ? wireProbe() : null;
+  // Keep the display's project, artwork and destination together, including after Back.
+  const monitorLink = loft && spots.querySelector("#room-monitor");
+  const screenMenu = monitorLink ? wireMonitor() : null;
+  function wireMonitor() {
+    const views = [
+      ["Style Draw","运营后台","ui.html#draw"],
+      ["Speechplay","老师端","ui.html#track"],
+      ["压力赛道","游戏反馈","ui.html#quest","ar/quest-home-small.webp?v=7c78713fa4"],
+      ["Bread Cafe","点单练习","projects/bread-cafe.html","samples/cafe.webp"],
+      ["Pato","城市寻宝","projects/ar-soul.html","ar/guide-home-small.webp?v=27a07e258f"]
+    ];
+    const saved = window.portfolio.progress("studio-display");
+    let index = views[saved.saved] ? saved.saved : 0;
+    const menu=document.createElement("div");
+    menu.className="display-switch";menu.id="studio-projects";
+    monitorLink.classList.add("night-pin");
+    monitorLink.tabIndex=0;
+    monitorLink.setAttribute("aria-controls",menu.id);
+    monitorLink.setAttribute("aria-expanded","false");
+    monitorLink.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight");
+    menu.setAttribute("role","group");
+    menu.setAttribute("aria-label","切换电脑里的项目");
+    const direction=d=>`<button type="button" aria-label="${d<0?"上一个":"下一个"}项目" data-screen-turn="${d}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>`;
+    menu.innerHTML=direction(-1)+`<a id="screen-visit" tabindex="0" data-origin="工作室" href="ui.html#draw"><b></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`+direction(1);
+    monitorLink.after(menu);
+    const anchor=menu.querySelector("a");
+    const screens=[scene.querySelector(".day .screen-sign")];
+    const initial=screens[0].firstElementChild.cloneNode(true);
+    const night=document.createElement("div");
+    night.className="screen-sign";
+    groups[1].querySelector(".desk").append(night);
+    screens.push(night);
+    function paint(dir=0){
+      const [name,action,href,file]=views[index];
+      const nameplate=name+" · "+action;
+      anchor.querySelector("b").textContent=name;
+      monitorLink.firstElementChild.textContent=nameplate;
+      for(const link of [monitorLink,anchor]){
+        link.href=href;
+        link.setAttribute("aria-label",nameplate+"，打开项目，左右方向键换屏");
+      }
+      const tile=document.createElement("div");
+      tile.className="screen-slide";
+      if(index===0)tile.append(initial.cloneNode(true));
+      else if(index===1)tile.innerHTML=`<svg viewBox="0 0 172 94" focusable="false">
+        <rect width="172" height="94" fill="#e3f0e9"/><path fill="#0a5c51" d="M0 0h172v19H0z"/>
+        <text fill="white" font-family="Arial,sans-serif" font-size="11" x="9" y="13.3" font-weight="bold">Speechplay</text>
+        <g fill="none" stroke-linecap="round"><path d="M20 68H37C55 68 48 39 66 39H105C124 39 116 68 136 68H152" stroke="#c9864a" stroke-width="23"/>
+          <path d="M20 66H37C55 66 48 37 66 37H105C124 37 116 66 136 66H152" stroke="#ffdfa6" stroke-width="22"/>
+          <path d="M20 66H37C55 66 48 37 66 37H105C124 37 116 66 136 66H152" stroke="#ae753c" stroke-width="3"/>
+          <path d="M20 66H37C55 66 48 37 66 37H105" stroke="#0c655c" stroke-width="3.6"/></g>
+        <circle cx="105" cy="37" r="7" fill="#e87527" stroke="white" stroke-width="1.5"/>
+        <path fill="#0c655c" d="M148 65V38H162L159 44 162 50H150V65Z"/></svg>`;
+      else{
+        const image=new Image();
+        image.alt="";image.decoding="async";
+        image.dataset.file=file;
+        tile.append(image);
+        const caption=document.createElement("strong");
+        caption.textContent=name;tile.append(caption);
+      }
+      for(const screen of screens){
+        const slide=tile.cloneNode(true),thumb=slide.querySelector("img");
+        if(thumb){
+          slide.classList.add("loading");
+          thumb.onload=()=>slide.classList.remove("loading");
+          thumb.onerror=()=>thumb.remove();
+          thumb.src="assets/"+thumb.dataset.file;
+        }
+        screen.replaceChildren(slide);
+        if(dir&&!reduced.matches)slide.animate?.([{transform:"translateX("+dir*12+"%)",opacity:.47},{transform:"none",opacity:1}],{duration:210,easing:"ease-out"});
+      }
+      if(dir){saved.save(index); info.textContent="电脑屏幕，"+nameplate+"，第 "+(index+1)+" 个，共 "+views.length+" 个项目。"}
+    }
+    paint();
+    function turn(d){
+      index=(index+d+views.length)%views.length;
+      paint(d);
+    }
+    const listen=(el,type,fn,capture=false)=>el.addEventListener(type,fn,{signal,capture});
+    for(const btn of menu.querySelectorAll("button"))listen(btn,"click",()=>turn(+btn.dataset.screenTurn));
+    for(const area of [monitorLink,menu])listen(area,"keydown",e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+        e.preventDefault();activate(monitorLink);turn(e.key==="ArrowLeft"?-1:1);
+      }
+      if(e.key==="Escape"){e.preventDefault();monitorLink.focus({preventScroll:true})}
+    });
+    listen(menu,"pointerenter",e=>{
+      if(e.pointerType==="touch")return;
+      cancelHover();pointer=monitorLink;activate(monitorLink);
+    });
+    listen(menu,"pointerleave",e=>{
+      if(e.pointerType==="touch"||touched)return;
+      pointer=null;
+      cancelHover();
+      hoverTimer=setTimeout(()=>{if(!pointer&&!touched&&!menu.querySelector(":focus-visible"))activate(null)},105);
+    });
+    listen(menu,"focusin",()=>{cancelHover();activate(monitorLink,touched===monitorLink)});
+    listen(menu,"focusout",e=>{
+      if(!menu.contains(e.relatedTarget)&&e.relatedTarget!==monitorLink&&!touched&&!pointer)activate(null);
+    });
+    let start=null,ignoreClick=false;
+    listen(monitorLink,"pointerdown",e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      start={x:e.clientX,y:e.clientY,id:e.pointerId};ignoreClick=false;
+      if(e.pointerType!=="mouse")monitorLink.setPointerCapture?.(e.pointerId);
+    });
+    listen(monitorLink,"pointercancel",()=>start=null);
+    listen(monitorLink,"pointerup",e=>{
+      if(start?.id!==e.pointerId)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      start=null;
+      if(Math.abs(dx)<18||Math.abs(dx)<1.35*Math.abs(dy))return;
+      activate(monitorLink,e.pointerType!=="mouse");turn(dx<0?1:-1);ignoreClick=true;
+    });
+    listen(monitorLink,"click",e=>{
+      if(!ignoreClick||!e.detail)return;
+      ignoreClick=false;finger=null;e.preventDefault();e.stopImmediatePropagation();
+    },true);
+    return menu;
+  }
   const previews = new Map([[headlines[0],"design"],[headlines[1],"monitor"],[headlines[2],"vinyl"]]);
   function activate(el, touch = false) {
     clearTimeout(timeout);
@@ -510,6 +636,10 @@ window.portfolio.mount(signal => {
     if (el?.matches(".pin")) {
       el.classList.toggle("touch-label",touch);
       placeLabel(el,stage.getBoundingClientRect().top - nav.offsetHeight,stage.offsetHeight);
+    }
+    if (screenMenu) {
+      scene.toggleAttribute("data-picking",el===monitorLink);
+      monitorLink.setAttribute("aria-expanded",String(el===monitorLink));
     }
     if (el === active) return;
     settle();
@@ -580,8 +710,8 @@ window.portfolio.mount(signal => {
         cancelHover();activate(el);
       }
     },{signal});
-    el.addEventListener("blur", () => {
-      if (active === el && !touched) activate(pointer);
+    el.addEventListener("blur", e => {
+      if (active === el && !touched && !(el===monitorLink&&screenMenu.contains(e.relatedTarget))) activate(pointer);
     },{signal});
     if (previews.has(el)) return;
     el.addEventListener("click", e => {
@@ -632,7 +762,7 @@ window.portfolio.mount(signal => {
     },{signal});
   });
   document.addEventListener("pointerdown", e => {
-    if (touched && !touched.contains(e.target)) clearInteraction();
+    if (touched && !touched.contains(e.target)&&!screenMenu?.contains(e.target)) clearInteraction();
   }, {signal,passive:true});
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
@@ -733,7 +863,7 @@ window.portfolio.mount(signal => {
       const y = (motion.clientY-rect.top)/rect.height;
       aimY = (x-.5)*7;
       aimX = (y-.5)*-5;
-      if (!mobile && !motion.target.closest(".pin span")) approachObject(x*100,y*100);
+      if (!mobile && !motion.target.closest(".pin span,.display-switch")) approachObject(x*100,y*100);
       motion = null;
     }
     if (active?.matches(".pin")) placeLabel(active,roomTop,height);
@@ -978,7 +1108,9 @@ window.portfolio.mount(signal => {
       toggle.setAttribute("aria-busy","true");
       toggle.querySelector("span").textContent = label("加载中…","読込中…");
     }
-    const imgs = [...group.querySelectorAll(".layer img,img.layer")].filter(img=>!loft || !img.matches(".seat-frames"));
+    // The switchable monitor thumbnails are independent of the room atlases.
+    // A missing or replaced thumbnail must not cancel Work ⇄ Play.
+    const imgs = [...group.querySelectorAll(".layer img,img.layer")].filter(img=>!loft || !img.matches(".seat-frames,.screen-slide img"));
     for (const img of imgs) {
       if (!img.dataset.src || img.hasAttribute("src")) continue;
       img.fetchPriority = "low";
@@ -1055,7 +1187,7 @@ window.portfolio.mount(signal => {
     group.addEventListener("load", e => {
       if (e.target.matches?.(".scene-poster")) present(group);
       if (group === currentRoom() && !loading.has(group) && !group.classList.contains("ready") &&
-          [...group.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) assemble(group);
+          [...group.querySelectorAll("img:not(.screen-slide img)")].every(img => img.complete && img.naturalWidth)) assemble(group);
     },{signal,capture:true});
   });
   // Keep the first frame on screen if the stored Play preference needs assets.
