@@ -648,3 +648,7 @@ html:lang(zh-CN) #after-hours>.index-label{margin-bottom:18px}
 @keyframes circle-temperature{from{stroke-dashoffset:124}to{stroke-dashoffset:0}}
 @keyframes fit-stops{from{translate:0 -3px;opacity:.7}}
 @keyframes pass-stops{to{offset-distance:100%}}
+
+@media(prefers-reduced-motion:no-preference){
+  .u-rail .stop-inset{transition:opacity .16s var(--ease)}
+}

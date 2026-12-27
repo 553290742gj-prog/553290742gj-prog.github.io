@@ -67,7 +67,7 @@
         change(dx < 0 ? 1 : -1);
       });
     },
-    go, remember, progress, languageState, takeTrial,
+    go, remember, progress, languageState, takeTrial, drawSession,
     // The home preview reads the last completed transaction, not an old history entry.
     workshopSnapshot: () => demos["ui.html#ui-showcase"] || {}
   };
@@ -171,12 +171,71 @@
     if (trial) patch({portfolioTrial:null});
     return trial;
   }
-  function progress(widget = "") {
-    const pathKey = location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
+  // X01 is one local activity. The compact editor, index and full workspace
+  // read through the same visit checkpoint; no probability data goes in URLs.
+  function drawSession() {
+    const journal=progress("ui-showcase","ui.html");
+    const player=n=>({version:1,previous:null,lastChange:null,usage:n===2?{"新加坡":1}:{},
+      live:{site:["德国","加拿大","新加坡"][n],weights:[5,15,25],cap:n===0?3:1,version:1}});
+    const initial=()=>({mode:0,site:"德国",cap:3,weights:["60","30","20"],pane:"edit",screen:"live",receipt:false,...player(0)});
+    const points=raw=>{
+      const t=raw.normalize("NFKC").trim().replace(/%$/,"");
+      if(!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(t)||+t>100)return null;
+      return Math.round(+t*100);
+    };
+    const rest=values=>values.includes(null)||values[1]+values[2]>10000?null:(10000-values[1]-values[2])/100;
+    function status(s){
+      const values=s.weights.map(points),bad=values.includes(null);
+      const sum=values.reduce((total,n)=>total+(n||0),0);
+      const over=sum>10000,ready=!!s.site&&!bad&&!over;
+      const draft={site:s.site,weights:values.map(n=>n/100),cap:s.cap};
+      const equals=ready&&s.site===s.live.site&&s.cap===s.live.cap&&draft.weights.every((n,i)=>n===s.live.weights[i]);
+      const phase=s.receipt?"pending":equals?"sent":ready?"valid":"blocked";
+      const brief={raw:[...s.weights],weights:values.map(v=>v==null?null:v/100),
+        amount:bad?null:sum/100,phase,version:s.live.version,cap:s.cap,site:s.site,
+        playerSite:s.live.site,playerCap:s.live.cap,player:[...s.live.weights],before:equals?s.lastChange?.weights:null};
+      return {values,bad,sum,over,ready,draft,equals,brief};
+    }
+    function publish(s,draft){
+      s.previous=s.lastChange=s.live;
+      s.live={...draft,version:++s.version};
+      s.receipt=!!s.lost;
+    }
+    function undo(s){
+      s.lastChange=s.live;
+      s.live={...s.previous,version:++s.version};
+      s.cap=s.live.cap;s.site=s.live.site;s.weights=s.live.weights.map(String);s.previous=null;
+    }
+    // A different active scenario may own the workspace while the case page
+    // edits X01. Keep its player, open receipt and draft completely separate.
+    function read(){
+      const active=journal.saved?.draw;
+      if(!active)return initial();
+      if(active.mode===0)return {...active,weights:[...active.weights],usage:{...active.usage}};
+      const b=active.briefs?.X01,p=active.players?.[0];
+      return {...initial(),...p,usage:{...p?.usage},...(b?{site:b.site,cap:b.cap,weights:[...b.raw]}:{})};
+    }
+    function store(s){
+      const book=journal.saved||{},active=book.draw||initial();
+      const {version,previous,lastChange,usage,live}=s;
+      const brief=status(s).brief;
+      if(active.mode===0)Object.assign(active,s,{pane:"edit",lost:!!s.lost});
+      else (active.players??={})[0]={version,previous,lastChange,usage,live};
+      (active.briefs??={}).X01=brief;
+      book.draw=active;
+      const rev=book.revisions??={};
+      rev.draw=(rev.draw||0)+1;
+      journal.save(book);
+      return brief;
+    }
+    return {initial,player,points,rest,status,publish,undo,read,store};
+  }
+  function progress(widget = "", ownerPath) {
+    const pathKey = ownerPath ?? location.pathname.slice(root.pathname.length).replace(/^ja\//, "");
     const id = (pathKey === "index.html" ? "" : pathKey) + (widget ? "#" + widget : "");
     const owner = page.signal;
     return {
-      saved:demos[id],
+      get saved() { return demos[id]; },
       save(value) {
         if (owner.aborted || current !== path(location.href)) return;
         demos[id] = value;
@@ -203,7 +262,7 @@
     const pos = {y:scrollY, id:el?.id, width:innerWidth, height:innerHeight};
     // Mobile browser chrome, late-loading images and a case with saved progress
     // can shift the entire document. Keep the selected work under the same eye line.
-    if (el?.id && el.matches(".card,.prototype,#draw-log,#lab-link,#ui-more,#ws-signals,#room-monitor,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
+    if (el?.id && el.matches(".card,.prototype,#draw-log,#lab-link,#ui-more,#ws-signals,#ws-experience,#after-cafe,#room-monitor,#ui-full,#ui-direct,#sample-action,#ws-project,#ws-go,#to-track-studio,#to-quest-studio,#to-draw-studio,#sd-gallery,#next-iteration,#lane-play,.ar-quick,.ar-study,.ar-launch a,#see-stamps")) {
       const box = el.getBoundingClientRect();
       if (box.width && box.bottom > 0 && box.top < innerHeight) pos.top = Math.round(box.top);
     }
@@ -367,8 +426,7 @@
       else back();
       return;
     }
-    // Only explicit links between related examples transfer the selected inputs.
-    // A pasted URL, the studio monitor and the general gallery link stay independent.
+    // Resume the example shown by the link, without changing pasted URLs or unrelated demos.
     if (a.id === "ui-full" && !a.dataset.record && demos["#ui"]) {
       state.portfolioTrial = {...demos["#ui"], resume:a.hasAttribute("data-resume"), player:a.hasAttribute("data-player")};
     }
@@ -383,7 +441,11 @@
       if (Number.isFinite(level)) state.portfolioTrial = {tab:2, level, fromSensor:true};
     }
     if (a.dataset.record && a.hash === "#test-log") state.portfolioTrial = {record:a.dataset.record};
-    if (a.id === "sample-action" && a.dataset.record) state.portfolioTrial = {tab:0,record:a.dataset.record};
+    if (a.id === "sample-action" && a.dataset.record) state.portfolioTrial = {tab:0,record:a.dataset.record,resume:true};
+    if (a.id === "to-draw-studio" || a.id === "ui-direct" ||
+        (a.hash === "#draw" && (a.id === "room-monitor" || a.id === "screen-visit"))) {
+      state.portfolioTrial = {tab:0,record:"X01",resume:true};
+    }
     if (a.dataset.origin) {
       state.portfolioSource = {url:location.href, pos, label:a.dataset.origin,
         key:entry()?.key, parent:source};

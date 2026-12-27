@@ -34,12 +34,12 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="stylesheet" href="../assets/css/extras.css?v=6d90ea22a3">
 <link rel="stylesheet" href="../assets/css/visit.css?v=d58f6ff02a">
 <link rel="stylesheet" href="../assets/css/editorial.css?v=f115a002b1">
-<script src="../assets/js/navigation.js?v=7b88924287" defer></script>
+<script src="../assets/js/navigation.js?v=8513124d4e" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
 <script src="../assets/js/extras.js?v=eac3df7393" defer></script>
 <script src="../assets/js/site.js?v=866debd806" defer></script>
 <script src="../assets/js/visit.js?v=57a0a95d60" defer></script>
-<script src="../assets/js/ai.js?v=dc438b1048" defer></script>
+<script src="../assets/js/ai.js?v=574a1fc8a1" defer></script>
 <script src="../assets/js/interactions.js?v=607c12fab9" defer></script>
 </head>
 <body id="top" data-section="ai">
@@ -101,13 +101,13 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <div class="rule-controls">
         <div class="kicker">Style Draw / 规则试玩</div>
         <h2>把一次机会改成两次。</h2>
-        <p>先用掉一次，再加一次。已经用过的次数会保留。</p>
+        <p>先用掉一次，再改上限。留意玩家还剩几次。</p>
         <fieldset><legend>每人可抽奖次数</legend>
           <label><input type="radio" name="limit" value="1" checked>1 次</label>
           <label><input type="radio" name="limit" value="2">2 次</label>
           <label><input type="radio" name="limit" value="3">3 次</label>
         </fieldset>
-        <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>重置</button></div>
+        <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>取消修改</button></div>
       </div>
       <div class="rule-mobile">
         <div class="kicker">玩家端 · <span data-state>当前规则</span></div>
@@ -157,7 +157,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <div class="odds-status" id="odds-tip" role="status" aria-atomic="true"></div>
       <div class="odds-actions">
         <button type="submit" data-submit>模拟发布</button>
-        <button type="button" data-fix>头奖改为 5%</button>
+        <button type="button" data-fix>头奖改为 50%</button>
         <button type="button" data-revert hidden>撤回发布</button>
       </div>
     </div>
@@ -182,11 +182,11 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     </div>
   </form>
   <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
-  <figcaption>沿用 X01 的三档概率，次数可调。仅作模拟。<br class="odds-break"><a href="#frame-6">再试试修改抽奖次数 →</a></figcaption>
+  <figcaption>与 UI 工作台共用 X01 草稿和玩家记录。<br class="odds-break"><a href="#frame-6">再试试修改抽奖次数 →</a></figcaption>
 </figure>
 </div>
     </div>
-    <div class="ai-copy" id="story"><h2>改一次抽奖上限</h2><p>我用 Claude Code 开发了后台和手机端。运营把每人的机会改成两次，右侧预览会先跟着变。确认发布前，玩家仍按旧规则抽奖。</p><h2>两次拦截</h2><p>德国站的三档中奖率加起来是 110%，没能生成配置。我又手动改了另一份草稿，把头奖概率从 2% 提到 80%。这次程序在发布前拦了下来。</p><a class="draw-receipt" id="sd-gallery" href="#frame-2">对照两张校验截图 ↑</a><details class="test-excerpt"><summary>原测试与网页模拟的区别</summary><p>X01 原需求是每人 3 次。网页练习保留了出错的三档概率，初始次数设为 1，可以在表格里直接修改。练习不发奖。</p></details><a class="try-odds" href="#test-log">查看 14 条测试记录 ↓</a><div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI<br>穿搭插画用 Figma AI 试画，风格卡由我编排。</div></div>
+    <div class="ai-copy" id="story"><h2>改一次抽奖上限</h2><p>我用 Claude Code 开发了后台和手机端。运营把每人的机会改成两次，右侧预览会先跟着变。确认发布前，玩家仍按旧规则抽奖。</p><h2>两次拦截</h2><p>德国站的三档中奖率加起来是 110%，没能生成配置。我又手动改了另一份草稿，把头奖概率从 2% 提到 80%。这次程序在发布前拦了下来。</p><a class="draw-receipt" id="sd-gallery" href="#frame-2">对照两张校验截图 ↑</a><details class="test-excerpt"><summary>原测试与网页模拟的区别</summary><p>X01 原需求是每人 3 次，中奖率合计 110%。这里和 UI 工作台共用同一份草稿，切换页面也会保留已用次数。仅在本地模拟。</p></details><a class="try-odds" href="#test-log">查看 14 条测试记录 ↓</a><div class="ai-tools">Vibe Coding · Claude API · Claude Code · Figma AI<br>穿搭插画用 Figma AI 试画，风格卡由我编排。</div></div>
   </div>
   <section class="sample-log" id="test-log" aria-labelledby="test-title">
     <div class="sample-about">

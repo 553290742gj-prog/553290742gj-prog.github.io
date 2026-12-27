@@ -46,14 +46,10 @@ window.portfolio.mount(signal => {
       if (compactActions === narrow.matches) return;
       compactActions = narrow.matches;
       const previous = document.activeElement;
-      if (narrow.matches) {
-        top.append(toggle);
-        actions.append(quick);
-        labelRow.prepend(work);
-      } else {
-        actions.append(toggle,work);
-        labelRow.append(quick);
-      }
+      top.append(toggle);
+      actions.append(quick);
+      if(narrow.matches)labelRow.prepend(work);
+      else actions.append(work);
       if ([toggle,quick,work].includes(previous)) previous.focus({preventScroll:true});
     };
     placeActions();
@@ -235,7 +231,8 @@ window.portfolio.mount(signal => {
     if (!wall?.getAnimations) return;
     const phase = (sound.currentTime%2)*1000;
     for (const a of wall.getAnimations({subtree:true})) {
-      if (["beat-glow","offbeat-glow","loft-nod","probe-eq"].includes(a.animationName)) {
+      const record=loft&&a.animationName==="spin"&&a.effect?.target?.closest(".p-vinyl");
+      if (record||["beat-glow","offbeat-glow","loft-nod","probe-eq"].includes(a.animationName)) {
         const drift = Math.abs(a.currentTime%2000 - phase);
         if (drift > 65 && drift < 1935) a.currentTime = phase;
       }
@@ -537,6 +534,33 @@ window.portfolio.mount(signal => {
     night.className="screen-sign";
     groups[1].querySelector(".desk").append(night);
     screens.push(night);
+    function chart(tile){
+      const art=initial.cloneNode(true);
+      tile.append(art);
+      const sample=window.portfolio.workshopSnapshot().draw?.briefs?.X01;
+      const values=sample?.weights||[60,30,20],total=sample?sample.amount:110;
+      const group=art.querySelector('g[transform]');
+      const bars=group.querySelectorAll('path');
+      // Use the editable percentages in the small display as well. The chart
+      // has 81 units before the limit and a short lane for the overflow.
+      let x=0;
+      values.forEach((v,i)=>{
+        const n=v||0,w=Math.min(81-x,n*.81);
+        bars[i].setAttribute("d","M0 "+i*15+"h"+n*.91+"v8H0Z");
+        bars[i].classList.add("screen-bar");
+        bars[i].style.setProperty("--wait",60*i+"ms");
+        bars[3+i].setAttribute("d","M"+x+" 48h"+w+"v6h-"+w+"Z");x+=w;
+      });
+      bars[6].setAttribute("d","M81 48h"+Math.min(10,Math.max(0,((total||0)-100)*.81))+"v6H81Z");
+      const value=art.querySelector('text[text-anchor="middle"]');
+      value.textContent=total==null?"—":total+"%";
+      value.setAttribute("font-size",value.textContent.length>5?"12":"17");
+      if(total!=null&&total<=100){
+        value.setAttribute("fill","#105643");
+        art.querySelector('rect[x="108"]').setAttribute("fill","#d8ecda");
+        art.querySelector('rect[x="118"]').setAttribute("fill","#237864");
+      }
+    }
     function paint(dir=0){
       const [name,action,href,file]=views[index];
       const nameplate=name+" · "+action;
@@ -548,15 +572,16 @@ window.portfolio.mount(signal => {
       }
       const tile=document.createElement("div");
       tile.className="screen-slide";
-      if(index===0)tile.append(initial.cloneNode(true));
+      tile.dataset.demo=["odds","rail","road","order","camera"][index];
+      if(index===0)chart(tile);
       else if(index===1)tile.innerHTML=`<svg viewBox="0 0 172 94" focusable="false">
         <rect width="172" height="94" fill="#e3f0e9"/><path fill="#0a5c51" d="M0 0h172v19H0z"/>
         <text fill="white" font-family="Arial,sans-serif" font-size="11" x="9" y="13.3" font-weight="bold">Speechplay</text>
         <g fill="none" stroke-linecap="round"><path d="M20 68H37C55 68 48 39 66 39H105C124 39 116 68 136 68H152" stroke="#c9864a" stroke-width="23"/>
           <path d="M20 66H37C55 66 48 37 66 37H105C124 37 116 66 136 66H152" stroke="#ffdfa6" stroke-width="22"/>
           <path d="M20 66H37C55 66 48 37 66 37H105C124 37 116 66 136 66H152" stroke="#ae753c" stroke-width="3"/>
-          <path d="M20 66H37C55 66 48 37 66 37H105" stroke="#0c655c" stroke-width="3.6"/></g>
-        <circle cx="105" cy="37" r="7" fill="#e87527" stroke="white" stroke-width="1.5"/>
+          <path class="screen-track" pathLength="1" d="M20 66H37C55 66 48 37 66 37H105" stroke="#0c655c" stroke-width="3.6"/></g>
+        <circle class="screen-ball" cx="105" cy="37" r="7" fill="#e87527" stroke="white" stroke-width="1.5"/>
         <path fill="#0c655c" d="M148 65V38H162L159 44 162 50H150V65Z"/></svg>`;
       else{
         const image=new Image();
@@ -565,6 +590,10 @@ window.portfolio.mount(signal => {
         tile.append(image);
         const caption=document.createElement("strong");
         caption.textContent=name;tile.append(caption);
+        const mark=document.createElement("i");
+        mark.className="screen-cue";
+        if(index===3)mark.innerHTML='<b></b><b></b><b></b>';
+        tile.append(mark);
       }
       for(const screen of screens){
         const slide=tile.cloneNode(true),thumb=slide.querySelector("img");
@@ -580,6 +609,7 @@ window.portfolio.mount(signal => {
       if(dir){saved.save(index); info.textContent="电脑屏幕，"+nameplate+"，第 "+(index+1)+" 个，共 "+views.length+" 个项目。"}
     }
     paint();
+    document.addEventListener("gj:draw-change",()=>{if(index===0)paint()},{signal});
     function turn(d){
       index=(index+d+views.length)%views.length;
       paint(d);
@@ -599,9 +629,10 @@ window.portfolio.mount(signal => {
     });
     listen(menu,"pointerleave",e=>{
       if(e.pointerType==="touch"||touched)return;
-      pointer=null;
       cancelHover();
-      hoverTimer=setTimeout(()=>{if(!pointer&&!touched&&!menu.querySelector(":focus-visible"))activate(null)},105);
+      if(monitorLink.contains(e.relatedTarget)){pointer=monitorLink;return}
+      pointer=null;
+      hoverTimer=setTimeout(()=>{if(!pointer&&!touched&&!menu.querySelector(":focus-visible"))activate(null)},140);
     });
     listen(menu,"focusin",()=>{cancelHover();activate(monitorLink,touched===monitorLink)});
     listen(menu,"focusout",e=>{
@@ -698,10 +729,13 @@ window.portfolio.mount(signal => {
     el.addEventListener("pointerleave", e => {
       if (e.pointerType === "touch") return;
       cancelHover();
+      // The monitor and its floating controls share one hover area, even without motion.
+      const display = el === monitorLink;
+      if (display && screenMenu.contains(e.relatedTarget)) {pointer = el;return}
       pointer = null;
       if (active && !touched && !active.matches(":focus-visible")) {
-        if (loft && el.matches(".pin") && !reduced.matches) {
-          hoverTimer = setTimeout(() => {if (!pointer && !touched) activate(null)},65);
+        if (display || (loft && el.matches(".pin") && !reduced.matches)) {
+          hoverTimer = setTimeout(() => {if (!pointer && !touched) activate(null)},display ? 140 : 65);
         } else activate(null);
       }
     },{signal});

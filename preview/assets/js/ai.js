@@ -337,9 +337,13 @@ window.portfolio.mount(signal => {
     const apply = demo.querySelector("[data-apply]");
     const draw = demo.querySelector("[data-draw]");
     const pct = n=>n/100+"%";
-    const initial = () => ({draft:["60","30","20"], cap:1, used:0,
-      live:{values:[100,500,2000,7400], cap:1, version:1}, prior:null, view:"live"});
-    let state = progress.publisher || initial();
+    const session=window.portfolio.drawSession();
+    const asRates=live=>{
+      const values=live.weights.map(v=>Math.round(v*100));
+      return values.concat(10000-values.reduce((a,b)=>a+b,0));
+    };
+    let state=session.read();
+    state.view=state.screen;
     const result = get(".odds-result");
     const table = document.createElement("dl");
     for (const title of ["头奖","二等奖","三等奖","未中奖"]) {
@@ -348,35 +352,26 @@ window.portfolio.mount(signal => {
       table.append(name,document.createElement("dd"));
     }
     result.append(table);
-    function asPoints(raw) {
-      const value=raw.normalize("NFKC").trim().replace(/%$/,"");
-      if(!/^(?:\d{1,3}(?:\.\d{1,2})?|\.\d{1,2})$/.test(value))return null;
-      const n=Math.round(Number(value)*100);
-      return n<=10000 ? n : null;
-    }
+    const asPoints=session.points;
     function fill(draft){fields.forEach((input,i)=>{input.value=draft[i];});}
     function render(action="edit") {
-      const raw=fields.map(input=>input.value);
-      const values=raw.map(asPoints);
-      const invalid=values.includes(null);
-      const sum=values.reduce((s,v)=>s+(v||0),0);
-      const valid=!invalid && sum<=10000;
+      state.weights=fields.map(input=>input.value);
+      const {values,bad:invalid,sum,ready:valid,equals:same,draft}=session.status(state);
       const candidate=values.concat(10000-sum);
-      const same=valid && state.cap===state.live.cap && values.every((v,i)=>v===state.live.values[i]);
-      const blocked=action==="send" && !valid;
-      state.draft=raw;
-      if(action==="send" && valid && !same) {
-        state.prior=state.live;
-        state.live={values:candidate,cap:state.cap,version:state.live.version+1};
-      }
+      const blocked=action==="send"&&!valid;
+      if(action==="send"&&state.receipt){
+        state.receipt=false;state.lost=false;action="retry";
+      }else if(action==="send"&&valid&&!same)session.publish(state,draft);
       const live=state.live;
-      const saved=same||valid && action==="send";
+      const saved=same||valid&&action==="send";
       if(!valid||saved)state.view="live";
       else if(action==="edit")state.view="draft";
+      state.screen=state.view;
       const preview=state.view==="draft";
-      const shown=preview ? candidate : live.values;
+      const shown=preview?candidate:asRates(live);
       const allowed=preview?state.cap:live.cap;
-      const left=Math.max(0,allowed-state.used);
+      const used=state.usage[state.live.site]||0;
+      const left=Math.max(0,allowed-used);
       const totalText=get("[data-sum]");
       form.dataset.state=!valid?"error":saved?"saved":"draft";
       form.dataset.view=state.view;
@@ -394,17 +389,23 @@ window.portfolio.mount(signal => {
       get("#odds-tip").textContent=!valid?(blocked?"已拦截 · ":"")+issue:
         saved?(action==="undo"?"已撤回，已用次数保留。":action==="send"?"模拟发布成功，玩家端已更新。":"当前配置已生效。"):
         "校验通过 · 未中奖概率 "+pct(10000-sum);
-      submit.textContent=saved?"已模拟发布 ✓":valid?"确认模拟发布":blocked?"已拦截发布":"尝试发布";
-      submit.disabled=!!saved;
+      if(state.receipt)get("#odds-tip").textContent="等待回执，核对 V"+live.version+" 即可。";
+      submit.textContent=state.receipt?"重试回执":saved?"已模拟发布 ✓":valid?"确认模拟发布":blocked?"已拦截发布":"尝试发布";
+      submit.disabled=saved&&!state.receipt;
       fix.hidden=valid;
-      fix.textContent=values.join(",")==="6000,3000,2000"?"头奖改为 5%":"改为 5 / 30 / 20";
-      undo.hidden=!(saved && state.prior);
+      const limit=session.rest(values);
+      fix.textContent=invalid?"修改输入":limit===null?"沿用当前版概率":"头奖改为 "+limit+"%";
+      undo.hidden=!(saved&&state.previous&&!state.receipt);
+      fields.forEach(field=>field.readOnly=state.receipt);
+      all("[data-cap],[data-restore]").forEach(el=>el.disabled=state.receipt);
+      if(state.receipt)all("[data-step]").forEach(el=>el.disabled=true);
+      get(".odds-meta span").textContent="STYLE DRAW / "+state.site+"站 · X01";
       all("[data-cap]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.cap)===state.cap)));
       all("[data-look]").forEach(b=>{
         b.setAttribute("aria-pressed",String(b.dataset.look===state.view));
         b.disabled=b.dataset.look==="draft"&&(!valid||saved);
       });
-      get("[data-phase]").textContent=saved?"已发布":preview?"待发布":"原规则";
+      get("[data-phase]").textContent=preview?"待发布":"玩家 V"+live.version;
       table.querySelectorAll("dd").forEach((dd,i)=>{
         const v=pct(shown[i]);
         if(dd.textContent!==v){
@@ -413,37 +414,40 @@ window.portfolio.mount(signal => {
             dd.animate?.([{transform:"translateY(3px)",opacity:.45},{transform:"translateY(0)",opacity:1}],{duration:210});
           }
         }
-        dd.classList.toggle("is-diff",preview && shown[i]!==live.values[i]);
+        dd.classList.toggle("is-diff",preview && shown[i]!==asRates(live)[i]);
       });
       get("[data-balance]").textContent="还可抽 "+left+" 次";
-      get("[data-used]").textContent="每人 "+allowed+" 次 · 已用 "+state.used+" 次";
+      get("[data-used]").textContent="每人 "+allowed+" 次 · 已用 "+used+" 次";
       consume.disabled=preview||left===0;
       consume.textContent=preview?"预览中":left?"用掉一次":"已用完";
-      get("[data-detail]").textContent=preview?"草稿仅供预览，确认后才会生效。":
+      get("[data-detail]").textContent=state.receipt?"玩家端已更新，重试只确认回执。":preview?"草稿仅供预览，确认后才会生效。":
         !valid?"草稿未通过，玩家端沿用原规则。":
         saved?"第 "+live.version+" 版 · 已同步到玩家端。":"第 "+live.version+" 版 · 切回草稿查看修改。";
 
       // Chapter 7 edits the cap only. Never publish a probability draft there.
       const pending=state.cap!==live.cap;
-      const pendingLeft=Math.max(0,state.cap-state.used);
+      const pendingLeft=Math.max(0,state.cap-used);
       caps.forEach(el=>{el.checked=Number(el.value)===state.cap;});
-      apply.disabled=!pending;
+      apply.disabled=!pending||state.receipt;
+      caps.forEach(el=>el.disabled=state.receipt);
       draw.disabled=pending||!pendingLeft;
       draw.textContent=pending?"待确认":pendingLeft?"模拟使用一次":"次数用完了";
       demo.querySelector("[data-state]").textContent=pending?"修改预览":"当前规则";
       demo.querySelector("[data-count]").textContent=(pending?"确认后":"")+"还可抽奖 "+pendingLeft+" 次";
       demo.querySelectorAll(".rule-tickets i").forEach((t,i)=>{
         t.hidden=i>=state.cap;
-        t.classList.toggle("spent",i<state.used);
+        t.classList.toggle("spent",i<used);
       });
-      if(action!=="init")remember({publisher:state});
+      demo.querySelector("[data-reset]").disabled=state.receipt||!pending;
+      if(action!=="init") session.store(state);
     }
     function use() {
-      if(state.used>=state.live.cap)return;
-      state.used++;
+      const key=state.live.site,used=state.usage[key]||0;
+      if(used>=state.live.cap)return;
+      state.usage[key]=used+1;
       render("use");
     }
-    function setLimit(n){state.cap=n;render();}
+    function setLimit(n){if(!state.receipt){state.cap=n;render()}}
     // Let touch and mouse users keep the page still while controls change.
     // Keyboard users should never be left on a hidden or disabled control.
     const keyboard = button => document.activeElement === button && button.matches(":focus-visible");
@@ -465,20 +469,25 @@ window.portfolio.mount(signal => {
         input.value=String(Math.max(0,Math.min(10000,n))/100);
         render();
       } else if(b===fix){
-        fill(["5","30","20"]);render();
-        if(moveFocus)submit.focus({preventScroll:true});
-      } else if(b===undo && state.prior){
-        state.live=state.prior;
-        state.prior=null;
-        state.cap=state.live.cap;
-        fill(state.live.values.slice(0,3).map(n=>String(n/100)));
+        const values=fields.map(field=>asPoints(field.value)),limit=session.rest(values);
+        if(values.includes(null)){
+          const invalid=fields[values.indexOf(null)];
+          invalid.focus();invalid.select();return;
+        }
+        if(limit===null)fill(state.live.weights.map(String));
+        else fields[0].value=String(limit);
+        render();
+        if(moveFocus)(submit.disabled?get('[data-look="live"]'):submit).focus({preventScroll:true});
+      } else if(b===undo && state.previous){
+        session.undo(state);
+        fill(state.weights);
         render("undo");
         if(moveFocus)get('[data-look="live"]').focus({preventScroll:true});
       } else if("look" in data){
         state.view=data.look;render("view");
       } else if("cap" in data)setLimit(Number(data.cap));
       else if("restore" in data){
-        state=initial();fill(state.draft);render("reset");
+        state=session.initial();fill(state.weights);render("reset");
       } else if(b===consume){
         use();
         if(moveFocus && consume.disabled) (undo.hidden ? get('[data-look="live"]') : undo).focus({preventScroll:true});
@@ -486,16 +495,17 @@ window.portfolio.mount(signal => {
     },{signal});
     caps.forEach(el=>el.addEventListener("change",()=>setLimit(+el.value),{signal}));
     apply.addEventListener("click",()=>{
-      state.live={...state.live,cap:state.cap,version:state.live.version+1};
-      state.prior=null;
+      if(state.receipt||state.cap===state.live.cap)return;
+      session.publish(state,{...state.live,cap:state.cap});
       render("apply");
     },{signal});
     draw.addEventListener("click",use,{signal});
     demo.querySelector("[data-reset]").addEventListener("click",()=>{
-      state.live={...state.live,cap:1};state.cap=1;state.used=0;state.prior=null;
+      if(state.receipt)return;
+      state.cap=state.live.cap;
       render("reset");
     },{signal});
-    fill(state.draft);
+    fill(state.weights);
     render("init");
     form.hidden=false;
   }

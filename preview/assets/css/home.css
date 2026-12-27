@@ -644,8 +644,29 @@ html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){colo
   .headline #code:is(:hover,:focus-visible) i{scale:.42 4.1}
   .headline a:last-child:is(:hover,:focus-visible) i{animation:dot-step .5s var(--ease)}
 }
-/* While the studio controls are reparented, keep the desktop header clear. */
-.hero-top .explode{display:none}
+/* Studio actions share a row in both layouts. The layer control sits opposite the clock. */
+.hero-top .explode{
+  display:inline-flex;pointer-events:auto;position:absolute;right:0;top:clamp(12px,4svh,64px);
+  min-height:44px;gap:7px;letter-spacing:0
+}
+@media(min-width:761px){
+  .hero-top .explode{top:calc(var(--nav-h) + clamp(-5px,4svh - 28px,18px) - 2px)}
+}
+.hero .hero-bottom #ui-direct{
+  grid-column:2;justify-self:center;gap:8px;min-height:44px;
+  padding:0 14px;letter-spacing:.005em;font-weight:600;border-radius:5px;
+  background:color-mix(in srgb,var(--orange) 10%,var(--paper));transition:background-color .2s,color .2s
+}
+.hero .hero-bottom #ui-direct::before{display:none}
+.hero .hero-bottom #ui-direct svg.arrow{color:var(--ink);width:14px}
+.hero .hero-bottom #ui-direct:is(:hover,:focus-visible){background:color-mix(in srgb,var(--orange) 17%,var(--paper));color:var(--ink)}
+.hero .hero-bottom #ui-direct:is(:hover,:focus-visible) svg{translate:none}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:960px) and (max-height:540px),
+      (orientation:landscape) and (max-width:1060px) and (max-height:500px){
+  .hero .hero-top .explode{position:static;align-self:start;min-height:33px}
+  .hero .hero-top:has(.explode){gap:1px}
+  .hero .hero-bottom #ui-direct{padding-inline:9px;gap:4px}
+}
 @keyframes dot-step{29%{translate:0 -.27em;rotate:-12deg}55%{translate:0 0}78%{translate:0 -.12em;rotate:8deg}}
 @media(max-width:760px) and (orientation:portrait), (max-width:560px) and (min-height:510px){
   html:lang(zh-CN) .hero .wide{gap:clamp(16px,3.05svh,35px)}
@@ -657,7 +678,7 @@ html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){colo
   html:lang(zh-CN) .headline a{display:inline-flex;align-items:center;min-height:44px}
   .hero-top .explode{display:inline-flex;pointer-events:auto;position:absolute;top:-5px;right:0;gap:5px;min-height:44px;letter-spacing:0}
   .hero .hero-bottom:has(#ui-direct){grid-template-columns:auto 1fr;gap:6px}
-  .hero .hero-bottom #ui-direct{grid-column:2;gap:6px;padding:0 12px;border-radius:5px;background:color-mix(in srgb,var(--orange) 11%,var(--paper));letter-spacing:0}
+  .hero .hero-bottom #ui-direct{grid-column:2;justify-self:end;gap:6px;padding:0 12px;border-radius:5px;background:color-mix(in srgb,var(--orange) 11%,var(--paper));letter-spacing:0}
   .hero .hero-bottom #ui-direct::before,#work .work-label:has(a[href="#work"])::before,
   #work .work-label:has(a[href="#work"])>span,#work .work-label:has(a[href="#work"]) #open-reel::before{display:none}
   html:lang(zh-CN) .hero .hero-bottom :is(.hero-minute,#ui-direct){font-size:clamp(13px,3.65vw,16px);font-weight:600}
@@ -673,6 +694,8 @@ html[data-theme=dark]:lang(zh-CN) .headline #code:is(:hover,:focus-visible){colo
 @media(max-width:359px){
   .hero .hero-bottom #ui-direct{padding-inline:8px;gap:4px}
   .hero .hero-bottom #ui-direct svg.arrow{display:none}
+  .hero .hero-minute{gap:4px;white-space:nowrap}
+  html:lang(zh-CN) .hero .hero-bottom :is(.hero-minute,#ui-direct){font-size:12px}
 }
 
 /* The gallery needs only the covers. Load the prototype layout with its case. */
@@ -707,4 +730,15 @@ html:lang(zh-CN):not(.scrolled) .hero .headline a:not(:hover,:focus-visible){tra
 @media(max-width:760px) and (orientation:portrait), (max-width:560px) and (min-height:510px){
   html:lang(zh-CN) .hero .wide{gap:clamp(16px,2.9svh,31px);padding-top:clamp(15px,2.35svh,26px)}
   html:lang(zh-CN) .hero .hero-top{min-height:36px}
+}
+
+#experience strong{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.cafe-note{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);width:fit-content;max-width:100%;margin-top:14px;line-height:1.55;font-size:.93em;font-weight:550;color:var(--ink)}
+.cafe-note img{width:clamp(66px,6vw,94px);height:auto;flex-shrink:0;border-radius:3px;transform:rotate(-3deg);box-shadow:0 1px 3px #32140525}
+.cafe-note small{display:block;color:var(--muted);font-size:max(.8em,12px);font-weight:400;margin-top:3px}
+.cafe-note .arrow{flex-shrink:0;width:1.12em;color:var(--accent)}
+.cafe-note:is(:hover,:focus-visible){color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  .cafe-note img{transition:transform .25s var(--ease)}
+  .cafe-note:is(:hover,:focus-visible) img{transform:rotate(0deg) translateY(-2px)}
 }

@@ -435,3 +435,69 @@
 @media(prefers-reduced-motion:no-preference){
   .loft .screen-slide>img{transition:opacity .13s}
 }
+
+/* Let the selected project respond once, at the scale of the desk display. */
+.loft .screen-cue{position:absolute;pointer-events:none;opacity:0}
+.loft .screen-slide.loading .screen-cue{display:none}
+.loft [data-demo=road] .screen-cue{
+  inset:10% auto 24% 7%;width:4%;background:linear-gradient(to top,#fffaf1 67%,#ffac42 67%);
+  box-shadow:0 0 0 1px #30251654;border-radius:1px;transform-origin:50% 100%
+}
+.loft [data-demo=order] .screen-cue{inset:9% 7% auto auto;width:23%;padding:5% 4%;background:#ffefcf;rotate:6deg;box-shadow:0 1px 3px #34211342}
+.loft [data-demo=order] .screen-cue b{display:block;height:1.25cqw;background:#7e573c;margin-block:13%}
+.loft [data-demo=order] .screen-cue b:last-child{width:54%;background:#bc5331}
+.loft [data-demo=camera] .screen-cue{
+  inset:12% 24% 26%;background:linear-gradient(white,white) left top/23% 6%,linear-gradient(white,white) right top/23% 6%,
+    linear-gradient(white,white) left bottom/23% 6%,linear-gradient(white,white) right bottom/23% 6%,
+    linear-gradient(white,white) left top/5% 24%,linear-gradient(white,white) right top/5% 24%,
+    linear-gradient(white,white) left bottom/5% 24%,linear-gradient(white,white) right bottom/5% 24%;
+  background-repeat:no-repeat
+}
+@media(prefers-reduced-motion:no-preference){
+  .loft[data-picking] .screen-slide .screen-bar{transform-box:fill-box;transform-origin:left center;animation:gj-bars .45s var(--ease) var(--wait) backwards}
+  .loft[data-picking] .screen-slide .screen-ball{animation:gj-demo-roll .85s linear backwards}
+  .loft[data-picking] .screen-slide .screen-track{stroke-dasharray:1;animation:gj-demo-track .85s linear}
+  .loft[data-picking] [data-demo=road] .screen-cue{animation:gj-throttle 1.15s var(--ease)}
+  .loft[data-picking] [data-demo=order] .screen-cue{animation:gj-slip 1.3s var(--ease)}
+  .loft[data-picking] [data-demo=camera] .screen-cue{animation:gj-focus 1.12s var(--ease)}
+  @keyframes gj-bars{from{scale:.06 1}to{scale:1}}
+  @keyframes gj-demo-track{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes gj-demo-roll{
+    0%{transform:translate(-85px,29px)}18%{transform:translate(-68px,29px)}
+    31%{transform:translate(-58px,23px)}50%{transform:translate(-50px,6px)}
+    60%{transform:translate(-39px,0)}100%{transform:none}
+  }
+  @keyframes gj-throttle{0%{opacity:0;scale:1 .16}26%{opacity:1;scale:1 .65}65%,75%{opacity:1;scale:1 1}100%{opacity:0}}
+  @keyframes gj-slip{from{translate:0 -90%}23%,75%{opacity:1;translate:0 0}to{opacity:0;translate:0 12%}}
+  @keyframes gj-focus{0%{scale:1.42;opacity:0}35%,68%{scale:1;opacity:1}100%{scale:1;opacity:0}}
+
+  /* Only playback turns the vinyl. One revolution follows four beats. */
+  .studio.loft .scene .p-vinyl .slice{animation-duration:2s;rotate:0deg}
+  .playing .studio.loft .p-vinyl .slice,.playing .studio.loft .scene .groove{animation-duration:2s;animation-play-state:running}
+  body:not(.playing) .studio.loft .scene .p-vinyl .slice{animation-play-state:paused;rotate:0deg}
+  body:not(.playing) .studio.loft[data-active=vinyl] .p-vinyl .slice{rotate:-12deg}
+  body:not(.playing) .studio.loft .scene .groove,body:not(.playing) .studio.loft .scene .waveform{opacity:0;animation:none}
+  body:not(.playing) .studio.loft .scene .waveform b{animation:none}
+  .playing .studio.loft .p-poster::before{animation:none;opacity:0}
+  .studio.loft.dozing:not([data-active=cat],[data-active=toast]) .p-cat{animation-duration:4.9s;animation-iteration-count:2}
+  .studio.loft.dozing:not([data-active=cat],[data-active=toast]) .p-toast{animation:none}
+  .studio.loft.dozing:not([data-active=cat],[data-active=toast]) .scene .p-toast .slice{
+    animation:gj-settle 5.9s 2.4s ease-in-out 1
+  }
+  .studio.loft.dozing:not([data-active=cat],[data-active=toast]) .scene .p-cat .slice{
+    animation:gj-breathe 5.4s .15s ease-in-out 1;transform:scale(1.01,.98) rotate(-1deg)
+  }
+  .studio.loft.dozing:not([data-active=cat]) .scene .p-cat::after{animation-iteration-count:1}
+  @keyframes gj-settle{19%,38%{transform:skewX(-2.4deg) scale(1.01,.982)}65%,100%{transform:none}}
+  @keyframes gj-breathe{20%,34%{transform:skewX(1.4deg) scale(1.012,.963)}}
+  .loft:not(.adjusting) .venetian b{transition:top .53s cubic-bezier(.2,.8,.2,1),scale .3s ease}
+  .loft:not(.adjusting) .lounge::before,.loft:not(.adjusting) .p-couch::after{transition:opacity .4s ease}
+  .loft:not(.adjusting):has(.blind-grip:focus-visible) .venetian b{scale:1 .84}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .loft:not(.adjusting):has(.blind-grip:hover) .venetian b{scale:1 .82}
+  .loft:not(.adjusting):has(.blind-grip:hover) .cord::after{transform-origin:50% 0;animation:gj-string .72s ease-out}
+  .loft:not(.adjusting):has(.blind-grip:hover) .day .lounge::before{opacity:calc(.64 + var(--leak))}
+  .loft:not(.adjusting):has(.blind-grip:hover) .scene .p-couch::after{opacity:calc(.36 + var(--leak))}
+  @keyframes gj-string{24%{rotate:-19deg}52%{rotate:15deg}78%{rotate:-4deg}}
+}

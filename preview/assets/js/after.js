@@ -134,7 +134,8 @@ window.portfolio.mount(signal => {
     // Rebuild the underlying disclosure on reload, leaving the modal to navigation.js.
     const wantsLog = !layer && location.hash === viewLog.hash;
     const gaming = wantsLog || layer?.trigger === viewLog.id;
-    const hash = gaming ? "#track-play" : location.hash;
+    const cafeReturn = initial && history.state?.portfolioPosition?.id === "after-cafe";
+    const hash = gaming ? "#track-play" : cafeReturn ? "#track-life" : location.hash;
     const track = tracks.find(item => hash === "#" + item.id);
     back.hidden = !track || !history.state?.fromStudio;
     if (!track) return;

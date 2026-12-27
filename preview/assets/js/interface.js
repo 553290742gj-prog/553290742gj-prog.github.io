@@ -7,7 +7,7 @@ window.portfolio.mount(signal=>{
   const board=find("#ui-board"), panel=find("#ui-panel");
   const mark=find("#ui-mark"), rules=find("#ui-rules"), link=find("#ui-more");
   const checkpoint=window.portfolio.progress("ui");
-  const model={tab:0, inspect:false, group:4, index:0, run:0, level:299, corrected:false, ...checkpoint.saved};
+  const model={tab:0, inspect:false, group:4, index:0, run:3, last:2, level:299, corrected:false, ...checkpoint.saved};
   const save=()=>checkpoint.save({...model});
   const historyUI=window.portfolio.workshopSnapshot();
   // A return visit may resume an in-progress task. A deliberate edit here starts
@@ -17,16 +17,14 @@ window.portfolio.mount(signal=>{
   const edited=key=>edits[key]===revision(key);
   const markEdit=key=>{edits[key]=revision(key)};
   const review={...historyUI.draw?.briefs};
-  // Recreate the local example if the visitor looked at another case first.
   function localOdds(){
-    const prior=historyUI.draw?.briefs?.X01;
-    if(!prior||prior.phase==="pending")return;
-    const weights=[model.corrected?50:60,30,20];
-    const same=prior.playerSite==="德国"&&prior.playerCap===3&&weights.every((v,i)=>v===prior.player[i]);
-    review.X01={...prior,local:true,site:"德国",weights,amount:model.corrected?100:110,
-      phase:same?"sent":model.corrected?"valid":"blocked"};
+    const draw=window.portfolio.drawSession(),s=draw.read();
+    if(s.receipt)return;
+    s.weights=[model.corrected?"50":"60","30","20"];
+    s.screen=model.corrected?"draft":"live";
+    review.X01=draw.store(s);
+    document.dispatchEvent(new Event("gj:draw-change"));
   }
-  if(edited("draw"))localOdds();
   let resumeTrack=edited("track")?null:historyUI.track;
   let resumeRace=edited("quest")?null:historyUI.quest;
   if(resumeRace)model.level=resumeRace.level;
@@ -41,7 +39,7 @@ window.portfolio.mount(signal=>{
   const bits=[
     ["Style Draw","中奖率合计 110%，能发吗？","把头奖从 60% 调到 50%，留意右端的红色斜线。","查阅测试记录","ai/style-draw.html#test-log",
       [["记录","我保留了 14 条测试需求的原始编号。试试切到断网，再点重试，筛选条件会保留。"],["校验","玩家端不会收到超额的奖池。右端的斜线标出超出 100% 的部分。"]]],
-    ["Speechplay","两次都停在第二弯，差多远？","先点第 3 次，再选第 4 次，对照两个停点。","看木轨实物","projects/speechplay.html#decisions",
+    ["Speechplay","两次都停在第二弯，差多远？","虚线圈标出第 3 次停点，橙球停在第 4 次的位置。","看木轨实物","projects/speechplay.html#decisions",
       [["轨迹","以前要在两张照片上分别圈停点。现在橙球跟着回放走，虚线圈留在对照位置。"],["记录","同一组的五次示例记录按时间排。选中一条就能对照上一次，不必翻页。"]]],
     ["AR Pressure Quest","还差 1，苹果会动吗？","点一下加号。力度到 300，苹果会自动越过第一道杆。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
       [["门槛","刻线固定在 300，差值随输入变化。"],["反馈","看着苹果时，很容易错过角落里的数字。我把差值移到了苹果旁边。"]]]
@@ -202,7 +200,7 @@ window.portfolio.mount(signal=>{
       const sent=snap?.phase==="sent",pending=snap?.phase==="pending";
       const label=sent?"查看玩家端 V"+snap.version:pending?"核对发布回执":
         ({X01:snap?.phase==="valid"||(!snap&&model.corrected)?"继续核对草稿":"打开双端工作台",X02:"处理站点冲突",M02:"调整抽奖次数"})[id];
-      full.toggleAttribute("data-resume",!!snap&&!snap.local);
+      full.toggleAttribute("data-resume",!!snap);
       full.toggleAttribute("data-player",sent);
       taskDone(id!=="X01"||mode);
       // Only three of the requests have a dedicated interactive example.
@@ -269,7 +267,7 @@ window.portfolio.mount(signal=>{
     const stateTo=i=>{clearTimeout(busy);busy=0;mode=i;update()};
     adjust.onclick=()=>{
       model.corrected=adjust.dataset.reset!=="true";
-      markEdit("draw");localOdds();
+      localOdds();
       model.redo=true;
       model.revision=(model.revision||0)+1;
       update();save();
@@ -331,15 +329,21 @@ window.portfolio.mount(signal=>{
     path.ownerSVGElement.append(zoom);
     const choices=[...board.querySelectorAll(".u-takes button:not(.u-pin)")];
     const point=t=>path.getPointAtLength(t*length);
+    const reference=find(".u-last");
     const place=t=>{
       const v=point(t);
       find(".u-ball").setAttribute("transform",`translate(${v.x},${v.y})`);
       line.setAttribute("stroke-dasharray",`${t*length} ${length}`);
+      if(Number.isInteger(model.last)&&model.last!==model.run){
+        const marker=point(sample[model.last][0]*Math.min(1,position*1.23));
+        reference.setAttribute("cx",marker.x);reference.setAttribute("cy",marker.y);
+        zoom.style.opacity=position>=.995||!frame?"1":"0";
+      }
     };
     const replayButton=find(".u-run-info button");
     let frame=0,position=model.seek??1;
     function pause(){
-      cancelAnimationFrame(frame);frame=0;
+      cancelAnimationFrame(frame);frame=0;zoom.style.opacity="1";
       replayButton.innerHTML=icon("M6 5v14l13-7z")+(position<1?"继续":"回放");
     }
     function playFrom(progress){
@@ -422,7 +426,9 @@ window.portfolio.mount(signal=>{
     const suspend=()=>{if(document.hidden)hold()};
     document.addEventListener("visibilitychange",suspend);
     stop=()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",suspend)};
-    paint(false);
+    const demo=!model.sawPair&&!model.trackRev&&!resumeTrack&&!model.inspect&&!window.portfolio.lite()&&!quiet.matches&&!document.hidden;
+    model.sawPair=true;
+    paint(demo);
   }
 
   function levelUI(){
