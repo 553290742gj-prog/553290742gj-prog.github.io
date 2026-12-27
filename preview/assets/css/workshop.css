@@ -1223,18 +1223,3 @@ html:not([data-theme=dark]) .workshop[data-product=quest]:has([data-stage="2"]){
  .ws-guide>i{transition:left .21s var(--ease),top .21s var(--ease),width .21s var(--ease),height .21s var(--ease)}
 }
 @media(forced-colors:active){.ws-guide>i{outline:1px solid CanvasText}}
-
-.ws-bottom .ws-home{gap:0}
-.ws-home a{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
-.ws-home a:first-child{padding-right:clamp(10px,1.4vw,22px)}
-.ws-home a+a{position:relative;padding-left:clamp(10px,1.4vw,22px)}
-.ws-home a+a::before{content:"";position:absolute;left:0;height:1em;width:1px;background:var(--line)}
-@media(max-width:390px){
- .ws-bottom,.ws-bottom .ws-home{flex-wrap:wrap}
- .ws-home a:first-child{padding-right:8px}
- .ws-home a+a{padding-left:8px}
-}
-@media(max-width:359px){
- .ws-bottom,[data-product=quest] .ws-bottom{display:grid;grid-template-columns:auto;gap:3px;padding-block:10px 25px}
- .ws-bottom #ws-go{justify-self:start}
-}

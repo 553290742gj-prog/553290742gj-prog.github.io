@@ -733,12 +733,3 @@ html:lang(zh-CN):not(.scrolled) .hero .headline a:not(:hover,:focus-visible){tra
 }
 
 #experience strong{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
-.cafe-note{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);width:fit-content;max-width:100%;margin-top:14px;line-height:1.55;font-size:.93em;font-weight:550;color:var(--ink)}
-.cafe-note img{width:clamp(66px,6vw,94px);height:auto;flex-shrink:0;border-radius:3px;transform:rotate(-3deg);box-shadow:0 1px 3px #32140525}
-.cafe-note small{display:block;color:var(--muted);font-size:max(.8em,12px);font-weight:400;margin-top:3px}
-.cafe-note .arrow{flex-shrink:0;width:1.12em;color:var(--accent)}
-.cafe-note:is(:hover,:focus-visible){color:var(--accent)}
-@media(prefers-reduced-motion:no-preference){
-  .cafe-note img{transition:transform .25s var(--ease)}
-  .cafe-note:is(:hover,:focus-visible) img{transform:rotate(0deg) translateY(-2px)}
-}
