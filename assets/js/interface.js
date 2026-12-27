@@ -7,7 +7,8 @@ window.portfolio.mount(signal=>{
   const board=find("#ui-board"), panel=find("#ui-panel");
   const mark=find("#ui-mark"), rules=find("#ui-rules"), link=find("#ui-more");
   const checkpoint=window.portfolio.progress("ui");
-  const model={tab:0, inspect:false, group:4, index:0, run:0, level:299, corrected:false, ...checkpoint.saved};
+  const firstRace=location.hash==="#ui"&&new URLSearchParams(location.search).get("demo")==="quest";
+  const model={tab:firstRace?2:0, inspect:false, group:4, index:0, run:3, last:2, level:299, corrected:false, ...checkpoint.saved};
   const save=()=>checkpoint.save({...model});
   const historyUI=window.portfolio.workshopSnapshot();
   // A return visit may resume an in-progress task. A deliberate edit here starts
@@ -17,19 +18,15 @@ window.portfolio.mount(signal=>{
   const edited=key=>edits[key]===revision(key);
   const markEdit=key=>{edits[key]=revision(key)};
   const review={...historyUI.draw?.briefs};
-  // Recreate the local example if the visitor looked at another case first.
   function localOdds(){
-    const prior=historyUI.draw?.briefs?.X01;
-    if(!prior||prior.phase==="pending")return;
-    const weights=[model.corrected?50:60,30,20];
-    const same=prior.playerSite==="德国"&&prior.playerCap===3&&weights.every((v,i)=>v===prior.player[i]);
-    review.X01={...prior,local:true,site:"德国",weights,amount:model.corrected?100:110,
-      phase:same?"sent":model.corrected?"valid":"blocked"};
+    const draw=window.portfolio.drawSession(),s=draw.read();
+    if(s.receipt)return;
+    s.weights=[model.corrected?"50":"60","30","20"];
+    s.screen=model.corrected?"draft":"live";
+    review.X01=draw.store(s);
+    document.dispatchEvent(new Event("gj:draw-change"));
   }
-  if(edited("draw"))localOdds();
   let resumeTrack=edited("track")?null:historyUI.track;
-  let resumeRace=edited("quest")?null:historyUI.quest;
-  if(resumeRace)model.level=resumeRace.level;
   if(resumeTrack&&!resumeTrack.edit){
     model.run=resumeTrack.run;
     model.last=resumeTrack.compare?resumeTrack.prior:null;
@@ -41,10 +38,10 @@ window.portfolio.mount(signal=>{
   const bits=[
     ["Style Draw","中奖率合计 110%，能发吗？","把头奖从 60% 调到 50%，留意右端的红色斜线。","查阅测试记录","ai/style-draw.html#test-log",
       [["记录","我保留了 14 条测试需求的原始编号。试试切到断网，再点重试，筛选条件会保留。"],["校验","玩家端不会收到超额的奖池。右端的斜线标出超出 100% 的部分。"]]],
-    ["Speechplay","两次都停在第二弯，差多远？","先点第 3 次，再选第 4 次，对照两个停点。","看木轨实物","projects/speechplay.html#decisions",
+    ["Speechplay","两次都停在第二弯，差多远？","虚线圈标出第 3 次停点，橙球停在第 4 次的位置。","看木轨实物","projects/speechplay.html#decisions",
       [["轨迹","以前要在两张照片上分别圈停点。现在橙球跟着回放走，虚线圈留在对照位置。"],["记录","同一组的五次示例记录按时间排。选中一条就能对照上一次，不必翻页。"]]],
-    ["AR Pressure Quest","还差 1，苹果会动吗？","点一下加号。力度到 300，苹果会自动越过第一道杆。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
-      [["门槛","刻线固定在 300，差值随输入变化。"],["反馈","看着苹果时，很容易错过角落里的数字。我把差值移到了苹果旁边。"]]]
+    ["AR Pressure Quest","森林赛道，299 能走多远？","点「走一段」。到了横杆前，再把力度调到 300。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
+      [["力度","300 是越障值。刻线左边能慢走，右边力度越大，走得越快。"],["反馈","盯着赛道时容易错过角落里的数字。我把差值放在角色旁，只在障碍前提示。"]]]
   ];
   const sheets=[[["G07","穿搭测试的第一版"],["G01","四档奖品的年末转盘"],["G02","连续签到七天"],["G03","每天两次刮刮卡"],["G04","三人拼团开奖"],["G05","一场活动抽五次"],["G06","先集齐三位好友"],["G08","每天一个盲盒"]],[["M02","活动进行中，把一次改成两次"],["M01","只追加头奖库存"]],[["M03","同一转盘，换一个站点"],["M04","从澳大利亚到爱尔兰"]],[["X02","一个活动同时指定了两个站点"]],[["X01","德国站双 12 转盘"]]];
   const names=["新建","修改","复用","追问","拦截"];
@@ -96,7 +93,25 @@ window.portfolio.mount(signal=>{
     const state=find(".u-state");
     if(state)find(".u-app-title").after(state);
   }
+  let raceFiles,ready=false,request=0;
+  function prepareRace(){
+    return raceFiles??=window.portfolio.prepareRace().then(()=>{
+      ready=typeof window.portfolio.pressureGame==="function";
+      return ready;
+    }).catch(()=>{raceFiles=null;return false});
+  }
+  if(!window.portfolio.lite()&&window.IntersectionObserver){
+    const near=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){near.disconnect();prepareRace()}
+    },{rootMargin:"360px"});
+    near.observe(host);
+    signal.addEventListener("abort",()=>near.disconnect(),{once:true});
+  }
+  for(const event of ["pointerenter","focus"])listen(tabs[2],event,prepareRace);
   function select(n){
+    const id=++request;
+    board.removeAttribute("aria-busy");
+    mark.disabled=false;
     stop();stop=()=>{};
     model.tab=n;
     const item=bits[n];
@@ -126,6 +141,20 @@ window.portfolio.mount(signal=>{
     full.href="ui.html#"+["draw","track","quest"][n];
     full.dataset.origin=link.dataset.origin="首页 · "+tabs[n].firstChild.textContent;
     full.querySelector("span").textContent=["打开双端工作台","继续回放与换轨","进入完整赛道"][n];
+    if(n===2&&!ready){
+      mark.disabled=true;
+      rules.hidden=true;
+      board.setAttribute("aria-busy","true");
+      board.innerHTML='<div class="u-loading" role="status">正在加载赛道…</div>';
+      prepareRace().then(ok=>{
+        if(signal.aborted||request!==id)return;
+        if(ok){select(2);return}
+        board.removeAttribute("aria-busy");
+        board.firstElementChild.innerHTML='赛道暂时没加载出来。<button type="button">重试</button>';
+        board.querySelector("button").onclick=()=>select(2);
+      });
+      return;
+    }
     [consoleUI,teacherUI,levelUI][n]();
     setupTips(item);
     annotate();
@@ -202,7 +231,7 @@ window.portfolio.mount(signal=>{
       const sent=snap?.phase==="sent",pending=snap?.phase==="pending";
       const label=sent?"查看玩家端 V"+snap.version:pending?"核对发布回执":
         ({X01:snap?.phase==="valid"||(!snap&&model.corrected)?"继续核对草稿":"打开双端工作台",X02:"处理站点冲突",M02:"调整抽奖次数"})[id];
-      full.toggleAttribute("data-resume",!!snap&&!snap.local);
+      full.toggleAttribute("data-resume",!!snap);
       full.toggleAttribute("data-player",sent);
       taskDone(id!=="X01"||mode);
       // Only three of the requests have a dedicated interactive example.
@@ -269,7 +298,7 @@ window.portfolio.mount(signal=>{
     const stateTo=i=>{clearTimeout(busy);busy=0;mode=i;update()};
     adjust.onclick=()=>{
       model.corrected=adjust.dataset.reset!=="true";
-      markEdit("draw");localOdds();
+      localOdds();
       model.redo=true;
       model.revision=(model.revision||0)+1;
       update();save();
@@ -331,15 +360,21 @@ window.portfolio.mount(signal=>{
     path.ownerSVGElement.append(zoom);
     const choices=[...board.querySelectorAll(".u-takes button:not(.u-pin)")];
     const point=t=>path.getPointAtLength(t*length);
+    const reference=find(".u-last");
     const place=t=>{
       const v=point(t);
       find(".u-ball").setAttribute("transform",`translate(${v.x},${v.y})`);
       line.setAttribute("stroke-dasharray",`${t*length} ${length}`);
+      if(Number.isInteger(model.last)&&model.last!==model.run){
+        const marker=point(sample[model.last][0]*Math.min(1,position*1.23));
+        reference.setAttribute("cx",marker.x);reference.setAttribute("cy",marker.y);
+        zoom.style.opacity=position>=.995||!frame?"1":"0";
+      }
     };
     const replayButton=find(".u-run-info button");
     let frame=0,position=model.seek??1;
     function pause(){
-      cancelAnimationFrame(frame);frame=0;
+      cancelAnimationFrame(frame);frame=0;zoom.style.opacity="1";
       replayButton.innerHTML=icon("M6 5v14l13-7z")+(position<1?"继续":"回放");
     }
     function playFrom(progress){
@@ -422,69 +457,44 @@ window.portfolio.mount(signal=>{
     const suspend=()=>{if(document.hidden)hold()};
     document.addEventListener("visibilitychange",suspend);
     stop=()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",suspend)};
-    paint(false);
+    const demo=!model.sawPair&&!model.trackRev&&!resumeTrack&&!model.inspect&&!window.portfolio.lite()&&!quiet.matches&&!document.hidden;
+    model.sawPair=true;
+    paint(demo);
   }
 
   function levelUI(){
-    board.innerHTML=`<div class="u-game">
-      <div class="u-field"><div class="u-field-head"><strong>01　森林越栏</strong><span>启动值 300</span></div>
-        <div class="u-course">${pin(2)}<img alt="森林越栏的第一道横杆" width="360" height="278" src="assets/ar/first-forest.webp?v=4622b3d205" decoding="async"><i class="u-shadow"></i><i class="u-apple"></i><span class="u-bubble" aria-hidden="true"></span></div>
-      </div>
-      <div class="u-gauge">
-        <p><label for="u-input">力度</label><output for="u-input"></output><span class="sr-only" role="status"></span><button type="button" class="u-threshold"></button></p>
-        <div class="u-meter">${pin(1)}
-          <button type="button" aria-label="力度减 1">${icon("M5 12h14")}</button>
-          <div><input id="u-input" type="range" min="0" max="450" step="1"><i aria-hidden="true"></i></div>
-          <button type="button" aria-label="力度加 1">${icon("M5 12h14M12 5v14")}</button>
-        </div>
-      </div></div>`;
-    const input=find("#u-input"), game=find(".u-game"), jump=find(".u-threshold");
-    const [minus,plus]=board.querySelectorAll(".u-meter button:not(.u-pin)");
-    const courseNames=["森林越栏","城市开路","海湾航行"];
-    const fieldHeading=find(".u-field-head strong");
-    const set=(n,initial=false)=>{
-      if(!initial){markEdit("quest");resumeRace=null;model.raceRev=(model.raceRev||0)+1}
-      full.toggleAttribute("data-resume",!!resumeRace);
-      model.level=Math.min(450,Math.max(0,n));
-      const ok=model.level>=300;
-      game.classList.toggle("u-clear",ok);
-      game.classList.toggle("u-near",!ok&&model.level>=280);
-      let button=ok?"从第一道杆后继续":"进入完整赛道";
-      const previous=resumeRace?Math.floor(resumeRace.points[resumeRace.index]*100):0;
-      if(resumeRace){
-        const course=["森林","城市","海湾"][resumeRace.index];
-        button=previous===100?"查看"+course+"终点":"继续"+course+"赛道"+(previous?" · "+previous+"%":"");
-      }
-      const continuing=resumeRace&&(resumeRace.index!==0||previous!==(ok?36:0));
-      fieldHeading.textContent=continuing?"森林越栏 · 试力度":"01　森林越栏";
-      taskDone(ok||previous>0||continuing);
-      full.querySelector("span").textContent=button;
-      input.value=String(model.level);
-      input.style.setProperty("--level",model.level/4.5+"%");
-      const status=ok?"已越过第一道杆":"还差 "+(300-model.level);
-      find(".u-gauge [role=status]").textContent=status;
-      find(".u-field-head span").textContent=ok?"已过 1 / 3 道杆":"启动值 300";
-      find(".u-bubble").textContent=ok?"已越栏":status;
-      input.setAttribute("aria-valuetext",model.level+"，"+status);
-      find("output").value=model.level;
-      plus.disabled=model.level===450;minus.disabled=model.level===0;
-      jump.textContent=ok?"回到 299":"调到 300";
-      find("#ui-question").textContent=ok?"越过第一道杆了":model.level===299?bits[2][1]:"离启动还差 "+(300-model.level);
-      find("#ui-intent").textContent=ok?"这里自动示范一次。进赛道后按住推进，松手就停。":
-        model.level===299?bits[2][2]:"还差 "+(300-model.level)+" 才能启动。点「调到 300」试试。";
-      if(continuing){
-        const {index,gates}=resumeRace;
-        const gate=index===1?gates?.findIndex(v=>v>0&&v<1):-1;
-        find("#ui-question").textContent=courseNames[index]+(previous===100?"，已到终点":previous?"，上次走了 "+previous+"%":"，刚到起点");
-        find("#ui-intent").textContent=(gate>=0?"第 "+(gate+1)+" 道路障还没完全推开。":"可以回到上次的位置。")+"在这里调力度，就从森林开始。";
-      }
-    };
-    jump.onclick=()=>{set(model.level<300?300:299);save()};
-    plus.onclick=()=>{set(model.level+1);save()};
-    minus.onclick=()=>{set(model.level-1);save()};
-    input.oninput=()=>set(input.valueAsNumber);
-    input.onchange=save;
-    set(model.level,true);
+    const journal=window.portfolio.progress("ui-showcase","ui.html");
+    let race;
+    function commit(){
+      if(!race)return;
+      const book=journal.saved||{};
+      book.quest=race.read();
+      const revisions=book.revisions??={};
+      revisions.quest=(revisions.quest||0)+1;
+      journal.save(book);
+      model.level=book.quest.level;
+      save();
+    }
+    function notify(s,{done,waiting,name,percent,edge,ok,which,last,hold}){
+      const short=name.slice(0,2);
+      taskDone(percent>0||ok);
+      full.setAttribute("data-resume","");
+      full.querySelector("span").textContent=done?"查看"+short+"终点":percent?
+        "继续"+short+"赛道 · "+percent+"%":"进入完整赛道";
+      find("#ui-question").textContent=done?name+"，抵达终点":short+"赛道，299 能走多远？";
+      const tip=done&&s.points.every(x=>x===1)?"三关都过了。点「从头再玩」，可以换一种力度试试。":done?"换一关试试。三条赛道上的障碍都需要至少 300 的力度。":
+        waiting?(hold?"按住别松手，另一根手指把力度调到 300。":"停在"+edge+"前了。调到 300，再试一次。"):
+        which>=0?["现在可以越栏了。继续推进，看看苹果怎么起跳。","继续推，等两边的挡板完全打开，车才会往前走。","继续推进，小船会从浮标之间的缺口绕过去。"][s.index]:
+        s.level===0?"力度为 0，角色停下了。试试向右拖动滑杆。":
+        last?"最后一段没有障碍了，轻轻推进就能到终点。":
+        ok?"力度越大，速度越快。试试在"+edge+"前降到 299。":
+        "点「走一段」。到了"+edge+"前，再把力度调到 300。";
+      find("#ui-intent").textContent=tip;
+    }
+    race=window.portfolio.pressureGame({mini:true,frame:board,old:journal.saved?.quest,
+      label:pin,save:commit,notify});
+    commit();
+    stop=()=>{commit();race.dispose()};
   }
   tabs.forEach((button,n)=>{
     button.onclick=()=>{if(model.tab!==n){select(n);save()}};
@@ -494,7 +504,7 @@ window.portfolio.mount(signal=>{
       e.preventDefault();tabs[to].focus({preventScroll:true});tabs[to].click();
     };
   });
-  window.portfolio.swipeTabs?.(board,".u-meter",dir=>{
+  window.portfolio.swipeTabs?.(board,".u-meter,.q-buttons",dir=>{
     tabs[(model.tab+dir+tabs.length)%tabs.length].click();
   },signal);
   mark.onclick=()=>{

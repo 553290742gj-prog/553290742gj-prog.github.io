@@ -503,16 +503,7 @@
 }
 
 /* 03 · AR Pressure Quest. Keep the reading and the next move near the player. */
-.quest-pad{
- --pine:#175e48;--mint:#91d8b7;--sun:#ffce66;--q-dark:#103e32;--q-ink:#183f33;--q-muted:#476055;
- --q-margin:clamp(26px,3.2vw,52px);--q-g:clamp(18px,2.55svh,34px);
- display:grid;grid-template-columns:55% 1fr;color:var(--q-ink);background:#fffcf2
-}
-.q-header,.q-route,.q-levels,.q-input>div,.q-input label,.q-eyebrow,.q-buttons{display:flex;align-items:center}
-.q-header,.q-eyebrow,.q-input>div{justify-content:space-between}
-.q-sky{--tint:#d1e1be;--sky:#f2f2d4;--land:#b3ce9f;display:flex;flex-direction:column;overflow:clip;position:relative;isolation:isolate;padding:var(--q-g) var(--q-margin)}
-.q-sky[data-stage="1"]{--tint:#f8dfaf;--sky:#fffae5;--land:#efc582}
-.q-sky[data-stage="2"]{--tint:#c1e6ec;--sky:#eaf9fc;--land:#8fcedd}
+.quest-pad{display:grid;grid-template-columns:55% 1fr;--q-margin:clamp(26px,3.2vw,52px);--q-g:clamp(18px,2.55svh,34px)}
 .q-header{position:relative;z-index:1;gap:10px}
 .q-header b{display:block;font-size:clamp(20px,1.8vw,29px);letter-spacing:-.03em}
 .q-header span{display:block;margin-top:5px;font-size:14px;line-height:1.5}
@@ -520,41 +511,9 @@
 .q-header button svg{width:15px;height:15px;stroke-width:2.8}
 .q-field{position:relative;flex:auto;display:grid;grid-template-columns:100%;place-items:center;min-height:0}
 .q-plate{position:relative;width:clamp(380px,60svh,710px);max-width:112%;aspect-ratio:5/4;pointer-events:none;user-select:none}
-.q-plate>img{width:100%;height:100%;clip-path:inset(0 10%);object-fit:contain;filter:drop-shadow(0 16px 14px #1036332e)}
-/* Align the six original AR gate leaves with the three pairs of concrete stops.
-   The striped backing remains a solid obstacle before (or without) image decode. */
-.q-gates,.q-barrier,.q-barrier i,.q-barrier i::before,.q-barrier img{position:absolute;pointer-events:none}
-.q-gates{inset:0}
-.q-gates[hidden]{display:none}
-.q-barrier{width:100%;height:4.96%;translate:0 -50%;--split:0%}
-.q-barrier i{top:0;width:11%;height:100%;filter:drop-shadow(0 2px 1px #26232c57)}
-.q-barrier i:first-child{right:49.93%;transform:translateX(calc(-1 * var(--split)))}
-.q-barrier i:last-child{left:49.93%;transform:translateX(var(--split))}
-.q-barrier i:not(.ready)::before{content:"";inset:0;border-radius:8%;background:repeating-linear-gradient(116deg,#e96741 0 15%,#fff7de 15% 30%);box-shadow:inset 0 -3px #7e361844}
-.q-barrier i:not(.ready) img{visibility:hidden}
-.q-barrier img{width:225%;height:auto;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%)}
-.q-sky[data-stage="1"] .q-pawn{width:8.2%}
-/* Put the message by the passenger door, clear of the moving right barrier. */
-.q-sky[data-stage="1"] .q-signal{translate:0 -30%;transform-origin:left 30%;border-radius:5px 15px 15px 15px}
-.q-sky[data-stage="1"] .q-shade{width:6.5%;height:6%;opacity:.4}
-.quest-pad.at-gate[data-press=ok]:not(.is-paused) .q-signal{color:#fffdf3;background:#95380f;border-color:#ffeaca}
-.quest-pad.at-gate[data-press=ok]:not(.is-paused) .q-feedback{color:#923405}
-.q-shade,.q-pawn,.q-signal{position:absolute;pointer-events:none}
-.q-shade{width:9%;height:5%;translate:-50% -30%;border-radius:50%;background:#20231c;filter:blur(3px)}
-.q-pawn{width:9.8%;aspect-ratio:1;filter:drop-shadow(0 1px 1px #50220350)}
-.q-pawn svg{display:block;width:100%;height:100%;stroke:none;fill:initial}
-.q-signal{translate:0 -100%;padding:7px 14px;background:var(--q-dark);color:#fffee9;font-weight:650;font-size:15px;white-space:nowrap;
- border:2px solid #fffdeb;border-radius:18px 18px 18px 3px;box-shadow:0 4px 12px #0b271a26;transform-origin:left bottom}
-.q-signal.on-left{border-radius:18px 18px 3px 18px;translate:-100% -100%;transform-origin:right bottom}
-.quest-pad[data-press=low] .q-signal{background:#ffe18f;color:#553409}
-.is-paused .q-pawn{filter:saturate(.45)}
 .q-route{position:relative;gap:16px;padding-block:8px}
 .q-home{display:grid;place-items:center;background:var(--q-dark);color:white;width:32px;height:32px;border-radius:50%}
 .q-home svg{width:17px;height:17px}
-.q-distance{flex:1;position:relative;border-radius:12px;height:9px;background:#fcfff4}
-.q-distance b{display:block;background:var(--pine);height:100%;border-radius:10px}
-.q-distance i{position:absolute;top:50%;translate:-50% -50%;width:15px;height:15px;background:#eaffee;border:3px solid var(--pine);z-index:1;border-radius:50%}
-.q-distance i.lit{background:var(--sun)}
 .q-route strong{text-align:right;min-width:2.8em;font:700 20px/1 Arial}
 .q-finished{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;isolation:isolate}
 .q-finished:before{content:"";position:absolute;width:min(330px,95%);height:min(218px,98%);background:#fffcf2f5;box-shadow:0 12px 44px #0e331f29;border-radius:24px;z-index:-1}
@@ -572,33 +531,15 @@
 .q-levels button[aria-pressed=true] img{translate:0 -3px}
 .q-levels .is-done span{position:absolute;right:6px;top:6px;display:grid;place-items:center;background:var(--pine);color:white;border-radius:50%;width:20px;height:20px}
 .q-levels button:not(.is-done) span{display:none}
-.q-input,.q-controls{position:relative}
 .q-input{border-top:1px solid #dfe2d1;padding-top:var(--q-g)}
 .q-input label{font-size:17px;font-weight:650;gap:7px}
 .q-input label svg{color:#965313;fill:var(--sun)}
 .q-input output{font-size:18px;font-weight:700;color:var(--pine)}
-.quest-pad[data-press=low] output{color:#8f4b0c}
 .q-dial{gap:12px;margin-top:12px}
 .q-dial button{background:#edf0de;width:44px;height:44px;border-radius:50%;color:var(--pine)}
 .q-dial svg{stroke-width:2.3}
-.q-scale{position:relative;flex:1;min-width:0;height:44px;display:grid;align-items:center;--thumb:28px;--line:calc(66.6667% - var(--thumb) / 6)}
-.q-scale::before,.q-scale>span{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);border-radius:12px;height:10px;background:#dbe7de;pointer-events:none}
-.q-scale::before{background:linear-gradient(90deg,#d8e6da 0 66.6%,var(--mint) 66.6%)}
-.q-scale>span{right:calc(100% - var(--value));background:var(--pine)}
-.q-scale::after{content:"";position:absolute;left:var(--line);bottom:0;translate:-50% 0;width:9px;height:6px;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--pine);pointer-events:none}
-.q-scale input{z-index:1;position:relative;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;accent-color:var(--pine);touch-action:pan-y}
-.q-scale input::-webkit-slider-thumb{appearance:none;width:var(--thumb);height:var(--thumb);background:var(--sun);border-radius:50%;border:3px solid #184d3d;box-shadow:0 2px 5px #14281224}
-.q-scale input::-moz-range-thumb{width:22px;height:22px;background:var(--sun);border-radius:50%;border:3px solid #184d3d}
 .q-input p{position:relative;margin:-2px 56px 0;display:flex;justify-content:space-between;align-items:center;color:var(--q-muted);font-size:13px;height:37px}
 .q-input [data-limit]{position:absolute;left:calc(66.67% - 5px);translate:-50%;color:var(--pine);font-weight:650;white-space:nowrap;padding-inline:8px}
-.q-buttons{gap:12px}
-.q-buttons button{gap:8px;height:54px;justify-content:center;flex:1;border-radius:18px;font-weight:650;font-size:16px}
-.q-buttons button:disabled{opacity:.7}
-.q-buttons [data-drive]{flex:1.2;position:relative;background:var(--pine);color:white;box-shadow:0 3px 0 #0d392c}
-.q-buttons [data-drive]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.q-buttons [data-drive] svg{color:var(--sun);stroke-width:2.2}
-.q-buttons [data-once]{color:var(--pine);border:1px solid #97b5a4;background:#edf6e8}
-.quest-pad.is-running [data-drive]{translate:0 2px;box-shadow:0 1px 0 #0d392c}
 @media(min-width:820px) and (max-height:800px){
  .quest-pad{--q-g:16px}
  .q-side{padding-block:25px}
@@ -752,7 +693,7 @@
 #ws-frame .sd-pool .ws-pin,#ws-frame .sd-seed .ws-pin,
 #ws-frame .t-history .ws-pin,#ws-frame .t-plan .ws-pin{left:-18px;top:-12px}
 #ws-frame .sd-seed .ws-pin{top:27px}
-#ws-frame .sd-device .ws-pin{left:12px;top:12px}
+#ws-frame .sd-device .ws-pin{left:-12px;top:12px}
 #ws-frame .t-surface .ws-pin{left:1px;top:0}
 #ws-frame .q-input .ws-pin{left:-15px;top:-15px}
 #ws-frame .q-controls .ws-pin{left:-15px;top:-13px}
@@ -1030,56 +971,16 @@
 .t-map .t-peer[data-overlap] circle:first-child{stroke:#fff}
 .ws-board .t-map .t-peer{pointer-events:none}
 
-/* Separate course hues use the colours of the original scenery. */
-.quest-pad[data-stage="1"]{
- --pine:#304d69;--mint:#9ac7df;--sun:#ffd268;--q-dark:#243b4e;--q-ink:#263848;--q-muted:#485866;
- background:#fcfbf5;
-}
-.quest-pad[data-stage="2"]{
- --pine:#09667b;--mint:#81d4d7;--sun:#ffd076;--q-dark:#104958;--q-ink:#103e4c;--q-muted:#3c5c63;
- background:#f8fcfa;
-}
 #ws-article:has(.quest-pad[data-stage="1"]){--active:#304d69}
 #ws-article:has(.quest-pad[data-stage="2"]){--active:#09667b}
 .q-levels button[aria-pressed=true],.q-header span{color:var(--q-dark)}
 .q-levels button:hover img{filter:none}
 .q-levels .is-done span{background:var(--q-dark)}
-.q-buttons [data-drive]:enabled{box-shadow:0 3px var(--q-dark)}
-.q-buttons [data-once]:enabled{background:color-mix(in srgb,var(--mint) 16%,white);border-color:color-mix(in srgb,var(--pine) 49%,white)}
-.q-buttons [data-drive]:disabled,.q-buttons [data-once]:disabled,.q-dial button{
- background:color-mix(in srgb,var(--pine) 10%,white);color:color-mix(in srgb,var(--q-ink) 80%,white);box-shadow:none
-}
-.q-buttons [data-drive]:disabled svg{color:currentColor}
-.quest-pad[data-motion=step] [data-once]:disabled,.quest-pad[data-motion=hold] [data-drive]:enabled{
- background:var(--q-dark);color:white;box-shadow:inset 0 1px 4px #07212342
-}
-.quest-pad[data-press=ok] .q-scale>span{background:var(--pine)}
-.q-scale input::-webkit-slider-thumb{border-color:var(--q-dark)}
-.q-scale input::-moz-range-thumb{border-color:var(--q-dark)}
-.q-input .q-dial button:active:enabled{background:var(--mint)}
-.q-input [data-limit]{touch-action:manipulation}
-.q-sky[data-stage="0"] .q-pawn svg{transform-origin:50% 92%}
-.q-sky[data-stage="1"] .q-pawn svg{transform-origin:50% 2%}
-.quest-pad.at-gate .q-signal{overflow:hidden}
-.quest-pad.at-gate .q-signal::after{
- content:"";position:absolute;bottom:0;inset-inline:0;height:4px;
- background:var(--sun);transform-origin:left;transform:scaleX(var(--gate-progress,0))
-}
 @media(prefers-reduced-motion:no-preference){
- .q-sky[data-stage="2"] .q-pawn::before,.q-sky[data-stage="2"] .q-pawn::after{
-   content:"";position:absolute;z-index:-1;top:57%;width:18%;height:90%;border-radius:50%;
-   border-left:2px solid #ffffffef;opacity:0;transform-origin:center top;rotate:20deg;
- }
- .q-sky[data-stage="2"] .q-pawn::before{left:20%}
- .q-sky[data-stage="2"] .q-pawn::after{right:20%;rotate:-20deg;border-left:0;border-right:2px solid #ffffffef}
- .is-running .q-sky[data-stage="2"] .q-pawn::before,.is-running .q-sky[data-stage="2"] .q-pawn::after{
-   animation:q-wake .65s ease-out infinite;
- }
  .q-levels button:enabled:hover img{translate:0 -3px}
  .q-levels button:enabled:active{scale:.98}
  .quest-pad .q-scale input:active::-webkit-slider-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 52%,transparent)}
 }
-@keyframes q-wake{from{opacity:0;scale:1 .45}30%{opacity:.92}to{opacity:0;scale:1.4 1.2;translate:0 42%}}
 @media(max-width:819px){
  .q-plate{width:min(92vw,44svh,430px)}
  .q-signal{padding:5px 9px}
@@ -1141,3 +1042,42 @@ html[data-theme=dark] .workshop[data-product=quest]:has([data-stage="1"]){--ws-c
 html[data-theme=dark] .workshop[data-product=quest]:has([data-stage="2"]){--ws-color:#94dfeb}
 html:not([data-theme=dark]) .workshop[data-product=quest]:has([data-stage="1"]){--ws-color:#304d69}
 html:not([data-theme=dark]) .workshop[data-product=quest]:has([data-stage="2"]){--ws-color:#09667b}
+
+/* The magnifier opens only when the two traces have landed. */
+.t-map .stop-inset{transform-box:fill-box}
+.t-player output,.t-bar-text,.t-legend{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .t-chart button,.t-chart button>span,.t-chart b,.t-legend span{transition:background-color .2s,color .2s,box-shadow .2s}
+  .t-chart button[aria-pressed=true] i::after{animation:t-select .34s var(--ease)}
+  @keyframes t-select{from{scale:.55;opacity:.3}65%{scale:1.24}}
+}
+
+/* A gate moves with the force applied, including a stopped half-open gate. */
+.q-departure{position:absolute;object-fit:contain;max-width:none;pointer-events:none;clip-path:inset(0 10%)}
+
+/* In-context design notes. Keep the prototype usable underneath. */
+.ws-guide{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;color:var(--active)}
+.ws-board .ws-guide>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.25;opacity:.72}
+.ws-guide>i{position:absolute;outline:1px solid color-mix(in srgb,var(--active) 73%,transparent);box-shadow:0 0 0 2px #fff9;border-radius:3px}
+.ws-guide>i::before,.ws-guide>i::after{content:"";position:absolute;width:5px;height:5px;background:#fff;border:1px solid currentColor}
+.ws-guide>i::before{left:-3px;top:-3px}
+.ws-guide>i::after{bottom:-3px;right:-3px}
+.ws-board:has(.ws-guide:not([hidden])) #ws-frame [data-noted]{outline:none}
+.ws-dots button[aria-pressed=true]{font-weight:700}
+.ws-dots button:focus-visible,.ws-board .ws-pin:focus-visible,.ws-board .sd-meter:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+.ws-board .sd-meter{cursor:help}
+.ws-board .sd-meter:before{content:"";position:absolute;inset:-7px -20% -7px 0;z-index:1}
+@media(hover:hover){
+ .ws-board .sd-meter:hover .chance-limit{text-decoration:underline;text-underline-offset:2px}
+ .ws-dots button:hover{color:var(--active)}
+}
+@media(max-width:374px){
+ .ws-board #ws-comments{padding-block:1px;grid-template-columns:auto minmax(0,1fr) 33px;gap:3px}
+ .ws-board #ws-comments>button{width:33px}
+ .ws-board .ws-dots button{min-width:27px}
+ .ws-board #ws-comments p{font-size:12px;line-height:1.25}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ws-guide>i{transition:left .21s var(--ease),top .21s var(--ease),width .21s var(--ease),height .21s var(--ease)}
+}
+@media(forced-colors:active){.ws-guide>i{outline:1px solid CanvasText}}

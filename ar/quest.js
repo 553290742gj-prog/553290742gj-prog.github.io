@@ -1,10 +1,10 @@
 import {asset,clip} from './viewer.js?v=c175405c8e';
 import {icon,repeat,action as b,find,all,safe,message,bindDrag,xy} from './ui.js?v=c175405c8e';
-import {Course} from './course.js?v=c175405c8e';
+import {Course} from './course.js?v=4c573b7073';
 const levels=[
- {file:'forest',name:'森林越栏',kind:'唇力',what:'苹果',how:'翻过三道横杆',tips:'按住推进，苹果会自动跃过横杆。松开就会停下，可以分几次通过。',medal:'小猫'},
- {file:'city',name:'城市开路',kind:'舌力',what:'小车',how:'推开三处路障',tips:'小车停在路障前时继续按住，两侧的挡板会沿轨道慢慢打开。',medal:'小狗'},
- {file:'sea',name:'海湾航行',kind:'呼吸',what:'小船',how:'左右绕开浮标',tips:'按住推进的同时左右转向。从左边的空隙穿过去，再驶向右边。',medal:'小鸟'}
+ {file:'forest',name:'森林越栏',kind:'唇力',what:'苹果',how:'翻过三道横杆',tips:'按住让苹果滚动。力度达到越障值，苹果才会在横杆前起跳。',medal:'小猫'},
+ {file:'city',name:'城市开路',kind:'舌力',what:'小车',how:'推开三处路障',tips:'让车头碰到路障，保持足够的力度。挡板完全打开后小车才会继续前进。',medal:'小狗'},
+ {file:'sea',name:'海湾航行',kind:'呼吸',what:'小船',how:'左右绕开浮标',tips:'力度达到越障值，再从左边的缺口穿过去。下一处在右边。',medal:'小鸟'}
 ];
 const image=(name,i,alt='')=>`<img draggable="false" src="${asset(name+'-'+i+'.webp')}" alt="${alt}">`;
 const no=i=>'0'+(i+1);
@@ -101,8 +101,8 @@ export class Quest {
   settings(){
     this.previous=this.page;this.resetKeys();
     this.render('settings',`<section class="controls-panel milk">
-      ${stageHeader('输入设置','按键的模拟读数达到启动阈值，角色就会前进。')}
-      <label for="threshold">启动阈值 <output id="threshold-label"></output></label>
+      ${stageHeader('输入设置','小力度能慢行，达到越障值就能过障碍。')}
+      <label for="threshold">越障值 <output id="threshold-label"></output></label>
       <input min="50" max="900" step="1" id="threshold" type="range" value="${this.threshold}">
       <label for="pressure">按住时的模拟读数 <output id="pressure-label"></output></label>
       <div class="range-wrap"><input min="0" max="1023" step="1" id="pressure" type="range" value="${this.sensitivity}"><i class="range-stop"></i></div>
@@ -124,7 +124,7 @@ export class Quest {
     find('#pressure-label').textContent=this.sensitivity;
     find('#pressure').value=this.sensitivity;find('#threshold').value=this.threshold;
     find('.range-stop').style.left=this.threshold/1023*100+'%';
-    find('#sense-result').textContent=pass?'达到阈值，可以推进':'低于阈值，原地等待';
+    find('#sense-result').textContent=pass?'可以越障':this.sensitivity?'可前进，越障还差 '+(this.threshold-this.sensitivity):'力度为 0，原地停下';
     find('#sense-result').classList.toggle('pass',pass);
     for(const elt of all('.controls-panel input'))elt.style.setProperty('--fill',100*(elt.value-elt.min)/(elt.max-elt.min)+'%');
     this.showToggles();
@@ -167,7 +167,7 @@ export class Quest {
         <span>播放示范</span>
       </button>
       ${b('pause',icon('stop')+' <span>暂停</span>','pause-button dim','暂停闯关')}
-      <div class="signal dim"><span class="sim-title">模拟压力</span><b class="value">0 <small>/ 1023</small></b><div class="gauge" aria-hidden="true"><i></i><span style="left:${this.threshold/10.23}%"></span></div><small class="threshold">启动阈值　${this.threshold}</small></div>
+      <div class="signal dim"><span class="sim-title">模拟压力</span><b class="value">0 <small>/ 1023</small></b><div class="gauge" aria-hidden="true"><i></i><span style="left:${this.threshold/10.23}%"></span></div><small class="threshold">越障值　${this.threshold}</small></div>
       <div class="stick">
         ${this.level===2?b('assist','辅助转向 <span></span>','toggle dim'):''}
         ${this.level===1?'<span class="rail-status dim">碰到路障时<br>保持输入</span>':b('left',icon('back'),'pad dim','向左移动')+b('right',icon('next'),'pad dim','向右移动')}
@@ -261,8 +261,9 @@ export class Quest {
     w.meter.style.transform='scaleX('+r.signal/1023+')';
     w.push.classList.toggle('lit',boost);
     w.meter.closest('.signal').classList.toggle('enough',raw>=this.threshold);
-    const clearing=this.level===1&&r.blocked,turn=this.level===2&&r.blocked&&!this.assist;
-    const status=clearing?'保持输入':turn?(r.side<0?'向左转':'向右转'):'推进中';
+    const weak=raw<this.threshold,waiting=r.blocked&&weak;
+    const clearing=this.level===1&&r.blocked&&!weak,turn=this.level===2&&r.blocked&&!weak&&!this.assist;
+    const status=waiting?'还差 '+(this.threshold-raw):weak?'慢行中':clearing?'保持输入':turn?(r.side<0?'向左转':'向右转'):'推进中';
     const caption=this.coast?'点击停止':r.boost?status:this.toggle?'点击推进':'按住推进';
     show(w.title,caption);
     const hint=this.coast?(turn?status:'再点一下停下'):this.toggle?'再次点击停下':this.level===2?'按住可左右滑动':boost?'松开即可停下':w.touch?'松手即可停下':'或按住空格键';
@@ -285,8 +286,10 @@ export class Quest {
       s=r.blocked?'前方有浮标，向'+side+'转再通过':'下一处缺口在'+side+'边';
       if(!r.boost&&r.blocked)s=this.toggle?'点推进，再按'+side+'键':'按住推进，同时往'+side+'滑';
     }
-    if(this.sensitivity<this.threshold)s='信号低于阈值，暂停后可调整输入';
-    show(w.help,s);w.help.classList.toggle('warn',turn||clearing||this.sensitivity<this.threshold);
+    if(this.sensitivity<this.threshold){
+      s=!this.sensitivity?'力度为 0，暂停后可调整输入':waiting?'越障还差 '+(this.threshold-this.sensitivity)+'，暂停后可调整输入':'可前进，越障需要 '+this.threshold+' 的力度';
+    }
+    show(w.help,s);w.help.classList.toggle('warn',turn||clearing||!this.sensitivity||(waiting&&this.sensitivity<this.threshold));
     if(r.done){this.times[this.i]=r.elapsed;this.win()}
   }
   resetKeys(){this.keyPower=this.steer=this.pointer=this.power=0;this.gamepad.clear();this.coast=false}

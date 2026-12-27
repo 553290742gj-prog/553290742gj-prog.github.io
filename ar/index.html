@@ -21,7 +21,7 @@
     @keyframes reading{to{transform:translateX(122%)}}
     @media(prefers-reduced-motion:reduce){#entry .rail:after{animation:none}#entry .arrival{transition:none}}
   </style>
-  <link rel="modulepreload" href="./main.js?v=c175405c8e">
+  <link rel="modulepreload" href="./main.js?v=91d4724c0d">
   <link rel="modulepreload" href="./viewer.js?v=c175405c8e">
   <link rel="modulepreload" href="./three.module.min.js">
   <link rel="modulepreload" href="./three.core.min.js">
@@ -50,8 +50,8 @@
         style(quest?'./quest.css?v=c175405c8e':'./guide.css?v=c175405c8e'),
         style('./reality.css?v=c175405c8e')
       ]).then(flags=>flags.every(Boolean));
-      link('modulepreload',quest?'./quest.js?v=c175405c8e':'./explore.js?v=c175405c8e');
-      if(quest)link('modulepreload','./course.js?v=c175405c8e');
+      link('modulepreload',quest?'./quest.js?v=207b253001':'./explore.js?v=c175405c8e');
+      if(quest)link('modulepreload','./course.js?v=4c573b7073');
       if(!/^ar(?:-|$)/.test(start))return;
       for(const file of ['./reality.js?v=c175405c8e','./lens.js?v=c175405c8e','./surface.js?v=c175405c8e'])link('modulepreload',file);
       const key=start.slice(3);
@@ -98,7 +98,7 @@
     const slow=setTimeout(()=>{info.textContent='网络有点慢，还在加载。也可以先看演示。';again.hidden=false},7000);
     const launch=async()=>{
       if(!(await window.arStylesReady))throw new Error('Styles unavailable');
-      await import('./main.js?v=c175405c8e');
+      await import('./main.js?v=91d4724c0d');
     };
     launch().catch(()=>{
       clearTimeout(slow);loading.dataset.error='';again.hidden=false;

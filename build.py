@@ -114,7 +114,7 @@ PROJECTS = [
             "tools": "Unity · Vuforia · Arduino · 薄膜压力传感器 · Blender",
             "role": "关卡建模、Unity 开发和传感器联调。新版沿用原工程，调整练习顺序、口型示范和力度反馈。",
             "feature": ("Arduino　/　Unity", "方向键的启动条件",
-                        "我把压力传感器接进 Unity，力度达到 300，方向键才生效。实机画面录于改版前，12 秒短片和网页试玩用的是优化后的三关。",
+                        "我把压力传感器接进 Unity，早期实机里力度到 300，方向键才生效。实机录像拍于改版前，12 秒短片和网页试玩展示新版三关。网页里小力度也能前进，300 是默认越障值。",
                         1, "桌面压力测试中的舵机、导线与传感器模块"),
         },
         "name": "AR PRESSURE QUEST", "sub": "用压力传感器控制小球的手机 AR 赛道",
@@ -186,6 +186,8 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
     modules = ["navigation", "music", "extras", "site", "visit"]
     if not ja_source and section in ("home", "workshop"):
         styles.append(sheet("chance"))
+        if section == "workshop":
+            styles.append(sheet("pressure"))
     if home:
         styles.extend([sheet("home", "home"), sheet("studio", "home")])
     if project:
@@ -196,7 +198,7 @@ def page_assets(root, section, *, ja_source=False, teacher=False):
         styles.append(sheet("playables", "project", suffix=True))
     if section == "workshop":
         styles.append(sheet("workshop", "workshop"))
-        modules.append("workshop")
+        modules.extend(["pressure","workshop"])
     styles.append(sheet("extras"))
     if ja_source:
         styles.append(sheet("ja"))
@@ -527,7 +529,7 @@ def ai_title(p):
 
 def rule_demo(*, ja_source=False):
     """Local illustration of a change to the draw limit."""
-    hint = "先看玩家端的预览，再确认修改。" if ja_source else "先用掉一次，再加一次。已经用过的次数会保留。"
+    hint = "先看玩家端的预览，再确认修改。" if ja_source else "先用掉一次，再改上限。留意玩家还剩几次。"
     extra = '' if ja_source else '\n          <label><input type="radio" name="limit" value="3">3 次</label>'
     parcel = '' if ja_source else '\n        <img class="sd-parcel" src="../assets/ai/style-draw/parcel-cut.webp" loading="lazy" alt="" width="700" height="366">'
     ticket = '' if ja_source else '<i hidden>03</i>'
@@ -540,7 +542,7 @@ def rule_demo(*, ja_source=False):
           <label><input type="radio" name="limit" value="1" checked>1 次</label>
           <label><input type="radio" name="limit" value="2">2 次</label>{extra}
         </fieldset>
-        <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>重置</button></div>
+        <div class="rule-actions"><button type="button" data-apply disabled>确认修改</button><button type="button" data-reset>{'重置' if ja_source else '取消修改'}</button></div>
       </div>
       <div class="rule-mobile">
         <div class="kicker">玩家端 · <span data-state>当前规则</span></div>{parcel}
@@ -581,7 +583,7 @@ def odds_demo(target, limit):
       <div class="odds-status" id="odds-tip" role="status" aria-atomic="true"></div>
       <div class="odds-actions">
         <button type="submit" data-submit>模拟发布</button>
-        <button type="button" data-fix>头奖改为 5%</button>
+        <button type="button" data-fix>头奖改为 50%</button>
         <button type="button" data-revert hidden>撤回发布</button>
       </div>
     </div>
@@ -606,7 +608,7 @@ def odds_demo(target, limit):
     </div>
   </form>
   <noscript>真实测试中，三档中奖率分别为 60%、30% 和 20%，合计 110%。服务端拒绝了这份配置。</noscript>
-  <figcaption>沿用 X01 的三档概率，次数可调。仅作模拟。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
+  <figcaption>与 UI 工作台共用 X01 草稿和玩家记录。<br class="odds-break"><a href="#{limit}">再试试修改抽奖次数 →</a></figcaption>
 </figure>"""
 
 
@@ -718,7 +720,7 @@ def build_ai(i, p, *, ja_source=False):
         sections[1] += (
             '<a class="draw-receipt" id="sd-gallery" href="#frame-2">对照两张校验截图 ↑</a>'
             '<details class="test-excerpt"><summary>原测试与网页模拟的区别</summary>'
-            '<p>X01 原需求是每人 3 次。网页练习保留了出错的三档概率，初始次数设为 1，可以在表格里直接修改。练习不发奖。</p></details>'
+            '<p>X01 原需求是每人 3 次，中奖率合计 110%。这里和 UI 工作台共用同一份草稿，切换页面也会保留已用次数。仅在本地模拟。</p></details>'
             f'<a class="try-odds" href="#test-log">查看 {len(STYLE_DRAW_TESTS)} 条测试记录 ↓</a>')
         tools += "<br>穿搭插画用 Figma AI 试画，风格卡由我编排。"
         samples = "\n  " + sample_log(target)
@@ -914,7 +916,7 @@ def build_index(*, ja_source=False):
     else:
         work_intro = '我做过能换弯道的木轨，也在 Unity 里开了间咖啡店。'
         monitor = ("电脑 · 试试改中奖率", "ui.html#draw")
-        ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="精选作品" href="ui.html#draw" aria-label="试玩 3 个 UI 原型，从修正 110% 的中奖率开始"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试玩 3 个 UI 原型<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
+        ui_link = '\n          <a id="ui-direct" class="ui-jump" data-origin="工作室" href="ui.html#draw" aria-label="试玩 3 个 UI 原型，从修正 110% 的中奖率开始"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>试玩 3 个 UI 原型<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>'
         why = '第一条赛道是用纸板粘的。想少一个弯，就得撕开胶带重粘。做木轨时，我给挡板留了插槽，老师可以当场换位置。后来做 AR 赛道，我又接上了压力传感器。'
         skills = [(name, 'Claude Code · 前后端联调、规则校验与回归测试' if name == "Vibe Coding" else text)
                   for name, text in skills]
@@ -939,7 +941,11 @@ def build_index(*, ja_source=False):
             if not ja_source and name == "Vibe Coding":
                 extra = ('<a class="skill-example" id="draw-log" data-origin="专业技能" '
                          f'href="ai/style-draw.html#test-log">Style Draw · {len(STYLE_DRAW_TESTS)} 条测试记录 {ARROW}</a>')
-            if not ja_source and items is skills:
+            if not ja_source and items is ABOUT["experience"]:
+                company = text.split(" · ", 1)[0]
+                result.append(f'<div><b>UI 设计实习生</b><span><strong>{e(company)}</strong>'
+                              '我协助产品经理做竞品调研，用 Figma 设计多模态智能体的 Web 界面，再按使用流程调整组件。</span></div>')
+            elif not ja_source and items is skills:
                 result.append(f'<div><b>{e(name)}</b><span>{e(practice[name])}<small>{e(text)}</small>{extra}</span></div>')
             else:
                 result.append(f'<div><b>{e(name)}</b><span>{e(text)}{extra}</span></div>')
@@ -1076,7 +1082,7 @@ def build_index(*, ja_source=False):
       <div class="hero-bottom">
         <button class="hero-minute" id="hero-minute" type="button" aria-controls="quick-cv" aria-haspopup="dialog" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 6v6l4 2.5"/></svg>
-          60 秒认识我
+          {'60 秒认识我' if ja_source else '认识郭骏 · 60 秒'}
         </button>
 {legacy_sound}
         <button class="explode" type="button" aria-pressed="false" hidden>

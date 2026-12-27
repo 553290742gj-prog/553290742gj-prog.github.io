@@ -11,6 +11,10 @@ if (!history.state?.portfolioDemos && location.hash!=="#track") {
 }"""
 
 HOME = """    <section id="ui" class="ui-notes" aria-labelledby="ui-heading" tabindex="-1" hidden>
+      <template id="ui-race-files">
+        <link rel="stylesheet" href="assets/css/pressure.css">
+        <script src="assets/js/pressure.js" defer></script>
+      </template>
       <div class="ui-head">
         <h3 id="ui-heading">UI Works <span>界面设计</span></h3>
         <div class="ui-tabs" role="tablist" aria-label="界面作品">
