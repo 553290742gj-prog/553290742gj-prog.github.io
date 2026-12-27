@@ -1,0 +1,173 @@
+/* Shared controller geometry, barriers and feedback for both sizes. */
+.quest-pad{
+ --pine:#175e48;--mint:#91d8b7;--sun:#ffce66;--q-dark:#103e32;--q-ink:#183f33;--q-muted:#476055;
+ color:var(--q-ink);background:#fffcf2
+}
+.q-header,.q-route,.q-levels,.q-input>div,.q-input label,.q-eyebrow,.q-buttons{display:flex;align-items:center}
+.q-header,.q-eyebrow,.q-input>div{justify-content:space-between}
+.q-sky{--tint:#d1e1be;--sky:#f2f2d4;--land:#b3ce9f;display:flex;flex-direction:column;overflow:clip;position:relative;isolation:isolate;padding:var(--q-g) var(--q-margin)}
+.q-sky[data-stage="1"]{--tint:#f8dfaf;--sky:#fffae5;--land:#efc582}
+.q-sky[data-stage="2"]{--tint:#c1e6ec;--sky:#eaf9fc;--land:#8fcedd}
+.q-plate>img{width:100%;height:100%;clip-path:inset(0 10%);object-fit:contain;filter:drop-shadow(0 16px 14px #1036332e)}
+/* Align the six original AR gate leaves with the three pairs of concrete stops.
+   The striped backing remains a solid obstacle before (or without) image decode. */
+.q-gates,.q-barrier,.q-barrier i,.q-barrier i::before,.q-barrier img{position:absolute;pointer-events:none}
+.q-gates{inset:0}
+.q-gates[hidden]{display:none}
+.q-barrier{width:100%;height:4.96%;translate:0 -50%;--split:0%}
+.q-barrier i{top:0;width:11%;height:100%;filter:drop-shadow(0 2px 1px #26232c57)}
+.q-barrier i:first-child{right:49.93%;transform:translateX(calc(-1 * var(--split)))}
+.q-barrier i:last-child{left:49.93%;transform:translateX(var(--split))}
+.q-barrier i:not(.ready)::before{content:"";inset:0;border-radius:8%;background:repeating-linear-gradient(116deg,#e96741 0 15%,#fff7de 15% 30%);box-shadow:inset 0 -3px #7e361844}
+.q-barrier i:not(.ready) img{visibility:hidden}
+.q-barrier img{width:225%;height:auto;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%)}
+.q-sky[data-stage="1"] .q-pawn{width:8.2%}
+/* Put the message by the passenger door, clear of the moving right barrier. */
+.q-sky[data-stage="1"] .q-signal{translate:0 -30%;transform-origin:left 30%;border-radius:5px 15px 15px 15px}
+.q-sky[data-stage="1"] .q-shade{width:6.5%;height:6%;opacity:.4}
+.quest-pad.at-gate[data-press=ok]:not(.is-paused) .q-signal{color:#fffdf3;background:#95380f;border-color:#ffeaca}
+.quest-pad.at-gate[data-press=ok]:not(.is-paused) .q-feedback{color:#923405}
+.q-shade,.q-pawn,.q-signal{position:absolute;pointer-events:none}
+.q-shade{width:9%;height:5%;translate:-50% -30%;border-radius:50%;background:#20231c;filter:blur(3px)}
+.q-pawn{width:9.8%;aspect-ratio:1;filter:drop-shadow(0 1px 1px #50220350)}
+.q-pawn svg{display:block;width:100%;height:100%;stroke:none;fill:initial}
+.q-signal{translate:0 -100%;padding:7px 14px;background:var(--q-dark);color:#fffee9;font-weight:650;font-size:15px;white-space:nowrap;
+ border:2px solid #fffdeb;border-radius:18px 18px 18px 3px;box-shadow:0 4px 12px #0b271a26;transform-origin:left bottom}
+.q-signal.on-left{border-radius:18px 18px 3px 18px;translate:-100% -100%;transform-origin:right bottom}
+.quest-pad[data-press=low] .q-signal{background:#ffe18f;color:#553409}
+.is-paused .q-pawn{filter:saturate(.45)}
+.q-distance{flex:1;position:relative;border-radius:12px;height:9px;background:#fcfff4}
+.q-distance b{display:block;background:var(--pine);height:100%;border-radius:10px}
+.q-distance i{position:absolute;top:50%;translate:-50% -50%;width:15px;height:15px;background:#eaffee;border:3px solid var(--pine);z-index:1;border-radius:50%}
+.q-distance i.lit{background:var(--sun)}
+.q-input,.q-controls{position:relative}
+.quest-pad[data-press=low] output{color:#8f4b0c}
+.q-scale{position:relative;flex:1;min-width:0;height:44px;display:grid;align-items:center;--thumb:28px;--line:calc(66.6667% - var(--thumb) / 6)}
+.q-scale::before,.q-scale>span{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);border-radius:12px;height:10px;background:#dbe7de;pointer-events:none}
+.q-scale::before{background:linear-gradient(90deg,#d8e6da 0 66.6%,var(--mint) 66.6%)}
+.q-scale>span{right:calc(100% - var(--value));background:var(--pine)}
+.q-scale::after{content:"";position:absolute;left:var(--line);bottom:0;translate:-50% 0;width:9px;height:6px;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--pine);pointer-events:none}
+.q-scale input{z-index:1;position:relative;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;accent-color:var(--pine);touch-action:pan-y}
+.q-scale input::-webkit-slider-thumb{appearance:none;width:var(--thumb);height:var(--thumb);background:var(--sun);border-radius:50%;border:3px solid #184d3d;box-shadow:0 2px 5px #14281224}
+.q-scale input::-moz-range-thumb{width:22px;height:22px;background:var(--sun);border-radius:50%;border:3px solid #184d3d}
+.q-buttons{gap:12px}
+.q-buttons button{gap:8px;height:54px;justify-content:center;flex:1;border-radius:18px;font-weight:650;font-size:16px}
+.q-buttons button:disabled{opacity:.7}
+.q-buttons [data-drive]{flex:1.2;position:relative;background:var(--pine);color:white;box-shadow:0 3px 0 #0d392c}
+.q-buttons [data-drive]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.q-buttons [data-drive] svg{color:var(--sun);stroke-width:2.2}
+.q-buttons [data-once]{color:var(--pine);border:1px solid #97b5a4;background:#edf6e8}
+.quest-pad.is-running [data-drive]{translate:0 2px;box-shadow:0 1px 0 #0d392c}
+/* Separate course hues use the colours of the original scenery. */
+.quest-pad[data-stage="1"]{
+ --pine:#304d69;--mint:#9ac7df;--sun:#ffd268;--q-dark:#243b4e;--q-ink:#263848;--q-muted:#485866;
+ background:#fcfbf5;
+}
+.quest-pad[data-stage="2"]{
+ --pine:#09667b;--mint:#81d4d7;--sun:#ffd076;--q-dark:#104958;--q-ink:#103e4c;--q-muted:#3c5c63;
+ background:#f8fcfa;
+}
+.q-buttons [data-drive]:enabled{box-shadow:0 3px var(--q-dark)}
+.q-buttons [data-once]:enabled{background:color-mix(in srgb,var(--mint) 16%,white);border-color:color-mix(in srgb,var(--pine) 49%,white)}
+.q-buttons [data-drive]:disabled,.q-buttons [data-once]:disabled,.q-dial button{
+ background:color-mix(in srgb,var(--pine) 10%,white);color:color-mix(in srgb,var(--q-ink) 80%,white);box-shadow:none
+}
+.q-buttons [data-drive]:disabled svg{color:currentColor}
+.quest-pad[data-motion=step] [data-once]:disabled,.quest-pad[data-motion=hold] [data-drive]:enabled{
+ background:var(--q-dark);color:white;box-shadow:inset 0 1px 4px #07212342
+}
+.quest-pad[data-press=ok] .q-scale>span{background:var(--pine)}
+.q-scale input::-webkit-slider-thumb{border-color:var(--q-dark)}
+.q-scale input::-moz-range-thumb{border-color:var(--q-dark)}
+.q-input .q-dial button:active:enabled{background:var(--mint)}
+.q-input [data-limit]{touch-action:manipulation}
+.q-sky[data-stage="0"] .q-pawn svg{transform-origin:50% 92%}
+.q-sky[data-stage="1"] .q-pawn svg{transform-origin:50% 2%}
+.quest-pad.at-gate .q-signal{overflow:hidden}
+.quest-pad.at-gate .q-signal::after{
+ content:"";position:absolute;bottom:0;inset-inline:0;height:4px;
+ background:var(--sun);transform-origin:left;transform:scaleX(var(--gate-progress,0))
+}
+@media(prefers-reduced-motion:no-preference){
+ .q-sky[data-stage="2"] .q-pawn::before,.q-sky[data-stage="2"] .q-pawn::after{
+   content:"";position:absolute;z-index:-1;top:57%;width:18%;height:var(--wake-length,90%);border-radius:50%;
+   border-left:2px solid #ffffffef;opacity:0;transform-origin:center top;rotate:20deg;
+ }
+ .q-sky[data-stage="2"] .q-pawn::before{left:20%}
+ .q-sky[data-stage="2"] .q-pawn::after{right:20%;rotate:-20deg;border-left:0;border-right:2px solid #ffffffef}
+ .is-running .q-sky[data-stage="2"] .q-pawn::before,.is-running .q-sky[data-stage="2"] .q-pawn::after{
+   animation:q-wake .65s ease-out infinite;
+ }
+}
+@keyframes q-wake{from{opacity:0;scale:1 .45}30%{opacity:var(--wake-opacity,.92)}to{opacity:0;scale:1.4 1.2;translate:0 42%}}
+.q-scale>i{position:absolute;left:var(--line);top:50%;translate:-50% -50%;width:var(--thumb);aspect-ratio:1;border:2px solid var(--pine);border-radius:50%;opacity:0;pointer-events:none}
+.q-scale::before{background:linear-gradient(90deg,#d8e6da 0 var(--line),var(--mint) var(--line))}
+.q-scale>span{right:calc(100% - (100% - var(--thumb)) * var(--fraction) - var(--thumb)/2)}
+.q-input output,.q-route strong{font-variant-numeric:tabular-nums}
+.q-barrier i:first-child{transform-origin:0 50%;transform:translateX(calc(-1 * var(--split))) rotate(calc(-1 * var(--flex,0deg)))}
+.q-barrier i:last-child{transform-origin:100% 50%;transform:translateX(var(--split)) rotate(var(--flex,0deg))}
+@media(prefers-reduced-motion:no-preference){
+ .q-barrier[data-state=opening]::before,.q-barrier[data-state=opening]::after{
+   content:"";position:absolute;left:50%;top:43%;width:1.25%;height:24%;border-radius:1px;
+   background:#fff6d4;box-shadow:3px -5px #b95a29;pointer-events:none;
+   opacity:min(1,calc(15 * var(--travel)),calc(1.65 - 2.6 * var(--travel)));
+   translate:calc(-65% - 745% * var(--travel)) calc(-40% - 380% * var(--travel));
+   rotate:calc(-60deg - 120deg * var(--travel));z-index:1
+ }
+ .q-barrier[data-state=opening]::after{translate:calc(-35% + 690% * var(--travel)) calc(-10% - 265% * var(--travel));rotate:calc(50deg + 145deg * var(--travel))}
+ .quest-pad.is-running .q-sky[data-stage="2"] .q-pawn::before,.quest-pad.is-running .q-sky[data-stage="2"] .q-pawn::after{animation-duration:var(--pace,.65s)}
+ .is-running [data-drive]:enabled svg{animation:q-push var(--pace,.7s) ease-in-out infinite}
+ @keyframes q-push{0%,100%{translate:0 2px}55%{translate:0 -2px}}
+}
+/* Leave the finish line and the last position visible. */
+.quest-pad .q-finished{
+ inset:auto 0 3%;margin-inline:auto;width:min(94%,395px);min-height:80px;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 13px;
+ padding:12px 14px;border-radius:9px;background:#fffcf3;color:var(--q-ink);border:1px solid #33261226;
+ box-shadow:0 5px 14px #20352722,0 2px 2px #20352719;text-align:left
+}
+.quest-pad .q-finished:before{display:none}
+.quest-pad .q-finished span{grid-area:1 / 1 / 3 / 2;display:grid;place-items:center;white-space:pre-line;text-align:center;line-height:1.4;font-variant-numeric:tabular-nums;padding-right:12px;height:90%;border-right:1px dashed #4a503f55;font-size:14px;letter-spacing:0}
+.quest-pad .q-finished strong{font-size:18px;align-self:end;line-height:1.28}
+.quest-pad .q-finished small{font-size:13px;align-self:start;color:var(--q-muted);line-height:1.45}
+.quest-pad .q-finished button{grid-area:1 / 3 / 3 / 4;min-width:0;padding-inline:12px;border-radius:6px;gap:7px;background:var(--q-dark);font-size:14px;min-height:44px}
+@media(max-width:550px),(min-width:820px) and (max-width:960px){
+ .quest-pad .q-finished{min-height:66px;inset-block-end:max(5%,10px);width:min(98%,363px);padding:9px 10px;gap:1px 9px}
+ .quest-pad .q-finished span{padding-right:9px;font-size:12px}
+ .quest-pad .q-finished strong{font-size:16px}
+ .quest-pad .q-finished button{font-size:13px;padding-inline:10px;gap:5px}
+}
+@media(max-width:375px){
+ .quest-pad .q-finished{padding-inline:7px;column-gap:7px}
+ .quest-pad .q-finished span{padding-right:7px}
+ .quest-pad .q-finished strong{font-size:15px}
+ .quest-pad .q-finished button{padding-inline:8px}
+}
+
+/* The physical mark and the touch target share the thumb's actual travel. */
+.quest-pad .q-scale input{touch-action:none}
+.q-scale>b{position:absolute;left:var(--line);width:2px;height:12px;top:50%;translate:-50% -50%;background:var(--q-dark);box-shadow:0 0 0 1px #fffcf2b3;border-radius:2px;pointer-events:none}
+.quest-pad .q-buttons [data-drive]{touch-action:none}
+.quest-pad .q-sky[data-stage="2"] .q-pawn{width:7.55%}
+.quest-pad .q-sky[data-stage="2"] .q-shade{width:5.5%}
+.quest-pad .q-finished[hidden],.quest-pad .q-signal[hidden]{display:none}
+.quest-pad.is-waiting .q-signal{background:#ffdc80;color:#4d2d06}
+.quest-pad.is-waiting .q-feedback{color:#80410c}
+.quest-pad[data-press=low]:not(.is-waiting,.is-paused) .q-signal{background:#fffff2ef;color:var(--q-dark);border-color:var(--q-dark)}
+.quest-pad.is-paused .q-signal{background:var(--q-dark);color:white}
+.quest-pad .q-pawn svg{display:block;width:100%;height:100%;overflow:visible;stroke:none;fill:initial}
+.quest-pad .q-buttons button,.quest-pad [data-pause],.quest-pad .q-levels button{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ .quest-pad.is-waiting[data-stage="1"][data-motion=hold] .q-pawn svg{animation:q-idle-engine .16s ease-in-out infinite alternate}
+ .quest-pad.is-waiting[data-stage="2"] .q-pawn svg{animation:q-swell 2.2s ease-in-out infinite}
+ @keyframes q-idle-engine{from{translate:-.6px 0}to{translate:.6px 1.4%}}
+ @keyframes q-swell{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 3%;rotate:1.8deg}}
+}
+@media(forced-colors:active){
+ .quest-pad .q-scale input{appearance:auto}
+ .quest-pad .q-scale>b,.quest-pad .q-scale span{display:none}
+ .quest-pad .q-levels button[aria-pressed=true]{outline:2px solid Highlight}
+}
+.quest-pad .q-feedback{font-variant-numeric:tabular-nums}
+.quest-pad.is-waiting[data-stage="2"] .q-signal{translate:0 -25%;border-radius:3px 15px 15px 15px}
+.quest-pad.is-waiting[data-stage="2"] .q-signal.on-left{translate:-100% -25%;border-radius:15px 3px 15px 15px}

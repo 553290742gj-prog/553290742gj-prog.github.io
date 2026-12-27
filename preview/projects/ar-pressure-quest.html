@@ -37,7 +37,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
 <link rel="stylesheet" href="../assets/css/compare.css?v=e06e0ef6a0" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/editorial.css?v=f115a002b1">
-<script src="../assets/js/navigation.js?v=343413d24e" defer></script>
+<script src="../assets/js/navigation.js?v=e871e47ac4" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
 <script src="../assets/js/extras.js?v=eac3df7393" defer></script>
 <script src="../assets/js/site.js?v=866debd806" defer></script>
@@ -103,12 +103,12 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <section class="case-feature ar-pressure-quest" id="overview" aria-label="Arduino　/　Unity">
     <div class="p-cover ar-plate"><img src="../assets/field/sensor-rig.webp?v=44cb1d84df" alt="桌面上的舵机、导线和压力模块" width="800" height="550" fetchpriority="high" decoding="async">
     <div class="ar-shortcuts"><a id="video" class="cafe-trailer" data-time="00:12" data-clip-title="AR PRESSURE QUEST" data-clip-note="优化后的三关，含 Unity 选关和网页模拟操作。" data-clip-alt="优化后的森林、城市和海湾关卡，网页用长按模拟压力" href="../assets/previews/ar-pressure-quest-story.mp4?v=68119852f1" data-poster="../assets/previews/ar-pressure-quest-story.webp?v=48d81a7ed9" data-zh="../assets/previews/ar-pressure-quest-story.zh.vtt?v=c98eb6476e"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>新版关卡 <span>00:12</span></a>
-      <a class="ar-quick" id="ar-quick" data-ar-quick href="../ar/?play=quest&amp;v=c175405c8e&amp;start=ar-forest"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
+      <a class="ar-quick" id="ar-quick" data-ar-quick href="../ar/?play=quest&amp;v=91d4724c0d&amp;start=ar-forest"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
     </div>
     <div class="feature-copy">
       <div class="kicker">Arduino　/　Unity</div>
       <h2>方向键的启动条件</h2>
-      <p>我把压力传感器接进 Unity，力度达到 300，方向键才生效。实机画面录于改版前，12 秒短片和网页试玩用的是优化后的三关。</p>
+      <p>我把压力传感器接进 Unity，早期实机里力度到 300，方向键才生效。实机录像拍于改版前，12 秒短片和网页试玩展示新版三关。网页里小力度也能前进，300 是默认越障值。</p>
       <section class="force-bench" id="making" data-topic="模拟传感器读数" aria-label="模拟串口输入">
         <div class="pressure-sample" hidden>
           <label for="raw-pressure">模拟传感器读数</label>
@@ -141,20 +141,20 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <div class="kicker">网页试玩 &nbsp; / &nbsp; 优化版关卡</div>
     <h2 id="ar-title">越栏、开路、绕浮标</h2>
     <p>早期实机要接传感器。这里用长按模拟力度，可以一直按，也可以走一段、停一下。</p>
-    <div class="ar-parts" role="group" aria-label="选择关卡"><button type="button" aria-pressed="true" data-angle="forest" data-image="../assets/ar/forest.webp?v=6833fdd3cf" data-description="带有三道横杆、苹果和终点旗的森林模型" data-note="按住让苹果往前滚，遇到横杆自动跳起。松手暂停。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20V8m20 12V8M2 11h20v4H2m6-4-2 4m8-4-2 4m8-4-2 4M9 6l3-3 3 3"/></svg>森林越栏</button><button type="button" aria-pressed="false" data-angle="city" data-image="../assets/ar/city.webp?v=92d2331b5b" data-description="建筑之间的小车和能向两侧滑动的路障" data-note="小车在路障前停下后，继续按住就能打开挡板。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 14 2-5h16l2 5v5H2Zm2-5 3-5h10l3 5M5 14h3m8 0h3M4 19v2m16-2v2"/></svg>城市开路</button><button type="button" aria-pressed="false" data-angle="sea" data-image="../assets/ar/sea.webp?v=2906a0306b" data-description="带有交错浮标和红白灯塔的海湾模型" data-note="穿过浮标间的缺口，也可以开启辅助转向。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15h20l-4 5H6l-4-5Zm11-13v10h7ZM10 5v7H4Z"/></svg>海湾航行</button></div>
-    <p class="ar-explanation" aria-live="polite">按住让苹果往前滚，遇到横杆自动跳起。松手暂停。</p>
-    <div class="ar-launch"><a data-ar-main id="ar-start" href="../ar/?play=quest&amp;v=c175405c8e" aria-haspopup="dialog">选择关卡 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><a id="ar-live" data-ar-live href="../ar/?play=quest&amp;v=c175405c8e&amp;start=ar-forest" aria-label="实景闯关，森林越栏"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
+    <div class="ar-parts" role="group" aria-label="选择关卡"><button type="button" aria-pressed="true" data-angle="forest" data-image="../assets/ar/forest.webp?v=6833fdd3cf" data-description="带有三道横杆、苹果和终点旗的森林模型" data-note="小力度也能滚动。到横杆前，达到越障值才会起跳。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20V8m20 12V8M2 11h20v4H2m6-4-2 4m8-4-2 4m8-4-2 4M9 6l3-3 3 3"/></svg>森林越栏</button><button type="button" aria-pressed="false" data-angle="city" data-image="../assets/ar/city.webp?v=92d2331b5b" data-description="建筑之间的小车和能向两侧滑动的路障" data-note="车头顶住路障后，保持足够的力度把挡板推开。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 14 2-5h16l2 5v5H2Zm2-5 3-5h10l3 5M5 14h3m8 0h3M4 19v2m16-2v2"/></svg>城市开路</button><button type="button" aria-pressed="false" data-angle="sea" data-image="../assets/ar/sea.webp?v=2906a0306b" data-description="带有交错浮标和红白灯塔的海湾模型" data-note="加力通过浮标间的缺口，也可以开启辅助转向。"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15h20l-4 5H6l-4-5Zm11-13v10h7ZM10 5v7H4Z"/></svg>海湾航行</button></div>
+    <p class="ar-explanation" aria-live="polite">小力度也能滚动。到横杆前，达到越障值才会起跳。</p>
+    <div class="ar-launch"><a data-ar-main id="ar-start" href="../ar/?play=quest&amp;v=91d4724c0d" aria-haspopup="dialog">选择关卡 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a><a id="ar-live" data-ar-live href="../ar/?play=quest&amp;v=91d4724c0d&amp;start=ar-forest" aria-label="实景闯关，森林越栏"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M6.5 9 12 6l5.5 3v6L12 18l-5.5-3ZM7 9l5 3 5-3m-5 3v5.5"/></svg><span>实景闯关</span></a></div>
   </div>
   <figure class="ar-motion">
     <div class="ar-stage">
-    <a data-ar-model id="ar-focus" class="ar-study" aria-label="试玩这一关，森林越栏" href="../ar/?play=quest&amp;v=c175405c8e&amp;start=forest" aria-haspopup="dialog">
+    <a data-ar-model id="ar-focus" class="ar-study" aria-label="试玩这一关，森林越栏" href="../ar/?play=quest&amp;v=91d4724c0d&amp;start=forest" aria-haspopup="dialog">
       <span class="ar-counter">01 / 03</span>
       <img src="../assets/ar/forest.webp?v=6833fdd3cf" alt="带有三道横杆、苹果和终点旗的森林模型" width="736" height="564" decoding="async" loading="lazy">
       <strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 7c7 1.5 6 7-4 7S-2 9 6 7M7 3h6v6H7zM13 11l-3 3 3 3"/></svg>试玩这一关</strong>
     </a>
 
     </div>
-    <figcaption class="ar-record"><span>手机 AR</span>可以把赛道放在桌面上，网页不读取真实压力。</figcaption>
+    <figcaption class="ar-record"><span>手机 AR</span>网页版默认用 300 越障，可在输入设置里调整。网页不读取真实压力。</figcaption>
   </figure>
 </section>
   <span data-proof-slot hidden></span>

@@ -68,6 +68,11 @@
       });
     },
     go, remember, progress, languageState, takeTrial, drawSession,
+    // Reuse the same URL cache (including in-flight requests) as the full page.
+    prepareRace() {
+      const bundle = byId("ui-race-files");
+      return prepareView(bundle.content,root,"home",document.querySelector('head link[rel=stylesheet][data-section], head link[href*="assets/css/extras.css"]'));
+    },
     // The home preview reads the last completed transaction, not an old history entry.
     workshopSnapshot: () => demos["ui.html#ui-showcase"] || {}
   };
@@ -508,8 +513,8 @@
   for (const node of document.querySelectorAll("head script[src],head link[rel=stylesheet]")) {
     localFiles.set(new URL(node.src || node.href).pathname, Promise.resolve(node));
   }
-  const allowed = new Set(["studio","after","reel","notes","case","playables","compare","reader","desk","ai","signals","interface","workshop"]);
-  function prepareView(content, destination, section) {
+  const allowed = new Set(["studio","after","reel","notes","case","playables","compare","reader","desk","ai","signals","pressure","interface","workshop"]);
+  function prepareView(content, destination, section, styleAnchor = null) {
     const tasks = [];
     const styles = [...content.querySelectorAll("link[rel=stylesheet]")];
     const here = url => new URL(url, destination);
@@ -538,7 +543,7 @@
       const key = file.pathname;
       if (localFiles.has(key)) return tasks.push(localFiles.get(key));
       const next = styles.slice(index+1).map(item=>here(item.getAttribute("href")).pathname);
-      const before = sheets.find(s=>next.includes(new URL(s.href).pathname));
+      const before = sheets.find(s=>next.includes(new URL(s.href).pathname)) || styleAnchor;
       const clone = document.createElement("link");
       clone.rel="stylesheet";
       clone.href=file.href;

@@ -93,7 +93,7 @@ const context={
     cleanup=()=>control.abort();after?.(control.signal);
   }
 };
-const game=quest?new (await import('./quest.js?v=c175405c8e')).Quest(context):new (await import('./explore.js?v=c175405c8e')).Guide(context);
+const game=quest?new (await import('./quest.js?v=207b253001')).Quest(context):new (await import('./explore.js?v=c175405c8e')).Guide(context);
 app.addEventListener('click',e=>{
   const button=e.target.closest('[data-action]');
   if(button&&!button.disabled)game.action(button.dataset.action,e);
