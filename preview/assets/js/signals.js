@@ -23,15 +23,13 @@ window.portfolio.mount(signal=>{
   const title=()=>pins[point].getAttribute("aria-label");
   const action=()=>kind==="rally"?"集合":"危险";
   const checkpoint=()=>progress.save({point,kind,mono});
-  const logJump=document.getElementById("log-details");
-  if(logJump) logJump.addEventListener("click",e=>{
-    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button)return;
-    e.preventDefault();
-    const url=logJump.href;
-    window.portfolioDialog.close(document.getElementById("game-log"),()=>{
-      if(!signal.aborted)window.portfolio.go(url);
-    });
-  },{signal});
+  for(const link of document.querySelectorAll('#game-log a[href="#details"]')){
+    link.addEventListener("click",e=>{
+      if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button||e.defaultPrevented)return;
+      e.preventDefault();
+      window.portfolioDialog.followLink(link.closest("dialog"),link);
+    },{signal});
+  }
 
   // Geometry is in the same coordinate space as the 1586 x 992 artwork.
   const wave=()=>{

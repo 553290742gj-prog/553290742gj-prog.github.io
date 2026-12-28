@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>预览 · 斯普拉遁 3 · 墨量提示对照 ｜ 郭骏</title>
+<style>
+@font-face{font-family:"GameTitle";src:local("庞门正道标题体"),local("PangMenZhengDao");font-weight:800 950;font-display:swap}
+:root{--bg:#222;--text:#fff;--sun:#eaff3d;--purple:#603bff;--c:#c8c8cc;--ink:#18161c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{padding:0;margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:28px 4vw 32px}
+main{width:min(1120px,100%);min-width:0}
+h1,h2,h3,p{margin:0}
+header{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:32px}
+h1{font-family:"GameTitle","Microsoft YaHei","PingFang SC",sans-serif;font-synthesis:none;font-size:clamp(33px,4.3vw,56px);line-height:1.15;font-weight:950;letter-spacing:-.01em}
+h1 span{color:var(--sun)}
+small{font-size:14px;color:#dad9db;font-weight:400}
+.eyebrow{font-weight:750;font-size:15px;line-height:1.2;margin-bottom:12px;color:var(--sun)}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:36px;align-items:center}
+.art{margin:0;min-width:0}
+.scene{display:block;width:100%;height:auto;border:8px solid white;border-radius:36px;box-shadow:0 8px 20px #0005;overflow:hidden;background:#a3abcc;touch-action:manipulation}
+.control{min-width:0}
+figcaption{display:flex;align-items:center;gap:10px;margin-top:20px;line-height:20px;min-height:23px;color:var(--c);font-size:15px}
+#counter{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+#spot{color:var(--sun);font-size:17px;font-weight:800}#run{min-height:226px}.control{overflow-wrap:anywhere}header{flex-wrap:wrap}.stage{align-items:center}h1{font-size:clamp(28px,7.6vw,55px)}@media(min-width:821px){.stage{min-height:400px}.control{min-height:355px;display:grid;align-content:center}}
+#markers{display:flex;gap:5px}#markers i{display:block;background:#616065;width:12px;height:12px;border-radius:50%}
+#markers .now{outline:2px solid white;outline-offset:1px}#markers .passed{background:var(--sun)}
+h2{font-family:"GameTitle","Microsoft YaHei","PingFang SC",sans-serif;font-synthesis:none;font-size:32px;font-weight:900;line-height:1.3;margin-bottom:12px}
+p{font-size:17px;line-height:1.8}strong{color:var(--sun)}.muted{font-size:15px;color:var(--c);line-height:1.7}
+button{font:inherit;color:inherit;font-size:18px;line-height:1.3;cursor:pointer;font-weight:800;min-height:56px;background:var(--sun);border:0;color:#16151e;border-radius:12px;padding:13px 18px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid #fc8c7b;outline-offset:4px}
+button:hover{filter:brightness(.96)}button:active{transform:translateY(2px)}
+.bar{display:flex;gap:12px;margin:20px 0 12px}.bar>button{flex:1}
+.choice{background:var(--purple);color:white}
+#first{display:flex;gap:8px;margin-top:20px}
+#first button{display:flex;justify-content:center;gap:8px;align-items:center;flex:1;border:1.5px solid #6b686f;background:transparent;border-radius:10px;font-size:16px;padding:9px 4px;color:white;min-height:44px}
+#first button[aria-pressed=true]{color:var(--sun);border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+button.reset{margin-top:0;min-height:32px;padding:3px 0;background:none;color:#ddd;font-size:15px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+#smallStatus{color:var(--c);font-size:15px}
+#prompt{margin-bottom:6px}#hit{height:78px;font-size:25px;min-width:100%;outline-offset:3px}
+#hit.got{background:#39383a;color:var(--c)}
+#hitNote{margin-top:10px}.actions{margin-top:22px}
+#direction{margin-top:12px}
+#direction button{min-height:64px;font-size:21px}
+#unsure{font-size:16px;min-height:34px;padding:6px 2px;background:transparent;color:#eee}
+footer{margin-top:32px;padding-top:15px;border-top:1px solid #515154;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#res{max-width:850px;margin:0 auto}
+table{margin:12px 0 16px;width:100%;border-collapse:collapse;font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}
+th,td{padding:14px;border-bottom:1px solid #555;text-align:center}th{color:var(--sun);font-size:16px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.note{display:flex;gap:6px;align-items:flex-start}
+.note b{display:inline-block;color:var(--sun);font-size:20px;line-height:1.45;min-width:22px;font-style:italic}
+.note+.note{margin-top:10px}#lastLine{margin-top:14px}
+@media(max-width:820px){
+ body{display:block;padding:20px max(16px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom))}
+ main{max-width:625px;margin:auto}header{margin-bottom:18px}
+ .stage{grid-template-columns:minmax(0,1fr);gap:20px}
+ header small{display:none}.eyebrow{font-size:13px;margin-bottom:9px}
+ .scene{border:5px solid #fff;border-radius:22px}
+ figcaption{margin-top:12px;gap:8px;font-size:13px}#spot{font-size:15px}#markers{gap:4px}#markers i{width:9px;height:9px}
+ h2{font-size:24px;margin-bottom:8px}.note+.note{margin-top:5px}
+ p{font-size:16px;line-height:1.65}.muted,#smallStatus{font-size:13px}
+ #first{margin-top:14px}#first button{min-height:42px;font-size:15px}
+ .bar{margin-top:13px;margin-bottom:8px;gap:9px}.actions{margin-top:17px}button{padding:11px 10px;min-height:50px;font-size:17px}
+ footer{margin-top:18px;padding-top:10px}#hit{height:68px}
+ table{font-size:15px}th,td{padding:11px 4px}th{font-size:13px}
+}
+@media(max-height:520px) and (min-aspect-ratio:4/3){
+ body{display:block;padding:10px 3vw}main{max-width:1060px}
+ header{margin:0 0 12px}h1{font-size:24px}#run{min-height:0}.eyebrow,header small{display:none}
+ .stage{grid-template-columns:1.4fr 1fr;gap:18px}
+ h2{font-size:19px}p{font-size:14px}.muted,#smallStatus{font-size:13px}figcaption{margin-top:7px}
+ #first,.bar,footer{margin-top:9px}.bar{margin-bottom:6px}footer{padding-top:6px}
+ #first button,button{font-size:14px;min-height:38px;padding:7px}.scene{border-width:5px;border-radius:25px}
+}
+.home{display:inline-flex;align-items:center;min-height:44px;color:#ddd;font-size:14px;text-decoration:underline;text-underline-offset:5px}.home:hover{color:var(--sun)}@media(max-width:820px){.home{font-size:13px;min-height:36px}header{gap:4px 12px}h1{font-size:clamp(22px,6.9vw,35px)}}@media(max-height:520px) and (min-aspect-ratio:4/3){.home{min-height:26px}h1{font-size:22px}}@media (max-width:380px) and (orientation:portrait){body{padding-top:max(12px,env(safe-area-inset-top))}header{position:relative;margin-bottom:13px;display:block}header .eyebrow{padding-right:70px;font-size:11px;line-height:1.45;margin:0 0 8px}.home{position:absolute;right:0;top:-7px;min-height:36px;font-size:12px}h1{font-size:25px}.stage{gap:13px}.note p{font-size:14px}.note+.note{margin-top:3px}figcaption{margin-top:8px}#first{margin-top:9px}#first button{min-height:44px;font-size:14px}.bar{margin-top:10px}#run{min-height:193px}#res p{font-size:14px}#res .bar button{font-size:15px;padding:9px 7px}}@media (max-width:360px){header .eyebrow{letter-spacing:0}.home{top:-10px}.stage{gap:12px}}@media (max-width:820px){#markers{margin-left:2px}#markers i{flex:none}header h1,h2{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:-.025em;font-weight:750}#run h2,#welcome h2,#res h2{font-size:21px}}</style></head>
+<body><main>
+<header><div><div class="eyebrow">《斯普拉遁 3》交互拆解　/　郭骏</div><h1>墨量提示<span>位置对照</span></h1></div><a class="home" href="../index.html?read=games#game-log">返回游戏拆解</a></header>
+<section class="stage" id="stage">
+<figure class="art">
+<svg class="scene" viewBox="9 9 586 303" role="img" aria-label="墨量条在场景中，留意白色标线和路口的橙色小人">
+<rect width="604" height="321" fill="#a3abcc"/>
+<path fill="#737795" d="M0 36H604V170H0Z"/>
+<path fill="#666b8e" d="M105 14h61v120h-61z M181 47h85v93h-85z M281 27h64v110h-64z M358 62h120v80h-120z"/>
+<path stroke="#898db0" stroke-width="5" d="M110 26h54m22 33h78m22-19h57m20 34h113"/>
+<path fill="#45405e" d="M0 105H604V165H0Z"/>
+<path fill="#ecd540" d="M0 146H604V321H0Z"/>
+<path fill="#7240d4" d="M0 155L145 149 190 151 196 160 240 162 277 152 379 146 384 161 501 171 506 197 604 207 604 316 424 316 480 271 395 252 409 238 339 224 316 186 260 186 257 205 202 221 148 268 30 255Z"/>
+<path fill="#343348" d="M0 0H137L135 170 0 276Z"/>
+<path fill="#464963" d="M0 0H108L104 194 0 259Z"/>
+<path fill="#7168a7" d="M0 94L109 90 108 121 0 129Z"/>
+<path fill="#333649" d="M386 63L625 16 628 290 386 180Z"/>
+<path fill="#53556c" d="M414 59L634 9 643 284 415 188Z"/>
+<path fill="#423e55" d="M425 137L625 163 625 192 425 158Z"/>
+<path fill="#292a3d" d="M397 66L638 17 638 40 397 81Z"/>
+<path fill="#ffe23e" d="M105 313L201 254 226 249 225 227 277 207 279 186 318 184 353 221 337 230 361 249 344 253 469 317Z"/>
+<ellipse fill="#ffe23e" cx="187" cy="300" rx="68" ry="12"/><ellipse fill="#7543d8" cx="226" cy="288" rx="11" ry="5"/>
+<ellipse fill="#ffdf32" cx="246" cy="229" rx="18" ry="5"/><ellipse fill="#fff778" cx="297" cy="209" rx="16" ry="3"/>
+<ellipse fill="#f9d933" cx="181" cy="277" rx="9" ry="5"/><ellipse fill="#fff778" cx="269" cy="258" rx="43" ry="6"/>
+<ellipse fill="#f9d933" cx="446" cy="253" rx="17" ry="6"/><ellipse fill="#f9d933" cx="480" cy="273" rx="6" ry="3"/>
+<g id="target" fill="#f78364" transform="translate(368 126)">
+<circle r="11"/><rect x="-14" y="7" width="30" height="21" rx="5"/><path stroke="#18161c" stroke-width="3" stroke-linecap="round" d="M-5 15H6"/></g>
+<g transform="translate(302 141)"><g fill="none" stroke-dasharray="21.8 17.47" transform="rotate(20)"><circle r="25" stroke="#18161c" stroke-width="7"/><circle r="25" stroke="#fff" stroke-width="3"/></g><circle r="4" fill="#18161c"/><circle r="2" fill="white"/></g>
+<g id="meter" transform="translate(346 137)"><g fill="#322a43"><rect x="8" y="0" width="18" height="11" rx="2"/><rect y="6" width="35" height="91" rx="5"/></g>
+<rect x="3.5" y="11" width="28" height="82" fill="#62566a" rx="2"/>
+<rect id="fill" x="3.5" y="54" width="28" height="39" fill="#ffdd00" rx="1"/>
+<path fill="white" d="M4 39L10 42.2L4 45.4Z"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M17 42.16H30"/>
+<rect id="lamp" x="11.5" y="2" width="11" height="3.8" rx="2" fill="#fc553a" visibility="hidden"/></g>
+</svg>
+<figcaption><span id="spot">A　靠近角色</span><span id="markers" aria-hidden="true"></span><span id="counter">共 8 次</span></figcaption>
+</figure>
+<section class="control" aria-live="polite">
+<div id="welcome">
+<h2>操作说明</h2>
+<div class="note"><b>1</b><p>墨到<strong>白线</strong>就按「扔炸弹」或空格键。</p></div>
+<div class="note"><b>2</b><p>记住<strong>橙色小人</strong>从哪边探头。</p></div>
+<div id="first" role="group" aria-label="选择先试的位置"><button id="aStart" aria-pressed="true">先试 A　身旁</button><button id="bStart" aria-pressed="false">先试 B　右上角</button></div>
+<div class="bar"><button id="begin">开始试试看</button></div>
+<p class="muted">每种位置各试 4 次，约半分钟。</p></div>
+<div id="run" hidden><h2 id="prompt">墨量判断</h2><p class="muted" id="hint">同时留意橙色小人出现的方向。</p>
+<div class="actions" id="press"><button id="hit">扔炸弹</button><p id="hitNote" class="muted">也可以按空格键。</p></div>
+<div class="bar" id="direction" hidden><button data-pick="L" class="choice">←　左边</button><button data-pick="R" class="choice">右边　→</button></div>
+<button id="unsure" data-pick="?" hidden>没看清</button>
+<div class="bar" id="cont" hidden><button id="next">继续</button></div>
+</div>
+</section>
+</section>
+<section id="res" hidden><h2>本轮记录</h2>
+<p class="muted">到线之前按算按早。到线后 1.5 秒还没按，记为漏按。</p>
+<table><thead><tr><th scope="col">位置</th><th scope="col">按早</th><th scope="col">漏按</th><th scope="col">方向错<br>或没看清</th><th scope="col">正确时用时<br>中位数</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="samples"></p><p id="lastLine" class="muted">只统计你这一轮的记录。每种位置各试 4 次，适合感受差别，样本量还不足以判断哪种布局更好。</p>
+<div class="bar"><button id="again">换个顺序再试</button><button id="download" class="choice">保存本轮记录</button></div></section>
+<footer><span id="smallStatus">自绘场景　·　记录只留在本页，刷新即清空</span><button class="reset" id="reset" hidden>重新开始</button></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let trial,phase,order=0,first='A',series=[],log=[],anim=0,job=0,pressedAt=null,reference=null,startAt=null;
+function cancel(){cancelAnimationFrame(anim);clearTimeout(job)}
+function show(p){phase=p;$('stage').hidden=p==='results';$('res').hidden=p!=='results';$('welcome').hidden=p!=='intro';$('run').hidden=['intro','results'].includes(p);$('press').hidden=p!=='live';$('direction').hidden=$('unsure').hidden=p!=='recall';$('cont').hidden=p!=='pause';$('reset').hidden=p==='intro'}
+function meter(f){$('fill').setAttribute('height',82*f);$('fill').setAttribute('y',93-82*f);$('lamp').setAttribute('visibility',f>=.62?'visible':'hidden')}
+function target(side){$('target').setAttribute('visibility',side?'visible':'hidden');if(side)$('target').setAttribute('transform','translate('+(side==='R'?368:236)+' 126)')}
+function locate(s){$('meter').setAttribute('transform',s==='A'?'translate(346 137)':'translate(505 46)');$('spot').textContent=s==='A'?'A　靠近角色':'B　右上角'}
+function choose(a){first=a;locate(a);$('aStart').setAttribute('aria-pressed',String(a==='A'));$('bStart').setAttribute('aria-pressed',String(a==='B'))}
+function intro(s){
+ cancel();show('intro');choose(s);log=[];order=0;target('R');meter(.475);$('markers').replaceChildren();$('counter').textContent='共 8 次';
+}
+function mix(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function begin(){
+ const left=mix([1160,1490]),right=mix([1270,1630]);
+ const scenes=[{side:'L',duration:left[0],delta:-165},{side:'R',duration:right[0],delta:-165},{side:'L',duration:left[1],delta:-85},{side:'R',duration:right[1],delta:-85}];
+ const block=s=>mix(scenes.map(x=>({...x,place:s})));
+ series=[...block(first),...block(first==='A'?'B':'A')];order=0;log=[];advance()
+}
+function progress(){
+ $('counter').textContent='第 '+(order+1)+' / 8 次';$('markers').replaceChildren();
+ for(let j=0;j<8;j++){let e=document.createElement('i');e.className=j<order?'passed':j===order?'now':'';$('markers').appendChild(e)}
+}
+function advance(){
+ cancel();trial=series[order];locate(trial.place);progress();target(null);meter(.08);
+ $('hit').className='';$('hit').textContent='扔炸弹';$('hit').removeAttribute('aria-disabled');
+ $('prompt').textContent='墨量判断';$('hint').textContent='墨到白线就按，同时留意橙色小人出现的方向。';
+ pressedAt=reference=startAt=null;show('live');
+ anim=requestAnimationFrame(tick)
+}
+function tick(){
+ const t=performance.now();
+ if(phase!=='live')return;
+ if(startAt===null)startAt=t;
+ const elapsed=t-startAt-460, deflect=elapsed-trial.duration-trial.delta;
+ const f=Math.max(.08,Math.min(.98,.08+.54*elapsed/trial.duration));
+ const ready=elapsed>=trial.duration;
+ meter(ready?Math.max(.62,f):Math.min(.6199,f));
+ if(ready&&reference===null)reference=t;
+ target(deflect>=0&&deflect<290?trial.side:null);
+ if((pressedAt!==null&&deflect>352&&t-pressedAt>=90)||(reference!==null&&t-reference>=1500)){
+  target(null);show('recall');$('prompt').textContent='小人的位置';$('hint').textContent='选择小人出现的方向，或按键盘上的左右键。';return
+ }
+ anim=requestAnimationFrame(tick)
+}
+function hit(){
+ if(phase!=='live'||pressedAt!==null||startAt===null||performance.now()-startAt<200)return;
+ pressedAt=performance.now();$('hit').textContent='已按下';$('hit').className='got';$('hit').setAttribute('aria-disabled','true')
+}
+function remain(prompt,hint,desc){
+ show('pause');$('prompt').textContent=prompt;$('hint').textContent=hint;$('next').textContent=desc
+}
+function pick(side){
+ if(phase!=='recall')return;
+ log.push({...trial,answer:side,ms:pressedAt===null?null:Math.round(pressedAt-reference),early:pressedAt!==null&&pressedAt<reference,correct:side===trial.side});
+ order++;
+ if(order===8){finish();return}
+ if(order===4){
+  locate(series[4].place);meter(.46);target(null);progress();
+  remain('换个位置再来 4 次',series[4].place==='A'?'这次墨量条会出现在准星右下方。':'这次墨量条会出现在画面右上角。','我准备好了');return
+ }
+ show('break');$('prompt').textContent='下一次';$('hint').textContent='继续看路口。';job=setTimeout(advance,340)
+}
+function eligible(v){return v.correct&&!v.early&&v.ms!==null}
+function median(vals){const vs=vals.slice().sort((a,b)=>a-b),n=vs.length;return n?(Math.round((vs[(n-1)>>1]+vs[n>>1])/2)+' ms'):'—'}
+function finish(){
+ show('results');$('rows').replaceChildren();let nums=[];
+ for(let place of ['A','B']){
+  const all=log.filter(v=>v.place===place),ok=all.filter(eligible),tr=document.createElement('tr');
+  nums.push(ok.length);
+  let vals=[place==='A'?'A 身旁':'B 右上',all.filter(v=>v.early).length,all.filter(v=>v.ms===null).length,all.filter(v=>!v.correct).length,median(ok.map(v=>v.ms))];
+  for(let v of vals){let td=document.createElement('td');td.textContent=v;tr.appendChild(td)}
+  $('rows').appendChild(tr)
+ }
+ $('samples').textContent='墨到线后按下、方向也看对的次数，A 有 '+nums[0]+' 次，B 有 '+nums[1]+' 次。中位数只用这些记录计算。';
+}
+function csv(){
+ const zh=v=>({L:'左',R:'右','?':'没看清'})[v];
+ const rows=[['试次','位置','预设补到线用时(ms)','出现方向','选择方向','墨到线至按键(ms)','时机','方向结果']];
+ log.forEach((r,i)=>rows.push([i+1,r.place==='A'?'A 身旁':'B 右上角',r.duration,zh(r.side),zh(r.answer),r.ms??'',r.ms===null?'漏按':(r.early?'按早':'到线后'),r.correct?'对':(r.answer==='?'?'没看清':'错')]));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='墨量位置对照-本轮8次记录.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function suspend(){
+ if(phase==='live'||phase==='recall'||phase==='break'){cancel();target(null);locate(series[order].place);progress();meter(.08);remain('已暂停','这一次会重新开始，不计入刚才的按键。','继续这一轮')}
+}
+$('aStart').onclick=()=>choose('A');$('bStart').onclick=()=>choose('B');$('begin').onclick=begin;
+$('hit').onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();hit()}};$('hit').onclick=e=>{if(e.detail===0)hit()};
+$('next').onclick=advance;document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+$('reset').onclick=()=>intro(first);$('again').onclick=()=>intro(first==='A'?'B':'A');$('download').onclick=csv;
+window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='Space'&&phase==='live'){e.preventDefault();hit()}
+ else if(phase==='recall'&&['ArrowLeft','ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();pick(e.key==='ArrowLeft'?'L':e.key==='ArrowRight'?'R':'?')}
+ else if(phase==='pause'&&e.key==='Enter'){e.preventDefault();advance()}
+});
+intro('A');
+</script>
+</body></html>

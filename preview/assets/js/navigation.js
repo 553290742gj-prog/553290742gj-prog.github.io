@@ -370,6 +370,7 @@
     const move = () => {
       const state = {...history.state};
       delete state.portfolioPosition;
+      if (!active && state.portfolioLayer?.id === "game-log") delete state.portfolioLayer;
       if (same) history.replaceState(state,"",url.href);
       else history.pushState(state,"",url.href);
       if (details) details.open = true;
@@ -788,7 +789,17 @@
     if (history.state?.portfolioLayer) history.back();
     else finish();
   }
-  window.portfolioDialog = {open,close};
+  // Keep the archive in history when following a link to the map on this page.
+  function followLink(dialog, link) {
+    if (active?.dialog !== dialog || active.closing || active.exiting) return;
+    const layer = history.state?.portfolioLayer;
+    if (layer?.id === dialog.id) {
+      patch({portfolioLayer:{...layer,focusId:link.id,scrollTop:dialog.scrollTop}});
+    }
+    dismiss(active, false);
+    go(link.href);
+  }
+  window.portfolioDialog = {open,close,followLink};
   document.addEventListener("cancel", e => {
     if (active?.dialog !== e.target) return;
     e.preventDefault();

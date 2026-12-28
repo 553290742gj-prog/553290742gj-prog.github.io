@@ -69,11 +69,66 @@ window.portfolio.mount(signal => {
   const layers = window.portfolioDialog;
   const log = document.querySelector("#game-log");
   const viewLog = document.querySelector(".log-open");
+  // Keep the archive at the same scroll position when returning from an example.
+  const logTabs = [...log.querySelectorAll(".log-switch [role=tab]")];
+  const logPage = tab => document.getElementById(tab.getAttribute("aria-controls"));
+  function logSelect(tab,keyboard=false) {
+    for (const item of logTabs) {
+      const active = item === tab;
+      item.setAttribute("aria-selected",String(active));
+      item.tabIndex=active?0:-1;
+      logPage(item).hidden=!active;
+    }
+    const layer=history.state?.portfolioLayer;
+    if (log.open && layer?.id===log.id && layer.tab!==tab.id) {
+      try { history.replaceState({...history.state,portfolioLayer:{...layer,tab:tab.id,focusId:null,scrollTop:0}},""); } catch {}
+    }
+    if (keyboard) tab.focus({preventScroll:true});
+    log.scrollTop=0;
+  }
+  for (const [i,tab] of logTabs.entries()){
+    tab.addEventListener("click",()=>logSelect(tab),{signal});
+    tab.addEventListener("keydown",e=>{
+      const target={ArrowLeft:(i+logTabs.length-1)%logTabs.length, ArrowRight:(i+1)%logTabs.length,Home:0,End:logTabs.length-1}[e.key];
+      if (!Number.isInteger(target))return;
+      e.preventDefault();logSelect(logTabs[target],true);
+    },{signal});
+  }
+  if (logTabs.length && location.hash==="#game-log") {
+    const read=new URLSearchParams(location.search).get("read");
+    if (read==="games" || read==="diary") logSelect(logTabs[read==="games" ? 2 : 1]);
+  }
+
+  for(const entry of log.querySelectorAll("#log-diary details")) {
+    entry.addEventListener("toggle",()=>{
+      if(!entry.open || !log.open || !entry.offsetHeight) return;
+      const edge=log.getBoundingClientRect().bottom-18;
+      const rect=entry.getBoundingClientRect();
+      const top=log.querySelector(".log-top").getBoundingClientRect().bottom+8;
+      const by=Math.min(rect.bottom-edge,rect.top-top);
+      if(by>2)log.scrollBy({top:by,behavior:reduced.matches?"instant":"smooth"});
+    },{signal});
+  }
+
   const plainClick = e => !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   function showLog(trigger) {
     if (log.open) return;
+    const saved=history.state?.portfolioLayer;
+    const focus=saved?.id===log.id && saved.focusId && document.getElementById(saved.focusId);
+    const panel=focus && log.contains(focus) && focus.closest("[role=tabpanel]");
+    const tab=logTabs.find(item=>panel ? item.getAttribute("aria-controls")===panel.id : item.id===saved?.tab);
+    if(tab) logSelect(tab);
     layers.open(log, trigger, viewLog.hash);
-    log.scrollTop = 0;
+    const restore=()=>{
+      if(!log.open||signal.aborted)return;
+      if(focus && log.contains(focus)) focus.focus({preventScroll:true});
+      log.scrollTop=saved?.id===log.id ? saved.scrollTop||0 : 0;
+    };
+    restore();
+    // A hash traversal may focus the dialog itself after popstate returns.
+    if(focus) requestAnimationFrame(()=>{
+      if(document.activeElement===log||document.activeElement===focus||document.activeElement===log.querySelector(".log-close"))restore();
+    });
   }
   document.querySelectorAll('a[href="#game-log"]').forEach(link => {
     link.addEventListener("click", e => {

@@ -36,12 +36,12 @@ window.portfolio.mount(signal=>{
   const taskDone=on=>host.toggleAttribute("data-explored",Boolean(on));
   const quiet=matchMedia("(prefers-reduced-motion:reduce)");
   const bits=[
-    ["Style Draw","中奖率合计 110%，能发吗？","把头奖从 60% 调到 50%，留意右端的红色斜线。","查阅测试记录","ai/style-draw.html#test-log",
-      [["记录","我保留了 14 条测试需求的原始编号。试试切到断网，再点重试，筛选条件会保留。"],["校验","玩家端不会收到超额的奖池。右端的斜线标出超出 100% 的部分。"]]],
-    ["Speechplay","两次都停在第二弯，差多远？","虚线圈标出第 3 次停点，橙球停在第 4 次的位置。","看木轨实物","projects/speechplay.html#decisions",
-      [["轨迹","以前要在两张照片上分别圈停点。现在橙球跟着回放走，虚线圈留在对照位置。"],["记录","同一组的五次示例记录按时间排。选中一条就能对照上一次，不必翻页。"]]],
-    ["AR Pressure Quest","森林赛道，299 能走多远？","点「走一段」。到了横杆前，再把力度调到 300。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
-      [["力度","300 是越障值。刻线左边能慢走，右边力度越大，走得越快。"],["反馈","盯着赛道时容易错过角落里的数字。我把差值放在角色旁，只在障碍前提示。"]]]
+    ["Style Draw","活动发布","中奖率合计 110%，超出 10 个百分点。调整头奖概率后再发布。","查阅测试记录","ai/style-draw.html#test-log",
+      [["记录","后台测试里的 14 条需求还保留着原编号。断网再重试，能接着看刚才那条。"],["校验","X01 里三档写的是 60%、30%、20%。我把多出来的部分画成斜线，原本填的数都留着。"]]],
+    ["Speechplay","练习记录","选第 3 次和第 4 次记录，对照小球在第二弯的停点。","看木轨实物","projects/speechplay.html#decisions",
+      [["轨迹","我原来在照片上圈停点。要比两次，得把照片翻来翻去。现在虚线圈留在轨道上，橙球跑这一轮。"],["记录","同一组的五次示例记录按时间排。选中一条就能对照上一次，不必翻页。"]]],
+    ["AR Pressure Quest","森林 · 力度反馈","点「走一段」，再拖动滑杆试试不同的力度。","看接线和早期实机","projects/ar-pressure-quest.html#overview",
+      [["力度","旧版到 300 才动。新版用小力也能前进，过障碍才需要 300。再加力，速度也会跟着上去。"],["反馈","盯着赛道时容易错过角落里的数字。我把差值放在角色旁，只在障碍前提示。"]]]
   ];
   const sheets=[[["G07","穿搭测试的第一版"],["G01","四档奖品的年末转盘"],["G02","连续签到七天"],["G03","每天两次刮刮卡"],["G04","三人拼团开奖"],["G05","一场活动抽五次"],["G06","先集齐三位好友"],["G08","每天一个盲盒"]],[["M02","活动进行中，把一次改成两次"],["M01","只追加头奖库存"]],[["M03","同一转盘，换一个站点"],["M04","从澳大利亚到爱尔兰"]],[["X02","一个活动同时指定了两个站点"]],[["X01","德国站双 12 转盘"]]];
   const names=["新建","修改","复用","追问","拦截"];
@@ -260,35 +260,35 @@ window.portfolio.mount(signal=>{
       const excerpt=find(".u-proof blockquote");
       excerpt.hidden=blocked;
       excerpt.textContent=loading?"":mode===1?"换一组筛选条件。":mode===2?"重新连接后可继续查看。":examples[id];
-      const copy=mode===2?["重试后还在刚才那条","我保留了筛选结果和记录编号。恢复连接后会回到 "+id+"。"]:
-        mode===1?["没有记录时，筛选仍能用","可以换一类，也可以点「重选」回到 "+id+"。"]:
+      const copy=mode===2?["连接中断","已保留筛选条件。点「重试」继续查看 "+id+"。"]:
+        mode===1?["暂无匹配记录","可以换一类，也可以点「重选」回到 "+id+"。"]:
         ({
-          X01:model.corrected?["头奖改成了 50%，先核对再发布","草稿已通过。打开工作台，看看玩家手里的版本会在什么时候更新。"]:
-            [bits[0][1],"试着把头奖降到 50%，另外两档保持原样。"],
-          X02:["加拿大和法国，要发哪一站？","一个转盘只能发到一个站点。我让运营先选一站，再去配另一场。"],
-          M01:["只加 30 份头奖，别的都不动","把这次改动和原来的 G01 对照，其他奖项和活动时间都保留。"],
-          M02:["多给一次机会，已经抽过的怎么算？","有人已经抽过 1 次。把上限调到 2 次，再看看他还能抽几次。"],
-          M03:["换到沙特站，哪些设置要跟着变？","这个转盘沿用原来的时间和次数，只换站点和币种。"],
-          M04:["从悉尼到都柏林，时间也要改","活动要按当地时间开始。币种换成欧元，每人仍然能抽 5 次。"]
-        })[id]||["运营写下的 8 种活动","点箭头换一条需求，打开原文可以对照生成结果。"];
+          X01:model.corrected?["活动草稿","草稿通过校验。去工作台核对玩家端预览。"]:
+            [bits[0][1],"调整头奖概率，另外两档保持原样。"],
+          X02:["发布站点","加拿大和法国需要分两次发布。先选一个站点。"],
+          M01:["头奖库存","把这次改动和原来的 G01 对照，其他奖项和活动时间都保留。"],
+          M02:["抽奖次数","玩家已抽过 1 次。把上限调到 2 次，核对剩余次数。"],
+          M03:["站点与币种","这个转盘沿用原来的时间和次数，只换站点和币种。"],
+          M04:["活动时区","活动要按当地时间开始。币种换成欧元，每人仍然能抽 5 次。"]
+        })[id]||["活动需求","点箭头换一条需求，打开原文可以对照生成结果。"];
       let [heading,hint]=copy;
       if(!mode&&!loading){
         if(sent){
           heading="玩家端已更新到 V"+snap.version;
           hint="这版已同步到"+snap.site+"站。打开工作台，核对玩家手中的版本或回滚。";
         }else if(pending){
-          heading="已发布，还没收到回执";
+          heading="待核对回执";
           hint="去工作台核对 V"+snap.version+"。重试只会查版本，不会重复发布。";
         }else if(id==="X01"){
           if(snap?.phase==="valid"||!snap&&model.corrected){
-            heading="草稿通过了，玩家看得到吗？";
-            hint="玩家还在用 V"+(snap?.version||1)+"。去工作台看一次发布前后的变化。";
+            heading="草稿已通过校验";
+            hint="玩家端仍是 V"+(snap?.version||1)+"。打开工作台，核对预览再确认发布。";
           }else if(snap&&(snap.amount!==110||snap.weights[0]!==60)){
-            heading=snap.amount===null?"还有一项没填完":"合计 "+snap.amount+"%，还不能发布";
-            hint="工作台保留了刚才的草稿，可以继续修改。";
+            heading=snap.amount===null?"草稿未填完":"概率校验未通过";
+            hint=snap.amount===null?"草稿已保留。请补全概率后再发布。":"合计 "+snap.amount+"%。打开工作台修改概率。";
           }else [heading,hint]=[bits[0][1],bits[0][2]];
         }else if(id==="X02"&&snap?.site){
-          heading="这次发到"+snap.site+"站";hint="站点已经选好，去核对玩家手里的版本。";
+          heading=snap.site+"站 · 发布预览";hint="站点已经选好，去核对玩家手里的版本。";
         }
       }
       find("#ui-question").textContent=heading;
@@ -430,8 +430,8 @@ window.portfolio.mount(signal=>{
       if(hasPrior){
         const twins=(model.run===2&&model.last===3)||(model.run===3&&model.last===2);
         const delta=Math.round(Math.abs(part-sample[model.last][0])*1000)/10;
-        find("#ui-question").textContent=twins?"同一个弯，差了全程的 3.8%":model.run===2?"这次停在第二弯":delta?"第 "+(model.last+1)+" 次和第 "+(model.run+1)+" 次，差在哪？":"两次都到终点了";
-        if(twins)find("#ui-intent").textContent="橙球是这一次，虚线圈是上一次。固定一条记录，还能和其他几次比。";
+        find("#ui-question").textContent=twins?"第二弯 · 停点对照":"练习记录";
+        if(twins)find("#ui-intent").textContent="两次停点相差全程的 "+delta+"%。橙球是第 "+(model.run+1)+" 次，虚线圈是第 "+(model.last+1)+" 次。";
         else if(model.run===2)find("#ui-intent").textContent="接着点第 4 次，看看小球离刚才的虚线圈有多远。";
       }
       if(!replay||quiet.matches)return place(part*position);
@@ -481,14 +481,14 @@ window.portfolio.mount(signal=>{
       full.setAttribute("data-resume","");
       full.querySelector("span").textContent=done?"查看"+short+"终点":percent?
         "继续"+short+"赛道 · "+percent+"%":"进入完整赛道";
-      find("#ui-question").textContent=done?name+"，抵达终点":short+"赛道，299 能走多远？";
+      find("#ui-question").textContent=short+(done?" · 已完成":" · 力度反馈");
       const tip=done&&s.points.every(x=>x===1)?"三关都过了。点「从头再玩」，可以换一种力度试试。":done?"换一关试试。三条赛道上的障碍都需要至少 300 的力度。":
-        waiting?(hold?"按住别松手，另一根手指把力度调到 300。":"停在"+edge+"前了。调到 300，再试一次。"):
+        waiting?(hold?"按住别松手，另一根手指把力度调到 300。":"已停在"+edge+"前。力度还差 "+Math.max(0,300-s.level)+"，调到 300 再推进。"):
         which>=0?["现在可以越栏了。继续推进，看看苹果怎么起跳。","继续推，等两边的挡板完全打开，车才会往前走。","继续推进，小船会从浮标之间的缺口绕过去。"][s.index]:
         s.level===0?"力度为 0，角色停下了。试试向右拖动滑杆。":
         last?"最后一段没有障碍了，轻轻推进就能到终点。":
         ok?"力度越大，速度越快。试试在"+edge+"前降到 299。":
-        "点「走一段」。到了"+edge+"前，再把力度调到 300。";
+        "点「走一段」，在"+edge+"前调整力度。";
       find("#ui-intent").textContent=tip;
     }
     race=window.portfolio.pressureGame({mini:true,frame:board,old:journal.saved?.quest,

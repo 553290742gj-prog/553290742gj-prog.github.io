@@ -1,6 +1,6 @@
 (function visits(){
   const origin = new URL("../../",document.currentScript.src);
-  const key = "gj-preview-stamps-v1";
+  const key = "gj-stamps-v1";
   const saved = new Set();
   const symbols = {
     cafe:`<g transform="rotate(-8 48 48)"><ellipse cx="48" cy="79" rx="40" ry="9" fill="#e4af65"/><ellipse cx="46" cy="76" rx="39" ry="7" fill="#ffe2ae"/><circle cx="73" cy="50" r="14" fill="none" stroke="#db4e17" stroke-width="8"/><path d="M13 35Q13 75 36 76H50Q71 74 71 35" fill="#f96c25"/><ellipse cx="42" cy="35" rx="29" ry="9" fill="#fff2d0"/><ellipse cx="42" cy="36" rx="24" ry="6" fill="#754430"/><path d="M25 53q3-5 6 0m12 0q3-5 6 0m-16 5q3 4 7 0" stroke="#612721" fill="none" stroke-width="3.4"/><path d="M32 21Q23 15 32 7M50 21Q40 14 49 7" stroke="#f1a039" stroke-width="5" fill="none"/></g>`,
@@ -63,9 +63,9 @@
       track:[text("弯弯轨道","カーブの道"),text("拼好轨道并试跑","コースをつないで試走"),"projects/speechplay.html#playable",
         text("同一块底板，换两段弯轨就能改变路线。带练的老师可以先观察再调整，孩子不用从头再来。","同じ台でも、カーブを組み替えれば別のコースになります。様子を見ながら難易度を変えられます。")],
       photo:[text("街角合影","街角の一枚"),text("找到向导，拍下照片","ガイドを見つけて撮影"),"projects/ar-soul.html#playable",
-        text("拍下向导就完成了今天的探索。我把独自出门和认识新朋友拆开，让第一步只需要一点好奇心。","ガイドを撮るだけで今日の探索は完了。外出と交流を別々にして、好奇心だけで最初の一歩を踏み出せるようにしました。")],
+        text("试拍时有人担心寻宝太难。我把跟 Pato 合影单独算作一项任务，拍完就能结束。","ガイドを撮るだけで今日の探索は完了。外出と交流を別々にして、好奇心だけで最初の一歩を踏み出せるようにしました。")],
       medal:[text("小猫奖章","子猫のメダル"),text("完成任意一条赛道","ボールでゴール"),"projects/ar-pressure-quest.html#playable",
-        text("你刚才用按住和松开控制了赛道上的角色。实物原型把传感器读数换成动作，孩子可以从画面里看出哪一次尝试起了作用。","ここでは長押しで動かしました。実機ではセンサーの値をボールの動きに置き換え、力を入れた結果が目で分かるようにしました。")],
+        text("第一版接的是压力传感器，力度到 300 才能动。刚才这版用长按模拟力度，轻轻推也能前进。","ここでは長押しで動かしました。実機ではセンサーの値をボールの動きに置き換え、力を入れた結果が目で分かるようにしました。")],
       rhythm:[text("一个八拍","8ビート"),text("跟着节拍玩一轮","8拍のリズムに挑戦"),"index.html#track-dance"],
       bell:[text("午夜铃声","真夜中のベル"),text("Play 下连敲三次桌铃","Play で卓上のベルを3回"),"index.html#top"]
     };
@@ -174,9 +174,9 @@
     }
     function fillBrief(){
       const projects=[
-        ["BREAD CAFE","projects/bread-cafe.html#overview",text("访谈里提到的等待压力，成了点单便签上的「等一下」。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
-        ["SPEECHPLAY",text("projects/speechplay.html#teacher-desk","projects/speechplay.html#playable"),text("木轨可以拆换，老师端能回放每次试跑。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
-        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("独立设计并开发活动后台和玩家端，用 14 条需求测试发布规则。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
+        ["BREAD CAFE","projects/bread-cafe.html#overview",text("访谈时，有人说怕让店员等太久。我在 Unity 里做了间咖啡店，点单中途可以停一停，也能改用文字。","「少し待って」と伝えると、店員が応じます。注文を最初からやり直さず、温度だけ直せる画面を Unity で試作しました。")],
+        ["SPEECHPLAY",text("projects/speechplay.html#teacher-desk","projects/speechplay.html#playable"),text("我把纸板粘的赛道换成了带插槽的木轨，老师可以当场改弯道，回头再比较两次的停点。","紙で試した後、カーブを組み替えられる木製コースを作りました。練習を記録するアプリも設計しました。")],
+        ["Style Draw",text("ai/style-draw.html#frame-7","ai/style-draw.html#frame-6"),text("我独立设计和开发了活动后台和手机端。跑 14 条测试时，有一条的中奖率加起来有 110%。","運営画面とスマホ版を一人で設計し、Claude Code で実装しました。公開前にルール変更の結果を確認できます。")]
       ];
       const strengths = ["用户研究与交互","软硬件协同","界面设计与开发"];
       const mini = i => ja ? "" : `<img width="108" height="82" src="${ref("assets/samples/"+["cafe","track","draw"][i]+".webp")}" decoding="async" alt="">`;

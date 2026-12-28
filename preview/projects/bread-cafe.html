@@ -46,11 +46,11 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
 <link rel="stylesheet" href="../assets/css/notes.css?v=52bfe7a17e">
 <link rel="stylesheet" href="../assets/css/compare.css?v=e06e0ef6a0" data-section="project" media="all">
 <link rel="stylesheet" href="../assets/css/editorial.css?v=f115a002b1">
-<script src="../assets/js/navigation.js?v=e871e47ac4" defer></script>
+<script src="../assets/js/navigation.js?v=c53f3e4ad3" defer></script>
 <script src="../assets/js/music.js?v=9ba857bffa" defer></script>
 <script src="../assets/js/extras.js?v=eac3df7393" defer></script>
 <script src="../assets/js/site.js?v=866debd806" defer></script>
-<script src="../assets/js/visit.js?v=57a0a95d60" defer></script>
+<script src="../assets/js/visit.js?v=c1f2ce9260" defer></script>
 <script src="../assets/js/notes.js?v=bdc2d65da3" defer></script>
 <script src="../assets/js/case.js?v=d183d26e21" defer></script>
 <script src="../assets/js/interactions.js?v=607c12fab9" defer></script>
@@ -92,7 +92,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
     <a href="../index.html#contact">Contact <small>联系</small><svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
   <div class="documents"><a class="download cv-link" href="../assets/pdf/guo-jun-cv.pdf?v=245ba45b06" download>一页简历 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=3950bc924d" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  <a class="download" href="../assets/pdf/guo-jun-portfolio-zh.pdf?v=0fb4ee9a56" download>下载作品集 PDF <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </dialog>
 
 <div class="progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
@@ -107,7 +107,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <div class="kicker" data-reveal>01 · VR / UX RESEARCH</div>
   <h1 data-reveal>BREAD CAFE</h1>
   <div class="sub" data-reveal style="--d:40ms">面向成人口吃者的分级 VR 交流练习空间</div>
-  <p class="case-lead" data-reveal>有人在访谈里提到，怕让店员等太久。我在 Unity 里做了点单原型，把「等一下」放在了点单便签上。</p>
+  <p class="case-lead" data-reveal>一杯冰咖啡，店员记成了热的。我把这段对话做进 Unity，又把点单便签搬到了网页上。你可以直接改温度，也可以先让店员等一下。</p>
   <div class="counter" id="overview">
     <div class="p-cover"><img src="../../assets/img/bread-cafe/counter/barista-1400.webp" srcset="../../assets/img/bread-cafe/counter/barista-800.webp 800w, ../../assets/img/bread-cafe/counter/barista-1400.webp 1400w, ../../assets/img/bread-cafe/counter/barista-2000.webp 2000w" sizes="(max-width:600px) 118vw, (max-width:1100px) 760px, 880px" alt="BREAD CAFE 咖啡店柜台和店员" width="2000" height="1125" decoding="async" fetchpriority="high"></div>
     <a id="video" class="cafe-trailer" data-clip-title="BREAD CAFE" data-time="00:18" href="../../assets/previews/bread-cafe-hd.mp4?v=651ebba87e"
@@ -115,7 +115,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 2.5q0-1.2 1.2-.6l9.2 5.3q1.2.8 0 1.6l-9.2 5.3q-1.2.6-1.2-.6Z"/></svg>
       实机预览 <span>00:18</span>
     </a>
-    <div class="order-fallback"><h2>只改听错的温度。</h2><p>店员把冰咖啡听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
+    <div class="order-fallback"><h2>点单交互</h2><p>店员把冰咖啡听成了热的。在点单便签上改一下温度，就不用再说一遍。</p></div>
     <form class="order-note" data-serve-poster="../assets/previews/bread-cafe-serve-story.webp?v=07b72b381c" data-serve="../assets/previews/bread-cafe-serve-story.mp4?v=1c66e06e87" data-caption="../assets/previews/bread-cafe-serve-story.zh.vtt?v=01b9018b47" aria-label="点单便签互动示例" hidden autocomplete="off">
       <div class="receipt-head">
         <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 27V15C-1 7 9 3 16 3s17 4 10 12v12q0 2-2 2H8q-2 0-2-2Z"/><path d="M10 16q2-3 4 0m4 0q2-3 4 0m-8 4q2 2 4 0"/></svg>
@@ -123,8 +123,8 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
       </div>
       <div class="note-content">
         <section data-step="edit">
-          <h2 tabindex="-1">你点了一杯冰咖啡。</h2>
-          <p data-hint aria-live="polite">店员记成了热咖啡，试着只改温度。</p>
+          <h2 tabindex="-1">冰咖啡订单</h2>
+          <p data-hint aria-live="polite">店员记成了热咖啡，把温度改成冰饮。</p>
           <fieldset class="temperatures">
             <legend class="sr-only">咖啡的温度</legend>
             <span aria-hidden="true"><svg class="tea-icon" viewBox="0 0 32 32">
@@ -170,17 +170,17 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   </div>
   <aside class="case-finding" data-note="bread-cafe" aria-label="点单便签">
     <div class="evidence-heading"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M7 9h32l-3 29H10zM38 13h2a7 7 0 0 1 0 14h-2M3 42h39" fill="#f1c8a2"/><path d="M16 17a7 7 0 0 0 13 0M17 5V2m9 3V2"/></svg><b>点单便签</b></div>
-    <p>在 Unity 初版里，店员听错一次，整单都得重说。我后来分开保存饮品和温度，这样只改冷热就行。真人试用尚未开展。</p>
+    <p>第一版里，店员把冰咖啡听成热的，练习者得从头再点一遍。可平时碰到这种事，我大概只会补一句「冰的」。后来我把饮品和温度分开存，改冷热时，便签上那杯咖啡还在。</p>
     <div class="evidence-actions"><a class="case-evidence" href="#making">实机与试用计划 <span aria-hidden="true">↓</span></a><button class="evidence-ui" id="trial-shortcut" type="button" aria-haspopup="dialog" hidden>试一次无提示任务 <span aria-hidden="true">↗</span></button></div>
   </aside>
   <section class="study-wait" id="decisions" data-topic="访谈与等待" aria-labelledby="study-title">
       <div>
-        <div class="kicker">点了「等一下」之后</div>
-        <h2 id="study-title">“好，准备好再继续。”</h2>
-        <small>点单试玩里的店员回应</small>
+        <div class="kicker">点单交互</div>
+        <h2 id="study-title">暂停与继续</h2>
+        <small>店员回应「好，准备好再继续。」</small>
       </div>
       <div>
-        <p>访谈里，有人说一停下来就担心店员等得太久。于是我给店员写了这句回应。没有倒计时，便签也留在原处，想打字时可以接着写。</p>
+        <p>访谈里提到，有人一停顿就开始担心店员等得不耐烦。我给点单便签加了「等一下」。按下去，店员会应一声，然后等着。</p><p>我没在这里放倒计时。已经点好的内容也留在原处，想改用文字的话，接着打字就行。</p>
         <nav class="study-pages" aria-label="查看相关原图"><a class="decision-ref" id="note-7" href="#p7">访谈整理 <small>P07</small><span aria-hidden="true">↗</span></a><a class="decision-ref" id="note-15" href="#p15">点单原稿 <small>P15</small><span aria-hidden="true">↗</span></a><a class="decision-ref" id="note-16" href="#p16">试说与回顾 <small>P16</small><span aria-hidden="true">↗</span></a></nav>
       </div>
     </section>
@@ -194,7 +194,7 @@ try { if (localStorage.getItem("gj-preview-theme")==="dark") document.documentEl
   <details class="field-note" id="making">
     <summary><span>实机与试用计划</span><strong>试说、隐藏数值和点单回顾</strong><i aria-hidden="true"></i></summary>
     <div class="note-body">
-      <p class="study-note">目前只用模拟角色核对过对话步骤和记录项。下一步是请练习者独立改单，观察他们能否发现错误、改好便签并核对出餐。</p>
+      <p class="study-note">目前我用 15 个模拟角色走过点单流程，还没有请真人试用。下一步我想把操作提示藏起来，看看练习者能不能自己发现冷热记错了，改完便签，拿到饮料再核对一遍。</p>
       <div class="field-replay" data-field-replay>
         <div class="field-shots">
           <a href="../assets/field/counter-02-sound.webp?v=d9bdd5e509" target="_blank" rel="noopener" aria-label="在新标签页看逐字练习原图">
