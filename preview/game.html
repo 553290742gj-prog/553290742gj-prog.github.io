@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#faf9f6">
+<title>游戏交互与玩法设计 · 郭骏</title>
+<meta name="description" content="郭骏的交互作品。试三关压力赛道、比较墨量提示的位置，也可以在咖啡店里改一次订单。">
+<link rel="preload" as="image" href="assets/samples/forest-ui.webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/pressure.css?v=cf94b0b8f7"><link rel="stylesheet" href="assets/css/workshop.css?v=6c75b3d1a3">
+<link rel="stylesheet" href="assets/css/signals.css?v=631253b708">
+<link rel="stylesheet" href="games/work/studies.css?v=99ff568c72">
+<script defer src="games/work/studies.js?v=f7f4fe5c72"></script>
+<script defer src="assets/js/pressure.js?v=5ae32a6554"></script><script defer src="assets/js/signals.js?v=c5928620cf"></script>
+</head>
+<body>
+<a class="skip" href="#quest">跳到作品</a>
+<header class="bar"><div class="bound spine">
+ <a class="brand" href="index.html" aria-label="郭骏，返回个人作品集工作室"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>郭骏</span></a>
+ <nav aria-label="游戏作品"><a href="#quest" aria-current="location"><em>压力</em>闯关</a><a href="#ink">墨量<em>提示</em></a><a href="#details"><em>小队</em>标记</a><a href="#cafe"><em>店员</em>对话</a><a href="#window">窗边<em>第一单</em></a><a href="#rules">活动<em>规则</em></a></nav>
+ <a class="book" href="games/guo-jun-game-design.pdf?v=f27d34672b" target="_blank" rel="noopener" aria-label="查看 16 页游戏作品集 PDF">作品集 PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v14M6 10l6 6 6-6M4 21h16"/></svg></a>
+</div></header>
+<main class="bound">
+<section id="quest" class="chapter first" aria-labelledby="quest-title">
+ <div class="chapterhead">
+  <div><p class="stamp">AR PRESSURE QUEST <span>Unity · Arduino</span></p><h1 id="quest-title">压力感应闯关</h1></div>
+  <p class="intro"><span>原先轻压传感器，小球一动不动。我把起步和越障拆开了。<br></span><span id="race-cue">先用 <b>299</b> 走一段，到横杆前调到 <b>300</b> 再试。</span></p>
+ </div>
+ <div class="ws-board race" id="race" aria-label="三关试玩，使用网页模拟力度">
+  <div id="ws-frame" data-topic="2"><a class="fallback" href="ui.html#quest"><img width="860" height="688" alt="森林赛道" src="assets/samples/forest-ui.webp">在 UI 专栏试玩三关 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+ </div>
+ <div class="footline"><span id="race-note" role="status">网页模拟力度，保留旧版 Unity 实机作对照。</span><button id="restart" type="button" hidden>三关重置</button></div>
+ <details class="origin"><summary>木轨、传感器和早期实机<i aria-hidden="true"></i></summary>
+  <div class="triplet">
+   <figure><img loading="lazy" src="assets/compare/pressure-board.webp" width="880" height="506" alt="木质挡板搭成的实体赛道"><figcaption>纸板赛道改一个弯就得重新粘胶带。换成木轨以后，抽掉一块挡板就能改路。</figcaption></figure>
+   <figure><img loading="lazy" src="assets/field/sensor-rig.webp" width="800" height="550" alt="压力传感器与 Arduino 接线"><figcaption>我把压力读数接进 Unity。调试时我能看见数字在跳，玩家盯着的却是那颗没动的小球。</figcaption></figure>
+   <figure><img loading="lazy" src="assets/field/quest-reading.webp" width="2400" height="1080" alt="早期 Unity 森林关实机截图"><figcaption>早期实机到 300 才启动。上方试玩保留了这个数值，把它用在越障的那一刻。</figcaption></figure>
+  </div>
+  <a class="go" href="projects/ar-pressure-quest.html#decisions">查看接线和旧版实机 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+ </details>
+</section>
+<section class="chapter layout" id="ink" aria-labelledby="ink-name">
+ <div class="prose">
+  <p class="stamp">斯普拉遁 3 <span>个人拆解</span></p><h2 id="ink-name">墨量提示</h2>
+  <p>开枪时，我瞥一眼背上的墨罐就知道还能打多久。潜进墨里，背包也跟着消失了。这时候，角色身旁多出一条刻度。</p>
+  <p>我画了同一个路口，把刻度放在两个位置。墨量到线时按一下，再回想对手从哪边探头。你可以看看哪一种更容易分心。</p>
+  <a href="games/ink.html" class="go pop" id="try-ink" aria-haspopup="dialog">试试两种位置 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+ </div>
+ <figure class="inkvisual">
+  <div class="inkholder" id="artboard"><svg class="inkdrawing" viewBox="9 9 586 303" role="img" aria-label="墨量条在场景中，留意白色标线和路口的橙色小人">
+<rect width="604" height="321" fill="#a3abcc"/>
+<path fill="#737795" d="M0 36H604V170H0Z"/>
+<path fill="#666b8e" d="M105 14h61v120h-61z M181 47h85v93h-85z M281 27h64v110h-64z M358 62h120v80h-120z"/>
+<path stroke="#898db0" stroke-width="5" d="M110 26h54m22 33h78m22-19h57m20 34h113"/>
+<path fill="#45405e" d="M0 105H604V165H0Z"/>
+<path fill="#ecd540" d="M0 146H604V321H0Z"/>
+<path fill="#7240d4" d="M0 155L145 149 190 151 196 160 240 162 277 152 379 146 384 161 501 171 506 197 604 207 604 316 424 316 480 271 395 252 409 238 339 224 316 186 260 186 257 205 202 221 148 268 30 255Z"/>
+<path fill="#343348" d="M0 0H137L135 170 0 276Z"/>
+<path fill="#464963" d="M0 0H108L104 194 0 259Z"/>
+<path fill="#7168a7" d="M0 94L109 90 108 121 0 129Z"/>
+<path fill="#333649" d="M386 63L625 16 628 290 386 180Z"/>
+<path fill="#53556c" d="M414 59L634 9 643 284 415 188Z"/>
+<path fill="#423e55" d="M425 137L625 163 625 192 425 158Z"/>
+<path fill="#292a3d" d="M397 66L638 17 638 40 397 81Z"/>
+<path fill="#ffe23e" d="M105 313L201 254 226 249 225 227 277 207 279 186 318 184 353 221 337 230 361 249 344 253 469 317Z"/>
+<ellipse fill="#ffe23e" cx="187" cy="300" rx="68" ry="12"/><ellipse fill="#7543d8" cx="226" cy="288" rx="11" ry="5"/>
+<ellipse fill="#ffdf32" cx="246" cy="229" rx="18" ry="5"/><ellipse fill="#fff778" cx="297" cy="209" rx="16" ry="3"/>
+<ellipse fill="#f9d933" cx="181" cy="277" rx="9" ry="5"/><ellipse fill="#fff778" cx="269" cy="258" rx="43" ry="6"/>
+<ellipse fill="#f9d933" cx="446" cy="253" rx="17" ry="6"/><ellipse fill="#f9d933" cx="480" cy="273" rx="6" ry="3"/>
+<g id="target" fill="#f78364" transform="translate(368 126)">
+<circle r="11"/><rect x="-14" y="7" width="30" height="21" rx="5"/><path stroke="#18161c" stroke-width="3" stroke-linecap="round" d="M-5 15H6"/></g>
+<g transform="translate(302 141)"><g fill="none" stroke-dasharray="21.8 17.47" transform="rotate(20)"><circle r="25" stroke="#18161c" stroke-width="7"/><circle r="25" stroke="#fff" stroke-width="3"/></g><circle r="4" fill="#18161c"/><circle r="2" fill="white"/></g>
+<g id="meter" transform="translate(346 137)"><g fill="#322a43"><rect x="8" y="0" width="18" height="11" rx="2"/><rect y="6" width="35" height="91" rx="5"/></g>
+<rect x="3.5" y="11" width="28" height="82" fill="#62566a" rx="2"/>
+<rect id="fill" x="3.5" y="54" width="28" height="39" fill="#ffdd00" rx="1"/>
+<path fill="white" d="M4 39L10 42.2L4 45.4Z"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M17 42.16H30"/>
+<rect id="lamp" x="11.5" y="2" width="11" height="3.8" rx="2" fill="#fc553a" visibility="hidden"/></g>
+</svg></div>
+  <figcaption><div class="twoway" aria-label="墨量提示的位置" role="group"><button data-layout="a" type="button" aria-pressed="true">角色身旁</button><button data-layout="b" type="button" aria-pressed="false">右上角</button></div><span>自制示意 · 点击切换</span></figcaption>
+ </figure>
+</section>
+<section id="details" class="harbor" aria-labelledby="harbor-title" tabindex="-1" hidden>
+      <div class="harbor-copy">
+        <p class="kicker">Apex 英雄 <span>个人原型 · 潮汐港</span></p>
+        <h2 id="harbor-title">小队标记</h2>
+        <p>队友在桥头标了人，我该过去帮忙，还是绕开？我画了一座港口，把两种意图放在同一座桥上。选好地点，试着给队友发个信号。关掉颜色，还能靠形状和动势来分辨。</p>
+      </div>
+      <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
+        <div class="harbor-art">
+          <img width="1586" height="992" alt="海湾里的仓库、木桥与灯塔" decoding="async" data-src="assets/playables/harbor-wide.webp?v=825969b9ac" data-srcset="assets/playables/harbor-small.webp?v=9293f4da78 768w, assets/playables/harbor-wide.webp?v=825969b9ac 1586w" sizes="(max-width:800px) 91vw, (min-width:1680px) 910px, 54vw">
+        </div>
+        <div class="harbor-top">
+          <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 15 3-3 3 3 3-3 3 3 3-3 3 3M3 20l3-3 3 3 3-3 3 3 3-3 3 3M6 9a6 6 0 0 1 12 0"/></svg>潮汐港 <span>/ &nbsp; TIDEPORT</span></div>
+          <button type="button" class="sig-gray" aria-pressed="false" aria-label="切换黑白预览"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor"/></svg><span>黑白预览</span></button>
+        </div>
+        <div class="sig-pins" role="group" aria-label="标记位置">
+          <button type="button" data-landmark="0" aria-pressed="false" aria-label="西侧仓库" style="left:20%;top:42%"></button>
+          <button type="button" data-landmark="1" aria-pressed="true" aria-label="中央栈桥" style="left:50%;top:45%"></button>
+          <button type="button" data-landmark="2" aria-pressed="false" aria-label="东岸灯塔" style="left:84.5%;top:33%"></button>
+        </div>
+        <div class="sig-ping" aria-hidden="true">
+          <svg class="sig-rally" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+            <circle class="sig-wave" cx="50" cy="50" r="34" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="17" stroke-width="3.4" fill="#102d31" fill-opacity=".86"/>
+            <circle cx="50" cy="50" r="7" fill="currentColor"/>
+            <path d="m45 21 5 5 5-5M45 79l5-5 5 5M21 45l5 5-5 5M79 45l-5 5 5 5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="sig-alarm" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round">
+            <path class="sig-wave" d="M50 12 89 79H11Z" stroke-width="2.5"/>
+            <path d="M50 24 76 69H24Z" stroke-width="4" fill="#4d231b" fill-opacity=".94"/>
+            <path d="M50 41v10m0 8v.5" stroke="white" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="sig-tag">来这里</span>
+        </div>
+        <div class="sig-deck">
+          <div class="sig-location" aria-hidden="true"></div>
+          <div class="sig-arrows">
+            <button type="button" data-shift="-1" aria-label="上一个地点"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+            <button type="button" data-shift="1" aria-label="下一个地点"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="sig-controls">
+        <div class="sig-select" role="group" aria-label="信号类型">
+          <button type="button" data-sig="rally" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>来这里
+          </button>
+          <button type="button" data-sig="alarm" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1Z"/><path d="M12 9v4m0 3.5v.25"/></svg>别过去
+          </button>
+        </div>
+        <div class="sig-actions">
+          <button type="button" class="sig-send"><span>发送集合信号</span><i aria-hidden="true"></i></button>
+          <button type="button" class="sig-offline" role="switch" aria-checked="false" aria-describedby="sig-feedback"><i aria-hidden="true"></i>模拟断线</button>
+        </div>
+        <p class="sig-feedback" id="sig-feedback" role="status" aria-atomic="true">网页模拟 · 选择地图上的点，或左右切换地点。</p>
+      </div>
+    </section>
+<section class="chapter" id="cafe" aria-labelledby="cafe-name">
+ <div class="chapterhead">
+  <div><p class="stamp">BREAD CAFE <span>Unity · 中日双语</span></p><h2 id="cafe-name">店员对话</h2></div>
+  <p class="intro">给有口吃困扰的人做点单练习时，我担心店员太急着接话。说到一半停下来，或者临时改了主意，玩家都得有机会把话说完。</p>
+ </div>
+ <div class="cafeGrid">
+  <figure class="cafePhoto"><img id="npcshot" loading="lazy" src="games/work/voice.webp" alt="Unity 店员等待玩家核对意图" width="1200" height="675">
+   <figcaption id="npc-cap">Unity 调试画面 · 核对便签</figcaption>
+  </figure>
+  <div class="scene" id="receipt">
+   <div class="sliphead"><b>点单便签</b><span>本地情境演示</span></div>
+   <div aria-label="选择点单情境" class="dialogueChoices" role="group"><button type="button" data-scene="0" aria-pressed="true">中途改口</button><button type="button" data-scene="1" aria-pressed="false">等一下</button><button type="button" data-scene="2" aria-pressed="false">连接中断</button></div>
+   <div id="orderstate" aria-live="polite" aria-atomic="true">
+    <p class="speech">“热的，不，冰的。”</p><div class="lineitem">咖啡　·　热饮</div>
+    <p class="explain">玩家先选了热咖啡。现在只改温度，饮品还保留在便签上。</p>
+   </div>
+   <div class="options" id="actions"><a href="projects/bread-cafe.html">点单详情</a></div>
+  </div>
+ </div>
+ <div class="fine"><p>在 Unity 里，语言模型只给出候选意图。菜单和当前步骤都核对过，才把建议写到便签上。玩家改字后，上一句迟到的结果会作废。这里用预设分支演示，没有录音或联网推理。</p><a class="go" href="projects/bread-cafe.html">访谈与点单原型 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+</section>
+<section class="chapter" id="window" aria-labelledby="w-name">
+ <div class="chapterhead">
+  <div><p class="stamp">BREAD COFFEE <span>UE 5.3 · 开发中</span></p><h2 id="w-name">窗边第一单</h2></div>
+  <p class="intro">小包要端一杯热拿铁和一份草莓雪人松饼去窗边。我把「放下托盘」和「确认交付」分成了两次操作，给玩家留出一点转动盘子、找角度拍照的时间。</p>
+ </div>
+ <div class="stillset"><figure class="windowfigure"><div class="winmedia">
+  <img loading="lazy" id="shot" width="1672" height="941" src="games/work/xiaobao.webp" alt="小包在吧台后端起雪人松饼和热拿铁，角色精修展示图">
+  <video preload="none" id="movie" width="1280" height="720" playsinline muted controls hidden aria-label="窗边第一单，35 秒无声 UE5 实机录屏"><source src="games/work/window-35.mp4" type="video/mp4"><track kind="captions" label="中文操作说明" srclang="zh" src="games/work/window.vtt"></video>
+  <button class="play" id="watch" type="button" aria-label="播放 35 秒 UE5 实机"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>35 秒实机</button>
+ </div>
+ <figcaption class="footline"><span id="shotcap" aria-live="polite">小包 · AI 辅助精修</span><div class="twoway" role="group" aria-label="切换静态画面"><button type="button" data-view="retouched" aria-pressed="true">角色展示</button><button type="button" data-view="raw" aria-pressed="false">实机原图</button></div></figcaption></figure>
+ <aside class="cutlist"><p>UE5 实机片段</p>
+  <button type="button" data-from="0"><span>00:00</span>接单</button>
+  <button type="button" data-from="4.6"><span>00:05</span>倒奶与拉花</button>
+  <button type="button" data-from="8.3"><span>00:08</span>摆草莓、画表情</button>
+  <button type="button" data-from="13.3"><span>00:13</span>撒糖粉、记住做法</button>
+  <button type="button" data-from="18"><span>00:18</span>端盘与取景</button>
+  <button type="button" data-from="27.5"><span>00:28</span>送到窗边</button>
+  <p id="shotnote">草莓帽子歪了几度、巧克力画了几笔、两次撒糖粉隔了多久，都能记在这份做法里。重演时可以随时接手。</p>
+ </aside></div>
+ <noscript><a class="go" href="games/work/window-35.mp4">打开实机短片</a></noscript>
+</section>
+<section class="chapter layout" id="rules" aria-labelledby="style-name">
+ <div class="prose"><p class="stamp">Style Draw <span>个人设计与开发</span></p><h2 id="style-name">活动规则</h2>
+  <p>玩家答完五道穿搭题，拿到风格卡，接下来可以抽奖。活动开到一半，运营想把每人一次改成两次。已经抽过一次的人，发布后应该还剩一次。</p>
+  <p>我拿 14 条需求试了一遍。12 条生成或更新了配置，另两条分别停在确认站点和检查概率这两步。</p>
+  <a class="go" href="ui.html#draw">试改中奖率 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="go soft" href="ai/style-draw.html#test-log">14 条记录 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+ </div>
+ <div class="prob"><div class="sliphead"><b>转盘草稿</b><span>德国站 · X01</span></div>
+  <div class="prob-chart" role="img" aria-label="三项概率总计 110%，超出 10%"><div><i></i><i></i><i></i><em>100%</em></div></div>
+  <dl><div><dt>头奖</dt><dd>60%</dd></div><div><dt>二等奖</dt><dd>30%</dd></div><div><dt>三等奖</dt><dd>20%</dd></div></dl>
+  <p><b>合计 110%</b>　配置被拦截</p><small>如果直接按比例缩小，三个奖的中奖率都会变。我把选择留给运营，改好再发布。</small>
+ </div>
+</section>
+<footer><div><strong>郭骏</strong><p>东京造形大学 · 媒体设计硕士在读</p></div><div><a href="index.html">个人工作室 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com</a><a href="#quest">回到开头 ↑</a></div></footer>
+</main>
+<dialog id="ink-modal" aria-label="墨量提示位置对照"><div><b>墨量提示</b><button id="close-ink" type="button" autofocus>关闭 ×</button></div></dialog>
+</body></html>
