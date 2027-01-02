@@ -70,23 +70,39 @@ const GJ=(()=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||!dialog.showModal)return;
     e.preventDefault();history.pushState({ink:true},'',location.pathname+location.search+'#ink-trial');showInk();
   };
-  addEventListener('popstate',()=>{if(location.hash==='#ink-trial'&&history.state?.ink)showInk();else nativeClose()});
-  if(location.hash==='#ink-trial'){
-    history.replaceState(null,'',location.pathname+location.search+'#ink');
-    history.pushState({ink:true},'',location.pathname+location.search+'#ink-trial');
+  // A direct trial link needs a real, laid-out chapter underneath the dialog.
+  const chapterInk=q('#ink');
+  function startLinkedInk(){
+    if(location.hash!=='#ink-trial'||!dialog.showModal)return;
+    const here=location.pathname+location.search;
+    if(!history.state?.ink){
+      history.replaceState({fromTrial:true},'',here+'#ink');
+      chapterInk.scrollIntoView({block:'start',behavior:'instant'});
+      history.pushState({ink:true},'',here+'#ink-trial');
+    }
     showInk();
   }
+  addEventListener('popstate',()=>{
+    if(location.hash==='#ink-trial'&&history.state?.ink){showInk();return}
+    nativeClose();
+    if(location.hash==='#ink'&&history.state?.fromTrial){
+      // WebKit may restore the original document's zero offset after popstate.
+      requestAnimationFrame(()=>{
+        if(!dialog.open&&location.hash==='#ink')chapterInk.scrollIntoView({block:'start',behavior:'instant'});
+      });
+    }
+  });
   // Scripted branches show the actual order rules. No microphone and no API calls.
   const rows=[
-    ['“热的，不，冰的。”','热咖啡　→　冰咖啡 · 待确认','前面已经选了咖啡。这一句里，玩家只改了温度，我保留了饮品。','确认冰咖啡',3,'改回热的',4],
-    ['“我想等一下。”','热咖啡 · 已暂停','留住说到一半的内容。等玩家主动回来，再从上次停下的地方接着问。','我准备好了',5,'换成打字',6],
-    ['“改成冰的。”','热咖啡 · 连接中断','假设店员没有收到回复。先保留原单和这句修改，玩家可以重试，也能继续用本机菜单。','用本机继续',6,'重试理解',7],
-    ['“对，冰咖啡。”','冰咖啡 · 已确认','玩家明确确认后，店员才开始制作。这次点单只改了温度。','再试一次',0,'试试断线',2],
-    ['“还是热的吧。”','热咖啡 · 待确认','撤回了刚才的温度修改，不必重新选饮品。','确认热咖啡',8,'改成冰的',0],
-    ['“我准备好了。”','热咖啡 · 待确认','停顿不会替玩家提交订单，麦克风也不会自行打开。','确认热咖啡',8,'改成冰的',0],
-    ['选择温度','咖啡 · 本机菜单','这里直接选择冷热，不需要重说。选完还能核对一次。','冰饮',7,'热饮',4],
-    ['“改成冰的。”','冰咖啡 · 待确认','这次改动已经写到便签上。上一条请求即使迟到，也不会把这张单改回去。','确认冰咖啡',3,'改回热的',4],
-    ['“对，热咖啡。”','热咖啡 · 已确认','便签交给店员。本次操作只在这张网页里演示。','再试一次',0,'试试暂停',1]
+    ['“热的，不，冰的。”','热咖啡　→　冰咖啡 · 待确认','咖啡还在便签上。看一下温度，没问题再确认。','确认冰咖啡',3,'改回热的',4],
+    ['“我想等一下。”','热咖啡 · 已暂停','这杯热咖啡先记着。想好了再继续，也可以直接选。','我准备好了',5,'直接选温度',6],
+    ['“改成冰的。”','热咖啡 · 连接中断','刚才那句还没处理完，热咖啡也没下单。可以直接选温度，或把这句话再发一次。','用本机继续',6,'重试理解',7],
+    ['“对，冰咖啡。”','冰咖啡 · 已确认','店员收到了这张便签，开始做冰咖啡。','再试一次',0,'试试断线',2],
+    ['“还是热的吧。”','热咖啡 · 待确认','便签上是热咖啡。要换成冰的，下面就能改。','确认热咖啡',8,'改成冰的',0],
+    ['“我准备好了。”','热咖啡 · 待确认','还是刚才那杯热咖啡。你可以接着改，也可以确认下单。','确认热咖啡',8,'改成冰的',0],
+    ['选择温度','咖啡 · 本机菜单','直接选热的或冰的。选好后，还能再看一眼便签。','冰饮',7,'热饮',4],
+    ['“改成冰的。”','冰咖啡 · 待确认','温度已经改成冰的。就算上一句的回复现在才到，便签也不会变回去。','确认冰咖啡',3,'改回热的',4],
+    ['“对，热咖啡。”','热咖啡 · 已确认','店员收到了这张便签，开始做热咖啡。','再试一次',0,'试试暂停',1]
   ];
   const screens=[['voice','核对便签'],['hold','等玩家准备好'],['fallback','连接中断后保留订单']];
   const opts=all('[data-scene]');let selected=0;
@@ -106,26 +122,61 @@ const GJ=(()=>{
   }
   opts.forEach((o,i)=>o.onclick=()=>renderOrder(i));renderOrder(0);
   const movie=q('#movie'),shot=q('#shot'),play=q('#watch'),caption=q('#shotcap'),cut=all('[data-from]'),views=all('[data-view]');
-  function chapter(){
-    const slot=cut.filter(x=>+x.dataset.from<=movie.currentTime).pop();
+  const filmNote=q('#shotnote'),stillNote=filmNote.textContent;
+  const annotations=[
+    '在绿色收银机前按 E 接单。想先看看店里，也可以慢慢逛，这一单没有倒计时。',
+    '按住鼠标左键倒奶，松手就停。记住雪人松饼的做法后，每杯拿铁倒多少奶，还是自己定。',
+    '草莓帽子戴歪了，按 Z 扶正。换到巧克力笔，同一个键只撤回最后一笔。',
+    '第一次洒在帽尖，第二次落在盘边。按 M 保存做法，连中间停了多久，小包也能记住。',
+    '按 P 拍照，订单和小包的动作都会暂停。看中了这个角度，按 M 存下机位。',
+    '第一次按 E 放下托盘，现在还能转盘子、调镜头。再按一次才结账，库存减一份。'
+  ];
+  function chapter(at=movie.currentTime){
+    // A seek may snap to the closest video frame a few ms before the cue.
+    const ts=at+0.016;
+    const slot=cut.filter(x=>+x.dataset.from<=ts).pop();
+    const note=movie.hidden||!slot?stillNote:annotations[cut.indexOf(slot)];
+    if(note&&filmNote.textContent!==note)filmNote.textContent=note;
     for(const c of cut){if(c===slot&&!movie.hidden)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')}
   }
+  let jump=null;
+  function syncChapter(event){
+    if(movie.hidden)return;
+    if(jump){
+      // WebKit can report the pre-seek clock until the next video tick.
+      const t=jump.time,delta=movie.currentTime-t;
+      if(performance.now()-jump.start<650){
+        if(event.type==='pause'&&(delta<-.1||delta>1.1)&&!movie.seeking&&!jump.retried){
+          jump.retried=true;movie.currentTime=t;
+        }
+        if(movie.seeking||delta<-.1||delta>1.1||event.type==='playing'||event.type==='seeking')return;
+        if(!jump.retried&&delta<.015&&!movie.paused)return;
+      }
+      jump=null;
+    }
+    chapter();
+  }
   function watch(t){
+    jump={time:t,start:performance.now(),retried:false};
     shot.hidden=play.hidden=true;movie.hidden=false;
     views.forEach(b=>b.setAttribute('aria-pressed','false'));
     movie.currentTime=t;caption.textContent='35 秒 · UE5 无声实机';
-    movie.play().catch(e=>{if(e.name!=='AbortError'&&!movie.hidden)caption.textContent='可直接使用画面中的播放键。'});chapter();
+    movie.play().catch(e=>{if(e.name!=='AbortError'&&!movie.hidden)caption.textContent='可直接使用画面中的播放键。'});chapter(t);
     if(innerWidth<=900&&movie.getBoundingClientRect().top<q('.bar').offsetHeight)movie.scrollIntoView({block:'center'});
   }
   play.onclick=()=>{watch(0);movie.focus({preventScroll:true})};
-  cut.forEach(c=>c.onclick=()=>watch(+c.dataset.from));movie.ontimeupdate=chapter;
+  cut.forEach(c=>c.onclick=()=>watch(+c.dataset.from));
+  for(const event of ['seeking','seeked','timeupdate','pause','playing','ended']){
+    movie.addEventListener(event,syncChapter);
+  }
+  for(const event of ['pointerdown','keydown','emptied'])movie.addEventListener(event,()=>{jump=null});
   movie.addEventListener('error',()=>{
     const a=document.createElement('a');a.textContent='打开 35 秒原片';a.href='games/work/window-35.mp4';
     caption.replaceChildren(a);
   });
   views.forEach(b=>b.onclick=()=>{
      views.forEach(x=>x.setAttribute('aria-pressed',x===b));
-     const raw=b.dataset.view==='raw';movie.pause();movie.hidden=true;chapter();
+     const raw=b.dataset.view==='raw';jump=null;movie.pause();movie.hidden=true;chapter();
      shot.src='games/work/'+(raw?'serve':'xiaobao')+'.webp';shot.hidden=play.hidden=false;
      shot.alt='吧台后的店长小包和雪人松饼，'+(raw?'实机原图':'精修展示图');
      caption.textContent=raw?'UE5 游戏内摄影':'小包 · AI 辅助精修';
@@ -138,17 +189,19 @@ const GJ=(()=>{
    const frame=q('#ws-frame'),feedback=q('#race-note');
    const help=s=>notify(feedback,s);
    const cue=q('#race-cue');
-   const tips=['先用 299 走一段，到横杆前调到 300 再试。','先碰到路障，再用 300 或更高的力度推开它。','看小船怎么转弯，从浮标的缺口穿过去。'];
-   const say=['苹果会在横杆前停下。把力度调到 300，再走一段。','车头要先抵住路障。达到 300 后继续推，挡板完全打开才能通过。','小船要穿过浮标间的缺口。力度越大，航行速度越快。'];
+   const tips=['先点「走一段」，停下后把 299 调到 300。','先碰到路障，再用 300 或更高的力度推开它。','把力度调到 300，看小船从哪边绕过浮标。'];
+   const say=['苹果停住了。点一下滑条下的「调到 300」，再走一段。','车头抵住了路障。把力度调到 300，按住推进，等挡板打开。','小船停在浮标前了。调到 300 再走一段，看船头往哪边转。'];
    if(ctl){ctl.dispose();ctl=null}
    const onupdate=(s,v)=>{
      const beside=['横杆','路障','浮标'][s.index];
      const paused=!v.moving&&frame.querySelector('.quest-pad.is-paused');
+     const pushing=s.index===1&&v.which>=0&&s.gates[v.which]>0&&s.gates[v.which]<1;
      const initial=s.index===0&&!s.points[0]&&s.level===299;
      const text=v.done?'到达终点。换条赛道，或重来一次。':
        paused?'已暂停。点「继续」再推进。':
        !s.level?'力度为 0，先调高一点再走。':
-       v.waiting?beside+'前还差 '+(300-s.level)+'。调到 300 再推进。':
+       v.waiting?'停在'+beside+'前，还差 '+(300-s.level)+'。调到 300 再试。':
+       pushing?'挡板还没完全打开，按住推进。':
        v.last?'障碍都过了，轻轻推到终点。':
        initial?tips[0]:s.index===0?'轻压就能走，越栏需要至少 300。':tips[s.index];
      if(cue.textContent!==text){
@@ -161,6 +214,7 @@ const GJ=(()=>{
      else if(paused)help('已暂停，进度保留在 '+v.percent+'%。');
      else if(!s.level)help('力度为 0，调高力度就能继续。');
      else if(v.waiting)help(say[s.index]);
+     else if(pushing)help('挡板还没推开，车头还在原地。');
      else if(v.moving)help(['苹果向前滚动。','观察车头和挡板之间的距离。','小船沿着浮标间的路线前进。'][s.index]);
      else if(v.which>=0)help(['继续推进，让苹果越过横杆。','继续顶住路障，推开后车才能走。','继续推进，小船会转向缺口。'][s.index]);
      else if(s.points[s.index]>0)help('已走 '+v.percent+'%。按住连续前进，也可以再走一段。');
@@ -174,8 +228,10 @@ const GJ=(()=>{
     if(q('.race').getBoundingClientRect().top<0)q('.race').scrollIntoView({block:'center'});
   };
   document.addEventListener('DOMContentLoaded',()=>{
-    startRace(true);const target=sections.find(s=>'#'+s.id===location.hash);
+    startRace(true);
+    const target=sections.find(s=>'#'+s.id===location.hash);
     if(target)target.scrollIntoView({block:'start'});
+    else startLinkedInk();
     request();
   });
   addEventListener('pagehide',()=>{movie.pause();ctl?.pause()});

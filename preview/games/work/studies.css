@@ -95,7 +95,8 @@ main .harbor-copy h2{margin-top:0}
 .cutlist button[aria-current]{color:var(--accent);font-weight:700}
 .cutlist button[aria-current] span{color:inherit}
 .cutlist button[aria-current]:after{content:"";width:7px;height:7px;border-radius:100%;background:var(--orange);margin-left:auto}
-.cutlist p:last-child{font-size:14px;margin-top:13px;line-height:1.7;color:var(--muted)}
+.cutlist p:last-child{font-size:14px;margin-top:13px;line-height:1.7;color:var(--muted);min-height:5.1em}
+@media(min-width:681px) and (max-width:900px){.cutlist p:last-child{min-height:3.4em}}
 .prob{background:#f4e8e3;padding:clamp(26px,4vw,58px);color:#542331;border-radius:8px}
 .prob-chart{padding:48px 0 14px}
 .prob-chart>div{height:36px;position:relative;display:flex;align-items:stretch}

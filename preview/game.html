@@ -8,8 +8,8 @@
 <link rel="preload" as="image" href="assets/samples/forest-ui.webp" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/pressure.css?v=cf94b0b8f7"><link rel="stylesheet" href="assets/css/workshop.css?v=6c75b3d1a3">
 <link rel="stylesheet" href="assets/css/signals.css?v=631253b708">
-<link rel="stylesheet" href="games/work/studies.css?v=99ff568c72">
-<script defer src="games/work/studies.js?v=f7f4fe5c72"></script>
+<link rel="stylesheet" href="games/work/studies.css?v=611503b92b">
+<script defer src="games/work/studies.js?v=a9570a505e"></script>
 <script defer src="assets/js/pressure.js?v=5ae32a6554"></script><script defer src="assets/js/signals.js?v=c5928620cf"></script>
 </head>
 <body>
@@ -17,13 +17,13 @@
 <header class="bar"><div class="bound spine">
  <a class="brand" href="index.html" aria-label="郭骏，返回个人作品集工作室"><svg aria-hidden="true" class="monogram" viewBox="3 8 92 57"><g fill="none" stroke="currentColor" stroke-width="8.5"><path d="M47.4 17.6 A24 24 0 1 0 54.6 44.2 V37 H40"/><path d="M90 12 V46 A14 14 0 0 1 62 46 V42"/></g></svg><span>郭骏</span></a>
  <nav aria-label="游戏作品"><a href="#quest" aria-current="location"><em>压力</em>闯关</a><a href="#ink">墨量<em>提示</em></a><a href="#details"><em>小队</em>标记</a><a href="#cafe"><em>店员</em>对话</a><a href="#window">窗边<em>第一单</em></a><a href="#rules">活动<em>规则</em></a></nav>
- <a class="book" href="games/guo-jun-game-design.pdf?v=f27d34672b" target="_blank" rel="noopener" aria-label="查看 16 页游戏作品集 PDF">作品集 PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v14M6 10l6 6 6-6M4 21h16"/></svg></a>
+ <a class="book" href="games/guo-jun-game-design.pdf?v=3e97601391" target="_blank" rel="noopener" aria-label="查看 16 页游戏作品集 PDF">作品集 PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v14M6 10l6 6 6-6M4 21h16"/></svg></a>
 </div></header>
 <main class="bound">
 <section id="quest" class="chapter first" aria-labelledby="quest-title">
  <div class="chapterhead">
   <div><p class="stamp">AR PRESSURE QUEST <span>Unity · Arduino</span></p><h1 id="quest-title">压力感应闯关</h1></div>
-  <p class="intro"><span>原先轻压传感器，小球一动不动。我把起步和越障拆开了。<br></span><span id="race-cue">先用 <b>299</b> 走一段，到横杆前调到 <b>300</b> 再试。</span></p>
+  <p class="intro"><span>早期实机里，力度差 1，小球就一直停在起点。<br></span><span id="race-cue">先点「走一段」，停下后把 <b>299</b> 调到 <b>300</b>。</span></p>
  </div>
  <div class="ws-board race" id="race" aria-label="三关试玩，使用网页模拟力度">
   <div id="ws-frame" data-topic="2"><a class="fallback" href="ui.html#quest"><img width="860" height="688" alt="森林赛道" src="assets/samples/forest-ui.webp">在 UI 专栏试玩三关 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
@@ -31,18 +31,18 @@
  <div class="footline"><span id="race-note" role="status">网页模拟力度，保留旧版 Unity 实机作对照。</span><button id="restart" type="button" hidden>三关重置</button></div>
  <details class="origin"><summary>木轨、传感器和早期实机<i aria-hidden="true"></i></summary>
   <div class="triplet">
-   <figure><img loading="lazy" src="assets/compare/pressure-board.webp" width="880" height="506" alt="木质挡板搭成的实体赛道"><figcaption>纸板赛道改一个弯就得重新粘胶带。换成木轨以后，抽掉一块挡板就能改路。</figcaption></figure>
-   <figure><img loading="lazy" src="assets/field/sensor-rig.webp" width="800" height="550" alt="压力传感器与 Arduino 接线"><figcaption>我把压力读数接进 Unity。调试时我能看见数字在跳，玩家盯着的却是那颗没动的小球。</figcaption></figure>
-   <figure><img loading="lazy" src="assets/field/quest-reading.webp" width="2400" height="1080" alt="早期 Unity 森林关实机截图"><figcaption>早期实机到 300 才启动。上方试玩保留了这个数值，把它用在越障的那一刻。</figcaption></figure>
+   <figure><img loading="lazy" src="assets/compare/pressure-board.webp" width="880" height="506" alt="木质挡板搭成的实体赛道"><figcaption>第一条赛道是我用纸板粘的。想让小球拐个弯，得拆胶带。后来我在木轨上开了槽，换块挡板就行。</figcaption></figure>
+   <figure><img loading="lazy" src="assets/field/sensor-rig.webp" width="800" height="550" alt="压力传感器与 Arduino 接线"><figcaption>我用 Arduino 读薄膜压力传感器。比如读到 724，Unity 里换算出的力度就是 1023 − 724 = 299。</figcaption></figure>
+   <figure><img loading="lazy" src="assets/field/quest-reading.webp" width="2400" height="1080" alt="早期 Unity 森林关实机截图"><figcaption>仔细看左下角，红字写着力度 0。缩到手机上，字几乎和木纹混在了一起。网页试玩里，我把「还差 1」放到了苹果旁边。</figcaption></figure>
   </div>
   <a class="go" href="projects/ar-pressure-quest.html#decisions">查看接线和旧版实机 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
  </details>
 </section>
 <section class="chapter layout" id="ink" aria-labelledby="ink-name">
- <div class="prose">
+ <div class="prose" id="ink-trial">
   <p class="stamp">斯普拉遁 3 <span>个人拆解</span></p><h2 id="ink-name">墨量提示</h2>
-  <p>开枪时，我瞥一眼背上的墨罐就知道还能打多久。潜进墨里，背包也跟着消失了。这时候，角色身旁多出一条刻度。</p>
-  <p>我画了同一个路口，把刻度放在两个位置。墨量到线时按一下，再回想对手从哪边探头。你可以看看哪一种更容易分心。</p>
+  <p>开枪时，我看背上的墨罐。潜进墨里，罐子看不见了，我就盯着身旁那条短线。墨量一过线，刚好够往路口扔一颗炸弹。</p>
+  <p>在我画的路口，墨量条刚好挡住了对手的身子。我试着把它挪到右上角。再看一眼墨量，还来得及看清对手从哪边探头吗？</p>
   <a href="games/ink.html" class="go pop" id="try-ink" aria-haspopup="dialog">试试两种位置 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
  </div>
  <figure class="inkvisual">
@@ -82,7 +82,7 @@
       <div class="harbor-copy">
         <p class="kicker">Apex 英雄 <span>个人原型 · 潮汐港</span></p>
         <h2 id="harbor-title">小队标记</h2>
-        <p>队友在桥头标了人，我该过去帮忙，还是绕开？我画了一座港口，把两种意图放在同一座桥上。选好地点，试着给队友发个信号。关掉颜色，还能靠形状和动势来分辨。</p>
+        <p>《Apex 英雄》玩了 1,120 小时，队友在桥头标个敌人，我有时还得多问一句，过去打，还是绕？我在这张图上给同一座桥做了两种标记。关掉颜色试试，集合的圆环往里收，危险的三角往外扩。</p>
       </div>
       <div class="harbor-map" role="group" aria-label="潮汐港，选择地图上的位置或左右滑动切换">
         <div class="harbor-art">
@@ -138,7 +138,7 @@
 <section class="chapter" id="cafe" aria-labelledby="cafe-name">
  <div class="chapterhead">
   <div><p class="stamp">BREAD CAFE <span>Unity · 中日双语</span></p><h2 id="cafe-name">店员对话</h2></div>
-  <p class="intro">给有口吃困扰的人做点单练习时，我担心店员太急着接话。说到一半停下来，或者临时改了主意，玩家都得有机会把话说完。</p>
+  <p class="intro">我给有口吃困扰的人做了一间虚拟咖啡店。第一版里，店员把冰咖啡听成热的，得从头再点一遍。可平时我大概只会补一句「冰的」。</p>
  </div>
  <div class="cafeGrid">
   <figure class="cafePhoto"><img id="npcshot" loading="lazy" src="games/work/voice.webp" alt="Unity 店员等待玩家核对意图" width="1200" height="675">
@@ -149,17 +149,17 @@
    <div aria-label="选择点单情境" class="dialogueChoices" role="group"><button type="button" data-scene="0" aria-pressed="true">中途改口</button><button type="button" data-scene="1" aria-pressed="false">等一下</button><button type="button" data-scene="2" aria-pressed="false">连接中断</button></div>
    <div id="orderstate" aria-live="polite" aria-atomic="true">
     <p class="speech">“热的，不，冰的。”</p><div class="lineitem">咖啡　·　热饮</div>
-    <p class="explain">玩家先选了热咖啡。现在只改温度，饮品还保留在便签上。</p>
+    <p class="explain">咖啡还在便签上。看一下温度，没问题再确认。</p>
    </div>
    <div class="options" id="actions"><a href="projects/bread-cafe.html">点单详情</a></div>
   </div>
  </div>
- <div class="fine"><p>在 Unity 里，语言模型只给出候选意图。菜单和当前步骤都核对过，才把建议写到便签上。玩家改字后，上一句迟到的结果会作废。这里用预设分支演示，没有录音或联网推理。</p><a class="go" href="projects/bread-cafe.html">访谈与点单原型 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+ <div class="fine"><p>后来我把饮品和温度分开存。Unity 里，模型先猜这句话想改哪一项，程序再对照菜单和点单步骤。要是玩家已经手动选了冰的，前一句迟到的回复就不能再改这张单。网页演示用的是预设对话，不录音，也不调用模型。</p><a class="go" href="projects/bread-cafe.html">访谈与点单原型 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 </section>
 <section class="chapter" id="window" aria-labelledby="w-name">
  <div class="chapterhead">
   <div><p class="stamp">BREAD COFFEE <span>UE 5.3 · 开发中</span></p><h2 id="w-name">窗边第一单</h2></div>
-  <p class="intro">小包要端一杯热拿铁和一份草莓雪人松饼去窗边。我把「放下托盘」和「确认交付」分成了两次操作，给玩家留出一点转动盘子、找角度拍照的时间。</p>
+  <p class="intro">阿晴点了一杯热拿铁和一份草莓雪人松饼。她想坐在窗边看一场糖粉雪。到桌边按 E 放下托盘。先别急着再按一次，转转盘子，给刚画好的雪人拍张照。</p>
  </div>
  <div class="stillset"><figure class="windowfigure"><div class="winmedia">
   <img loading="lazy" id="shot" width="1672" height="941" src="games/work/xiaobao.webp" alt="小包在吧台后端起雪人松饼和热拿铁，角色精修展示图">
@@ -174,20 +174,20 @@
   <button type="button" data-from="13.3"><span>00:13</span>撒糖粉、记住做法</button>
   <button type="button" data-from="18"><span>00:18</span>端盘与取景</button>
   <button type="button" data-from="27.5"><span>00:28</span>送到窗边</button>
-  <p id="shotnote">草莓帽子歪了几度、巧克力画了几笔、两次撒糖粉隔了多久，都能记在这份做法里。重演时可以随时接手。</p>
+  <p id="shotnote">草莓帽子歪了一点也可以留着。做好后按 M，下次小包会照着摆，连笑脸的笔迹也一样。</p>
  </aside></div>
  <noscript><a class="go" href="games/work/window-35.mp4">打开实机短片</a></noscript>
 </section>
 <section class="chapter layout" id="rules" aria-labelledby="style-name">
  <div class="prose"><p class="stamp">Style Draw <span>个人设计与开发</span></p><h2 id="style-name">活动规则</h2>
-  <p>玩家答完五道穿搭题，拿到风格卡，接下来可以抽奖。活动开到一半，运营想把每人一次改成两次。已经抽过一次的人，发布后应该还剩一次。</p>
-  <p>我拿 14 条需求试了一遍。12 条生成或更新了配置，另两条分别停在确认站点和检查概率这两步。</p>
+  <p>玩家答完五道穿搭题，拿到风格卡，就能抽奖。测试新加坡站时，活动已经抽了 150 次。临时把每人的基础次数从 1 改成 2，抽过一次的人，手机上应该只剩 1 次。</p>
+  <p>我只改上限，再对照前后的记录。150 次都在，连之前发出去的 49 张免邮券也对得上。德国站还遇到过另一种情况，三个奖的中奖率加起来有 110%。</p>
   <a class="go" href="ui.html#draw">试改中奖率 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="go soft" href="ai/style-draw.html#test-log">14 条记录 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
  </div>
  <div class="prob"><div class="sliphead"><b>转盘草稿</b><span>德国站 · X01</span></div>
   <div class="prob-chart" role="img" aria-label="三项概率总计 110%，超出 10%"><div><i></i><i></i><i></i><em>100%</em></div></div>
   <dl><div><dt>头奖</dt><dd>60%</dd></div><div><dt>二等奖</dt><dd>30%</dd></div><div><dt>三等奖</dt><dd>20%</dd></div></dl>
-  <p><b>合计 110%</b>　配置被拦截</p><small>如果直接按比例缩小，三个奖的中奖率都会变。我把选择留给运营，改好再发布。</small>
+  <p><b>合计 110%</b>　配置被拦截</p><small>如果按比例缩到 100%，头奖就从 60% 变成了约 54.5%。该减哪一档，留给运营自己改。</small>
  </div>
 </section>
 <footer><div><strong>郭骏</strong><p>东京造形大学 · 媒体设计硕士在读</p></div><div><a href="index.html">个人工作室 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="mailto:553290742gj@gmail.com">553290742gj@gmail.com</a><a href="#quest">回到开头 ↑</a></div></footer>
